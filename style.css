@@ -3281,38 +3281,50 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
 #keycubes .hk-clockpz .e { font-size: 20px; line-height: 0; }
 #keycubes .hk-clockpz .e .mk-pp { width: 1.25em; height: 1.25em; }
 #keycubes .kc-pause[hidden] { display: none; }
-/* KeyCubes CD-151: 3.1a, 3.2 (JM 3.2.1–3.2.2.1): each bonus tag is a corner triangle on the cube's face: 2L / 3L fill the
-   LOWER-left corner, 2W / 3W the UPPER-left (the lower-right keeps the point value, the upper-right the Hint number).
-   Its size (36% of a cell) clears every letter A–Z and Qu (widest: M at the lower-left, W at the upper-left, measured);
-   the text is as big as the corner allows, with the tag's color showing all round it, and both the tag and its text
-   have a fine black outline. The colors are v12's. */
-.kc-face .kc-bn { --t: calc(var(--cs) * .36); left: 0; right: auto; top: auto; bottom: 0; width: var(--t); height: var(--t); padding: 0;
-  border-radius: 0 0 0 calc(var(--cs) * .035) / 0 0 0 calc(var(--cs) * .09); overflow: hidden; background: none !important; box-shadow: none;
-  text-shadow: none; z-index: 2; }
-.kc-face .kc-bn.b2W, .kc-face .kc-bn.b3W { top: 0; bottom: auto; border-radius: calc(var(--cs) * .15) 0 0 0 / calc(var(--cs) * .143) 0 0 0; }
+/* KeyCubes corner tags, v13h (JM CD-153: 3.1.1–3.2.1.1; CD-154: 1.1–1.5). Each bonus tag is a corner triangle: 2L / 3L in the
+   LOWER-left corner, 2W / 3W in the UPPER-left (the lower-right keeps the point value, the upper-right the Hint number).
+   - Edge to edge: the tag is cut to the CUBE's corner, so an L tag runs over the cube's bottom lip, where it is darker, as if it
+     wraps around the edge; the left (and, for W, the top) edge is shaded the same way (1.1).
+   - Size: as big as the letters allow (letters stay their size, 1.4a). M limits the lower-left and W the upper-left (measured
+     for A–Z and Qu); the L tag is .425 of a cell (its lip part adds room without coming nearer a letter), the W tag .38.
+   - Outline: black, then a fine white line, then the v12 colors, so a tag stands out on any cube color, Candy too (1.2).
+   - Text: turned along the diagonal (L clockwise, W counter-clockwise, 1.3), as big as the tag allows with its color all
+     round, white with a fine black stroke. */
+.kc-face .kc-bn { --t: calc(var(--cs) * .425); left: 0; right: auto; top: auto; bottom: -7.53%; width: var(--t); height: var(--t); padding: 0;
+  border-radius: 0 0 0 calc(var(--cs) * .15) / 0 0 0 calc(var(--cs) * .143); overflow: hidden; background: #000 !important; box-shadow: none;
+  text-shadow: none; z-index: 2; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.kc-face .kc-bn.b2W, .kc-face .kc-bn.b3W { --t: calc(var(--cs) * .38); top: 0; bottom: auto;
+  border-radius: calc(var(--cs) * .15) 0 0 0 / calc(var(--cs) * .143) 0 0 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
 .kc-bn::before, .kc-bn::after { content: ""; position: absolute; inset: 0; }
-.kc-bn::before { background: #000; clip-path: polygon(0 0, 0 100%, 100% 100%); }
-.kc-bn::after { clip-path: polygon(0 1.8px, 0 100%, calc(100% - 1.8px) 100%); }
-.kc-bn.b2W::before, .kc-bn.b3W::before { clip-path: polygon(0 0, 100% 0, 0 100%); }
-.kc-bn.b2W::after, .kc-bn.b3W::after { clip-path: polygon(0 0, calc(100% - 1.8px) 0, 0 calc(100% - 1.8px)); }
-.kc-bn.b3W::after { background: linear-gradient(135deg, #ff7b6b, #d62828); }
-.kc-bn.b2W::after { background: linear-gradient(135deg, #ffa3c4, #dd3f7a); }
-.kc-bn.b3L::after { background: linear-gradient(45deg, #6ea6ff, #1f4fbf); }
-.kc-bn.b2L::after { background: linear-gradient(45deg, #7fd0ff, #1f8bd0); }
-/* text as big as each corner allows, with about 3 px of the tag's color all round (measured): "2W" is wider than "2L", and
-   the upper-left corner is more rounded, so the W text is a little smaller */
-.kc-bn > span { position: absolute; z-index: 1; left: 7.5%; bottom: 8.5%; font: 900 calc(var(--t) * .4)/.74 system-ui, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -.01em; color: #fff; -webkit-text-stroke: 1px #000; paint-order: stroke fill; white-space: nowrap; }
-.kc-bn.b2W > span, .kc-bn.b3W > span { bottom: auto; top: 9.3%; left: 12%; font-size: calc(var(--t) * .28); letter-spacing: -.03em; }
-/* the Hint number goes back to the top-right on every cube */
+.kc-bn::before { background: #fff; clip-path: polygon(0 1.5px, 0 100%, calc(100% - 1.5px) 100%); }
+.kc-bn.b2W::before, .kc-bn.b3W::before { clip-path: polygon(0 0, calc(100% - 1.5px) 0, 0 calc(100% - 1.5px)); }
+.kc-bn::after { clip-path: polygon(0 3px, 0 100%, calc(100% - 3px) 100%); }
+.kc-bn.b2W::after, .kc-bn.b3W::after { clip-path: polygon(0 0, calc(100% - 3px) 0, 0 calc(100% - 3px)); }
+.kc-bn.b2L::after { background: linear-gradient(to top, rgba(0, 0, 0, .38) 0 16.5%, rgba(0, 0, 0, 0) 16.5%), linear-gradient(to right, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 9%), linear-gradient(45deg, #7fd0ff, #1f8bd0); }
+.kc-bn.b3L::after { background: linear-gradient(to top, rgba(0, 0, 0, .38) 0 16.5%, rgba(0, 0, 0, 0) 16.5%), linear-gradient(to right, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 9%), linear-gradient(45deg, #6ea6ff, #1f4fbf); }
+.kc-bn.b2W::after { background: linear-gradient(to bottom, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 10%), linear-gradient(to right, rgba(0, 0, 0, .25), rgba(0, 0, 0, 0) 9%), linear-gradient(135deg, #ffa3c4, #dd3f7a); }
+.kc-bn.b3W::after { background: linear-gradient(to bottom, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 10%), linear-gradient(to right, rgba(0, 0, 0, .25), rgba(0, 0, 0, 0) 9%), linear-gradient(135deg, #ff7b6b, #d62828); }
+.kc-bn > span { position: absolute; z-index: 1; left: 50%; top: 50%; font: 900 calc(var(--t) * .37)/.74 system-ui, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.01em; color: #fff; -webkit-text-stroke: 1px #000; paint-order: stroke fill; white-space: nowrap;
+  transform: translate(calc(-50% - var(--t) * .2), calc(-50% + var(--t) * .2)) rotate(45deg); }
+.kc-bn.b2W > span, .kc-bn.b3W > span { font-size: calc(var(--t) * .36); letter-spacing: -.02em;
+  transform: translate(calc(-50% - var(--t) * .205), calc(-50% - var(--t) * .205)) rotate(-45deg); }
+/* the Hint number stays in the top-right on every cube */
 .kc-cube.bon.b2W.hint::after, .kc-cube.bon.b3W.hint::after { justify-content: flex-end; }
-/* the results mini grid: the same corner triangles, smaller */
-.kc-mini .kc-bn { --t: calc(var(--ms) * .42); left: 0; right: auto; top: auto; bottom: 0; width: var(--t); height: var(--t); padding: 0; font-size: 0;
-  border-radius: 0 0 0 22%; overflow: hidden; background: none !important; box-shadow: none; }
-.kc-mini .kc-bn.b2W, .kc-mini .kc-bn.b3W { top: 0; bottom: auto; border-radius: 22% 0 0 0; }
-.kc-mini .kc-bn::after { clip-path: polygon(0 1.2px, 0 100%, calc(100% - 1.2px) 100%); }
-.kc-mini .kc-bn.b2W::after, .kc-mini .kc-bn.b3W::after { clip-path: polygon(0 0, calc(100% - 1.2px) 0, 0 calc(100% - 1.2px)); }
-.kc-mini .kc-bn > span { font-size: calc(var(--t) * .36); -webkit-text-stroke: .6px #000; }
+/* the results mini grid (CD-153: 3.1.1.4; CD-154: 1.5–1.6): the same tags, smaller; the grid's square style no longer reaches the
+   tag text (it made the black squares); each cube's points sit in the lower-right as on the main grid, and the spelling order
+   (1 = the word's first letter) moves to the upper-right */
+.kc-mini .kc-bn { --t: calc(var(--ms) * .46); left: 0; right: auto; top: auto; bottom: 0; width: var(--t); height: var(--t); padding: 0; font-size: 0;
+  border-radius: 0 0 0 22%; overflow: hidden; background: #000 !important; box-shadow: none; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.kc-mini .kc-bn.b2W, .kc-mini .kc-bn.b3W { --t: calc(var(--ms) * .42); top: 0; bottom: auto; border-radius: 22% 0 0 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.kc-mini .kc-bn::before { clip-path: polygon(0 1.2px, 0 100%, calc(100% - 1.2px) 100%); }
+.kc-mini .kc-bn.b2W::before, .kc-mini .kc-bn.b3W::before { clip-path: polygon(0 0, calc(100% - 1.2px) 0, 0 calc(100% - 1.2px)); }
+.kc-mini .kc-bn::after { clip-path: polygon(0 2.2px, 0 100%, calc(100% - 2.2px) 100%); }
+.kc-mini .kc-bn.b2W::after, .kc-mini .kc-bn.b3W::after { clip-path: polygon(0 0, calc(100% - 2.2px) 0, 0 calc(100% - 2.2px)); }
+.kc-mini .kc-bn > span { width: auto; height: auto; display: block; border-radius: 0; background: none; box-shadow: none;
+  font-size: calc(var(--t) * .34); -webkit-text-stroke: .6px #000; color: #fff; }
+.kc-mini sup { left: auto; right: 3px; }
+.kc-mini i.pt { position: absolute; right: 7%; bottom: 3%; font: 800 calc(var(--ms) * .2)/1 system-ui, sans-serif; font-style: normal; opacity: .62; }
 
 /* ---------- v13g KeyRing (CD-151) ---------- */
 /* CD-150: 5.1 (short landscape phones, e.g. 812×375 and 740×360): keyring.js fit() sets #krMain.kr-short and always lays the game

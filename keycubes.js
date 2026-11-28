@@ -832,7 +832,8 @@
     const pos = {}; r.p.forEach((i, k) => { pos[i] = k + 1; });
     const order = dispOrder(), dp = {}; order.forEach((li, k) => { dp[li] = k; });
     const bon = R.bon || {};
-    const cells = order.map(i => { const c = R.cells[i], b = bon[i]; return `<span class="${pos[i] ? 'lit' + (pos[i] === 1 ? ' st' : '') : ''}">${pos[i] ? `<sup>${pos[i]}</sup>` : ''}${c === 'QU' ? 'Qu' : c}${b ? `<em class="kc-bn b${b}"><span>${b}</span></em>` : ''}</span>`; }).join('');
+    // v13h (JM CD-153: 3.1.1.4.1; CD-154: 1.6): each cube's points in the lower-right as on the main grid; the spelling order (sup) sits upper-right
+    const cells = order.map(i => { const c = R.cells[i], b = bon[i]; return `<span class="${pos[i] ? 'lit' + (pos[i] === 1 ? ' st' : '') : ''}">${pos[i] ? `<sup>${pos[i]}</sup>` : ''}${c === 'QU' ? 'Qu' : c}${M.sc === 'lp' ? `<i class="pt">${ptOf(c)}</i>` : ''}${b ? `<em class="kc-bn b${b}"><span>${b}</span></em>` : ''}</span>`; }).join('');
     const step = ms + 3, xy = i => [5 + (dp[i] % n) * step + ms / 2, 5 + Math.floor(dp[i] / n) * step + ms / 2];
     const both = r.tag === 'both', c = clueOf(r.w);
     const by = { me: M.mode === 'solo' ? 'You found it.' : 'Only you found it.', bot: `Only ${esc(botNm())} found it.`, both: 'You both found it, so it scores for nobody.', miss: 'Nobody found it.' }[r.tag] + (hd(r.w) ? ' 💡 A Hint pointed to this word.' : '');

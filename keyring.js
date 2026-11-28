@@ -150,7 +150,7 @@
   const kwOf = (kw, lv) => KW[3][kw] ? kw : lv <= 3 ? 'few' : lv <= 6 ? 'some' : lv <= 8 ? 'many' : 'most';
   // v11c (JM CD-97: 1.1.1): Bonus Words Quantity: how many words a Ring leaves outside the Key grid
   const BW_NAMES = { none: 'None', fewest: 'Fewest', some: 'Some', many: 'Many', any: '- Any -' }; // v12a (CD-113: 3.1): None = bonus words switched off // v11d (CD-100: 2.3.1): Plenty is now Many
-  // a seed: 'PLATE3.21.2' = PLATE, tier 3, 21 other real words its letters spell, 2 other full-length everyday words (K03)
+  // a seed: 'PLATE3.21.2' = PLATE, tier 3, 21 other real words its letters spell, 2 other full-length everyday words (K03; KR04 since v13h)
   const seedsOf = n => String((D.seeds || {})[n] || '').split(' ').filter(Boolean).map(s => {
     const m = /^([A-Z]+)(\d)(?:\.(\d+))?(?:\.(\d+))?$/.exec(s);
     return m ? { w: m[1], t: +m[2], e: m[3] != null ? +m[3] : -1, a: m[4] != null ? +m[4] : 0 } : { w: s.slice(0, -1), t: +s.slice(-1), e: -1, a: 0 };
