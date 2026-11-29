@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v13j'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v13k'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys
@@ -48,7 +48,7 @@
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } if (window.MKSave) window.MKSave.touch(); }, // v13k: save.js keeps a second copy
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
 
@@ -198,7 +198,9 @@
   const COIN = { start: 100, win: 10, perTile: 20, vaultLetter: 1, vaultSpare: 1, speedPerMin: 10 };
   const SCAN_PER_TILE = 4; // v08L (JM CD-50: 7.2.1): 🔦 Scan costs per tile still in your hand (v12a: 4, was 2)
   const PLACE_X = 2; // v12a: 🎯 Place costs twice the tile's value
-  const coinData = Object.assign({ bal: COIN.start, earned: 0, spent: 0, log: [] }, store.get('cd.coins', {}));
+  // v13k (JM CD-158: 2.1.1): when no saved coins can be read, the 100 is NOT written until a coin is earned or spent, so one
+  // unreadable moment at start-up can't replace the real balance (save.js puts it back). Before, it wrote 100 over it for good.
+  const coinData = Object.assign({ bal: COIN.start, earned: 0, spent: 0, log: [] }, store.get('cd.coins', null) || { econ2: 1 });
   // v12a (JM CD-113: 1.2 N): the new coin rules start everyone again from 100, once
   if (!coinData.econ2) {
     Object.assign(coinData, { bal: COIN.start, earned: 0, spent: 0, econ2: 1 });
@@ -541,12 +543,12 @@
       <p class="help-note"><b>Auto</b> follows your device's light or dark setting; <b>Light</b> and <b>Dark</b> stay put; <b>Night</b> is the dimmest look, for playing in the dark. It changes every game at once.</p>
       <label class="field mk-vib"><input type="checkbox" id="mkVib"${buzzOn() ? ' checked' : ''}> <span>📳 <b>Buzz</b> on each letter you swipe (KeyCubes, Hidden Keys, KeyRing; Android phones: iPhone and iPad don't allow it)</span></label>
       <h3 class="res-h">💾 Your progress</h3>
-      <p class="help-note">Kept on this device since <b>${esc(sinceTxt())}</b>: your 🪙 ${fmtN(coins.bal)} coins, bests, stats, History, settings and unfinished games.
-        On an iPad, an app added to the Home Screen can lose this memory if it is removed and added again, or if the game is opened in Safari instead (Safari keeps its own memory).
-        <b>Copy backup</b> before you update to be safe; <b>Restore backup</b> brings it all back on any device.</p>
+      <p class="help-note">Kept on this device since <b>${esc(sinceTxt())}</b>: your 🪙 ${fmtN(coins.bal)} coins, bests, stats, History, settings and unfinished games. The app keeps a <b>second copy</b> by itself and puts it back if the first is ever lost. (Deleting the app's icon on an iPad or iPhone deletes both.)</p>
+      <div class="row mk-upd"><button class="btn" data-k="update" type="button">🔄 Check for updates</button><span id="mkUpd" role="status">${APP_VER}</span></div>
+      <details class="mk-move"><summary>Move your progress to another device</summary>
       <div class="row mk-bk"><button class="btn" data-k="copy" type="button">📋 Copy backup</button><button class="btn" data-k="restore" type="button">↩ Restore backup</button></div>
       <div class="mk-bkbox" hidden><textarea id="mkBkTxt" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste your backup here"></textarea>
-        <div class="row"><button class="btn primary" data-k="apply" type="button">↩ Restore now</button></div></div>
+        <div class="row"><button class="btn primary" data-k="apply" type="button">↩ Restore now</button></div></div></details>
       <div class="row"><button class="btn primary" data-a="close">Close</button></div>`);
     const s = $('#mkScreen');
     s.value = SCREENS.includes(settings.screen) ? settings.screen : 'auto';
@@ -556,7 +558,10 @@
       if (e.target.closest('[data-a]')) return closeModal();
       const k = e.target.closest('[data-k]'); if (!k) return;
       const box = $('.mk-bkbox'), ta = $('#mkBkTxt');
-      if (k.dataset.k === 'copy') {
+      if (k.dataset.k === 'update') {
+        const out = $('#mkUpd'); out.textContent = 'Looking…';
+        checkUpdate(true).then(r => { out.textContent = r === 'new' ? 'A new version is ready: tap the bar below' : r === 'none' ? `${APP_VER} is the latest version` : r === 'off' ? 'No connection: try again later' : 'This copy does not update by itself'; });
+      } else if (k.dataset.k === 'copy') {
         const code = backupCode();
         const shown = () => { box.hidden = false; ta.value = code; ta.focus(); ta.select(); toast('Backup shown below: select it all and copy it', '', 2800); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast('📋 Backup copied: keep it in Notes (or anywhere safe)', 'you', 2800), shown);
@@ -577,6 +582,18 @@
   // once; On by default ('cd.vibrate'), switched in ⚙ Master Keys settings. Only Android phones (and tablets) can buzz.
   const buzzOn = () => store.get('cd.vibrate', true) !== false;
   function buzz() { if (!buzzOn() || !navigator.vibrate) return; try { navigator.vibrate(10); } catch (e) { /* not allowed */ } }
+  // v13k (JM CD-158: 3.1): 'new' = a newer version is in (the bar offers it); 'none' = this is the latest; 'off' = no connection;
+  // 'no' = a copy opened from a file, with nothing to update
+  const hasSW = 'serviceWorker' in navigator && location.protocol.startsWith('http') && !/[?&]nosw\b/.test(location.search);
+  let swReg = null, updReady = false;
+  async function checkUpdate(wait) {
+    if (updReady) return 'new';
+    if (!hasSW) return 'no';
+    try { swReg = swReg || await navigator.serviceWorker.getRegistration(); if (!swReg) return 'no'; await swReg.update(); } catch (e) { return 'off'; }
+    if (!wait) return 'none';
+    for (let i = 0; i < 60 && !updReady && (i < 3 || swReg.installing || swReg.waiting); i++) await new Promise(ok => setTimeout(ok, 500));
+    return updReady ? 'new' : 'none';
+  }
   function sinceTxt() { const d = store.get('cd.since', ''); return d || 'today'; }
   if (!store.get('cd.since', '')) store.set('cd.since', new Date().toISOString().slice(0, 10));
   function backupCode() {
@@ -591,7 +608,8 @@
     let o; try { o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return -1; }
     if (!o || typeof o !== 'object') return -1;
     let n = 0;
-    for (const [k, v] of Object.entries(o)) if (k.startsWith('cd.') && typeof v === 'string') { try { localStorage.setItem(k, v); n++; } catch (e) { /* full */ } }
+    for (const [k, v] of Object.entries(o)) if (k.startsWith('cd.') && k !== 'cd.at' && typeof v === 'string') { try { localStorage.setItem(k, v); n++; } catch (e) { /* full */ } }
+    try { localStorage.setItem('cd.at', String(Date.now())); } catch (e) { /* full */ } // v13k: what you restore is the newest, never undone by an older copy
     return n;
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* not offered */ }
@@ -3945,20 +3963,34 @@
 
   renderHome();
   showScreen('home');
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/[?&]nosw\b/.test(location.search)) {
+  if (window.MKSave && window.MKSave.restored()) setTimeout(() => toast('💾 Your saved progress was put back', 'you', 4000), 600); // v13k
+  if (hasSW) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').then(reg => { try { reg.update(); } catch (e) { /* ignore */ } }).catch(() => { /* offline install not available */ });
+      navigator.serviceWorker.register('sw.js').then(reg => { swReg = reg; return reg.update(); }).catch(() => { /* offline install not available */ });
     });
+    // v13k (JM CD-158: 3.1): an iPad can wake the app without loading it again, so look for a new version on every return too
+    let lookT = Date.now();
+    const look = () => { if (!document.hidden && Date.now() - lookT > 60000) { lookT = Date.now(); checkUpdate(); } };
+    document.addEventListener('visibilitychange', look); window.addEventListener('pageshow', look); window.addEventListener('focus', look);
+    setInterval(look, 30 * 60000);
     // v07c (JM, CD-21: 4.1): when a newer version has just installed itself, offer it at once instead of on the next open
-    if (navigator.serviceWorker.controller) {
-      let shown = false;
+    // v13k: in the first visit after installing too (only the very first take-over is not an update)
+    {
+      let shown = false, had = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!had) { had = true; return; }
+        updReady = true;
         if (shown) return;
         shown = true;
         const bar = document.createElement('button');
         bar.type = 'button'; bar.className = 'update-bar';
         bar.textContent = '✨ New version ready · tap to update';
-        bar.addEventListener('click', () => { if (G && !G.over) save(); location.reload(); });
+        bar.addEventListener('click', () => {
+          if (G && !G.over) save();
+          bar.disabled = true; bar.textContent = 'Saving, then updating…';
+          const go = () => location.reload();
+          if (window.MKSave) Promise.race([window.MKSave.flush(), new Promise(ok => setTimeout(ok, 1500))]).then(go, go); else go(); // v13k: the second copy first
+        });
         document.body.appendChild(bar);
       });
     }
