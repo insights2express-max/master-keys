@@ -365,7 +365,7 @@
     tray.classList.remove('turning', 'tf-y', 'tf-r', 'tf-a', 'tf-b');
     const bon = R.bon || {};
     const candy = c => { if (ks.cs !== 'candy') return ''; const [a, d, e] = candyOf(c); return ` style="--c1:${a};--c2:${d};--ce:${e}"`; };
-    tray.innerHTML = dispOrder().map(i => { const c = R.cells[i], b = bon[i]; return `<div class="kc-cell"><div class="kc-cube${b ? ' bon b' + b : ''}" data-i="${i}"${candy(c)}><div class="kc-face"><b class="${c === 'QU' ? 'qu' : ''}">${c === 'QU' ? 'Qu' : c}</b>${M.sc === 'lp' ? `<i>${ptOf(c)}</i>` : ''}${b ? `<em class="kc-bn b${b}"><span>${b}</span></em>` : ''}</div></div></div>`; }).join('')
+    tray.innerHTML = dispOrder().map(i => { const c = R.cells[i], b = bon[i]; return `<div class="kc-cell"><div class="kc-cube${b ? ' bon b' + b : ''}" data-i="${i}"${candy(c)}><i class="kc-lit" aria-hidden="true"></i><div class="kc-face"><b class="${c === 'QU' ? 'qu' : ''}">${c === 'QU' ? 'Qu' : c}</b>${M.sc === 'lp' ? `<i>${ptOf(c)}</i>` : ''}${b ? `<em class="kc-bn b${b}"><span>${b}</span></em>` : ''}</div></div></div>`; }).join('')
       + '<svg class="kc-line" aria-hidden="true"><polyline class="g" points=""/><polyline points=""/></svg>';
     cubes = []; tray.querySelectorAll('.kc-cube').forEach(el => { cubes[+el.dataset.i] = el; });
     lineEls = [...tray.querySelectorAll('.kc-line polyline')]; lit = [];
@@ -447,15 +447,17 @@
   }
   function paintTrace() {
     // v12d (CD-119: 1.1.1): only the cubes that change are touched; the line's points come from the cubes measured at touch-down
-    for (const i of lit) if (!trace.includes(i)) { const c = cubeEl(i); if (c) c.classList.remove('on'); }
-    for (const i of trace) if (!lit.includes(i)) { const c = cubeEl(i); if (c) c.classList.add('on'); }
+    // v13j (JM CD-157: 1.1): a cube lights with the class 'lit', which only shows the cube's ready-drawn lit layer (.kc-lit, its own
+    // layer); the cube itself is never redrawn, so the highlight lands in the same frame as the pill above the grid
+    for (const i of lit) if (!trace.includes(i)) { const c = cubeEl(i); if (c) c.classList.remove('lit'); }
+    for (const i of trace) if (!lit.includes(i)) { const c = cubeEl(i); if (c) c.classList.add('lit'); }
     lit = trace.slice();
     const pts = trace.map(i => { if (dragging && linePt[i]) return linePt[i]; const c = cubeEl(i); if (!c) return ''; const cell = c.parentElement; return (cell.offsetLeft + cell.offsetWidth / 2) + ',' + (cell.offsetTop + cell.offsetHeight * 0.47); }).join(' ');
     (lineEls.length ? lineEls : tray.querySelectorAll('.kc-line polyline')).forEach(pl => pl.setAttribute('points', pts));
     if (trace.length) { const w = trace.map(i => R.cells[i]).join(''); $('#kcMsg').innerHTML = trace.map(i => `<span class="kc-wl">${R.cells[i] === 'QU' ? 'Qu' : R.cells[i]}</span>`).join('') + (w.length >= 2 ? `<span class="kc-wp">${w.length}</span>` : ''); }
   }
   function clearTrace() { trace = []; tapMode = false; typed = ''; if (R && M && !$('#kcPlay').hidden) paintTrace(); }
-  function add(i) { trace.push(i); snd('key'); paintTrace(); }
+  function add(i) { trace.push(i); snd('key'); if (UI.buzz) UI.buzz(); paintTrace(); } // v13j (CD-157: 1.3): a tiny buzz per cube (Android)
   function back() { trace.pop(); paintTrace(); if (!trace.length) msg(''); }
   const canPlay = () => R && !R.over && !R.paused && !tray.classList.contains('turning');
   // one cube reached while the finger moves

@@ -655,7 +655,7 @@
   }
   const ring = $('#krRing');
   function local(e) { const r = ring.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
-  function add(i) { trace.push(i); R.tiles[i].el.classList.add('on'); snd('key'); drawLine(); showWord(); }
+  function add(i) { trace.push(i); R.tiles[i].el.classList.add('on'); snd('key'); if (UI.buzz) UI.buzz(); drawLine(); showWord(); } // v13j (lead, JM CD-157: 1.3-1.4): a tiny buzz per tile (Android)
   function pop() { const i = trace.pop(); if (i != null && R.tiles[i]) R.tiles[i].el.classList.remove('on'); drawLine(); showWord(); }
   function clearTrace() {
     trace.forEach(i => { if (R && R.tiles[i] && R.tiles[i].el) R.tiles[i].el.classList.remove('on'); });

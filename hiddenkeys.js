@@ -533,6 +533,7 @@
   }
   let litNow = [];
   function paintSel() {
+    if (trace.length > litNow.length && UI.buzz) UI.buzz(); // v13j (JM CD-157: 1.3-1.4): a tiny buzz as the band reaches a letter (Android)
     for (const i of litNow) if (!trace.includes(i) && lets[i]) lets[i].classList.remove('on');
     for (const i of trace) if (lets[i]) lets[i].classList.add('on');
     litNow = trace.slice();

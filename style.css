@@ -3329,6 +3329,40 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
 .mk-bk { justify-content: flex-start; flex-wrap: wrap; }
 .mk-bkbox { margin-top: 8px; }
 .mk-bkbox textarea { width: 100%; box-sizing: border-box; font: 12px/1.35 ui-monospace, Consolas, monospace; word-break: break-all; border-radius: 10px; padding: 8px; }
+.mk-vib { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; margin: 10px 0 4px; font-size: 14px; line-height: 1.35; }
+.mk-vib input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; }
+
+/* =====================================================================
+   v13j (JM CD-157: 1.1–1.4): swipes light up in the same frame as the pill. A lit letter only SHOWS a layer that is already
+   drawn (its own compositor layer), and the trace line / bands sit on their own layer, so a phone never has to redraw the
+   cubes' soft shadows while you swipe.
+   ===================================================================== */
+/* KeyCubes: the cube, its face and its lit layer are separate layers; class 'lit' (was 'on') shows the lit layer */
+#keycubes .kc-tray .kc-cube { will-change: transform; }
+#keycubes .kc-tray .kc-face { will-change: transform; }
+.kc-cube > .kc-lit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity;
+  background-image: linear-gradient(var(--o1), var(--o2));
+  box-shadow: inset 0 calc(var(--cs) * -.07) calc(var(--cs) * .1) rgba(0, 0, 0, .3), inset 0 calc(var(--cs) * -.028) 0 var(--oe), inset 0 2px 1px rgba(255, 255, 255, .55), 0 0 0 2px var(--kc-glow), 0 0 12px rgba(79, 195, 247, .6); }
+.kc-cube.lit > .kc-lit { opacity: 1; }
+.kc-cube::before { z-index: 1; }
+.kc-face { z-index: 2; }
+.kc-cube.lit { color: var(--oi); transform: translateY(2px); }
+#keycubes .kc-line { will-change: transform; }
+/* Hidden Keys: the bands and the letters each on their own layer */
+#hiddenkeys .hk-bands { will-change: transform; }
+#hiddenkeys .hk-lets { will-change: transform; }
+/* KeyRing: each tile's lit look is ready-drawn (::before, shown by .on); the line that follows the finger has its own layer */
+.kr-t { will-change: transform; }
+.kr-t::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity;
+  background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 70%), linear-gradient(#5b9bff, #2c6bd8);
+  box-shadow: inset 0 -4px 0 #173f8f, 0 0 0 3px #fff, 0 0 16px 3px rgba(79, 195, 247, .85); }
+html[data-screen="night"] .kr-t::before { background-image: linear-gradient(#4b6684, #3d5878); box-shadow: inset 0 -4px 0 #24364a, 0 0 0 2px #888, 0 0 8px rgba(111, 143, 176, .5); }
+.kr-t.on::before { opacity: 1; }
+.kr-t.on, html[data-screen="night"] .kr-t.on {
+  background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .65), rgba(255, 255, 255, .15) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, .14)), linear-gradient(var(--kr-t1), var(--kr-t2));
+  box-shadow: inset 0 -4px 0 var(--kr-te), inset 0 1px 0 rgba(255, 255, 255, .7), 0 4px 0 rgba(0, 0, 0, .3), 0 7px 10px rgba(0, 0, 0, .35); }
+html[data-screen="night"] .kr-t.on { color: #d0d0d0; }
+#krLine { will-change: transform; }
 
 /* ---------- v13g KeyRing (CD-151) ---------- */
 /* CD-150: 5.1 (short landscape phones, e.g. 812×375 and 740×360): keyring.js fit() sets #krMain.kr-short and always lays the game

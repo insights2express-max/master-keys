@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v13i'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v13j'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys
@@ -539,6 +539,7 @@
     openModal(`<h2>⚙ ${NM.suite} settings</h2>
       <label class="field"><span class="lbl">Screen</span><select id="mkScreen">${SCREEN_OPTS}</select></label>
       <p class="help-note"><b>Auto</b> follows your device's light or dark setting; <b>Light</b> and <b>Dark</b> stay put; <b>Night</b> is the dimmest look, for playing in the dark. It changes every game at once.</p>
+      <label class="field mk-vib"><input type="checkbox" id="mkVib"${buzzOn() ? ' checked' : ''}> <span>📳 <b>Buzz</b> on each letter you swipe (KeyCubes, Hidden Keys, KeyRing; Android phones: iPhone and iPad don't allow it)</span></label>
       <h3 class="res-h">💾 Your progress</h3>
       <p class="help-note">Kept on this device since <b>${esc(sinceTxt())}</b>: your 🪙 ${fmtN(coins.bal)} coins, bests, stats, History, settings and unfinished games.
         On an iPad, an app added to the Home Screen can lose this memory if it is removed and added again, or if the game is opened in Safari instead (Safari keeps its own memory).
@@ -550,6 +551,7 @@
     const s = $('#mkScreen');
     s.value = SCREENS.includes(settings.screen) ? settings.screen : 'auto';
     s.addEventListener('change', () => { settings.screen = s.value; saveSettings(); applyScreen(settings.screen); });
+    $('#mkVib').addEventListener('change', e => { store.set('cd.vibrate', !!e.target.checked); if (e.target.checked) buzz(); });
     $('#sheet').onclick = e => {
       if (e.target.closest('[data-a]')) return closeModal();
       const k = e.target.closest('[data-k]'); if (!k) return;
@@ -571,6 +573,10 @@
   // v13i (JM CD-155 add. 1, iPad): a backup of everything this device remembers (every 'cd.' item), as one line of text
   // ("MKB1:" + base64 JSON) to keep in Notes; Restore writes it back and reloads. 'cd.since' records when this device's
   // memory began, so a reset shows up as a new date. The app also asks the browser to keep its storage (persist).
+  // v13j (JM CD-157: 1.3–1.4): a tiny buzz (10 ms) as each letter joins a swipe, in every swipe game, so the hand feels it at
+  // once; On by default ('cd.vibrate'), switched in ⚙ Master Keys settings. Only Android phones (and tablets) can buzz.
+  const buzzOn = () => store.get('cd.vibrate', true) !== false;
+  function buzz() { if (!buzzOn() || !navigator.vibrate) return; try { navigator.vibrate(10); } catch (e) { /* not allowed */ } }
   function sinceTxt() { const d = store.get('cd.since', ''); return d || 'today'; }
   if (!store.get('cd.since', '')) store.set('cd.since', new Date().toISOString().slice(0, 10));
   function backupCode() {
@@ -3922,7 +3928,7 @@
   window.CDUI = {
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
-    armTap, armEnter, scrollList, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
+    armTap, armEnter, scrollList, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
     helpSec, helpClick, // v08f: How To Play sections shared with LockWord
     showScreen, goHome: () => { showScreen('home'); renderHome(); }, lobby: () => renderHome(), // v10: the Lobby (refreshed once LockWord has loaded)
     settings: () => settings,
