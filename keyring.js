@@ -383,7 +383,7 @@
     if (unfinished() && R.ended) { clearTrace(); endRing('quit'); confirmed = true; }
     if (unfinished() && progressed() && !confirmed) {
       openModal(`<h2>Start a new Ring?</h2><p>Your unfinished Ring (${R.found.size} of ${R.words.length} words) will count as not cleared, and your streak starts again.</p>
-        <div class="row"><button class="btn" data-a="new">🆕 New Ring</button><button class="btn primary" data-a="keep">Keep playing</button></div>`, '', { close: false });
+        <div class="row"><button class="btn" data-a="keep">Cancel</button><button class="btn primary" data-a="new">Start new</button></div>`, '', { close: false }); // v13i (JM CD-155: 3.1a): Start new is the blue button in every game; one Enter confirms it
       $('#sheet').onclick = e => {
         const b = e.target.closest('[data-a]'); if (!b) return;
         closeModal();

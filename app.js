@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v13h'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v13i'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys
@@ -539,12 +539,56 @@
     openModal(`<h2>⚙ ${NM.suite} settings</h2>
       <label class="field"><span class="lbl">Screen</span><select id="mkScreen">${SCREEN_OPTS}</select></label>
       <p class="help-note"><b>Auto</b> follows your device's light or dark setting; <b>Light</b> and <b>Dark</b> stay put; <b>Night</b> is the dimmest look, for playing in the dark. It changes every game at once.</p>
+      <h3 class="res-h">💾 Your progress</h3>
+      <p class="help-note">Kept on this device since <b>${esc(sinceTxt())}</b>: your 🪙 ${fmtN(coins.bal)} coins, bests, stats, History, settings and unfinished games.
+        On an iPad, an app added to the Home Screen can lose this memory if it is removed and added again, or if the game is opened in Safari instead (Safari keeps its own memory).
+        <b>Copy backup</b> before you update to be safe; <b>Restore backup</b> brings it all back on any device.</p>
+      <div class="row mk-bk"><button class="btn" data-k="copy" type="button">📋 Copy backup</button><button class="btn" data-k="restore" type="button">↩ Restore backup</button></div>
+      <div class="mk-bkbox" hidden><textarea id="mkBkTxt" rows="4" spellcheck="false" autocomplete="off" placeholder="Paste your backup here"></textarea>
+        <div class="row"><button class="btn primary" data-k="apply" type="button">↩ Restore now</button></div></div>
       <div class="row"><button class="btn primary" data-a="close">Close</button></div>`);
     const s = $('#mkScreen');
     s.value = SCREENS.includes(settings.screen) ? settings.screen : 'auto';
     s.addEventListener('change', () => { settings.screen = s.value; saveSettings(); applyScreen(settings.screen); });
-    $('#sheet').onclick = e => { if (e.target.closest('[data-a]')) closeModal(); };
+    $('#sheet').onclick = e => {
+      if (e.target.closest('[data-a]')) return closeModal();
+      const k = e.target.closest('[data-k]'); if (!k) return;
+      const box = $('.mk-bkbox'), ta = $('#mkBkTxt');
+      if (k.dataset.k === 'copy') {
+        const code = backupCode();
+        const shown = () => { box.hidden = false; ta.value = code; ta.focus(); ta.select(); toast('Backup shown below: select it all and copy it', '', 2800); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(() => toast('📋 Backup copied: keep it in Notes (or anywhere safe)', 'you', 2800), shown);
+        else shown();
+      } else if (k.dataset.k === 'restore') { box.hidden = false; ta.value = ''; ta.focus(); }
+      else if (k.dataset.k === 'apply') {
+        const n = restoreCode(ta.value);
+        if (n < 0) { toast('That is not a Master Keys backup', 'bad', 2600); return; }
+        toast(`↩ Restored ${n} saved items: reloading`, 'you', 1600);
+        setTimeout(() => location.reload(), 900);
+      }
+    };
   }
+  // v13i (JM CD-155 add. 1, iPad): a backup of everything this device remembers (every 'cd.' item), as one line of text
+  // ("MKB1:" + base64 JSON) to keep in Notes; Restore writes it back and reloads. 'cd.since' records when this device's
+  // memory began, so a reset shows up as a new date. The app also asks the browser to keep its storage (persist).
+  function sinceTxt() { const d = store.get('cd.since', ''); return d || 'today'; }
+  if (!store.get('cd.since', '')) store.set('cd.since', new Date().toISOString().slice(0, 10));
+  function backupCode() {
+    const o = {};
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('cd.')) o[k] = localStorage.getItem(k); } } catch (e) { /* blocked */ }
+    o['mk.backup'] = JSON.stringify({ ver: APP_VER, at: new Date().toISOString() });
+    return 'MKB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function restoreCode(txt) {
+    const m = String(txt || '').replace(/\s+/g, '').match(/^MKB1:([A-Za-z0-9+/=]+)$/);
+    if (!m) return -1;
+    let o; try { o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) { return -1; }
+    if (!o || typeof o !== 'object') return -1;
+    let n = 0;
+    for (const [k, v] of Object.entries(o)) if (k.startsWith('cd.') && typeof v === 'string') { try { localStorage.setItem(k, v); n++; } catch (e) { /* full */ } }
+    return n;
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* not offered */ }
   $('#mkSetBtn').addEventListener('click', suiteSettings);
   $('#saveDefBtn').addEventListener('click', () => {
     const d = {};

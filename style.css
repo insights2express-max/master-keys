@@ -3325,6 +3325,10 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
   font-size: calc(var(--t) * .34); -webkit-text-stroke: .6px #000; color: #fff; }
 .kc-mini sup { left: auto; right: 3px; }
 .kc-mini i.pt { position: absolute; right: 7%; bottom: 3%; font: 800 calc(var(--ms) * .2)/1 system-ui, sans-serif; font-style: normal; opacity: .62; }
+/* v13i (JM CD-155 add. 1): ⚙ Master Keys settings › 💾 Your progress: Copy / Restore backup */
+.mk-bk { justify-content: flex-start; flex-wrap: wrap; }
+.mk-bkbox { margin-top: 8px; }
+.mk-bkbox textarea { width: 100%; box-sizing: border-box; font: 12px/1.35 ui-monospace, Consolas, monospace; word-break: break-all; border-radius: 10px; padding: 8px; }
 
 /* ---------- v13g KeyRing (CD-151) ---------- */
 /* CD-150: 5.1 (short landscape phones, e.g. 812×375 and 740×360): keyring.js fit() sets #krMain.kr-short and always lays the game

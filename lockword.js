@@ -217,16 +217,18 @@
   // counts it as not solved (as Give up does), so streaks stay honest.
   // v08c (JM CD-30: 4.3): New Game and Give up ask first whenever the word isn't finished. The safe choice,
   // "Keep playing", is the main (blue) button; tapping outside the window also keeps playing.
-  function askSure(head, text, go, onGo) {
+  // v13i (JM CD-155: 3.1a): a "Start a new …?" window has Start new as its blue button (one Enter confirms it), as in every
+  // game; Give up keeps "Keep playing" as the blue button
+  function askSure(head, text, go, onGo, goMain) {
     openModal(`<h2>${head}</h2><p>${text}</p>
-      <div class="row"><button class="btn" data-a="yes">${go}</button><button class="btn primary" data-a="no">Keep playing</button></div>`);
+      <div class="row">${goMain ? `<button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="yes">${go}</button>` : `<button class="btn" data-a="yes">${go}</button><button class="btn primary" data-a="no">Keep playing</button>`}</div>`);
     $('#modal').onclick = e => { if (e.target === $('#modal')) closeModal(); };
     $('#sheet').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; closeModal(); if (b.dataset.a === 'yes') onGo(); };
   }
   const counts = () => R.rows.length || R.hints || R.reveals; // a word you've worked on counts as not solved if you leave it
   function newWord(confirmed) {
     if (R && !R.over && !confirmed) {
-      askSure('Start a new word?', counts() ? 'This word will count as not solved.' : 'You\'ll skip this word.', '🆕 New word', () => newWord(true));
+      askSure('Start a new word?', counts() ? 'This word will count as not solved.' : 'You\'ll skip this word.', 'Start new', () => newWord(true), true);
       return;
     }
     // v08b (JM CD-27 add'l 6): EVERY New Game shows the word that just ended, until a click or tap anywhere
@@ -777,7 +779,7 @@
         <li><b>🔎 Hint (🪙${HINT_COINS})</b> shows a clue for the word (sometimes with a picture) over the grid; tap anywhere to close it. It costs ${HINT_COINS} <b>coins</b>, not points. Once paid for, <b>Hint ✓</b> shows it again for free.</li>
         <li>The Hint follows the <b>Challenge Level</b>: at 1–3 it is direct and simple (mostly one word, like "Froth" for FOAM); at 4–7 you get a mix that grows trickier as the level rises; at 8–10 it is a <b>short, sly</b> hint of one to three words, like "Tree-hanger" for UNAU or "River horse"-style nicknames.</li>
         <li>${UI.clueIcons('⏪ ')}<b>Reverse clue</b> (Challenge Levels 1–3): a clue that starts with the orange <b>rewind</b> icon is the answer <b>spelled backward</b>, so ${UI.clueIcons('⏪ ')}POT means TOP.</li>
-        <li><b>🆕 New Game</b> starts a fresh word. <b>🏳️ Give up</b> shows the word. Both ask first while the word is unfinished ("Keep playing" is the main button). Either one, once you've made a guess or used a Hint or Reveal, counts that word as not solved and breaks your streak. After every New Game, the word that just ended is shown over the new grid until you click or tap anywhere; the new word's clock starts then.</li>
+        <li><b>🆕 New Game</b> starts a fresh word. <b>🏳️ Give up</b> shows the word. Both ask first while the word is unfinished (for a new word, "Start new" is the main button and Enter confirms it; for Give up, "Keep playing" is). Either one, once you've made a guess or used a Hint or Reveal, counts that word as not solved and breaks your streak. After every New Game, the word that just ended is shown over the new grid until you click or tap anywhere; the new word's clock starts then.</li>
         <li><b>⏸️ Pause:</b> tap the clock. The grid is hidden until you tap anywhere. The clock counts down in timed games and counts up in untimed ones. In the last 10 seconds the grid's border flashes yellow, then red.</li>`)}
       ${sec('Coins', `
         <li><b>🪙 Coins</b> (one currency with ${NM.cross}; your balance shows beside the line above the grid): every word you solve pays <b>1 per letter</b> and <b>1 per guess to spare</b>. Timed rounds add <b>speed coins</b>: 1 for every second left on the clock when you solve it, up to 20 per letter. Never more than 10 per minute of the clock. Untimed rounds pay no speed coins.</li>`)}

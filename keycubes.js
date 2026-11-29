@@ -427,8 +427,17 @@
   let trace = [], tapMode = false, dragging = false, moved = false, typed = '';
   let geo = null, G = null, lastXY = null;
   const adj = (a, b) => adjN(a, b, M.n);
+  // v13i (JM CD-155: 1.1.2, swipe lag on phones): every cube's place is read ONCE, at touch-down (before anything lights), and
+  // the trace line uses those points. Before, lighting a cube and then reading its place made the browser lay out the
+  // whole screen again for every cube reached, several times a frame on a phone.
+  let linePt = {};
   function measure() {
-    geo = [...tray.querySelectorAll('.kc-cube')].map(el => { const r = el.getBoundingClientRect(); return { i: +el.dataset.i, x: r.left + r.width / 2, y: r.top + r.height / 2, rad: r.width * 0.44, w: r.width }; });
+    linePt = {};
+    geo = [...tray.querySelectorAll('.kc-cube')].map(el => {
+      const r = el.getBoundingClientRect(), cell = el.parentElement;
+      linePt[+el.dataset.i] = (cell.offsetLeft + cell.offsetWidth / 2) + ',' + (cell.offsetTop + cell.offsetHeight * 0.47);
+      return { i: +el.dataset.i, x: r.left + r.width / 2, y: r.top + r.height / 2, rad: r.width * 0.44, w: r.width };
+    });
   }
   function hit(x, y) {
     if (!geo) measure();
@@ -441,7 +450,7 @@
     for (const i of lit) if (!trace.includes(i)) { const c = cubeEl(i); if (c) c.classList.remove('on'); }
     for (const i of trace) if (!lit.includes(i)) { const c = cubeEl(i); if (c) c.classList.add('on'); }
     lit = trace.slice();
-    const pts = trace.map(i => { const c = cubeEl(i); if (!c) return ''; const cell = c.parentElement; return (cell.offsetLeft + cell.offsetWidth / 2) + ',' + (cell.offsetTop + cell.offsetHeight * 0.47); }).join(' ');
+    const pts = trace.map(i => { if (dragging && linePt[i]) return linePt[i]; const c = cubeEl(i); if (!c) return ''; const cell = c.parentElement; return (cell.offsetLeft + cell.offsetWidth / 2) + ',' + (cell.offsetTop + cell.offsetHeight * 0.47); }).join(' ');
     (lineEls.length ? lineEls : tray.querySelectorAll('.kc-line polyline')).forEach(pl => pl.setAttribute('points', pts));
     if (trace.length) { const w = trace.map(i => R.cells[i]).join(''); $('#kcMsg').innerHTML = trace.map(i => `<span class="kc-wl">${R.cells[i] === 'QU' ? 'Qu' : R.cells[i]}</span>`).join('') + (w.length >= 2 ? `<span class="kc-wp">${w.length}</span>` : ''); }
   }
@@ -644,7 +653,7 @@
     if (dt && playOn() && !R.over && !R.paused && !modalOpen() && !document.hidden) R.el += dt;
     const sec = Math.floor(R.el / 1000), T = M.timer, rem = T ? Math.max(0, T - sec) : sec;
     if (!playOn()) return;
-    $('#kcClk').textContent = fmt(rem);
+    const ck = $('#kcClk'), ft = fmt(rem); if (ck.textContent !== ft) ck.textContent = ft; // v13i: only when the second changes (4 ticks a second)
     const c = $('#kcClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
     if (M.mode === 'duel' && !R.over) {
       let got = false;
