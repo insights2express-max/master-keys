@@ -949,6 +949,8 @@
       played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, best: st.best ? st.best.w : '–',
       unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.matches && !st.soloN
     }),
+    // v13m (JM CD-154: 4.1): is it a real word (3–16 letters, rude words never)? Hidden Keys' ★ Bonus Keys use this same word list
+    isWord: w => { const L = w.length, s = packs()[L]; if (!s || BLOCK.has(w)) return false; const i = lb(s, L, w); return i * L < s.length && s.substr(i * L, L) === w; },
     _M: () => M, _R: () => R, _solve: solve, _deal: deal // for checks only
   };
   if (UI.lobby) UI.lobby();

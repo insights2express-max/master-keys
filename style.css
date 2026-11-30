@@ -3352,6 +3352,17 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
 .kc-face { z-index: 2; }
 .kc-cube.lit { color: var(--oi); transform: translateY(2px); }
 #keycubes .kc-line { will-change: transform; }
+/* v13m (JM CD-154: 4.1): Hidden Keys' ★ Bonus Keys: purple message and flash, a thin dotted band, the purple results group, the count */
+.kc-mt.bon { background: #8e3ff0; color: #fff; }
+html[data-screen="night"] .kc-mt.bon { background: #523682; color: #ddd; }
+.hk-bands line.bk { stroke: #8e3ff0; stroke-width: .2; stroke-dasharray: 0 .34; opacity: .95; }
+.hk-board.picking .hk-bands line.bk.pick { stroke-dasharray: none; stroke-width: .86; opacity: .7; }
+.hk-lets b.bonf { animation: hkBon .8s; }
+@keyframes hkBon { 0%, 60% { color: #fff; text-shadow: 0 0 6px #8e3ff0, 0 0 3px #8e3ff0, 0 0 2px #8e3ff0; transform: scale(1.18); } 100% { transform: none; } }
+.hk-bn { color: #9a55f0; white-space: nowrap; }
+.hk-bg { grid-column: 1 / -1; margin: 0 0 4px; }
+.hk-bg .kr-chips span { cursor: pointer; }
+.hk-bg .kr-chips span.on { background: #fff !important; color: #4b1a8f !important; }
 /* Hidden Keys: the bands and the letters each on their own layer */
 #hiddenkeys .hk-bands { will-change: transform; }
 #hiddenkeys .hk-lets { will-change: transform; }

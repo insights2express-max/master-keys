@@ -37,10 +37,10 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'duel', n: 10, timer: 180, sTimer: 0, lv: 3, list: 'clue', dir: 'std', rounds: 3, bs: 'b', gs: 'cream', sHint: 'free', sCap: '3', qMin: 'auto', qMax: 'auto', lMin: 3, lMax: 'auto' };
+  const DEF = { mode: 'duel', n: 10, timer: 180, sTimer: 0, lv: 3, list: 'clue', dir: 'std', rounds: 3, bs: 'b', gs: 'cream', sHint: 'free', sCap: '3', qMin: 'auto', qMax: 'auto', lMin: 3, lMax: 'auto', bk: 'on' }; // v13m: bk = ★ Bonus Keys
   const hs = Object.assign({}, DEF, store.get('cd.hk.settings', {}));
   const saveHs = () => store.set('cd.hk.settings', hs);
-  const blankSt = () => ({ matches: 0, won: 0, drawn: 0, rounds: 0, words: 0, keys: 0, soloN: 0, sb: {} });
+  const blankSt = () => ({ matches: 0, won: 0, drawn: 0, rounds: 0, words: 0, keys: 0, soloN: 0, sb: {}, bonus: 0 });
   const st = Object.assign(blankSt(), store.get('cd.hk.stats', {}));
   const saveSt = () => store.set('cd.hk.stats', st);
   const SAVE_KEY = 'cd.hk.save';
@@ -229,6 +229,11 @@
     const s = store.get(SAVE_KEY, null);
     if (s && s.M && s.R && typeof s.R.grid === 'string' && Array.isArray(s.R.words)) { M = s.M; R = s.R; R.paused = false; }
   })();
+  // v13m (JM CD-153 add. 1, CD-154: 4.1, CD-157: 1.1 Y): ★ Bonus Keys. Any other real word of 4+ letters (KeyCubes' word list) swiped
+  // in a straight line pays 🪙1 and no points, once per round; only you can find them. A match started before v13m has none.
+  const BK_MIN = 4;
+  const bonusOn = () => !!(M && M.bk && window.KeyCubes && window.KeyCubes.isWord);
+  const bonusL = () => (R && R.bonus) || [];
   const unfinished = () => !!(M && !M.done);
   const listWords = () => R.words.filter(x => !x.m);
   const masterW = () => R.words.find(x => x.m);
@@ -239,14 +244,14 @@
   function save() { if (!M || M.done) { store.set(SAVE_KEY, null); return; } store.set(SAVE_KEY, { M, R }); }
   function newMatch() {
     M = { mode: hs.mode, n: hs.n, timer: timerOf(), lv: hs.lv, list: hs.list, dir: hs.dir, rounds: hs.mode === 'solo' ? 1 : hs.rounds,
-      sHint: hs.sHint, sCap: hs.sCap, q: qRange(hs.n, hs), l: lRange(hs.n, hs), no: 0, me: 0, bot: 0, list2: [], done: false, histT: 0, coins: 0 };
+      sHint: hs.sHint, sCap: hs.sCap, bk: hs.bk !== 'off', q: qRange(hs.n, hs), l: lRange(hs.n, hs), no: 0, me: 0, bot: 0, list2: [], done: false, histT: 0, coins: 0 };
   }
   function newRound() {
     const q = M.q || autoQ(M.n, M.lv), count = q[0] + Math.floor(Math.random() * (q[1] - q[0] + 1));
     const b = build(M.n, M.lv, M.dir, count, lensOf(), q[0]) || build(M.n, M.lv, M.dir, Math.max(4, count - 3), lensOf(), 4)
       || build(M.n, M.lv, M.dir, autoQ(M.n, M.lv)[0], [3, autoL(M.n, M.lv)], 4); // a very crowded choice falls back to the Auto grid
     M.no++;
-    R = { grid: b.grid, words: b.words, el: 0, hints: 0, hintCoins: 0, hint: -1, hintK: 0, hinted: {}, sel: -1, over: false, paused: false, started: false, botNext: 0 };
+    R = { grid: b.grid, words: b.words, bonus: [], el: 0, hints: 0, hintCoins: 0, hint: -1, hintK: 0, hinted: {}, sel: -1, over: false, paused: false, started: false, botNext: 0 };
     if (M.mode === 'duel') R.botNext = botGap() * 0.8;
   }
   // the Bot (Challenge Level): words per minute on a 10×10 Words grid; slower on bigger grids, with Clues and harder directions
@@ -334,6 +339,7 @@
     $('#hkTm').value = String(timerOf());
     $('#hkSoloF').hidden = duel; $('#hkRdF').hidden = !duel;
     $('#hkLv').value = String(hs.lv); $('#hkRd').value = String(hs.rounds); $('#hkDir').value = hs.dir;
+    $('#hkBk').value = hs.bk === 'off' ? 'off' : 'on';
     $('#hkGs').value = hs.gs; $('#hkBs').value = hs.bs; $('#hkSh').value = hs.sHint; $('#hkScap').value = hs.sCap;
     // v13a: Word count and Word length (the lists depend on the grid size; Auto shows what it means for this grid)
     const n = hs.n, q = qRange(n, hs), l = lRange(n, hs), nums = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -349,14 +355,14 @@
     $('#hkDesc').textContent = duel
       ? `Challenge Level ${hs.lv}: ${rival(hs.lv).a} ${rival(hs.lv).n} races you for ${rangeTxt(q[0], q[1])} hidden words of ${rangeTxt(l[0], l[1])} letters (${words}), about one every ${Math.round(60 / BOT_WPM[hs.lv - 1] * ({ 8: 0.8, 10: 1, 12: 1.25 }[hs.n]) * (hs.list === 'word' ? 1 : 1.45))} seconds. Each word goes to whoever finds it first.${clues}`
       : `Solo: ${rangeTxt(q[0], q[1])} hidden words of ${rangeTxt(l[0], l[1])} letters (${words}), no Bot. Hints ${hs.sHint === 'free' ? 'are free' : 'cost 🪙1 per letter'}, ${hs.sCap === '3' ? '3 per round' : 'no limit'}. ${hs.sTimer ? `Beat your best score for ${hs.n}×${hs.n} in ${tShort(hs.sTimer)} with ${listName(hs.list)}` : `Beat your fastest clear and your best speed (words per minute and letters per second, shown live under your score) for ${hs.n}×${hs.n} with ${listName(hs.list)}`}${hs.sHint === 'free' ? '' : `: a new best pays 🪙${SOLO_BEST}`}.${clues}`;
-    $('#hkOptsSum').textContent = `Words: ${rangeTxt(q[0], q[1])} · ${rangeTxt(l[0], l[1])} letters · Directions: ${DIR_NAMES[hs.dir].split(':')[0]} · ${duel ? plural(hs.rounds, 'round') + ' · ' : ''}Grid: ${(GRID_LOOKS.find(x => x[0] === hs.gs) || GRID_LOOKS[0])[1].replace(/ \(.*\)$/, '')} · Buttons: ${((UI.BTN_LOOKS || []).find(x => x[0] === hs.bs) || [0, 'Steel'])[1]}`;
+    $('#hkOptsSum').textContent = `Words: ${rangeTxt(q[0], q[1])} · ${rangeTxt(l[0], l[1])} letters · Directions: ${DIR_NAMES[hs.dir].split(':')[0]} · Bonus Keys: ${hs.bk === 'off' ? 'Off' : 'On'} · ${duel ? plural(hs.rounds, 'round') + ' · ' : ''}Grid: ${(GRID_LOOKS.find(x => x[0] === hs.gs) || GRID_LOOKS[0])[1].replace(/ \(.*\)$/, '')} · Buttons: ${((UI.BTN_LOOKS || []).find(x => x[0] === hs.bs) || [0, 'Steel'])[1]}`;
     const unf = unfinished();
     $('#hkSetUnf').hidden = !unf; if (unf) $('#hkSetUnfTxt').textContent = unfText();
     $('#hkStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.hidden}`;
     $('#hkStart').classList.toggle('primary', !unf);
     const pct = st.matches ? Math.round(100 * st.won / st.matches) + '%' : '–';
     $('#hkStats').innerHTML = st.matches || st.soloN
-      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [UI.fmtN(st.keys), 'Master Keys'], [sbVal(hs.n, hs.list, hs.sTimer) + (hs.sTimer && sbVal(hs.n, hs.list, hs.sTimer) !== '–' ? ' pts' : ''), `Solo ${sbLab(hs.n, hs.list, hs.sTimer)}`]].concat(hs.sTimer ? [] : [[rateTxt(srGet(hs.n, hs.list).wpm, srGet(hs.n, hs.list).lps), 'Solo best speed']]).map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
+      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [UI.fmtN(st.keys), 'Master Keys'], [UI.fmtN(st.bonus || 0), 'Bonus Keys'], [sbVal(hs.n, hs.list, hs.sTimer) + (hs.sTimer && sbVal(hs.n, hs.list, hs.sTimer) !== '–' ? ' pts' : ''), `Solo ${sbLab(hs.n, hs.list, hs.sTimer)}`]].concat(hs.sTimer ? [] : [[rateTxt(srGet(hs.n, hs.list).wpm, srGet(hs.n, hs.list).lps), 'Solo best speed']]).map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
@@ -369,6 +375,7 @@
   onCh('#hkLv', v => { hs.lv = +v; });
   onCh('#hkRd', v => { hs.rounds = +v; });
   onCh('#hkDir', v => { hs.dir = v; });
+  onCh('#hkBk', v => { hs.bk = v; });
   onCh('#hkGs', v => { hs.gs = v; });
   onCh('#hkBs', v => { hs.bs = v; });
   onCh('#hkSh', v => { hs.sHint = v; });
@@ -404,7 +411,7 @@
   }
   function paintBands() {
     const g = tray.querySelector('.hk-bands .done'); if (!g) return;
-    g.innerHTML = R.words.filter(x => x.by).map(x => bandLine(x.cells, (x.by === 'me' ? 'me' : 'bot') + (x.m ? ' mk' : ''))).join('');
+    g.innerHTML = bonusL().map(x => bandLine(x.cells, 'bk')).join('') + R.words.filter(x => x.by).map(x => bandLine(x.cells, (x.by === 'me' ? 'me' : 'bot') + (x.m ? ' mk' : ''))).join('');
     const own = {}; R.words.forEach(x => { if (x.by) x.cells.forEach(i => { own[i] = own[i] ? 'both' : x.by; }); });
     lets.forEach((b, i) => { b.className = own[i] ? 'f' : ''; });
   }
@@ -474,7 +481,7 @@
   function paintKeys() {
     const L = listWords(), mine = R.words.filter(x => x.by === 'me').length, left = L.filter(x => !x.by).length;
     const lr = lenRange();
-    $('#hkKHead').innerHTML = `<span class="kl">Key list: </span>${UI.fmtN(left)} of ${UI.fmtN(L.length)} left · ${rangeTxt(lr[0], lr[1])} letters`;
+    $('#hkKHead').innerHTML = `<span class="kl">Key list: </span>${UI.fmtN(left)} of ${UI.fmtN(L.length)} left · ${rangeTxt(lr[0], lr[1])} letters${bonusL().length ? ` · <span class="hk-bn" title="Bonus Keys found this round">★ ${UI.fmtN(bonusL().length)}</span>` : ''}`;
     $('#hkKPts').textContent = `You ${plural(mine, 'word')} · ${UI.fmtN(myPts())} pts`;
     for (const b of $$('#hkView button')) { const on = b.dataset.v === view(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = R.over; }
     $('#hkKeys').classList.toggle('words', view() === 'word');
@@ -613,11 +620,27 @@
     if (path.length < 2) { msg(''); return; }
     const s = path.map(i => R.grid[i]).join(''), r = rev(s);
     const x = R.words.find(o => o.w === s || o.w === r);
+    if (!x && bonusKey(s, r, path)) return; // v13m
     if (!x && lenNudge(s)) return;
     if (!x) { nudge(`${s}: not a hidden word`); return; }
     if (x.by) { msg(`${x.w}: already found${x.by === 'bot' ? ' by ' + esc(botFirst()) : ''}`, 'dup', 1500); snd('draw'); flashCells(path, 'dup'); return; }
     x.cells = s === x.w ? path : path.slice().reverse(); // the band where you found it, read the right way
     claim(x, 'me');
+  }
+  // v13m: ★ Bonus Keys (as you swiped it first, then read backwards, as hidden words are). Coins are paid at once and are yours
+  // to keep, as KeyRing's bonus words are.
+  function bonusKey(s, r, path) {
+    if (!bonusOn() || s.length < BK_MIN) return false;
+    const w = [s, r].find(t => window.KeyCubes.isWord(t) && !bonusL().some(b => b.w === t)), old = !w && bonusL().find(b => b.w === s || b.w === r);
+    if (old) { msg(`${old.w}: Bonus Key already found`, 'dup', 1800); snd('draw'); flashCells(path, 'dup'); return true; }
+    if (!w) return false;
+    if (!R.bonus) R.bonus = [];
+    R.bonus.push({ w, cells: w === s ? path : path.slice().reverse() });
+    st.bonus = (st.bonus || 0) + 1; saveSt(); M.coins += 1;
+    if (UI.coins) UI.coins.add(1, `${NM.hidden} Bonus Key ${w}`);
+    msg(`★ Bonus Key ${w} · 🪙+1`, 'bon', 1800);
+    paintBands(); flashCells(path, 'bonf'); paintKeys(); save();
+    return true;
   }
   function claim(x, who) {
     x.by = who; x.t = Math.round(R.el / 100) / 10;
@@ -857,7 +880,7 @@
     if (duel && !M.done) snd('word');
     else snd(won ? 'win' : duel && M.me === M.bot ? 'draw' : 'lose');
     if (won && M.done && !night() && !reduceMotion()) confetti();
-    resSel = -1;
+    resSel = -1; resBk = '';
     setTimeout(showRes, 450);
   }
   function confetti() {
@@ -890,7 +913,7 @@
     const body = `<div class="${midMatch() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
       <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>Your words</th></tr>${rows}
       ${duel && M.rounds > 1 ? `<tr class="total"><td>Match</td><td>${UI.fmtN(M.me)}</td><td>${UI.fmtN(M.bot)}</td><td></td></tr>` : ''}</table>
-      <p class="help-note">Last round, your words: ${R.words.filter(x => x.by === 'me').map(x => `<b>${hd(x) ? '💡' : ''}${x.m ? '🗝' : ''}${x.w}</b> ${ptsOf(x)}`).join(' · ') || 'none'}${mk ? ` · Master Key: <b>${mk.w}</b> (${UI.clueIcons(esc(mk.clue))})` : ''}</p>`;
+      <p class="help-note">Last round, your words: ${R.words.filter(x => x.by === 'me').map(x => `<b>${hd(x) ? '💡' : ''}${x.m ? '🗝' : ''}${x.w}</b> ${ptsOf(x)}`).join(' · ') || 'none'}${mk ? ` · Master Key: <b>${mk.w}</b> (${UI.clueIcons(esc(mk.clue))})` : ''}${bonusL().length ? ` · ★ Bonus Keys: ${[...bonusL()].map(b => b.w).sort().map(w => `<b>${w}</b>`).join(', ')}` : ''}</p>`;
     const entry = {
       g: 'hidden', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : !!(R.cleared || R.newBest), // v13c: a Solo new best counts as a win
       title: `${NM.hidden} · ${duel ? (M.done ? (M.me > M.bot ? 'Match won' : M.me === M.bot ? 'Match drawn' : 'Match lost') : `Round ${M.no} of ${M.rounds}`) : 'Solo'} (${M.n}×${M.n})`,
@@ -903,7 +926,7 @@
   }
 
   // ---------- results screen ----------
-  let resSel = -1;
+  let resSel = -1, resBk = ''; // v13m: resBk = the Bonus Key picked in the results
   function showRes() {
     if (!R || !R.over) return;
     UI.showScreen('hiddenkeys'); part('hkRes');
@@ -913,7 +936,7 @@
     $('#hkWin').classList.toggle('overbar', !midMatch());
     $('#hkWin').innerHTML = winHtml();
     $('#hkScore').hidden = !duel; if (duel) $('#hkScore').innerHTML = scoreCard();
-    const coinsTxt = [R.earn ? (duel ? `Round ${R.earn === WIN ? 'win' : 'draw'} +${R.earn}` : `New best +${R.earn}`) : duel ? 'No round coins' : '', R.speed ? `Speed +${R.speed}` : '', R.matchEarn ? `Match win +${R.matchEarn}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ')
+    const coinsTxt = [R.earn ? (duel ? `Round ${R.earn === WIN ? 'win' : 'draw'} +${R.earn}` : `New best +${R.earn}`) : duel ? 'No round coins' : '', R.speed ? `Speed +${R.speed}` : '', R.matchEarn ? `Match win +${R.matchEarn}` : '', bonusL().length ? `★ Bonus Keys: ${UI.fmtN(bonusL().length)} (1 coin / each) +${UI.fmtN(bonusL().length)}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ')
       || (M.sHint === 'paid' ? 'No coins this round' : 'Solo: no coins');
     $('#hkSum').innerHTML = `<span class="kc-pill"><span class="e">🙂</span> ${UI.fmtN(R.words.filter(x => x.by === 'me' && !x.m).length)} of ${UI.fmtN(L.length)} words</span>`
       + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(R.words.filter(x => x.by === 'bot' && !x.m).length, 'word')}</span>` : `<span class="kc-pill"><span class="e">⏱</span> ${R.cleared ? 'Cleared in ' + fmt(R.time) : 'Not cleared'}</span><span class="kc-pill${R.newBest && !(R.newWpm || R.newLps) ? ' mk' : ''}"><span class="e">🎯</span> ${sbLab(M.n, bestList(), M.timer)}: ${sbVal(M.n, bestList(), M.timer)}${M.timer ? ' pts' : ''}</span>`
@@ -945,16 +968,21 @@
   function paintRes() {
     const rb = $('#hkRBoard'); if (!rb) return;
     const g = rb.querySelector('.hk-bands .done');
-    g.innerHTML = R.words.map((x, i) => bandLine(x.cells, (x.by === 'me' ? 'me' : x.by === 'bot' ? 'bot' : 'miss') + (x.m ? ' mk' : '') + (i === resSel ? ' pick' : ''))).join('');
-    rb.classList.toggle('picking', resSel >= 0);
-    const on = {}; if (resSel >= 0) R.words[resSel].cells.forEach(i => { on[i] = 1; });
+    if (resSel >= 0) resBk = '';
+    const bkP = bonusL().find(b => b.w === resBk);
+    g.innerHTML = bonusL().map(b => bandLine(b.cells, 'bk' + (b === bkP ? ' pick' : ''))).join('') + R.words.map((x, i) => bandLine(x.cells, (x.by === 'me' ? 'me' : x.by === 'bot' ? 'bot' : 'miss') + (x.m ? ' mk' : '') + (i === resSel ? ' pick' : ''))).join('');
+    rb.classList.toggle('picking', resSel >= 0 || !!bkP);
+    const on = {}; if (resSel >= 0) R.words[resSel].cells.forEach(i => { on[i] = 1; }); else if (bkP) bkP.cells.forEach(i => { on[i] = 1; });
     rb.querySelectorAll('.hk-lets b').forEach((b, i) => { b.className = on[i] ? 'on' : ''; });
-    $('#hkRList').innerHTML = keyOrder().map(i => keyRow(i, true)).join('');
+    const bk = bonusL();
+    $('#hkRList').innerHTML = (bk.length ? `<div class="kr-grp kr-bw hk-bg"><div class="kr-gh"><b>★ ${UI.fmtN(bk.length)}</b> Bonus Key${bk.length === 1 ? '' : 's'}</div><div class="kr-chips">${[...bk].sort((a, b) => a.w < b.w ? -1 : 1).map(b => `<span role="button" tabindex="0" data-bk="${b.w}" class="${b.w === resBk ? 'on' : ''}" title="Show it on the grid">${b.w}</span>`).join('')}</div></div>` : '')
+      + keyOrder().map(i => keyRow(i, true)).join('');
+    if (bkP) { $('#hkRDet').innerHTML = `<b>★ ${bkP.w}</b> · Bonus Key: 🪙1, no points`; return; }
     const x = R.words[resSel];
     $('#hkRDet').innerHTML = x ? `<b>${hd(x) ? '💡' : ''}${x.m ? '🗝 ' : ''}${x.w}</b> · ${x.by === 'me' ? `You found it${x.t ? ' at ' + fmt(Math.floor(x.t)) : ''}` : x.by === 'bot' ? `${esc(botNm())} found it${x.t ? ' at ' + fmt(Math.floor(x.t)) : ''}` : 'Nobody found it'} · ${ptsOf(x)} pts${x.m ? ' (×3)' : ''}${x.half ? ' (half: found while the words were shown)' : ''}<br><span class="hk-dcl">📖 ${clueHtml(x.clue)}</span>`
       : '<span class="kc-empty">Tap a word to see where it was hidden.</span>';
   }
-  $('#hkRList').addEventListener('click', e => { const b = e.target.closest('.hk-key'); if (!b) return; const i = +b.dataset.k; resSel = resSel === i ? -1 : i; paintRes(); });
+  $('#hkRList').addEventListener('click', e => { const k = e.target.closest('[data-bk]'); if (k) { resBk = resBk === k.dataset.bk ? '' : k.dataset.bk; resSel = -1; paintRes(); return; } const b = e.target.closest('.hk-key'); if (!b) return; const i = +b.dataset.k; resSel = resSel === i ? -1 : i; paintRes(); });
   $('#hkNext').addEventListener('click', () => { if (M && !M.done) { newRound(); save(); showPlay(); } else start(); });
   $('#hkResLobby').addEventListener('click', goLobby);
   $('#hkResSetup').addEventListener('click', showSetup);
@@ -1084,6 +1112,10 @@
         <li>A round ends when every list word has been found, or when the clock runs out. A match is <b>1 to 5 rounds</b> (3 is the standard), each on a fresh grid; the higher <b>total</b> wins. Tap <b>▶ Next round</b> (or press <b>Enter twice</b>).</li>
         <li><b>Challenge Level</b> (1–10, default 3) sets how fast the Bot finds words, and how hard the words and clues are (in Solo too): everyday words at 1–2, a wider vocabulary from 6, and from 6 up the clues are often indirect (a link, not a definition). The Bot is slower with Clues, on bigger grids and with harder directions, as you are.</li>
         <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your <b>fastest clear</b> (every list word found) and your best <b>speed</b>: <b>wpm</b> (words per minute) and <b>lps</b> (letters per second). Your running speed shows live under your score (from 10 seconds in), and a round counts toward the speed bests once it has run <b>1 minute</b> and found <b>5 words</b>. <b>Timed</b>: beat your best <b>score</b> for each grid size and timer ("Best 10×10 in 3m"). Every best is kept for each grid size and Key list.</li>`)}
+      ${sec('★ Bonus Keys', `
+        <li>Swipe any <b>other real word of ${BK_MIN} or more letters</b> in a straight line (either way), and it is a <b>★ Bonus Key</b>: a purple message, a thin dotted band, and <b>🪙1</b>. It uses the same word list as ${NM.cubes || 'KeyCubes'}.</li>
+        <li>Bonus Keys score <b>no points</b>, and only you can find them. Each word counts <b>once per round</b>; <b>★</b> and a number in the Key list heading count them. Swipe them: typed words are only checked against the Key list.</li>
+        <li>Turn them off in Setup › More options.</li>`)}
       ${sec('Scoring', `
         <li>Every word scores <b>1 point per letter</b>; the 🗝 Master Key scores <b>×3</b>. In a Duel that started with Clues, a word found while the words show scores half (see Find a Word).</li>`)}
       ${sec('The Buttons', `
@@ -1097,17 +1129,18 @@
       ${sec('Coins', `
         <li>In a Duel: a round won pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b>, and a match won <b>🪙${MATCH}</b> more.</li>
         <li><b>Speed coins</b>: win a round by finding the last word before the clock runs out, and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
-        <li>Solo: with free Hints, no coins. With <b>Paid</b> Hints, any new best (a fastest clear, a speed best or a timed score) pays <b>🪙${SOLO_BEST}</b>, and a timed round cleared early pays speed coins.</li>`)}
+        <li><b>★ Bonus Keys</b> pay <b>🪙1</b> each, in a Duel or Solo. They are yours to keep, however the round ends.</li>
+        <li>Solo: with free Hints, no other coins. With <b>Paid</b> Hints, any new best (a fastest clear, a speed best or a timed score) pays <b>🪙${SOLO_BEST}</b>, and a timed round cleared early pays speed coins.</li>`)}
       ${sec('Results', `
         <li>After rounds before the last: "<b>Round 1 of 3 · You lead: 48 – 31</b>". After the last round: the gold "<b>You WIN!</b>" row with the final game total.</li>
         <li>The score card shows the <b>game totals</b> big, then each round with the running total; the higher score of each round is <b style="color:#12a03c">green</b>.</li>
-        <li>The grid shows every word: yours in blue, the Bot's in red, missed words dashed. Tap a word in the list to see where it was hidden, who found it and when, and its 📖 clue.</li>`)}
+        <li>The grid shows every word: yours in blue, the Bot's in red, missed words dashed, ★ Bonus Keys dotted in purple (listed first; tap one to see it). Tap a word in the list to see where it was hidden, who found it and when, and its 📖 clue.</li>`)}
       ${sec('Setup', `
         <li><b>Play</b>: Duel or Solo. <b>Grid</b>: 8×8, 10×10 (standard) or 12×12; each button shows its word count. <b>Key list</b>: Clues or Words. <b>Timer</b>: any whole minute from 1 to 8 (3 is standard); Untimed in Solo. <b>Grid Colors</b> and <b>Button Colors</b> sit right under the preview, so they're easy to change mid-game. <b>Challenge Level</b> 1–10.</li>
         <li>Under <b>▸ More options</b>, first: <b>Word count</b>, min and max side by side (Auto follows the grid size and Challenge Level, as in The Basics, and shows its number; each round picks a number in your range), then <b>Word length</b>, min and max (min 3 letters standard; max Auto by grid size and Challenge Level; 12×12 also offers 11-letter words). A min set above the max moves the max along (and the other way round). Then <b>Word directions</b> (Easy → ↓, Standard → ↓ ↘ ↗, Hard: all 8 ways), Rounds per match and, for Solo, Hints (free or paid, 3 per round or no limit).</li>
         <li>Every grid is made fresh from our Lexicon, so every hidden word has a clue.</li>`)}
       ${sec('Your Stats', `
-        <li>Matches, the share won, words found, Master Keys found and your Solo bests (fastest clear, best speed, best timed scores) are kept on this device. Every match (and Solo round) also goes into <b>📜 Game History</b>, where you can sort and filter them.</li>`)}
+        <li>Matches, the share won, words found, Master Keys found, Bonus Keys found and your Solo bests (fastest clear, best speed, best timed scores) are kept on this device. Every match (and Solo round) also goes into <b>📜 Game History</b>, where you can sort and filter them.</li>`)}
       <div class="row"><button class="btn primary" data-a="close">OK</button></div>`);
     $('#sheet').onclick = e => { if (UI.helpClick && UI.helpClick(e)) return; if (e.target.closest('[data-a="close"]')) closeModal(); };
   }

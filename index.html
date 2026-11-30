@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v13l</title>
+  <title>Master Keys · v13m</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v13l</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v13m</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -554,6 +554,9 @@
           <div class="pair">
             <label class="field"><span class="lbl">Word directions</span><select id="hkDir"></select></label>
             <label class="field" id="hkRdF"><span class="lbl">Rounds per match</span><select id="hkRd"><option value="1">1 round</option><option value="2">2 rounds</option><option value="3">3 rounds (default)</option><option value="4">4 rounds</option><option value="5">5 rounds</option></select></label>
+          </div>
+          <div class="pair"><!-- v13m (JM CD-154: 4.1) -->
+            <label class="field"><span class="lbl">★ Bonus Keys</span><select id="hkBk"><option value="on">On (default)</option><option value="off">Off</option></select></label>
           </div>
           <div class="pair" id="hkSoloF">
             <label class="field"><span class="lbl">Solo Hints</span><select id="hkSh"><option value="free">Free</option><option value="paid">Paid (🪙1 per letter)</option></select></label>
