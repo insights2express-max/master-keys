@@ -46,7 +46,12 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'duel', n: 4, timer: 120, lv: 3, min: 'auto', rounds: 3, sc: 'lp', bs: 'b', cs: 'cream', sHint: 'free', sCap: '3', sTimer: 0, bonus: 'on' };
+  const DEF = { mode: 'duel', n: 4, timer: 120, lv: 3, min: 'auto', rounds: 3, sc: 'lp', bs: 'b', cs: 'cream', sHint: 'free', sCap: '3', sTimer: 0, bonus: 'on', rep: 'all' };
+  // v13o (JM CD-164): Repeat Words. A "version" of a word is a way to join it that uses a different SET of cubes (a swipe back over the
+  // same cubes is the same version). Count All (the default): every version counts. Count Once: the first one only (the scoring before
+  // v13o; a match saved before v13o goes on that way). High to Low: a version counts if it scores the same as, or less than, the last
+  // one of that word counted.
+  const REPS = { all: 'Count All', once: 'Count Once', high: 'High to Low' };
   const ks = Object.assign({}, DEF, store.get('cd.kc.settings', {}));
   const saveKs = () => store.set('cd.kc.settings', ks);
   const blankSt = () => ({ matches: 0, won: 0, drawn: 0, rounds: 0, words: 0, best: null, solo: {}, sb: {}, soloN: 0 }); // solo: the old v12–v12d bests (no longer shown)
@@ -70,10 +75,11 @@
   // grid size; a round counts only after 1 minute of play AND 10 words. Timed keeps the best score per grid size and timer.
   const RATE_MIN_MS = 60000, RATE_MIN_W = 10;
   const tShort = t => t < 60 ? `${t}s` : `${t / 60}m`;
-  const sbKey = (n, t) => t ? `${n}_${t}` : `${n}u`;
-  const sbGet = (n, t) => (st.sb || {})[sbKey(n, t)];
-  const sbLab = (n, t) => t ? `Best ${n}×${n} in ${tShort(t)}` : `Best ${n}×${n} · pts/sec`; // CD-122: 1.2.1 "Best 4x4 in 2m"
-  const sbVal = (n, t) => { const b = sbGet(n, t); return b == null ? '–' : t ? UI.fmtN(b) : b.toFixed(2); };
+  // v13o (CD-164: 3.1): separate bests for each Repeat Words setting; the bests from before are Count Once's (their old keys)
+  const sbKey = (n, t, rep) => (t ? `${n}_${t}` : `${n}u`) + (rep && rep !== 'once' ? '_' + rep : '');
+  const sbGet = (n, t, rep) => (st.sb || {})[sbKey(n, t, rep)];
+  const sbLab = (n, t, rep) => (t ? `Best ${n}×${n} in ${tShort(t)}` : `Best ${n}×${n} · pts/sec`) + (rep ? ` · ${REPS[rep]}` : ''); // CD-122: 1.2.1 "Best 4x4 in 2m"
+  const sbVal = (n, t, rep) => { const b = sbGet(n, t, rep); return b == null ? '–' : t ? UI.fmtN(b) : b.toFixed(2); };
   const rateOf = (pts, ms) => ms > 0 ? Math.floor(100 * pts / (ms / 1000)) / 100 : 0;
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const plural = (n, w) => `${UI.fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
@@ -215,6 +221,38 @@
     return BP.get(w);
   }
   const scoreOf = (w, p) => score(w, p || bestPath(w), R.cells, M.sc, R.bon);
+  // v13o (CD-164: 1.2): one path for each version (set of cubes) of a word on this grid, the best-scoring first. Versions are told apart
+  // while they are collected, so a word with a great many paths can't hide one.
+  const setKey = p => p.slice().sort((a, b) => a - b).join(',');
+  function versionsOf(word) {
+    const N = R.cells.length, got = new Map(), path = []; let steps = 0;
+    const dfs = (i, k, mask) => {
+      if (++steps > 200000) return;
+      const c = R.cells[i]; let len = c.length;
+      if (word.substr(k, len) !== c) { if (c === 'QU' && word[k] === 'Q') len = 1; else return; }
+      const k2 = k + len, m2 = mask | (1 << i); path.push(i);
+      if (k2 === word.length) { if (!got.has(m2)) got.set(m2, path.slice()); }
+      else for (let j = 0; j < N; j++) if (!(m2 & (1 << j)) && adjN(i, j, M.n)) dfs(j, k2, m2);
+      path.pop();
+    };
+    for (let i = 0; i < N; i++) dfs(i, 0, 0);
+    return [...got.values()].map(p => ({ p, t: score(p.map(i => R.cells[i]).join(''), p, R.cells, M.sc, R.bon).t })).sort((a, b) => b.t - a.t);
+  }
+  const repOf = () => (M && M.rep) || 'once';
+  const myVers = w => R.mine.filter(m => m.w === w);
+  const distinct = a => new Set(a.map(x => x.w)).size;
+  const vKey = (w, p) => w + '|' + setKey(p);
+  // does another version count now? '' = yes, else why not ('same' / 'higher')
+  function repBlock(w, p) {
+    const V = myVers(w);
+    if (!V.length) return '';
+    if (repOf() === 'once' || V.some(v => setKey(v.p) === setKey(p))) return 'same';
+    return repOf() === 'high' && scoreOf(w, p).t > V[V.length - 1].s.t ? 'higher' : '';
+  }
+  // 2.2a: what cancels between you and the Bot: Count Once = the word (as before); otherwise only the same version (the same cubes)
+  const botKeys = () => new Set(R.bot.map(b => repOf() === 'once' ? b.w : vKey(b.w, b.p || R.words[b.w])));
+  const myKeys = () => new Set(R.mine.map(m => repOf() === 'once' ? m.w : vKey(m.w, m.p)));
+  const kOf = x => repOf() === 'once' ? x.w : vKey(x.w, x.p || R.words[x.w]);
 
   // ---------- the match and the round ----------
   let M = null, R = null;
@@ -223,7 +261,7 @@
     if (s && s.M && s.R && Array.isArray(s.R.cells) && s.R.words) { M = s.M; R = s.R; R.paused = false; }
   })();
   const unfinished = () => !!(M && !M.done);
-  const unfText = () => M.mode === 'solo' ? `Unfinished Solo round · ${plural(R.mine.length, 'word')}`
+  const unfText = () => M.mode === 'solo' ? `Unfinished Solo round · ${plural(distinct(R.mine), 'word')}`
     : `Unfinished match · round ${M.no} of ${M.rounds} · You ${UI.fmtN(M.me + (R.over ? 0 : 0))} – ${esc(rival(M.lv).n.split(" ")[0])} ${UI.fmtN(M.bot)}`;
   function save() {
     if (!M || M.done) { store.set(SAVE_KEY, null); return; }
@@ -232,7 +270,7 @@
   function newMatch() {
     M = {
       mode: ks.mode, n: ks.n, timer: timerOf(), lv: ks.lv, min: ks.min === 'auto' ? ks.n - 1 : +ks.min,
-      rounds: ks.mode === 'solo' ? 1 : ks.rounds, sc: ks.sc, sHint: ks.sHint, sCap: ks.sCap, bonus: ks.bonus,
+      rounds: ks.mode === 'solo' ? 1 : ks.rounds, sc: ks.sc, sHint: ks.sHint, sCap: ks.sCap, bonus: ks.bonus, rep: REPS[ks.rep] ? ks.rep : 'all',
       no: 0, me: 0, bot: 0, list: [], done: false, histT: 0, coins: 0
     };
   }
@@ -254,6 +292,23 @@
     // (level 1 never, level 10 always: (L − 1) / 9); otherwise it takes the first way it comes across
     const pBest = (L - 1) / 9;
     R.bot = shuffled(pool).map(w => ({ w, p: Math.random() < pBest ? bestPath(w) : R.words[w], t: Math.round((Math.min(4, T * 0.1) + Math.random() * (T * 0.94 - Math.min(4, T * 0.1))) * 10) / 10 })).sort((a, b) => a.t - b.t);
+    // v13o (CD-164: 2.1): the Bot follows Repeat Words too. After a word it may find more versions of it, one after another, more often
+    // at higher levels (level 1: 5% for each next one … level 10: 60%), up to 4 more; with High to Low only same or lower ones.
+    if (repOf() !== 'once') {
+      const pMore = 0.05 + 0.55 * (L - 1) / 9, end = T * 0.94, extra = [];
+      for (const b of R.bot) {
+        if (Math.random() >= pMore) continue;
+        const k0 = setKey(b.p); let rest = versionsOf(b.w).filter(v => setKey(v.p) !== k0), last = scoreOf(b.w, b.p).t, t = b.t, n = 0;
+        do {
+          if (repOf() === 'high') rest = rest.filter(v => v.t <= last);
+          if (!rest.length || t >= end) break;
+          const v = rest.splice(repOf() === 'high' ? 0 : Math.floor(Math.random() * rest.length), 1)[0];
+          t = Math.round((t + 1 + Math.random() * Math.max(0, Math.min(T * 0.25, end - t - 1))) * 10) / 10;
+          extra.push({ w: b.w, p: v.p, t: Math.min(t, Math.round(end * 10) / 10) }); last = v.t; n++;
+        } while (n < 4 && Math.random() < pMore);
+      }
+      R.bot = R.bot.concat(extra).sort((a, b) => a.t - b.t);
+    }
     R.botSet = {}; R.bot.forEach(b => { R.botSet[b.w] = 1; });
   }
   const myPts = () => R.mine.reduce((a, m) => a + m.s.t, 0);
@@ -314,22 +369,23 @@
     $('#kcTm').value = String(timerOf());
     $('#kcLvF').hidden = !duel; $('#kcSoloF').hidden = duel; $('#kcRdF').hidden = !duel;
     $('#kcLv').value = String(ks.lv); $('#kcMin').value = ks.min; $('#kcRd').value = String(ks.rounds); $('#kcSc').value = ks.sc;
+    const rep = REPS[ks.rep] ? ks.rep : 'all'; $('#kcRep').value = rep;
     $('#kcCs').value = ks.cs; $('#kcBs').value = ks.bs; $('#kcSh').value = ks.sHint; $('#kcScap').value = ks.sCap; $('#kcBon').value = ks.bonus;
     const pv = $('#kcPrev'), g = roll(ks.n);
     pv.style.gridTemplateColumns = `repeat(${ks.n}, 28px)`;
     pv.innerHTML = g.map(c => `<span${ks.cs === 'candy' ? ` style="--c1:${candyOf(c)[0]};--c2:${candyOf(c)[1]};--ce:${candyOf(c)[2]}"` : ''}>${c === 'QU' ? 'Qu' : c}</span>`).join('');
     const caps = ['everyday words only', 'everyday words only', 'common words', 'common words', 'a wider vocabulary', 'a wider vocabulary', 'harder words', 'harder words', 'almost any word', 'any word'];
     $('#kcDesc').textContent = duel
-      ? `Challenge Level ${ks.lv}: ${rival(ks.lv).a} ${rival(ks.lv).n} knows ${caps[ks.lv - 1]} and finds about ${Math.round(BOT_SHARE[ks.lv - 1] * 100)}% of them in a round. A word you both find scores for nobody.`
+      ? `Challenge Level ${ks.lv}: ${rival(ks.lv).a} ${rival(ks.lv).n} knows ${caps[ks.lv - 1]} and finds about ${Math.round(BOT_SHARE[ks.lv - 1] * 100)}% of them in a round. ${rep === 'once' ? 'A word you both find scores for nobody.' : 'A version of a word you both find (the same cubes) scores for nobody.'}`
       : `Solo: no Bot. Hints ${ks.sHint === 'free' ? 'are free' : 'cost 🪙1 per letter'}, ${ks.sCap === '3' ? '3 per round' : 'no limit'}. ${ks.sTimer ? `Beat your best score for ${ks.n}×${ks.n} in ${tShort(ks.sTimer)}` : `Beat your best rate in points per second (a round counts after 1 minute and ${RATE_MIN_W} words)`}${ks.sHint === 'free' ? '' : `: a new best pays 🪙${SOLO_BEST}`}.`;
-    $('#kcOptsSum').textContent = `Shortest word: ${ks.min === 'auto' ? 'Auto' : ks.min} · ${duel ? plural(ks.rounds, 'round') + ' · ' : ''}${ks.sc === 'lp' ? 'Letters + length' : 'Length only'} · Bonus cubes ${ks.bonus === 'off' ? 'off' : 'on'} · Cubes: ${(CUBE_LOOKS.find(x => x[0] === ks.cs) || CUBE_LOOKS[0])[1].replace(/ \(.*\)$/, '')} · Buttons: ${((UI.BTN_LOOKS || []).find(x => x[0] === ks.bs) || [0, 'Steel'])[1]}`;
+    $('#kcOptsSum').textContent = `Shortest word: ${ks.min === 'auto' ? 'Auto' : ks.min} · ${duel ? plural(ks.rounds, 'round') + ' · ' : ''}${ks.sc === 'lp' ? 'Letters + length' : 'Length only'} · Repeat Words: ${REPS[rep]} · Bonus cubes ${ks.bonus === 'off' ? 'off' : 'on'} · Cubes: ${(CUBE_LOOKS.find(x => x[0] === ks.cs) || CUBE_LOOKS[0])[1].replace(/ \(.*\)$/, '')} · Buttons: ${((UI.BTN_LOOKS || []).find(x => x[0] === ks.bs) || [0, 'Steel'])[1]}`;
     const unf = unfinished();
     $('#kcSetUnf').hidden = !unf; if (unf) $('#kcSetUnfTxt').textContent = unfText();
     $('#kcStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.cubes}`;
     $('#kcStart').classList.toggle('primary', !unf);
     const pct = st.matches ? Math.round(100 * st.won / st.matches) + '%' : '–';
     $('#kcStats').innerHTML = st.matches || st.soloN
-      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [st.best ? st.best.w : '–', 'Best word'], [sbVal(ks.n, ks.sTimer), `Solo ${sbLab(ks.n, ks.sTimer)}`]].map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
+      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [st.best ? st.best.w : '–', 'Best word'], [sbVal(ks.n, ks.sTimer, rep), `Solo ${sbLab(ks.n, ks.sTimer, rep)}`]].map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
@@ -342,6 +398,7 @@
   onCh('#kcMin', v => { ks.min = v; });
   onCh('#kcRd', v => { ks.rounds = +v; });
   onCh('#kcSc', v => { ks.sc = v; });
+  onCh('#kcRep', v => { ks.rep = v; });
   onCh('#kcCs', v => { ks.cs = v; });
   onCh('#kcBs', v => { ks.bs = v; });
   onCh('#kcSh', v => { ks.sHint = v; });
@@ -382,7 +439,7 @@
     $('#kcBot').classList.toggle('solo', solo);
     $('#kcBotAv').textContent = solo ? '🎯' : botAv();
     $('#kcBotNm').innerHTML = solo ? `<span class="t">${sbLab(M.n, M.timer)}</span>` :`<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
-    $('#kcBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
+    $('#kcBotNm').title = solo ? sbLab(M.n, M.timer, repOf()) : `${botNm()}, Challenge Level ${M.lv}`;
     $('#kcMeAv').innerHTML = UI.meWin().av || '🙂';
     $('#kcMeNm').textContent = (UI.settings().name || '').trim() || 'You';
     $('#kcDone').hidden = !solo;
@@ -396,8 +453,9 @@
     const duel = M.mode === 'duel', my = myPts();
     $('#kcMeSc').textContent = UI.fmtN(duel ? M.me + my : my);
     $('#kcMeRd').textContent = duel ? `Rd ${M.no}: ${UI.fmtN(my)}` : '';
-    $('#kcBotSc').textContent = duel ? UI.fmtN(M.bot) : sbVal(M.n, M.timer);
-    $('#kcBotRd').textContent = duel ? `Rd ${M.no}: ${R.botN} wd${R.botN === 1 ? '' : 's'}` : '';
+    $('#kcBotSc').textContent = duel ? UI.fmtN(M.bot) : sbVal(M.n, M.timer, repOf());
+    const bw = duel ? distinct(R.bot.slice(0, R.botN)) : 0; // v13o: different words, as in your list
+    $('#kcBotRd').textContent = duel ? `Rd ${M.no}: ${bw} wd${bw === 1 ? '' : 's'}` : '';
     $('#kcMeRd').title = $('#kcBotRd').title = duel ? `Round ${M.no} of ${M.rounds}; the big number is the game total` : '';
     $('#kcBar').classList.toggle('multi', duel);
     // the round line is twice its old size; on a narrow phone it shrinks just enough to fit its card
@@ -413,9 +471,11 @@
     }
   }
   function paintChips(newW) {
-    $('#kcFHead').textContent = `Your words: ${R.mine.length} of ${UI.fmtN(R.all)}`;
+    // v13o (CD-164: 3.2): one chip per word, the latest first: "MASTER ×2 · 18"
+    const G = new Map(); R.mine.forEach(m => { const g = G.get(m.w) || { w: m.w, n: 0, t: 0 }; g.n++; g.t += m.s.t; G.delete(m.w); G.set(m.w, g); });
+    $('#kcFHead').textContent = `Your words: ${UI.fmtN(G.size)} of ${UI.fmtN(R.all)}`;
     $('#kcFPts').textContent = UI.fmtN(myPts()) + ' pts';
-    $('#kcChips').innerHTML = R.mine.length ? R.mine.slice().reverse().map(m => `<span class="kc-chip${m.w === newW ? ' new' : ''}${hd(m.w) ? ' hd' : ''}">${hd(m.w) ? '<i class="hm" title="Found with a Hint">💡</i>' : ''}${m.w}<small>${m.s.t}</small></span>`).join('')
+    $('#kcChips').innerHTML = R.mine.length ? [...G.values()].reverse().map(m => `<span class="kc-chip${m.w === newW ? ' new' : ''}${hd(m.w) ? ' hd' : ''}">${hd(m.w) ? '<i class="hm" title="Found with a Hint">💡</i>' : ''}${m.w}<small>${m.n > 1 ? `×${m.n} · ` : ''}${m.t}</small></span>`).join('')
       : '<span class="kc-empty">Words you find go here. Join touching cubes: across, down or diagonally, each cube once.</span>';
     $('#kcLeft').innerHTML = leftLine();
   }
@@ -509,7 +569,15 @@
   // typing: the app finds a path that spells what you type (Q types the Qu cube with or without the U)
   // v12f (CD-123 add. 1.2): when the letters can be joined more than one way, the app takes the HIGHEST-scoring way
   // (Bonus cubes and Qu make the ways differ); on a tie, the first way found
-  function findPath(word) { return pickBest(pathsOf(word)); }
+  // v13o (CD-164): typing a word you already have takes its highest-scoring version that still counts
+  function findPath(word) {
+    const all = pathsOf(word);
+    if (all.length && repOf() !== 'once') {
+      const w = all[0].map(i => R.cells[i]).join('');
+      if (R.found[w]) { const v = versionsOf(w).find(x => !repBlock(w, x.p)); if (v) return v.p; }
+    }
+    return pickBest(all);
+  }
   function paintTyped() {
     if (!typed) { clearTrace(); msg(''); return; }
     const p = findPath(typed);
@@ -554,12 +622,18 @@
     trace = []; tapMode = false; typed = ''; paintTrace();
     if (!path.length) return;
     if (w.length < M.min) { nudge(`Too short: ${M.min}+ letters`); return; }
-    if (R.found[w]) { msg(`${w}: already found`, 'dup', 1500); snd('draw'); flash(path, 'dupc'); return; }
     if (!R.words[w]) { nudge(`${w}: not a word`); return; }
+    const why = repBlock(w, path); // v13o (CD-164: 1.2–1.4)
+    if (why) {
+      const V = myVers(w), had = V[V.length - 1].s.t;
+      msg(why === 'higher' ? `${w}: ${scoreOf(w, path).t} is higher than your last one (${had})` : repOf() === 'once' ? `${w}: already found` : versionsOf(w).every(v => repBlock(w, v.p) === 'same') ? `${w}: every version is already counted` : `${w}: these cubes are already counted`, 'dup', why === 'higher' ? 2200 : 1500);
+      snd('draw'); flash(path, 'dupc'); return;
+    }
     const s = scoreOf(w, path);
     R.mine.push({ w, p: path, s }); R.found[w] = 1;
+    const nv = myVers(w).length;
     if (R.hint === w) { R.hint = null; R.hintK = 0; paintHint(); }
-    msg(`${w} +${s.t}${s.wm > 1 ? ` (×${s.wm} word bonus)` : ''}`, 'good', 1400); snd('word'); flash(path, 'ok');
+    msg(`${w}${nv > 1 ? ` ×${nv}` : ''} +${s.t}${s.wm > 1 ? ` (×${s.wm} word bonus)` : ''}`, 'good', 1400); snd('word'); flash(path, 'ok');
     const p = $('#kcMePlus'); p.textContent = '+' + s.t; p.classList.remove('go'); void p.offsetWidth; p.classList.add('go');
     paintScores(); paintChips(w); paintHintBtn(); save();
   }
@@ -685,11 +759,12 @@
     document.querySelectorAll('#keycubes .btn.armed').forEach(b => UI.armTap(b, 0));
     const duel = M.mode === 'duel';
     R.botN = R.bot.length;
-    R.meTot = R.mine.reduce((a, m) => a + (R.botSet[m.w] ? 0 : m.s.t), 0);
-    R.botTot = duel ? R.bot.reduce((a, b) => a + (R.found[b.w] ? 0 : scoreOf(b.w, b.p || R.words[b.w]).t), 0) : 0;
-    R.shared = R.mine.filter(m => R.botSet[m.w]).length;
+    const bk = botKeys(), mk = myKeys(), myW = distinct(R.mine); // v13o (CD-164: 2.2a)
+    R.meTot = R.mine.reduce((a, m) => a + (bk.has(kOf(m)) ? 0 : m.s.t), 0);
+    R.botTot = duel ? R.bot.reduce((a, b) => a + (mk.has(kOf(b)) ? 0 : scoreOf(b.w, b.p || R.words[b.w]).t), 0) : 0;
+    R.shared = R.mine.filter(m => bk.has(kOf(m))).length;
     M.me += R.meTot; M.bot += R.botTot;
-    M.list.push({ me: R.meTot, bot: R.botTot, words: R.mine.length, botWords: R.bot.length, all: R.all });
+    M.list.push({ me: R.meTot, bot: R.botTot, words: myW, botWords: distinct(R.bot), all: R.all });
     // coins (CD-109: 7.3): a round win 10, a draw 5; the match winner 20 more
     R.earn = 0;
     if (duel) {
@@ -701,16 +776,16 @@
     if (duel && M.done && M.me > M.bot) { R.matchEarn = MATCH; if (UI.coins) UI.coins.add(MATCH, `${NM.cubes}: match won`); }
     M.coins += R.earn + R.matchEarn;
     // stats
-    st.rounds++; st.words += R.mine.length;
+    st.rounds++; st.words += myW;
     for (const m of R.mine) if (!st.best || m.s.t > st.best.p) st.best = { w: m.w, p: m.s.t };
     if (duel && M.done) { st.matches++; if (M.me > M.bot) st.won++; else if (M.me === M.bot) st.drawn++; }
     let newBest = false;
     // v12e (CD-122: 1.1–1.3): Untimed = best rate (counts after 1 minute and 10 words); timed = best score for this timer
     R.rate = rateOf(R.meTot, R.el || 0);
-    R.rateOk = !M.timer && (R.el || 0) >= RATE_MIN_MS && R.mine.length >= RATE_MIN_W;
+    R.rateOk = !M.timer && (R.el || 0) >= RATE_MIN_MS && myW >= RATE_MIN_W;
     if (!duel) {
       st.soloN++; if (!st.sb) st.sb = {};
-      const k = sbKey(M.n, M.timer), old = st.sb[k];
+      const k = sbKey(M.n, M.timer, repOf()), old = st.sb[k];
       if (M.timer ? R.meTot > 0 && (old == null || R.meTot > old) : R.rateOk && R.rate > 0 && (old == null || R.rate > old)) { st.sb[k] = M.timer ? R.meTot : R.rate; newBest = true; }
     }
     R.newBest = newBest;
@@ -761,7 +836,7 @@
     const body = `<div class="${midMatch() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
       <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>Your words</th></tr>${rows}
       ${duel && M.rounds > 1 ? `<tr class="total"><td>Match</td><td>${UI.fmtN(M.me)}</td><td>${UI.fmtN(M.bot)}</td><td></td></tr>` : ''}</table>
-      <p class="help-note">Last round, your words: ${R.mine.map(m => `<b>${hd(m.w) ? '💡' : ''}${m.w}</b> ${m.s.t}`).join(' · ') || 'none'}</p>`;
+      <p class="help-note">Repeat Words: ${REPS[repOf()]}. Last round, your words: ${[...new Set(R.mine.map(m => m.w))].map(w => { const V = myVers(w); return `<b>${hd(w) ? '💡' : ''}${w}</b> ${V.length > 1 ? `×${V.length} · ` : ''}${V.reduce((a, v) => a + v.s.t, 0)}`; }).join(' · ') || 'none'}</p>`;
     const entry = {
       g: 'cubes', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : R.newBest,
       title: `${NM.cubes} · ${duel ? (M.done ? (M.me > M.bot ? 'Match won' : M.me === M.bot ? 'Match drawn' : 'Match lost') : `Round ${M.no} of ${M.rounds}`) : 'Solo'} (${M.n}×${M.n})`,
@@ -783,15 +858,16 @@
     $('#kcWin').classList.toggle('overbar', !midMatch());
     $('#kcWin').innerHTML = winHtml();
     $('#kcScore').hidden = !duel; if (duel) $('#kcScore').innerHTML = scoreCard();
-    const all = R.all, pct = Math.round(100 * R.mine.length / Math.max(1, all));
+    const all = R.all, myW = distinct(R.mine), botW = distinct(R.bot), pct = Math.round(100 * myW / Math.max(1, all));
     const coinsTxt = duel ? [R.earn ? `Round ${R.earn === WIN ? 'win' : 'draw'} +${R.earn}` : 'No round coins', R.matchEarn ? `Match win +${R.matchEarn}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ')
       : [R.earn ? `New best +${R.earn}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ') || (M.sHint === 'paid' ? 'No coins this round' : 'Solo: no coins');
-    $('#kcSum').innerHTML = `<span class="kc-pill"><span class="e">🙂</span> ${UI.fmtN(R.mine.length)} of ${UI.fmtN(all)} words (${pct}%)</span>`
-      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(R.bot.length, 'word')}</span><span class="kc-pill shared">✕ ${R.shared} shared: 0 pts</span>` : (M.timer ? '' : `<span class="kc-pill" title="A round counts toward your best rate after 1 minute of play and ${RATE_MIN_W} words"><span class="e">⏱</span> Your rate: ${(R.rate || 0).toFixed(2)} pts/sec${R.rateOk ? '' : ` (a best needs 1m and ${RATE_MIN_W} words)`}</span>`)
-        + `<span class="kc-pill"><span class="e">🎯</span> ${sbLab(M.n, M.timer)}: ${sbVal(M.n, M.timer)}</span>`)
+    $('#kcSum').innerHTML = `<span class="kc-pill"><span class="e">🙂</span> ${UI.fmtN(myW)} of ${UI.fmtN(all)} words (${pct}%)</span>`
+      + (repOf() === 'once' ? '' : `<span class="kc-pill" title="Repeat Words (Setup): which versions of a word count"><span class="e">🔁</span> ${REPS[repOf()]}${R.mine.length > myW ? `: +${plural(R.mine.length - myW, 'repeat')}` : ''}</span>`)
+      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(botW, 'word')}</span><span class="kc-pill shared">✕ ${R.shared} shared: 0 pts</span>` : (M.timer ? '' : `<span class="kc-pill" title="A round counts toward your best rate after 1 minute of play and ${RATE_MIN_W} words"><span class="e">⏱</span> Your rate: ${(R.rate || 0).toFixed(2)} pts/sec${R.rateOk ? '' : ` (a best needs 1m and ${RATE_MIN_W} words)`}</span>`)
+        + `<span class="kc-pill"><span class="e">🎯</span> ${sbLab(M.n, M.timer, repOf())}: ${sbVal(M.n, M.timer, repOf())}</span>`)
       + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal(); // v13n (CD-162: 1.2.1)
-    const tabs = duel ? [['me', `Your words (${R.mine.length})`], ['bot', `${esc(botFirst())}'s words (${R.bot.length})`], ['all', `All words (${UI.fmtN(all)})`]]
-      : [['me', `Words found (${R.mine.length})`], ['all', `All words (${UI.fmtN(all)})`]];
+    const tabs = duel ? [['me', `Your words (${myW})`], ['bot', `${esc(botFirst())}'s words (${botW})`], ['all', `All words (${UI.fmtN(all)})`]]
+      : [['me', `Words found (${myW})`], ['all', `All words (${UI.fmtN(all)})`]];
     $('#kcTabs').innerHTML = tabs.map(([k, t]) => `<button type="button" data-t="${k}" class="${k === resTab ? 'on' : ''}">${t}</button>`).join('');
     $('#kcNext').textContent = M.done ? '🆕 New Game' : '▶ Next round'; // the suite standard (CD-113)
     requestAnimationFrame(() => UI.fitOver($('#kcWin')));
@@ -815,30 +891,40 @@
       <tr class="total"><td>Game total</td><td${M.me > 0 && M.me >= M.bot ? ' class="rb"' : ''}>${UI.fmtN(M.me)}</td><td${M.bot > 0 && M.bot >= M.me ? ' class="rb"' : ''}>${UI.fmtN(M.bot)}</td><td></td></tr></table>`;
   }
   function rows() {
-    const tag = w => { const m = !!R.found[w], b = !!R.botSet[w]; return m && b ? 'both' : m ? 'me' : b ? 'bot' : 'miss'; };
-    let L;
-    if (resTab === 'me') L = R.mine.map(m => ({ w: m.w, p: m.p, s: m.s }));
+    // v13o (CD-164: 3.2): one row per word, with the versions played (vs); t = what the word scored (versions you share score 0; a
+    // word whose versions are all shared, or missed, shows what it would be worth)
+    const bk = botKeys(), mk = myKeys(), once = repOf() === 'once';
+    const mineV = w => myVers(w).map(m => ({ p: m.p, s: m.s, tag: bk.has(kOf(m)) ? 'both' : 'me' }));
+    const botV = w => R.bot.filter(b => b.w === w).map(b => { const p = b.p || R.words[w]; return { p, s: scoreOf(w, p), tag: mk.has(kOf(b)) ? 'both' : 'bot' }; });
+    const words = resTab === 'me' ? [...new Set(R.mine.map(m => m.w))] : resTab === 'bot' ? [...new Set(R.bot.map(b => b.w))] : Object.keys(R.words);
+    const sum = V => V.reduce((a, v) => a + v.s.t, 0);
     // v12g (CD-125: 2.1): each word shows the way it was actually played (yours, else the Bot's); a missed word shows its best way
-    else if (resTab === 'bot') L = R.bot.map(b => { const p = b.p || R.words[b.w]; return { w: b.w, p, s: scoreOf(b.w, p) }; });
-    else L = Object.keys(R.words).map(w => {
-      const m = R.mine.find(x => x.w === w); if (m) return { w, p: m.p, s: m.s };
-      const b = R.botSet[w] && R.bot.find(x => x.w === w), p = b ? b.p || R.words[w] : bestPath(w);
-      return { w, p, s: scoreOf(w, p) };
-    });
-    L.forEach(r => { r.tag = tag(r.w); });
-    return L.sort((a, b) => b.s.t - a.s.t || a.w.localeCompare(b.w));
+    return words.map(w => {
+      const A = R.found[w] ? mineV(w) : [], B = R.botSet[w] ? botV(w) : [];
+      let vs = resTab === 'me' ? A : resTab === 'bot' ? B : once ? (A.length ? A : B) : A.concat(B.filter(v => v.tag !== 'both'));
+      const me = A.filter(v => v.tag === 'me'), bot = B.filter(v => v.tag === 'bot');
+      const tag = me.length && bot.length ? 'mix' : me.length ? 'me' : bot.length ? 'bot' : A.length ? 'both' : 'miss';
+      if (!vs.length) vs = [{ p: bestPath(w), s: scoreOf(w, bestPath(w)), tag: 'miss' }];
+      const own = resTab === 'bot' ? bot : resTab === 'me' ? me : me.length ? me : bot;
+      const n = resTab === 'bot' ? B.length : A.length || B.length;
+      return { w, vs, n, t: own.length ? sum(own) : sum(tag === 'both' ? (resTab === 'bot' ? B : A) : vs), tag };
+    }).sort((a, b) => b.t - a.t || a.w.localeCompare(b.w));
   }
   function paintList() {
     const L = rows();
     if (!resSel || !L.some(r => r.w === resSel)) resSel = L.length ? L[0].w : null;
-    const lab = { me: M.mode === 'solo' ? 'Found' : 'You', bot: esc(botFirst()), both: 'Both', miss: 'Missed' };
-    $('#kcList').innerHTML = L.length ? L.map(r => `<button type="button" class="kc-row ${r.tag}${r.w === resSel ? ' sel' : ''}" data-w="${r.w}"><span class="p">${r.s.t}</span><span class="w">${hd(r.w) ? '<i class="hm" title="A Hint pointed to this word">💡</i>' : ''}${r.w}</span><span class="tg ${r.tag}">${lab[r.tag]}</span><span class="bk">${clueOf(r.w) ? '📖' : ''}</span></button>`).join('')
+    const lab = { me: M.mode === 'solo' ? 'Found' : 'You', bot: esc(botFirst()), both: 'Both', mix: `You + ${esc(botFirst())}`, miss: 'Missed' };
+    $('#kcList').innerHTML = L.length ? L.map(r => `<button type="button" class="kc-row ${r.tag}${r.w === resSel ? ' sel' : ''}" data-w="${r.w}"><span class="p">${r.t}</span><span class="w">${hd(r.w) ? '<i class="hm" title="A Hint pointed to this word">💡</i>' : ''}${r.w}${r.n > 1 ? ` <small class="kc-x">×${r.n}</small>` : ''}</span><span class="tg ${r.tag}">${lab[r.tag]}</span><span class="bk">${clueOf(r.w) ? '📖' : ''}</span></button>`).join('')
       : '<p class="kc-empty" style="padding:12px">No words this round.</p>';
     paintDet(L.find(r => r.w === resSel));
   }
-  function paintDet(r) {
+  let detRow = null; // v13o: the row shown; its versions are buttons when there is more than one
+  function paintDet(row, vi) {
     const d = $('#kcDet');
-    if (!r) { d.innerHTML = '<p class="kc-empty">Pick a word in the list.</p>'; return; }
+    detRow = row || null;
+    if (!row) { d.innerHTML = '<p class="kc-empty">Pick a word in the list.</p>'; return; }
+    vi = vi || 0;
+    const r = Object.assign({ w: row.w }, row.vs[vi]);
     const n = M.n, ms = SEC.classList.contains('kc-wide') ? 46 : (n === 4 ? 30 : 24);
     const pos = {}; r.p.forEach((i, k) => { pos[i] = k + 1; });
     const order = dispOrder(), dp = {}; order.forEach((li, k) => { dp[li] = k; });
@@ -846,15 +932,16 @@
     // v13h (JM CD-153: 3.1.1.4.1; CD-154: 1.6): each cube's points in the lower-right as on the main grid; the spelling order (sup) sits upper-right
     const cells = order.map(i => { const c = R.cells[i], b = bon[i]; return `<span class="${pos[i] ? 'lit' + (pos[i] === 1 ? ' st' : '') : ''}">${pos[i] ? `<sup>${pos[i]}</sup>` : ''}${c === 'QU' ? 'Qu' : c}${M.sc === 'lp' ? `<i class="pt">${ptOf(c)}</i>` : ''}${b ? `<em class="kc-bn b${b}"><span>${b}</span></em>` : ''}</span>`; }).join('');
     const step = ms + 3, xy = i => [5 + (dp[i] % n) * step + ms / 2, 5 + Math.floor(dp[i] / n) * step + ms / 2];
-    const both = r.tag === 'both', c = clueOf(r.w);
-    const by = { me: M.mode === 'solo' ? 'You found it.' : 'Only you found it.', bot: `Only ${esc(botNm())} found it.`, both: 'You both found it, so it scores for nobody.', miss: 'Nobody found it.' }[r.tag] + (hd(r.w) ? ' 💡 A Hint pointed to this word.' : '');
+    const both = r.tag === 'both', c = clueOf(r.w), it = row.vs.length > 1 || row.tag === 'mix' ? 'this version' : 'it';
+    const by = { me: M.mode === 'solo' ? `You found ${it}.` : `Only you found ${it}.`, bot: `Only ${esc(botNm())} found ${it}.`, both: `You both found ${it}, so it scores for nobody.`, miss: 'Nobody found it.' }[r.tag] + (hd(r.w) ? ' 💡 A Hint pointed to this word.' : '');
     const used = r.p.map(i => bon[i]).filter(Boolean), lb = used.filter(b => b.endsWith('L')), wb = used.filter(b => b.endsWith('W'));
     const tb = (M.sc === 'len' ? `<tr><td>Word length (${r.w.length} letters)</td><td>${r.s.lb}</td></tr>` : `<tr><td>Letter points${lb.length ? ` (with ${lb.join(', ')})` : ''}</td><td>${r.s.lp}</td></tr><tr><td>Length bonus (${r.w.length} letters)</td><td>+${r.s.lb}</td></tr>`)
       + (r.s.wm > 1 ? `<tr><td>Word bonus (${wb.join(' × ')})</td><td>×${r.s.wm}</td></tr>` : '');
     d.innerHTML = `<div class="kc-mini" style="--ms:${ms}px;grid-template-columns:repeat(${n}, ${ms}px)">${cells}<svg aria-hidden="true"><polyline points="${r.p.map(i => xy(i).join(',')).join(' ')}"/></svg></div>
-      <div class="kc-bd"><h3>${r.w}</h3><table>${tb}<tr class="tot${both ? ' zero' : ''}"><td>${both ? 'Shared word' : 'Total'}</td><td>${both ? 0 : r.s.t}</td></tr></table>
+      <div class="kc-bd"><h3>${r.w}</h3>${row.vs.length > 1 ? `<div class="kc-vs" role="group" aria-label="Versions of ${r.w}">${row.vs.map((v, k) => `<button type="button" data-v="${k}" class="${v.tag}${k === vi ? ' on' : ''}" aria-pressed="${k === vi}" title="${v.tag === 'both' ? 'Shared: 0 points' : v.tag === 'bot' ? esc(botNm()) : 'You'}">${k + 1}: ${v.tag === 'both' ? `<s>${v.s.t}</s> 0` : v.s.t}</button>`).join('')}</div>` : ''}<table>${tb}<tr class="tot${both ? ' zero' : ''}"><td>${both ? (row.vs.length > 1 ? 'Shared version' : 'Shared word') : row.vs.length > 1 ? `Version ${vi + 1}` : 'Total'}</td><td>${both ? 0 : r.s.t}</td></tr></table>
       <p class="kc-who">${by}</p>${c ? `<div class="kc-clue">📖 Clue: ${esc(c)}</div>` : '<div class="kc-clue none">Not in the Lexicon yet: no clue to show.</div>'}</div>`;
   }
+  $('#kcDet').addEventListener('click', e => { const b = e.target.closest('.kc-vs button'); if (b && detRow) paintDet(detRow, +b.dataset.v); });
   $('#kcTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (!b) return; resTab = b.dataset.t; resSel = null; for (const x of $$('#kcTabs button')) x.classList.toggle('on', x === b); paintList(); });
   $('#kcList').addEventListener('click', e => { const r = e.target.closest('.kc-row'); if (!r) return; resSel = r.dataset.w; for (const x of $$('#kcList .kc-row')) x.classList.toggle('sel', x === r); paintDet(rows().find(x => x.w === resSel)); });
   $('#kcNext').addEventListener('click', () => { if (M && !M.done) { newRound(); save(); showPlay(); } else start(); });
@@ -902,13 +989,19 @@
       ${sec('Spell a Word', `
         <li><b>Swipe</b> (touch) or <b>drag</b> (mouse) across the cubes, then let go. You can start in the gap beside a cube. Slide back one cube to undo it. Every new swipe starts a new word.</li>
         <li>Or <b>tap</b> the cubes one by one, then tap the last one again.</li>
-        <li>Or <b>type</b> the word and press <b>Enter</b> (the app finds the cubes; when the letters can be joined more than one way, it takes the <b>highest-scoring</b> way): <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> pauses. A word that fails clears, so your next letter starts a new word.</li>
-        <li>The strip above the grid shows your word, then what happened: <b>green</b> = a new word and its points, <b>orange</b> = already found, <b>red</b> = not a word, too short, or not on the grid, <b>blue</b> = your Hint.</li>`)}
+        <li>Or <b>type</b> the word and press <b>Enter</b> (the app finds the cubes; when the letters can be joined more than one way, it takes the <b>highest-scoring</b> way, and for a word you already have, the highest version that still counts): <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> pauses. A word that fails clears, so your next letter starts a new word.</li>
+        <li>The strip above the grid shows your word, then what happened: <b>green</b> = a new word (or another version of one, "×2") and its points, <b>orange</b> = it doesn't count again, and why, <b>red</b> = not a word, too short, or not on the grid, <b>blue</b> = your Hint.</li>`)}
       ${sec('Duel and Solo', `
-        <li><b>⚔ Duel</b>: a Bot rival hunts the same grid at the same time. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10, as in CrossKeys), shown with its level in a red pill. Its word count shows under its score; its words stay hidden until the end. A word you <b>both</b> find scores for <b>nobody</b>.</li>
+        <li><b>⚔ Duel</b>: a Bot rival hunts the same grid at the same time. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10, as in CrossKeys), shown with its level in a red pill. Its word count shows under its score; its words stay hidden until the end. A version you <b>both</b> find (the same word on the same cubes) scores for <b>nobody</b>; with Count Once, the whole word does. The Bot follows your Repeat Words setting, and finds more versions at higher Challenge Levels.</li>
         <li>A match is <b>1 to 5 rounds</b> (3 is the standard), each on a fresh grid. The higher <b>total</b> over the rounds wins the match. The next round starts when you tap <b>▶ Next round</b> (or press <b>Enter twice</b>).</li>
         <li><b>Challenge Level</b> (1–10, default 3): at low levels the Bot knows only everyday words; at 9–10 it knows rare ones too, and it finds more of the words it knows as the level rises. The higher the level, the more often it also spells a word its <b>highest-scoring way</b> (through Bonus cubes): never at 1, always at 10. Level 3 is the standard; 5–7 are a step up, not a wall.</li>
-        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your best <b>rate</b> in points per second for each grid size (2 decimals; a round counts after <b>1 minute</b> of play and <b>10 words</b>). <b>Timed</b>: beat your best score for each grid size and timer ("Best 4×4 in 2m").</li>`)}
+        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your best <b>rate</b> in points per second for each grid size (2 decimals; a round counts after <b>1 minute</b> of play and <b>10 words</b>). <b>Timed</b>: beat your best score for each grid size and timer ("Best 4×4 in 2m"). Each Repeat Words setting keeps its own bests.</li>`)}
+      ${sec('Repeat Words', `
+        <li>The same word can often be joined in more than one way. Each way that uses <b>at least one different cube</b> is a <b>version</b>; going back over the same cubes (NOON, EVE) is not.</li>
+        <li><b>Count All</b> (the standard): every version you find scores, in any order.</li>
+        <li><b>Count Once</b>: a word scores once, the first time you find it.</li>
+        <li><b>High to Low</b>: another version scores only if it is worth <b>the same as, or less than,</b> the last one you counted for that word. After 10 and then 8, another 10 doesn't count, but another 8 does.</li>
+        <li>Your lists show each word once, with how many versions and their total ("MASTER ×2 · 18"). <b>Left</b>, the word counts and the 10 words for a Solo rate count <b>different words</b>. A match you started before this setting existed goes on with Count Once.</li>`)}
       ${sec('Scoring', `
         <li><b>Letter points + length bonus</b> (the standard): each cube shows its letter's points (common letters 1, rare ones up to 10; Qu 10), and longer words add a bonus: 4 letters +2, 5 +4, 6 +7, 7 +11, 8 +16, then +5 for each letter more.</li>
         <li><b>Word length only</b> (a Setup choice): 3 letters 1, 4 = 2, 5 = 3, 6 = 5, 7 = 8, 8 = 12, then +4 for each letter more.</li>
@@ -930,7 +1023,7 @@
         <li>After rounds before the last: "<b>Round 1 of 3 · You lead: 48 – 31</b>". After the last round: the gold "<b>You WIN!</b>" row with the final game total.</li>
         <li>On a computer, press <b>Enter twice</b> for the next round (or a New Game after the last round): the first Enter lights the button "Enter again", the second (within 3 seconds) presses it. <b>↑</b> / <b>↓</b> scroll the word list (<b>Page Up</b> / <b>Page Down</b> a screenful).</li>
         <li>The score card shows the <b>game totals</b> big, then each round with the running total; the higher score of each round is <b style="color:#12a03c">green</b> (both on a tie). Below it: your words out of every word in the grid, the shared words and your coins.</li>
-        <li>Tabs: <b>Your words</b>, <b>Bot's words</b> and <b>All words</b> (every word in the grid, found or missed). Words <b>only you</b> found are <b style="color:#12a03c">green</b>; <b>shared</b> words are <b style="color:#e01e1e">red</b> and score 0. Tap a word to see its path on a small grid (blue = the first cube; the way it was played, or for a missed word its highest-scoring way), how its points add up (with any bonus), and its <b>📖 clue</b> when it's a Lexicon word.</li>`)}
+        <li>Tabs: <b>Your words</b>, <b>Bot's words</b> and <b>All words</b> (every word in the grid, found or missed). Words <b>only you</b> found are <b style="color:#12a03c">green</b>; <b>shared</b> words are <b style="color:#e01e1e">red</b> and score 0; <b>You + Bot</b> = you each scored a different version. A word with more than one version has a button for each. Tap a word to see its path on a small grid (blue = the first cube; the way it was played, or for a missed word its highest-scoring way), how its points add up (with any bonus), and its <b>📖 clue</b> when it's a Lexicon word.</li>`)}
       ${sec('Setup', `
         <li><b>Play</b>: Duel or Solo. <b>Grid</b>: 4×4 or 5×5. <b>Timer</b>: 30 s Blitz, 1, 2 (standard), 3, 4 or 5 min; Untimed in Solo. <b>Challenge Level</b> 1–10.</li>
         <li>Right under the preview: <b>Cube Colors</b> (Cream, Inked, Inked Blue, Steel, Sky, Candy, Navy &amp; gold, Onyx, Ruby) and <b>Button Colors</b> (Steel, Sapphire, Navy &amp; gold, Ruby, Emerald, Onyx; the preview shows both), easy to change mid-game. Under <b>▸ More options</b>: Shortest word, Rounds per match, Scoring, <b>Bonus cubes</b> (On / Off) and, for Solo, Hints (free or paid, 3 per round or no limit).</li>

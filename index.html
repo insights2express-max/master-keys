@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v13n</title>
+  <title>Master Keys · v13o</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v13n</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v13o</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -462,6 +462,7 @@
             <label class="field" id="kcRdF"><span class="lbl">Rounds per match</span><select id="kcRd"><option value="1">1 round</option><option value="2">2 rounds</option><option value="3">3 rounds (default)</option><option value="4">4 rounds</option><option value="5">5 rounds</option></select></label>
           </div>
           <label class="field"><span class="lbl">Scoring</span><select id="kcSc"><option value="lp">Letter points + length bonus</option><option value="len">Word length only</option></select></label>
+          <label class="field"><span class="lbl">Repeat Words</span><select id="kcRep"><option value="all">Count All: every version</option><option value="once">Count Once: first version only</option><option value="high">High to Low: same or lower</option></select></label><!-- v13o (JM CD-164: 1.1) -->
           <label class="field"><span class="lbl">Bonus cubes</span><select id="kcBon"><option value="on">On: 3W · 2W · 2L · 3L, new places every round</option><option value="off">Off</option></select></label>
           <div class="pair" id="kcSoloF">
             <label class="field"><span class="lbl">Solo Hints</span><select id="kcSh"><option value="free">Free</option><option value="paid">Paid (🪙1 per letter)</option></select></label>

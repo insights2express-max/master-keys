@@ -3352,6 +3352,15 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
 .kc-face { z-index: 2; }
 .kc-cube.lit { color: var(--oi); transform: translateY(2px); }
 #keycubes .kc-line { will-change: transform; }
+/* v13o (JM CD-164: 3.2): KeyCubes Repeat Words: the count beside a word, and the version buttons in the results */
+.kc-x { font-size: .82em; font-weight: 900; opacity: .85; letter-spacing: 0; }
+.kc-row.mix .p, .kc-row.mix .w { color: #12a03c; }
+.kc-row .tg.mix { background: #d7ecff; color: #0d3a8a; }
+@media (prefers-color-scheme: dark) { .kc-row.mix .p, .kc-row.mix .w { color: #4ade80; } .kc-row .tg.mix { background: #1d3a5c; color: #bcdcff; } }
+.kc-vs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; }
+.kc-vs button { border: 2px solid transparent; border-radius: 999px; padding: 4px 10px; font: 800 13px/1.1 system-ui, sans-serif; cursor: pointer; background: #d7ecff; color: #0d3a8a; }
+.kc-vs button.bot { background: #ead9ff; color: #4a1a8a; } .kc-vs button.both { background: #ffd9d9; color: #a00000; }
+.kc-vs button.on { border-color: #f5b300; }
 /* v13n (JM CD-162: 1.2.1): the coin balance under the clock (KeyCubes, Hidden Keys) and in their results row */
 .kc-bal .coin-pill { font-size: 13px; padding: 2px 8px 2px 5px; gap: 3px; }
 .kc-balr { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--muted); }
