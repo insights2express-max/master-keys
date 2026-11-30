@@ -944,7 +944,7 @@
         + `<span class="kc-pill" title="Words per minute · letters per second"><span class="e">⚡</span> ${rateTxt(R.wpm, R.lps)}</span>`
         + (M.timer ? '' : `<span class="kc-pill${R.newWpm || R.newLps ? ' mk' : ''}" title="A round counts toward your best speed after 1 minute and ${RATE_MIN_W} words"><span class="e">🏆</span> Best speed: ${rateTxt(srGet(M.n, bestList()).wpm, srGet(M.n, bestList()).lps)}${R.rateOk ? '' : ` (counts after 1 min + ${RATE_MIN_W} words)`}</span>`))
       + `<span class="kc-pill mk"><span class="e">🗝</span> Master Key: ${mk && mk.by === 'me' ? 'yours! ×3' : mk && mk.by === 'bot' ? esc(botFirst()) + "'s" : 'not found'}</span>`
-      + `<span class="kc-pill">🪙 ${coinsTxt}</span>`;
+      + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal(); // v13n (CD-162: 1.2.1)
     $('#hkNext').textContent = M.done ? '🆕 New Game' : '▶ Next round';
     $('#hkRBoardW').innerHTML = boardHtml('hkRBoard', true);
     void mine;

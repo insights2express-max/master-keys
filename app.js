@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v13m'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v13n'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys
@@ -269,6 +269,10 @@
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   coinize(document.body);
   const coinPill = () => `<button type="button" class="coin-pill" data-coinbtn title="Your coins: tap for details"><span aria-hidden="true">🪙</span><b data-coins>${fmtN(coinData.bal)}</b></button>`;
+  // v13n (JM CD-162: 1.2.1, the standard for every game, present and future): the coin balance shows in the PLAY pane and in the
+  // RESULTS. KeyCubes and Hidden Keys: the gold pill under the clock, and "Balance" + the pill in the results row (coinBal).
+  const coinBal = () => `<span class="kc-balr">Balance ${coinPill()}</span>`;
+  document.querySelectorAll('[data-kc-bal]').forEach(el => { el.innerHTML = coinPill(); });
   function renderCoins() { document.querySelectorAll('[data-coins]').forEach(el => { el.textContent = fmtN(coinData.bal); }); }
   function coinWindow() {
     const when = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
@@ -3945,7 +3949,7 @@
     }
   }, true);
   window.CDUI = {
-    $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, COIN, // v08: coins shared with LockWord
+    $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
     armTap, armEnter, scrollList, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
     helpSec, helpClick, // v08f: How To Play sections shared with LockWord

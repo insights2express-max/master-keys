@@ -3352,6 +3352,12 @@ html[data-screen="night"] .kr-grp.kr-mw .kr-chips span:not(.none):not(.hd) { bac
 .kc-face { z-index: 2; }
 .kc-cube.lit { color: var(--oi); transform: translateY(2px); }
 #keycubes .kc-line { will-change: transform; }
+/* v13n (JM CD-162: 1.2.1): the coin balance under the clock (KeyCubes, Hidden Keys) and in their results row */
+.kc-bal .coin-pill { font-size: 13px; padding: 2px 8px 2px 5px; gap: 3px; }
+.kc-balr { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.kc-balr .coin-pill { font-size: 13px; padding: 2px 9px 2px 6px; gap: 3px; }
+@media (min-width: 700px) { .kc-bal .coin-pill { font-size: 16px; padding: 3px 10px 3px 7px; } .kc-balr, .kc-balr .coin-pill { font-size: 15px; } }
+@media (max-height: 430px) { .kc-bal .coin-pill { font-size: 11px; padding: 1px 6px 1px 4px; } }
 /* v13m (JM CD-154: 4.1): Hidden Keys' ★ Bonus Keys: purple message and flash, a thin dotted band, the purple results group, the count */
 .kc-mt.bon { background: #8e3ff0; color: #fff; }
 html[data-screen="night"] .kc-mt.bon { background: #523682; color: #ddd; }

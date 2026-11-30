@@ -789,7 +789,7 @@
     $('#kcSum').innerHTML = `<span class="kc-pill"><span class="e">🙂</span> ${UI.fmtN(R.mine.length)} of ${UI.fmtN(all)} words (${pct}%)</span>`
       + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(R.bot.length, 'word')}</span><span class="kc-pill shared">✕ ${R.shared} shared: 0 pts</span>` : (M.timer ? '' : `<span class="kc-pill" title="A round counts toward your best rate after 1 minute of play and ${RATE_MIN_W} words"><span class="e">⏱</span> Your rate: ${(R.rate || 0).toFixed(2)} pts/sec${R.rateOk ? '' : ` (a best needs 1m and ${RATE_MIN_W} words)`}</span>`)
         + `<span class="kc-pill"><span class="e">🎯</span> ${sbLab(M.n, M.timer)}: ${sbVal(M.n, M.timer)}</span>`)
-      + `<span class="kc-pill">🪙 ${coinsTxt}</span>`;
+      + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal(); // v13n (CD-162: 1.2.1)
     const tabs = duel ? [['me', `Your words (${R.mine.length})`], ['bot', `${esc(botFirst())}'s words (${R.bot.length})`], ['all', `All words (${UI.fmtN(all)})`]]
       : [['me', `Words found (${R.mine.length})`], ['all', `All words (${UI.fmtN(all)})`]];
     $('#kcTabs').innerHTML = tabs.map(([k, t]) => `<button type="button" data-t="${k}" class="${k === resTab ? 'on' : ''}">${t}</button>`).join('');
