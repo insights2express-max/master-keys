@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v13k'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v13l'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys
@@ -732,6 +732,7 @@
         const old = { avatar: settings.avatar, avPic: settings.avPic };
         settings.avPic = url; settings.avatar = 'custom';
         try { localStorage.setItem('cd.settings', JSON.stringify(settings)); } catch (err) { Object.assign(settings, old); toast('Not enough room to save that picture', 'bad'); return; }
+        if (window.MKSave) window.MKSave.flush(); // v13l (CD-160: 1.2): into the second copy at once
         $('#sheet').onclick = null;
         renderHome(); closeModal(); toast('Your picture is set');
       });
@@ -2082,7 +2083,7 @@
       if (a.length > HIST_MAX) a.length = HIST_MAX;
       // if storage is full, keep fewer old results rather than lose the new one
       for (let n = a.length; n > 0; n = Math.floor(n * 0.7)) {
-        try { localStorage.setItem(HIST_KEY, JSON.stringify(a.slice(0, n))); return t; } catch (x) { /* too big: trim */ }
+        try { localStorage.setItem(HIST_KEY, JSON.stringify(a.slice(0, n))); if (window.MKSave) window.MKSave.flush(); return t; } catch (x) { /* too big: trim */ } // v13l (CD-160: 1.2)
       }
       return t;
     },
@@ -2091,7 +2092,7 @@
       const a = hist.list(), i = a.findIndex(x => x.t === t);
       if (i < 0) return hist.add(e);
       a[i] = Object.assign({ t }, e);
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); } catch (x) { /* storage full: keep the old copy */ }
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(a)); if (window.MKSave) window.MKSave.flush(); } catch (x) { /* storage full: keep the old copy */ }
       return t;
     },
     show: showHistory

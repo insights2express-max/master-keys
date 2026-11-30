@@ -851,7 +851,7 @@
       shrinkPicture(f, url => {
         const old = { icon: vs.icon, custom: vs.custom };
         vs.custom = url; vs.icon = 'custom';
-        try { localStorage.setItem('cd.vault.settings', JSON.stringify(vs)); } catch (err) { Object.assign(vs, old); toast('Not enough room to save that picture', 'bad'); return; }
+        try { localStorage.setItem('cd.vault.settings', JSON.stringify(vs)); if (window.MKSave) window.MKSave.flush(); } catch (err) { Object.assign(vs, old); toast('Not enough room to save that picture', 'bad'); return; } // v13l: second copy at once
         renderHead(); closeModal(); toast('Your picture is set');
       });
     });
