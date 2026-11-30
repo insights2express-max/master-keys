@@ -292,20 +292,18 @@
     // (level 1 never, level 10 always: (L − 1) / 9); otherwise it takes the first way it comes across
     const pBest = (L - 1) / 9;
     R.bot = shuffled(pool).map(w => ({ w, p: Math.random() < pBest ? bestPath(w) : R.words[w], t: Math.round((Math.min(4, T * 0.1) + Math.random() * (T * 0.94 - Math.min(4, T * 0.1))) * 10) / 10 })).sort((a, b) => a.t - b.t);
-    // v13o (CD-164: 2.1): the Bot follows Repeat Words too. After a word it may find more versions of it, one after another, more often
-    // at higher levels (level 1: 5% for each next one … level 10: 60%), up to 4 more; with High to Low only same or lower ones.
+    // v13o (CD-164: 2.1): the Bot follows Repeat Words too: after a word it finds more versions of it, more often at higher levels.
+    // v13p (CD-165: 1.6b, more of them): EVERY other version has its own chance (level 1: 35% … level 10: 95%), instead of one chance
+    // to start (5%–60%) that stopped at the first miss. With High to Low, only same or lower ones, in that order.
     if (repOf() !== 'once') {
-      const pMore = 0.05 + 0.55 * (L - 1) / 9, end = T * 0.94, extra = [];
+      const pV = 0.35 + 0.6 * (L - 1) / 9, end = T * 0.94, extra = [], hi = repOf() === 'high';
       for (const b of R.bot) {
-        if (Math.random() >= pMore) continue;
-        const k0 = setKey(b.p); let rest = versionsOf(b.w).filter(v => setKey(v.p) !== k0), last = scoreOf(b.w, b.p).t, t = b.t, n = 0;
-        do {
-          if (repOf() === 'high') rest = rest.filter(v => v.t <= last);
-          if (!rest.length || t >= end) break;
-          const v = rest.splice(repOf() === 'high' ? 0 : Math.floor(Math.random() * rest.length), 1)[0];
-          t = Math.round((t + 1 + Math.random() * Math.max(0, Math.min(T * 0.25, end - t - 1))) * 10) / 10;
-          extra.push({ w: b.w, p: v.p, t: Math.min(t, Math.round(end * 10) / 10) }); last = v.t; n++;
-        } while (n < 4 && Math.random() < pMore);
+        const k0 = setKey(b.p), t0 = scoreOf(b.w, b.p).t;
+        let vs = versionsOf(b.w).filter(v => setKey(v.p) !== k0 && (!hi || v.t <= t0) && Math.random() < pV); // best-scoring first
+        if (!hi) vs = shuffled(vs);
+        // their times: spread between this find and the end of the round, in order
+        const ts = vs.map(() => b.t + Math.random() * Math.max(0, end - b.t)).sort((x, y) => x - y);
+        vs.forEach((v, k) => extra.push({ w: b.w, p: v.p, t: Math.round(ts[k] * 10) / 10 }));
       }
       R.bot = R.bot.concat(extra).sort((a, b) => a.t - b.t);
     }
