@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Master Keys · KeyCode clickable mockup for JM (RFI CD-172, Phase A). A preview only: the app is unchanged.
+     Our own look (Master Keys glass, 3D tiles in dark slots, Steel coin buttons, the drawn gold coin and icons) and our own
+     symbols; nothing is copied from any cryptogram app. The sample Code uses five real clue → ANSWER pairs from the
+     Master Keys Lexicon (L16.06). -->
+<title>KeyCode Mockup · CD-172</title>
+<style>
+  @font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/alfa-slab-one.woff2') format('woff2'); }
+  /* ---------- the page around the mockup ---------- */
+  :root { --pg: #f4f1ea; --pcard: #ffffff; --pink: #1f2933; --pmuted: #5f6b76; --pline: #ddd6c8; --pacc: #2c6bd8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --pg: #15181c; --pcard: #1f242a; --pink: #e4e4e4; --pmuted: #9aa4ad; --pline: #333b44; --pacc: #6f9ff0; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pg); color: var(--pink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .lead { color: var(--pmuted); margin: 0 0 14px; max-width: 860px; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+  .ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl > span { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--pmuted); }
+  .pseg { display: inline-flex; border: 1px solid var(--pline); border-radius: 10px; overflow: hidden; background: var(--pcard); }
+  .pseg button { border: 0; background: none; color: var(--pink); font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer; }
+  .pseg button + button { border-left: 1px solid var(--pline); }
+  .pseg button.on { background: var(--pacc); color: #fff; font-weight: 700; }
+  .pchk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 13px; color: var(--pmuted); }
+  .jump button { border: 1px solid var(--pline); background: var(--pcard); color: var(--pink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .jump button.on { border-color: var(--pacc); color: var(--pacc); font-weight: 700; }
+  .jump .sep { width: 10px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .stage .device { flex: none; margin: 0; max-width: 100%; }
+  .legend { flex: 1 1 300px; min-width: 0; background: var(--pcard); border: 1px solid var(--pline); border-radius: 14px; padding: 12px 14px; }
+  .legend h2 { font-size: 15px; margin: 0 0 6px; letter-spacing: .03em; text-transform: uppercase; }
+  .legend ol { margin: 0; padding-left: 0; list-style: none; }
+  .legend li { display: grid; grid-template-columns: 24px 1fr; gap: 6px; margin: 0 0 8px; font-size: 14px; }
+  .legend li b.n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font-size: 12px; margin-top: 1px; }
+  .legend .flow { font-weight: 700; margin: 0 0 10px; }
+  .legend .foot { color: var(--pmuted); font-size: 13px; margin: 10px 0 0; }
+  .legend h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; color: var(--pmuted); }
+  .legend table { border-collapse: collapse; font-size: 12.5px; margin: 4px 0; width: 100%; }
+  .legend td, .legend th { border: 1px solid var(--pline); padding: 2px 5px; text-align: center; }
+  @media (max-width: 700px) { main { padding: 12px; } }
+
+  /* ---------- the device frame ---------- */
+  .device { margin: 0 auto; border: 10px solid #111; border-radius: 38px; overflow: hidden; background: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); position: relative; }
+  .device.phone { width: 395px; height: 800px; }
+  .device.ipad { width: 788px; height: 1044px; border-radius: 28px; }
+  .device.desk { width: 1200px; height: 740px; border-radius: 12px; border-width: 8px; }
+  /* on a real phone the frame fills the screen */
+  @media (max-width: 520px) { .device.phone { width: 100%; height: calc(100svh - 24px); min-height: 560px; border-width: 4px; border-radius: 22px; } }
+
+  /* ---------- the app inside it: Master Keys colors ---------- */
+  .app {
+    --bg: #ece6d8; --surface: #fbf8f1; --ink: #1f2933; --muted: #69727d; --line: #b9b19f; --hl: #fff0b8;
+    --btn: #ffffff; --btn-ink: #1f2933; --primary: #2c6bd8; --primary-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .08);
+    --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+    --tfont: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .22), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+    --well: #0b1016; --tile-top: #fcebc0; --tile-bot: #efd18c; --tile-edge: #c39d4f; --tile-ink: #3b2a0b;
+    --glow: #4fc3f7; --side: #0d131a;
+    position: absolute; inset: 0; background: var(--bg); color: var(--ink); color-scheme: light;
+    font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .app[data-screen="dark"] {
+    --bg: #12181f; --surface: #1b232c; --ink: #e8edf2; --muted: #96a1ad; --line: #3a4552; --hl: #3a3420;
+    --btn: #26303b; --btn-ink: #e8edf2; --primary: #3f7fe8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); color-scheme: dark;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .10), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78);
+  }
+  .app[data-screen="night"] {
+    --bg: #121212; --surface: #1c1c1c; --ink: #a6a6a6; --muted: #6a6a6a; --line: #2e2e2e; --hl: #34321f;
+    --btn: #262626; --btn-ink: #bdbdbd; --primary: #3d5878; --primary-ink: #d0d0d0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5); color-scheme: dark; --fx: none;
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+    --well: #0e0e0e; --tile-top: #b9ad8e; --tile-bot: #9c8f6c; --tile-edge: #6f6448; --tile-ink: #111; --glow: #6f8fb0; --side: #070707;
+  }
+  .app[data-screen="night"] img.gi, .app[data-screen="night"] .kdi { filter: brightness(.75) saturate(.7); }
+  .scr { position: absolute; inset: 0; overflow-y: auto; display: none; flex-direction: column; }
+  .scr.on { display: flex; }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .lbl { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  select, input[type=text] { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .btn:not(.primary):not(.coinbtn), .app:not([data-screen="light"]) .icon-btn { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 3px 8px rgba(0, 0, 0, .4); }
+  .btn.primary { background: var(--primary); color: var(--primary-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -4px 0 rgba(0, 0, 0, .24), 0 3px 0 rgba(0, 0, 0, .32), 0 6px 12px rgba(0, 0, 0, .28); text-shadow: 0 -1px 0 rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 255, 255, .16); }
+  .btn:active, .icon-btn:active { transform: translateY(2px); }
+  .btn.big { font-size: 18px; padding: 13px 16px; border-radius: 14px; }
+  .btn.enter2 { box-shadow: 0 0 0 3px #f5b300, 0 0 16px rgba(245, 179, 0, .85); }
+  .icon-btn { width: 38px; height: 38px; border: 0; border-radius: 11px; background: var(--btn); color: var(--btn-ink); font-size: 19px; font-family: var(--emoji); cursor: pointer; display: inline-grid; place-items: center; padding: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .icon-btn.help { font: 900 19px system-ui, sans-serif; }
+  img.gi, .kdi { display: block; border-radius: 24%; }
+  .kdi svg { display: block; width: 100%; height: 100%; }
+  .vpill { display: inline-block; vertical-align: middle; font: 800 12px system-ui, sans-serif; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); margin-left: 4px; }
+  /* the drawn icons (app.js swaps 🪙 🆕 ⏸️ ▶️ for these on every device) */
+  .mk-coin { width: 1.18em; height: 1.18em; vertical-align: -.22em; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .42)); }
+  .mk-new { display: inline-flex; align-items: center; justify-content: center; padding: .34em .3em .3em; border-radius: .3em;
+    background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); color: #fff; font: 900 .5em/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .03em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 1px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+  .icon-btn .mk-new { padding: .44em .24em .4em; letter-spacing: 0; max-width: 92%; font-size: 9px; }
+  .mk-pp { width: 1.4em; height: 1.4em; vertical-align: -.3em; }
+  .app[data-screen="night"] .mk-new, .app[data-screen="night"] .mk-pp { filter: brightness(.75) saturate(.7); }
+  .coin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; font: 900 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+    border: 2px solid transparent; color: #ffd75e;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .28)) padding-box, linear-gradient(#10151d, #10151d) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 2px 0 #5e4100, 0 3px 7px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+    text-shadow: 0 1px 0 #a87400, 0 2px 0 #5e4100, 0 2px 5px rgba(0, 0, 0, .55); }
+  .coin-pill .mk-coin { width: 1.3em; height: 1.3em; }
+  .app[data-screen="night"] .coin-pill { color: #c9a646; filter: brightness(.8); }
+  .coin-pill.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  /* ---------- Lobby ---------- */
+  .corner { display: flex; gap: 6px; justify-content: flex-end; }
+  .brand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: -4px; }
+  .brand img { width: 60px; height: 60px; border-radius: 24%; }
+  .brand h1 { margin: 0; font: 400 30px/1.05 var(--tfont); }
+  .tag { margin: 0; font-size: 13px; color: var(--muted); }
+  .me-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .me-av { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 24px; font-family: var(--emoji); }
+  .games { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .wide-lobby .games { grid-template-columns: 1fr 1fr; }
+  .gcard { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; cursor: pointer; position: relative; }
+  .gcard.new { box-shadow: var(--shadow), inset 0 0 0 2px #f5b300; }
+  .ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .ghead img, .ghead .kdi { width: 46px; height: 46px; }
+  .gname { margin: 0; font: 400 21px/1.15 var(--tfont); }
+  .gname .newb { font: 800 11px system-ui, sans-serif; vertical-align: middle; background: #f5b300; color: #3a2a00; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+  .gpitch { margin: 2px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchev { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); display: grid; place-items: center; cursor: pointer; padding: 0; align-self: start; transition: background .2s, color .2s; }
+  .gchev svg { width: 20px; height: 20px; transition: transform .3s ease; }
+  .gcard.open .gchev { background: var(--primary); color: var(--primary-ink); }
+  .gcard.open .gchev svg { transform: rotate(180deg); }
+  .gbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .gbody > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .gcard.open .gbody { grid-template-rows: 1fr; }
+  .gcard.open .gbody > div { padding-top: 10px; }
+  .grec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grec div { background: var(--bg); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .grec b { display: block; font-size: 17px; }
+  .grec span { font-size: 11px; color: var(--muted); }
+  .gbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gbtns .btn { flex: 2 1 0; min-width: 0; white-space: nowrap; font-size: 16px; padding-left: 6px; padding-right: 6px; }
+  .gbtns .btn.set { flex: 1 1 0; }
+  .glast { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+
+  /* ---------- header + Setup ---------- */
+  .top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; gap: 7px; align-items: center; padding: 10px 10px 2px; }
+  .top .kdi { width: 38px; height: 38px; border-radius: 10px; }
+  .top h2 { margin: 0; font: 400 22px/1.05 var(--tfont); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top h2 small { display: block; font: 800 11px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .phonew .top { gap: 5px; padding: 8px 8px 2px; }
+  .phonew .top h2 { font-size: 19px; }
+  .phonew .side-box .nm { font-size: 10.5px; letter-spacing: -.01em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .seg button { font: inherit; font-size: 16px; font-weight: 800; border: 0; padding: 8px 2px; background: var(--btn); color: var(--btn-ink); cursor: pointer; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .seg button small { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--primary); color: var(--primary-ink); }
+  .seg .sw { height: 22px; display: flex; gap: 3px; align-items: center; }
+  .seg .sw i { width: 22px; height: 20px; border-radius: 5px; display: grid; place-items: center; font: 800 11px system-ui, sans-serif; font-style: normal; background: #1c2733; color: #cfe0f5; }
+  .seg .sw i.l { font: italic 700 13px Georgia, serif; }
+  .seg .sw i svg { width: 92%; height: 80%; }
+  .desc { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+  .rival { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: -2px 0 0; }
+  .rival .av { font-family: var(--emoji); font-size: 24px; }
+  .rival b { color: var(--ink); }
+  details.more { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 8px 12px; }
+  details.more summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary span { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  details.more[open] summary { margin-bottom: 10px; }
+  details.more .pair + .pair, details.more .pair + .desc { margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats div { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 2px; text-align: center; }
+  .stats b { display: block; font-size: 17px; }
+  .stats span { font-size: 11px; color: var(--muted); }
+
+  /* =========================================================================
+     KeyCode game screen
+     ========================================================================= */
+  #s-game { background: var(--fx), var(--bg); overflow: hidden; }
+  .kd-main { flex: 1; min-height: 0; display: grid; gap: 6px; padding: 4px 10px 8px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "bar" "board" "msg" "btns" "kb"; }
+  .wide .kd-main { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; column-gap: 18px; row-gap: 8px; padding: 6px 18px 14px;
+    grid-template-areas: "bar bar" "board keyp" "board msg" "board btns" "board kb" "board tip"; }
+  /* the bar: Player | clock + coins | Bot (or the Solo progress) */
+  .kd-bar { grid-area: bar; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .side-box { border-radius: 14px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; padding: 5px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 7px; align-items: center; min-width: 0; position: relative; }
+  .side-box.bot { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
+  .side-box .av { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 23px; font-family: var(--emoji); background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); grid-row: span 2; }
+  .side-box.bot .av { grid-column: 2; grid-row: 1 / span 2; }
+  .side-box .nm { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+  .side-box .sc { font: 900 20px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .side-box .sc small { font-size: 11px; font-weight: 700; opacity: .75; margin-left: 3px; }
+  .side-box.me { box-shadow: var(--glass-edge), inset 0 0 0 2px rgba(79, 195, 247, .65); }
+  .side-box .bp { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .side-box .bp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b48cf2, #e3d1ff); transition: width 1s linear; }
+  .side-box .plus { position: absolute; top: -8px; right: 10px; background: #f5b300; color: #3a2a00; font: 900 12px system-ui; border-radius: 999px; padding: 1px 7px; opacity: 0; z-index: 2; }
+  .side-box.bot .plus { right: auto; left: 10px; }
+  .side-box .plus.go { animation: plus 1.4s ease-out; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+  .mid { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+  .clk-row { display: flex; gap: 4px; align-items: center; }
+  .clock { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; font: 900 17px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .clock .e { font-family: var(--emoji); font-size: 14px; }
+  .clock.y { background: #ffe600; color: #2a2400; }
+  .clock.r { background: #ff1a1a; color: #fff; }
+  .pz { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; font-size: 20px; }
+  .pz .mk-pp { width: 30px; height: 30px; }
+  .mid .coin-pill { font-size: 12.5px; padding: 1px 8px 1px 5px; }
+  /* the board: dark glass; every letter of the Code is a cell (code on top, letter slot under it) */
+  .kd-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--glass); box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  .kd-scroll { --cw: 26px; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 8px 10px; display: flex; flex-direction: column; gap: calc(var(--cw) * .26); scroll-behavior: smooth; border-radius: inherit; }
+  .kd-pr { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: calc(var(--cw) * .42); row-gap: calc(var(--cw) * .22); padding: calc(var(--cw) * .14) calc(var(--cw) * .2) calc(var(--cw) * .18); border-radius: 12px; position: relative; transition: background .3s; }
+  .kd-pr.ok { background: rgba(46, 204, 113, .16); box-shadow: inset 0 0 0 1px rgba(46, 204, 113, .45); }
+  .kd-pr.bot { background: rgba(180, 140, 242, .16); box-shadow: inset 0 0 0 1px rgba(180, 140, 242, .45); }
+  .kd-pr.flash { animation: prflash .9s; }
+  @keyframes prflash { 25% { background: rgba(46, 204, 113, .55); transform: scale(1.015); } }
+  .kd-pr.bflash { animation: prbflash .9s; }
+  @keyframes prbflash { 25% { background: rgba(180, 140, 242, .6); transform: scale(1.015); } }
+  .kd-w { display: flex; gap: calc(var(--cw) * .08); }
+  .kd-aw { display: flex; align-items: flex-end; gap: calc(var(--cw) * .14); }
+  .kd-arrow { width: calc(var(--cw) * .62); height: calc(var(--cw) * .95); color: #f5b300; flex: none; margin-bottom: calc(var(--cw) * .05); }
+  .kd-ans { display: flex; padding: calc(var(--cw) * .1) calc(var(--cw) * .12) calc(var(--cw) * .14); border-radius: calc(var(--cw) * .32);
+    background: linear-gradient(rgba(245, 179, 0, .2), rgba(245, 179, 0, .07)); box-shadow: inset 0 0 0 2px #e7b416, 0 0 10px rgba(245, 179, 0, .18); }
+  .kd-who { position: absolute; right: 6px; top: -9px; font: 900 11px system-ui, sans-serif; padding: 1px 7px; border-radius: 999px; display: none; z-index: 1; }
+  .kd-pr.ok .kd-who { display: block; background: #1e9e4a; color: #fff; }
+  .kd-pr.bot .kd-who { display: block; background: #7b4fc4; color: #fff; }
+  .kd-who .e { font-family: var(--emoji); }
+  .kd-c { width: var(--cw); display: flex; flex-direction: column; align-items: center; gap: calc(var(--cw) * .07); cursor: pointer; position: relative; }
+  .kd-cd { width: 100%; height: calc(var(--cw) * .6); display: grid; place-items: center; border-radius: calc(var(--cw) * .2); font: 800 calc(var(--cw) * .44)/1 system-ui, sans-serif;
+    color: #d5e5f7; background: rgba(255, 255, 255, .08); font-variant-numeric: tabular-nums; letter-spacing: -.04em; transition: background .15s; }
+  .st-l .kd-cd { font: italic 700 calc(var(--cw) * .5)/1 Georgia, 'Times New Roman', serif; letter-spacing: 0; }
+  .kd-cd svg { width: 96%; height: 88%; display: block; }
+  .st-k .kd-cd { height: calc(var(--cw) * .74); }
+  .kd-keyp h4 .e { font-family: var(--emoji); font-size: 14px; letter-spacing: 0; }
+  .kd-lt { width: 100%; height: var(--cw); border-radius: 20%; display: grid; place-items: center; font: 900 calc(var(--cw) * .64)/1 system-ui, sans-serif; color: #fff; position: relative;
+    background: radial-gradient(circle at 50% 125%, rgba(79, 195, 247, .12), transparent 60%), var(--well);
+    box-shadow: inset 0 3px 0 rgba(0, 0, 0, .5), inset 0 -2px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .06); }
+  .kd-lt.f { color: var(--tile-ink); background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+    box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+  .kd-lt.f.pop { animation: pop .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes pop { 0% { transform: translateY(-8px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  /* starter letters and hint letters: locked steel tiles with a small lock dot */
+  .kd-lt.st, .kd-lt.hn { color: #16222e; background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf);
+    box-shadow: inset 0 calc(var(--cw) * -.12) 0 #7d8995, inset 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .55); }
+  .kd-lt.hn { background-image: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 4px, rgba(44, 107, 216, 0) 4px 8px), linear-gradient(#e8f1ff, #b6cdf0); }
+  .kd-lt.st::after, .kd-lt.hn::after { content: ''; position: absolute; right: 9%; top: 9%; width: 16%; height: 16%; border-radius: 50%; background: #4f5a66; }
+  .kd-lt.hn::after { background: #2c6bd8; }
+  .kd-lt.bad { color: #e01b1b; box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), 0 0 0 2px #ff4d4d, 0 0 8px rgba(255, 60, 60, .7); }
+  .kd-lt.bad::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 16%; height: 2px; background: #e01b1b; border-radius: 1px; }
+  .kd-pr.ok .kd-lt { color: #0c3b1c; background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 calc(var(--cw) * -.12) 0 #1e8a46, 0 2px 3px rgba(0, 0, 0, .5); }
+  .kd-pr.bot .kd-lt { color: #2e1259; background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 calc(var(--cw) * -.12) 0 #7b4fc4, 0 2px 3px rgba(0, 0, 0, .5); }
+  .kd-pr.ok .kd-lt::after, .kd-pr.bot .kd-lt::after, .kd-pr.ok .kd-lt::before, .kd-pr.bot .kd-lt::before { display: none; }
+  .kd-c.sel .kd-cd { background: #2c6bd8; color: #fff; }
+  .kd-c.sel .kd-lt:not(.f):not(.st):not(.hn) { box-shadow: inset 0 3px 0 rgba(0, 0, 0, .5), 0 0 0 2px var(--glow), 0 0 10px rgba(79, 195, 247, .6); }
+  .kd-c.sel .kd-lt.f { box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), 0 0 0 2px var(--glow), 0 0 10px rgba(79, 195, 247, .6); }
+  .kd-c.cur .kd-lt { outline: 3px solid #fff; outline-offset: 1px; }
+  .kd-c.cur::after { content: ''; position: absolute; left: 25%; right: 25%; bottom: calc(var(--cw) * -.2); height: 3px; border-radius: 2px; background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+  .kd-pc { align-self: flex-end; color: #d5e5f7; font: 900 calc(var(--cw) * .64)/var(--cw) system-ui; }
+  .app[data-screen="night"] .kd-lt, .app[data-screen="night"] .kd-cd { filter: brightness(.8); }
+  /* pause + last-10-seconds flash */
+  .kd-pzv { position: absolute; inset: 0; display: none; place-items: center; z-index: 5; cursor: pointer; border-radius: inherit; }
+  .kd-board.paused .kd-scroll { filter: blur(14px); pointer-events: none; }
+  .kd-board.paused .kd-pzv { display: grid; }
+  .kd-pzv div { background: var(--glass); box-shadow: var(--glass-edge); color: #fff; border-radius: 18px; padding: 16px 26px 18px; text-align: center; }
+  .kd-pzv .mk-pp { width: 98px; height: 98px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+  .phonew .kd-pzv .mk-pp { width: 84px; height: 84px; }
+  .kd-pzv b { display: block; font: 900 52px/1 system-ui, sans-serif; }
+  .kd-pzv span { display: block; font-size: 22px; font-weight: 700; opacity: .85; margin-top: 8px; }
+  .kd-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+  .kd-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+  .kd-board.tf-a { animation: tfA 1s ease-out; } .kd-board.tf-b { animation: tfB 1s ease-out; }
+  @keyframes tfA { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  @keyframes tfB { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  /* message strip */
+  .kd-msg { grid-area: msg; min-height: 34px; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: 800; font-size: 14px; }
+  .kd-msg .mt { padding: 5px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); max-width: 100%; line-height: 1.35; display: inline-block; }
+  .kd-msg .chip, .kd-msg .mt .e { vertical-align: middle; margin: 0 2px; }
+  .kd-msg .mt.good { background: #1e9e4a; color: #fff; }
+  .kd-msg .mt.bad { background: #cf3f3f; color: #fff; }
+  .kd-msg .mt.dup { background: #ff9800; color: #2a1600; }
+  .kd-msg .mt.botm { background: #7b4fc4; color: #fff; }
+  .kd-msg .mt.info { background: var(--primary); color: var(--primary-ink); }
+  .kd-msg .mt .e { font-family: var(--emoji); }
+  .kd-msg .chip { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 4px; border-radius: 6px; background: #2c6bd8; color: #fff; font: 800 13px system-ui; }
+  .st-l .kd-msg .chip, .st-l .kk .cd { font: italic 700 15px Georgia, serif; }
+  .kd-msg .chip svg { width: 28px; height: 18px; }
+  .kd-msg.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .app[data-screen="night"] .kd-msg .mt.good { background: #2f6b45; color: #ddd; }
+  .app[data-screen="night"] .kd-msg .mt.bad { background: #7e3431; color: #ddd; }
+  /* coin buttons (Button Colors: Steel by default) */
+  .kd-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .btn.coinbtn { height: 46px; padding: 3px 6px; border-radius: 13px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 14px; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  .btn.coinbtn .cp { font-size: 11.5px; font-weight: 900; }
+  .btn.coinbtn .cp .mk-coin { width: 1.15em; height: 1.15em; }
+  .phonew .btn.coinbtn { font-size: 13px; padding: 3px 4px; column-gap: 3px; }
+  .phonew .btn.coinbtn .ic { font-size: 17px; }
+  .bs-b .btn.coinbtn { background: linear-gradient(180deg, #fbfcfd, #d3dae1 50%, #a3aeba); color: #0d3a8a;
+    box-shadow: inset 0 0 0 1.5px #7d8995, inset 0 2px 0 #fff, inset 0 -4px 0 #8692a0, 0 4px 0 #4f5a66, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(0, 0, 0, .2); }
+  .bs-a .btn.coinbtn { background: linear-gradient(180deg, #6cb6ff, #2a7de8 52%, #155fc0); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0e4f99, 0 4px 0 #0b3f7a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-c .btn.coinbtn { background: linear-gradient(180deg, #34507f, #1a2b4f 50%, #0b1427); color: #ffd75e;
+    box-shadow: inset 0 0 0 1.5px #e7b416, inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 #050a14, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .4); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .bs-d .btn.coinbtn { background: linear-gradient(180deg, #ff7b7b, #d62828 52%, #9e1218); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #7d0f14, 0 4px 0 #5c0a0e, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-e .btn.coinbtn { background: linear-gradient(180deg, #6fe39a, #1f9d55 52%, #137a40); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0b5a2e, 0 4px 0 #08401f, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-f .btn.coinbtn { background: linear-gradient(180deg, #4a4f57, #1c1f24 50%, #050608); color: #fff;
+    box-shadow: inset 0 0 0 1.5px #8a9099, inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -4px 0 #000, 0 4px 0 #2b2f35, 0 7px 12px rgba(0, 0, 0, .45); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .app[data-screen="night"] .btn.coinbtn { filter: brightness(.7) saturate(.6); }
+  .btn.coinbtn:active { transform: translateY(3px); }
+  .btn.coinbtn.armed { box-shadow: 0 0 0 3px #64b5ff, 0 0 14px rgba(100, 181, 255, .9); }
+  .btn.coinbtn.off { opacity: .5; }
+  .btn > .arm-lab { display: none; }
+  .btn.armed > .arm-lab { display: grid; position: absolute; inset: 0; z-index: 2; border-radius: inherit; place-items: center; background: #0d47a1; color: #fff; font-weight: 900; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: pre-line; text-shadow: none; animation: armPulse .6s ease-in-out infinite alternate; }
+  @keyframes armPulse { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+  /* the drawn keyboard (our own, so the phone's keyboard never covers the board) */
+  .kd-kb { grid-area: kb; display: flex; flex-direction: column; gap: 6px; }
+  .kd-kr { display: flex; gap: 4px; justify-content: center; }
+  .kd-kr:nth-child(2) { padding: 0 5%; }
+  .kd-k { flex: 1 1 0; min-width: 0; height: var(--kh, 42px); border: 0; border-radius: 8px; padding: 0; cursor: pointer; position: relative; font: 800 calc(var(--kh, 42px) * .45)/1 system-ui, sans-serif; color: var(--btn-ink); background: var(--btn);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 2px 0 rgba(0, 0, 0, .2), 0 3px 6px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .kd-k { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 6px rgba(0, 0, 0, .4); }
+  .kd-k:active { transform: translateY(2px); }
+  .kd-k.used { color: var(--muted); }
+  .kd-k.used sub { position: absolute; right: 3px; bottom: 2px; font: 800 9px system-ui; color: #2c6bd8; }
+  .app:not([data-screen="light"]) .kd-k.used sub { color: #8fc1ff; }
+  .kd-k.wide { flex: 1.6 1 0; font-size: calc(var(--kh, 42px) * .42); }
+  .kd-k.press { background: var(--primary); color: var(--primary-ink); }
+  /* the Code Key panel: every symbol, most frequent first (always shown on wide screens; a window on phones) */
+  .kd-keyp { grid-area: keyp; display: none; min-height: 0; flex-direction: column; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); padding: 8px 10px; }
+  .wide .kd-keyp { display: flex; }
+  .kd-keyp h4, .kd-box h4.kh { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .kks { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; align-content: start; }
+  .kk { border: 0; padding: 4px 2px 3px; border-radius: 9px; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); font: inherit; }
+  .kk .cd { width: 34px; height: 20px; border-radius: 5px; display: grid; place-items: center; background: #1c2733; color: #d5e5f7; font: 800 12px system-ui; }
+  .kk .cd svg { width: 30px; height: 17px; }
+  .kk .lt { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font: 900 16px system-ui; color: var(--muted); background: rgba(0, 0, 0, .08); }
+  .kk .lt.f { color: var(--tile-ink); background: linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -2px 0 var(--tile-edge); }
+  .kk .lt.lk { background: linear-gradient(#f2f5f8, #b9c4cf); box-shadow: inset 0 -2px 0 #7d8995; color: #16222e; }
+  .kk .lt.ok { background: linear-gradient(#b5f5c8, #4ccb77); color: #0c3b1c; box-shadow: inset 0 -2px 0 #1e8a46; }
+  .kk .lt.bot { background: linear-gradient(#ece0ff, #b896f0); color: #2e1259; box-shadow: inset 0 -2px 0 #7b4fc4; }
+  .kk .n { font: 800 10px system-ui; color: var(--muted); }
+  .kk.sel { box-shadow: 0 0 0 2px #2c6bd8; }
+  .kk.sel .cd { background: #2c6bd8; color: #fff; }
+  .kd-tip { grid-area: tip; display: none; text-align: center; font-size: 11.5px; color: var(--muted); margin: 0; }
+  .wide .kd-tip { display: block; }
+  kbd { font: 700 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+
+  /* =========================================================================
+     Results
+     ========================================================================= */
+  #s-res { background: var(--fx), var(--bg); }
+  .res-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 14px; width: 100%; max-width: 760px; margin: 0 auto; }
+  .winrow { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px; white-space: nowrap; overflow: hidden;
+    font: 400 26px/1.15 var(--tfont); color: #3a2a00; border: 3px solid transparent;
+    background: linear-gradient(#fff6cf, #ffd75e) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 3px 0 #8f6200, 0 6px 14px rgba(0, 0, 0, .3); flex: none; }
+  .winrow .e { font-family: var(--emoji); }
+  .app[data-screen="night"] .winrow { filter: brightness(.7); }
+  .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill .e { font-family: var(--emoji); }
+  .rlist { display: flex; flex-direction: column; gap: 6px; }
+  .rp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 7px 10px; border-left: 5px solid var(--line); }
+  .rp.me { border-left-color: #1e9e4a; } .rp.bot { border-left-color: #7b4fc4; } .rp.none { border-left-color: #cf3f3f; }
+  .rp .cl { font-size: 14px; color: var(--muted); }
+  .rp .an { font-weight: 900; letter-spacing: .04em; font-size: 16px; }
+  .rp .an .ar { color: #e7a500; margin: 0 4px; }
+  .rp .wh { grid-row: span 2; text-align: right; font-weight: 800; font-size: 13px; }
+  .rp .wh b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .rp .wh .e { font-family: var(--emoji); }
+  .keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 8px; }
+  .keygrid div { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 900 15px system-ui; }
+  .keygrid div i { font-style: normal; display: grid; place-items: center; width: 34px; height: 20px; border-radius: 5px; background: #1c2733; color: #d5e5f7; font: 800 12px system-ui; }
+  .st-l .keygrid div i { font: italic 700 14px Georgia, serif; }
+  .keygrid div i svg { width: 30px; height: 17px; }
+  .rnav { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .rnav .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(1050px) rotate(540deg); opacity: .2; } }
+
+  /* windows (How To Play, Code Key on phones, Start new) */
+  .kd-modal { position: absolute; inset: 0; z-index: 9; background: rgba(0, 0, 0, .5); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .kd-modal.on { display: flex; }
+  .kd-box { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .kd-box h3 { margin: 0; font: 400 25px/1.1 var(--tfont); text-align: center; }
+  .kd-box .x { position: absolute; top: 10px; right: 10px; }
+  .kd-box .help h4 { margin: 8px 0 3px; font-size: 15px; }
+  .kd-box .help p, .kd-box .help li { font-size: 14px; line-height: 1.4; margin: 0 0 4px; }
+  .kd-box .help ul { margin: 0; padding-left: 18px; }
+  .kd-box .srch { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .kd-box .kks { max-height: 50vh; }
+  .kd-box .bt2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) { .kd-lt.f.pop, .kd-pr.flash, .kd-pr.bflash, .confetti i, .kd-msg.shake { animation: none; } }
+
+  /* numbered notes (pink pins) */
+  .pin { position: absolute; z-index: 8; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  .nopins .pin { display: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mkCoinFace" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".42" stop-color="#ffd54a"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  <linearGradient id="mkCoinIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a400"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <linearGradient id="mkBlueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset=".55" stop-color="#2a7de8"/><stop offset="1" stop-color="#1659c2"/></linearGradient>
+  <linearGradient id="kdSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#c3ccd5"/><stop offset="1" stop-color="#8f9ba7"/></linearGradient>
+</defs></svg>
+<main>
+  <h1>Master Keys · KeyCode mockup (Phase A)</h1>
+  <p class="lead">A clickable preview of <b>KeyCode</b>, the suite's first <b>deduction</b> game (Game Plan C02, RFI CD-172). The game screen really plays one sample <b>Code</b>: five real clue → ANSWER pairs from our Lexicon, written in one secret code. <b>Tap a cell</b> (every cell with the same code lights up), then <b>type</b> the letter on the drawn keyboard (or your real keyboard on a computer). Crack every pair to win. Try ⚔ Duel to race the Bot, and Setup → <b>Code style</b> to compare Numbers, Letters and Key cuts. A preview only: the app itself is unchanged.</p>
+
+  <div class="ctrls">
+    <div class="ctrl"><span>Device</span><div class="pseg" id="cDev"><button data-v="phone" class="on">Phone</button><button data-v="ipad">iPad</button><button data-v="desk">Desktop</button></div></div>
+    <div class="ctrl"><span>Screen</span><div class="pseg" id="cScr"><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button><button data-v="night">Night</button></div></div>
+    <label class="pchk"><input type="checkbox" id="cPins" checked> Show numbered notes</label>
+  </div>
+  <div class="jump" id="jump">Jump to:
+    <button data-s="lobby">Lobby</button><button data-s="setup">Setup</button><button data-j="solo">🧩 Solo Code</button><button data-j="duel">⚔ Duel Code</button><button data-j="res">Results</button><button data-j="help">How To Play</button>
+    <span class="sep"></span>Mockup only: <button id="mBot">⏩ Bot cracks a pair now</button><button id="mNear">✨ Fill all but 2 letters</button><button id="mLast">⏩ Last 12 seconds</button>
+  </div>
+
+  <div class="stage">
+    <div class="device phone" id="dev">
+      <div class="app bs-b st-n" id="app" data-screen="light">
+
+        <!-- 1 · Lobby (with the new KeyCode card) -->
+        <section class="scr" id="s-lobby">
+          <div class="wrap">
+            <div class="corner"><button class="icon-btn" title="Sound">🔇</button><button class="icon-btn" title="Game History">📜</button><button class="icon-btn" title="Master Keys settings">⚙</button><button class="icon-btn help" data-help title="How To Play">?</button></div>
+            <header class="brand">
+              <img src="../icons/icon.svg" alt="">
+              <div><h1>Master Keys <span class="vpill">v14</span></h1><p class="tag">Word games. Play anywhere, even offline.</p></div>
+            </header>
+            <div class="field"><span class="lbl">You</span>
+              <div class="me-row"><button class="me-av">🙂</button><input type="text" value="JM" aria-label="Your name"><span class="coin-pill" data-coins></span></div>
+            </div>
+            <span class="lbl">Games</span>
+            <div class="games">
+              <div class="gcard new open" data-pin="1">
+                <div class="ghead"><span class="kdi" data-kdi></span><div><p class="gname">KeyCode <span class="newb">NEW</span></p><p class="gpitch">Crack the secret code of clues &amp; answers. Every answer helps.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="gbody"><div>
+                  <div class="grec"><div><b>12</b><span>Codes cracked</span></div><div><b>58%</b><span>Duels won</span></div><div><b>4:37</b><span>Best time</span></div></div>
+                  <div class="gbtns"><button class="btn primary big" data-start>🆕 New Game</button><button class="btn big set" data-go="setup">⚙ Setup</button></div>
+                  <p class="glast" id="kdLast"></p>
+                </div></div>
+              </div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/crosskeys.svg" alt=""><div><p class="gname">CrossKeys</p><p class="gpitch">Head-to-head crossword tiles. Finish the words, beat the Bot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/lockword.svg" alt=""><div><p class="gname">LockWord</p><p class="gpitch">Crack the hidden word in a few guesses.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/keyring.svg" alt=""><div><p class="gname">KeyRing</p><p class="gpitch">Spell words from a ring of letters. Fill every slot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/keycubes.svg" alt=""><div><p class="gname">KeyCubes</p><p class="gpitch">Trace words through a grid of letter cubes. Out-hunt the Bot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/hiddenkeys.svg" alt=""><div><p class="gname">Hidden Keys</p><p class="gpitch">Find the hidden words from their clues. Race the Bot to every one.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 · KeyCode Setup -->
+        <section class="scr" id="s-setup">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kdi" data-kdi></span>
+            <h2>KeyCode <small>Setup</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyCode">?</button>
+          </header>
+          <div class="wrap">
+            <div class="field" data-pin="2"><span class="lbl">Play</span>
+              <div class="seg" id="mSeg"><button data-v="solo">🧩 Solo<small>calm · no Bot</small></button><button data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+            </div>
+            <div class="pair" data-pin="3">
+              <label class="field"><span class="lbl">Challenge Level</span><select id="lvSel"></select></label>
+              <label class="field"><span class="lbl">Timer</span><select id="tmSel"><option value="0">Untimed</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="1200">20 min</option></select></label>
+            </div>
+            <p class="rival" id="lvDesc"></p>
+            <div class="field" data-pin="4"><span class="lbl">Code style</span>
+              <div class="seg" id="cSeg"><button data-v="n"><span class="sw"><i>12</i><i>7</i></span>Numbers</button><button data-v="l"><span class="sw"><i class="l">Q</i><i class="l">X</i></span>Letters</button><button data-v="k"><span class="sw" id="cutSw"></span>Key cuts</button></div>
+            </div>
+            <label class="field" data-pin="5"><span class="lbl">Button Colors</span><select id="bsSel"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
+            <button class="btn primary big" data-start>▶ Start KeyCode</button>
+            <details class="more" data-pin="6"><summary>▸ More options <span id="moreSum"></span></summary>
+              <div class="pair">
+                <label class="field"><span class="lbl">Pairs per Code</span><select id="prSel"><option value="auto">Auto (by level)</option><option value="4" disabled>4</option><option value="5" disabled>5</option><option value="6" disabled>6</option></select></label>
+                <label class="field"><span class="lbl">Starter letters</span><select id="stSel"><option value="auto">Auto (by level)</option><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Mistake marks</span><select id="mkSel"><option value="auto">Auto (levels 1–3)</option><option value="on">Always</option><option value="off">Never</option></select></label>
+                <label class="field"><span class="lbl">After a letter</span><select id="jpSel"><option value="next">Jump to next empty</option><option value="stay">Stay</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Solo Hints</span><select id="shSel"><option value="free">Free</option><option value="paid">Paid (best pays 🪙10)</option></select></label>
+                <label class="field"><span class="lbl">Rounds per match</span><select id="rdSel"><option value="1">1 Code</option><option value="3" disabled>3 Codes</option></select></label>
+              </div>
+              <p class="desc" style="margin-top:8px">Mockup: the sample Code always has 5 pairs and 1 round; the real game picks fresh pairs from the Lexicon every time.</p>
+            </details>
+            <div class="stats"><div><b>12</b><span>Codes cracked</span></div><div><b>58%</b><span>Duels won</span></div><div><b>4:37</b><span>Best time</span></div><div><b>5</b><span>Hint-free</span></div></div>
+          </div>
+        </section>
+
+        <!-- 3 · KeyCode game screen -->
+        <section class="scr" id="s-game">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kdi" data-kdi></span>
+            <h2>KeyCode <small id="gSub">Solo</small></h2>
+            <button class="icon-btn" id="newBtn" title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyCode">?</button>
+          </header>
+          <div class="kd-main" id="kdMain">
+            <div class="kd-bar" id="bar" data-pin="7">
+              <div class="side-box me"><span class="av">🙂</span><span class="nm">JM</span><span class="sc" id="meSc">0<small>pts</small></span><span class="plus" id="mePlus"></span></div>
+              <div class="mid"><div class="clk-row"><span class="clock" id="clock" title="Pause"><span class="e">⏱</span><span id="clk">0:00</span></span><button class="pz" id="pz" title="Pause (Space)"></button></div><span class="coin-pill" data-coins></span></div>
+              <div class="side-box bot" id="botBox"><span class="av" id="botAv">🐰</span><span class="nm" id="botNm">Rosie Rabbit</span><span class="sc" id="botSc">0<small>pts</small></span><span class="plus" id="botPlus"></span><span class="bp" id="botBp"><i></i></span></div>
+            </div>
+            <div class="kd-board" id="board" data-pin="8">
+              <div class="kd-scroll" id="bd"></div>
+              <div class="kd-pzv" id="pzv"><div><span class="pzi"></span><b>Paused</b><span>Tap to resume play</span></div></div>
+            </div>
+            <div class="kd-keyp" id="keyp" data-pin="13"><h4><span><span class="e">🗝️</span> Code Key</span><span>most frequent first</span></h4><div class="kks" id="kks"></div></div>
+            <div class="kd-msg" id="msg" data-pin="10"></div>
+            <div class="kd-btns" id="btns" data-pin="11">
+              <button class="btn coinbtn" id="hLetter" title="Fill the right letter for the picked code"><span class="ic">💡</span>Letter<span class="cp"></span><span class="arm-lab"></span></button>
+              <button class="btn coinbtn" id="hCheck" title="Mark every wrong letter"><span class="ic">🔍</span>Check<span class="cp"></span><span class="arm-lab"></span></button>
+              <button class="btn coinbtn" id="hWord" title="Fill the picked pair's ANSWER"><span class="ic">🔑</span>Word<span class="cp"></span><span class="arm-lab"></span></button>
+              <button class="btn coinbtn" id="hKey" title="The Code Key: every code, most frequent first"><span class="ic">🗝️</span>Key<span class="cp">free</span></button>
+            </div>
+            <div class="kd-kb" id="kb" data-pin="12"></div>
+            <p class="kd-tip"><kbd>A–Z</kbd> type · <kbd>←</kbd><kbd>→</kbd> cell · <kbd>↑</kbd><kbd>↓</kbd> pair · <kbd>Tab</kbd> next empty · <kbd>⌫</kbd> clear · <kbd>Esc</kbd> drop · <kbd>Space</kbd> pause</p>
+          </div>
+        </section>
+
+        <!-- 4 · Results -->
+        <section class="scr" id="s-res">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kdi" data-kdi></span>
+            <h2>KeyCode <small id="rSub">Results</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyCode">?</button>
+          </header>
+          <div class="res-main">
+            <div class="winrow" id="winrow" data-pin="14"></div>
+            <div class="sum" id="sum"></div>
+            <span class="lbl">The pairs</span>
+            <div class="rlist" id="rlist" data-pin="15"></div>
+            <span class="lbl">The key (code → letter)</span>
+            <div class="keygrid" id="keygrid"></div>
+            <div class="rnav" data-pin="16"><button class="btn" data-go="lobby">☰ Lobby</button><button class="btn" data-go="setup">⚙ Setup</button><button class="btn primary" id="againBtn" data-start>🆕 New Game</button></div>
+          </div>
+        </section>
+
+        <div class="kd-modal" id="modal"><div class="kd-box" id="mbox"></div></div>
+      </div>
+    </div>
+
+    <aside class="legend">
+      <h2>What you see</h2>
+      <p class="flow">Lobby → KeyCode Setup → the Code → results → 🆕 New Game</p>
+      <ol>
+        <li><b class="n">1</b><span><b>Lobby card</b>, built like the others (NEW badge for a while): Codes cracked, Duels won, Best time; 🆕 New Game (last settings) and ⚙ Setup. Our own icon: a gold key over three cracked code cells that spell KEY.</span></li>
+        <li><b class="n">2</b><span><b>Play:</b> 🧩 Solo, calm and the default (JM CD-167), or ⚔ Duel, a race with the Bot on the same Code.</span></li>
+        <li><b class="n">3</b><span><b>Challenge Level</b> 1 · Apprentice … 10 · Master sets the rival, the words, the clue kind, the starter letters, the mistake marks and the Bot's pace (see the table below). <b>Timer:</b> Untimed by default; 5–20 min for a challenge (speed coins, 10-second flash).</span></li>
+        <li><b class="n">4</b><span><b>Code style</b> (asked in the RFI): <b>Numbers</b> (recommended), <b>Letters</b> (the classic cryptogram look) or <b>Key cuts</b> (our own drawn key blades: 3 notches × 3 depths = exactly 26 patterns). Switch it here, then look at the board.</span></li>
+        <li><b class="n">5</b><span><b>Button Colors</b> in the upper section, as in every game (Steel by default).</span></li>
+        <li><b class="n">6</b><span><b>More options:</b> Pairs per Code, Starter letters, Mistake marks, After a letter, Solo Hints (Free / Paid), Rounds per match.</span></li>
+        <li><b class="n">7</b><span><b>The bar</b> on dark glass: you (points), the clock (counts up when untimed) with ⏸ Pause, your coins, and the Bot (points, with a thin purple bar that fills toward its next crack). Solo shows the pairs cracked instead of a Bot.</span></li>
+        <li><b class="n">8</b><span><b>The board:</b> each line is a Lexicon clue, a gold arrow, and its ANSWER in a gold key tag. Every cell shows its <b>code on top</b> and the <b>letter slot under it</b>. Locked steel tiles = starter letters (striped blue = bought with 💡). A cracked pair turns green (yours) or purple (the Bot's), with its points. On a long Code the board scrolls.</span></li>
+        <li><b class="n">9</b><span><b>Picking:</b> tap a cell and every cell with the same code lights up blue; the white ring is your cursor. Tap the same cell again to jump to the next empty code. A letter can stand for only one code: typing it again moves it.</span></li>
+        <li><b class="n">10</b><span><b>Message strip:</b> the picked code and how often it appears, then what happened (green = a pair cracked, purple = the Bot cracked one, red = all filled but some letters wrong).</span></li>
+        <li><b class="n">11</b><span><b>Coin buttons</b> (two taps to buy, as in every game): 💡 <b>Letter</b> 🪙2, 🔍 <b>Check</b> 🪙1 (wrong letters turn red), 🔑 <b>Word</b> 🪙1 per missing letter, 🗝️ <b>Key</b> free. In a Duel at most 3 bought hints; in Solo they are free unless Solo Hints = Paid.</span></li>
+        <li><b class="n">12</b><span><b>The drawn keyboard</b>, the same on every device, so the phone's own keyboard never covers the board. A used letter is gray and shows the code it sits on (small blue number). On a computer just type.</span></li>
+        <li><b class="n">13</b><span><b>Code Key</b> (always shown on wide screens; the 🗝️ button opens it on phones): every code on the page, most frequent first, with its count and your letter. The most frequent code is often E, T, A or O. Tap one to pick it.</span></li>
+        <li><b class="n">14</b><span><b>One-row win report</b> in the gold frame, as in every game: "🙂 YOU WIN! 🏆 63–41", "🐰 Rosie Rabbit WINS!", or in Solo "🧩 CODE CRACKED! ⏱ 4:12".</span></li>
+        <li><b class="n">15</b><span><b>The pairs</b> in plain text, with the real Lexicon clue, who cracked each and its points. Under them, <b>the key</b> (code → letter): the learning reveal.</span></li>
+        <li><b class="n">16</b><span>☰ Lobby · ⚙ Setup · 🆕 New Game (a new key for the same sample in this mockup; on a computer, Enter twice).</span></li>
+      </ol>
+      <h3>Challenge Levels (proposed; the play test tunes them)</h3>
+      <table>
+        <tr><th>Level</th><th>Pairs</th><th>Starters</th><th>Clues</th><th>Marks</th><th>Bot: 1 pair per…</th></tr>
+        <tr><td>1 · Apprentice</td><td>4</td><td>5</td><td>Literal</td><td>On</td><td>2:00</td></tr>
+        <tr><td>2–3</td><td>4</td><td>4–3</td><td>Literal</td><td>On</td><td>1:45–1:30</td></tr>
+        <tr><td>4–5</td><td>5</td><td>3–2</td><td>Literal → mixed</td><td>Off</td><td>1:25–1:15</td></tr>
+        <tr><td>6–7</td><td>5</td><td>2–1</td><td>Mixed</td><td>Off</td><td>1:05–0:55</td></tr>
+        <tr><td>8–9</td><td>6</td><td>1–0</td><td>Mostly indirect</td><td>Off</td><td>0:45–0:35</td></tr>
+        <tr><td>10 · Master</td><td>6</td><td>0</td><td>Indirect + Wordplay</td><td>Off</td><td>0:28</td></tr>
+      </table>
+      <h3>Scoring</h3>
+      <p class="foot" style="margin-top:0">A pair is worth <b>1 point per letter</b> (clue + answer): FLIGHTLESS BIRD → PENGUIN = 14 + 7 = 21. Only the side that cracks a pair scores it. When the Bot cracks one first, its letters are given to you, so a Duel never stalls. A pair the Bot's letters finish for you is still yours. In a Duel each red mistake mark costs 1 point. Duel: win 🪙10, draw 🪙5; timed games add speed coins.</p>
+      <h3>Try this</h3>
+      <p class="foot" style="margin-top:0">Start a <b>Solo Code</b>: tap a cell, type letters, and watch them fill in everywhere. Use 💡 Letter or 🔍 Check if you are stuck, or <b>✨ Fill all but 2 letters</b> to see a pair crack. Then try a <b>Duel</b> and press <b>⏩ Bot cracks a pair now</b> to see the race. Switch Setup → Code style and the Device / Screen buttons above.</p>
+      <p class="foot">Not in this mockup: sounds, Game History, saving an unfinished Code, 3-round matches, fresh pairs every game (the real game draws them from the Lexicon's ~4,700 answers of 4–8 letters), and the final Bot pace tables (those come with the build).</p>
+    </aside>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const app = $('#app'), dev = $('#dev'), bd = $('#bd'), board = $('#board');
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const fmtN = n => Number(n).toLocaleString('en-US');
+  const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  // ---------- the drawn icons (the same art app.js uses) ----------
+  const COIN = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="10.5" ry="10.3" fill="#7a5100"/><circle cx="12" cy="12" r="10.5" fill="url(#mkCoinFace)" stroke="#a56f00" stroke-width=".9"/><circle cx="12" cy="12" r="7.4" fill="url(#mkCoinIn)" stroke="#c48a00" stroke-width="1"/><path d="M12 7.7l1.24 2.52 2.78.4-2.01 1.96.47 2.77L12 14.05l-2.48 1.3.47-2.77-2.01-1.96 2.78-.4z" fill="#ffe58a" stroke="#a87400" stroke-width=".6"/><path d="M6.4 7.9a6.9 6.9 0 0 1 8.8-2.4" fill="none" stroke="#fffbe0" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>';
+  const NEWB = '<span class="mk-new" aria-hidden="true">NEW</span>';
+  const PP = d => `<svg class="mk-pp" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#mkBlueG)"/><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>${d}</svg>`;
+  const PAUSE = PP('<rect x="7" y="6" width="3.6" height="12" rx="1" fill="#fff"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="#fff"/>');
+  const PLAY = PP('<path d="M9 6.2v11.6l9.2-5.8z" fill="#fff"/>');
+  const SWAPS = { '🪙': COIN, '🆕': NEWB, '⏸️': PAUSE, '▶️': PLAY };
+  function coinize(root) { // swap 🪙 🆕 ⏸️ ▶️ in text for the drawn versions, as app.js does
+    const re = /(🪙|🆕|⏸️|▶️)/, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => re.test(n.nodeValue) && n.parentNode && !/^(SCRIPT|STYLE|OPTION|SELECT|TITLE|INPUT)$/.test(n.parentNode.nodeName) && !n.parentNode.closest('svg') ? 1 : 3 });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const tn of list) { const f = document.createDocumentFragment(); tn.nodeValue.split(re).forEach(p => { if (!p) return; if (SWAPS[p]) { const s = document.createElement('span'); s.innerHTML = SWAPS[p]; f.appendChild(s.firstChild); } else f.appendChild(document.createTextNode(p)); }); tn.replaceWith(f); }
+  }
+
+  // ---------- the KeyCode icon: a gold key over three code cells that crack to K E Y ----------
+  const KDI = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kdb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5068"/><stop offset="1" stop-color="#1c2733"/></linearGradient><linearGradient id="kdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".55" stop-color="#f5b300"/><stop offset="1" stop-color="#b57d00"/></linearGradient><linearGradient id="kdt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcebc0"/><stop offset="1" stop-color="#efd18c"/></linearGradient><linearGradient id="kdc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset="1" stop-color="#1659c2"/></linearGradient></defs>
+    <rect width="512" height="512" rx="112" fill="url(#kdb)"/>
+    <g transform="translate(0 6)"><circle cx="138" cy="132" r="74" fill="#6e4c00"/><circle cx="138" cy="126" r="74" fill="url(#kdg)"/><circle cx="138" cy="126" r="30" fill="#24323f"/>
+    <path d="M200 108 H440 L462 128 L440 148 H420 V180 H394 V148 H372 V168 H346 V148 H200 Z" fill="#6e4c00" transform="translate(0 6)"/><path d="M200 108 H440 L462 128 L440 148 H420 V180 H394 V148 H372 V168 H346 V148 H200 Z" fill="url(#kdg)"/>
+    <rect x="214" y="118" width="190" height="7" rx="3.5" fill="#fff6c9" opacity=".7"/></g>
+    ${[[70, '7', 'K'], [200, '19', 'E'], [330, '3', 'Y']].map(([x, n, c]) => `<g><rect x="${x}" y="252" width="112" height="62" rx="16" fill="url(#kdc)"/><text x="${x + 56}" y="298" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-weight="800" font-size="44" fill="#fff">${n}</text><rect x="${x}" y="330" width="112" height="126" rx="24" fill="#8a6a2c"/><rect x="${x}" y="326" width="112" height="118" rx="24" fill="url(#kdt)"/><text x="${x + 56}" y="417" text-anchor="middle" font-family="system-ui,Segoe UI,Arial" font-weight="900" font-size="84" fill="#3b2a0b">${c}</text></g>`).join('')}</svg>`;
+  $$('[data-kdi]').forEach(el => el.innerHTML = KDI);
+
+  // ---------- the rivals (CDUI.OPP) and the Challenge Levels ----------
+  const OPP = [['Benny Bear', '🐻'], ['Dotty Duckling', '🐥'], ['Pip Penguin', '🐧'], ['Rosie Rabbit', '🐰'], ['Rusty Fox', '🦊'], ['Kiko Koala', '🐨'], ['Luna Cat', '🐱'], ['Otto Octopus', '🐙'], ['Duchess Dragon', '🐉'], ['Professor Hoot', '🦉']];
+  const LV = [ // pairs, starter letters, clue kind, mistake marks (Auto), Bot seconds per pair
+    [4, 5, 'literal clues', 1, 120], [4, 4, 'literal clues', 1, 105], [4, 3, 'literal clues', 1, 90], [5, 3, 'literal clues', 0, 85], [5, 2, 'mostly literal clues', 0, 75],
+    [5, 2, 'mixed clues', 0, 65], [5, 1, 'mixed clues', 0, 55], [6, 1, 'mostly indirect clues', 0, 45], [6, 0, 'mostly indirect clues', 0, 35], [6, 0, 'indirect + Wordplay clues', 0, 28]];
+  const lvName = l => l === 1 ? '1 · Apprentice' : l === 10 ? '10 · Master' : String(l);
+  $('#lvSel').innerHTML = LV.map((_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
+
+  // ---------- the sample Code: five real Lexicon pairs (literal clues, word level 1) ----------
+  const PAIRS = [['Flightless bird', 'PENGUIN'], ['Erupting peak', 'VOLCANO'], ['Tallest animal', 'GIRAFFE'], ['Frosty figure', 'SNOWMAN'], ['Tropical fruit', 'MANGO']];
+  const STARTERS = ['W', 'C', 'F', 'K', 'P']; // the mockup's starter letters, in order (the real game picks mid-frequency letters)
+
+  const S = { mode: 'solo', lv: 4, timer: 0, style: 'n', bs: 'b', st: 'auto', mk: 'auto', jump: 'next', sHint: 'free', coins: 1250 };
+  let G = null, cur = 'lobby', seed = 11;
+
+  // ---------- the key: a shuffle of A–Z in which no letter stands for itself ----------
+  function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function derange(r) { let p; do { p = [...Array(26).keys()]; for (let i = 25; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } } while (p.some((v, i) => v === i)); return p; }
+  // Key cuts: a small key blade with 3 notches, each 0–2 deep: 26 patterns (all but the plain blade)
+  function cutSvg(n) {
+    const d = [n % 3, Math.floor(n / 3) % 3, Math.floor(n / 9) % 3];
+    let p = 'M1 3';
+    [8, 15.5, 23].forEach((cx, i) => { p += ` L${cx - 3.4} 3 L${cx} ${(3 + d[i] * 3.7).toFixed(1)} L${cx + 3.4} 3`; });
+    p += ' L27 3 L30 8.5 L27 14 L1 14 Z';
+    return `<svg viewBox="0 0 31 17" aria-hidden="true"><path d="${p}" fill="url(#kdSteel)" stroke="#0e161f" stroke-width="1.1" stroke-linejoin="round"/></svg>`;
+  }
+  const code = k => S.style === 'n' ? String(k + 1) : S.style === 'l' ? A[k] : cutSvg(k + 1);
+  $('#cutSw').innerHTML = `<i>${cutSvg(5)}</i><i>${cutSvg(19)}</i>`;
+
+  // ---------- a new Code ----------
+  function newGame() {
+    const r = rng(seed++), p = derange(r), inv = []; p.forEach((k, li) => inv[k] = A[li]);
+    const lv = LV[S.lv - 1], duel = S.mode === 'duel';
+    const cells = [], pairs = PAIRS.map(([cl, a], pi) => {
+      const pr = { cl, c: cl.toUpperCase(), a, by: null, ci: [] };
+      const add = (w, ans) => { for (const ch of w) if (/[A-Z]/.test(ch)) { pr.ci.push(cells.length); cells.push({ pi, L: ch, k: p[A.indexOf(ch)], ans }); } };
+      pr.c.split(' ').forEach(w => add(w, false)); add(a, true);
+      pr.pts = pr.ci.length;
+      return pr;
+    });
+    const cnt = Array(26).fill(0); cells.forEach(c => cnt[c.k]++);
+    G = { p, inv, pairs, cells, cnt, g: Array(26).fill(''), lock: Array(26).fill(''), bad: new Set(), sel: -1, curI: -1,
+      el: 0, T: S.timer, duel, lv: S.lv, me: 0, bot: 0, hints: 0, spent: 0, miss: 0, paused: false, over: false, r,
+      marks: S.mk === 'on' || (S.mk === 'auto' && lv[3] === 1), botTot: 0, botLeft: 0 };
+    const nSt = S.st === 'auto' ? lv[1] : +S.st;
+    STARTERS.slice(0, nSt).forEach(L => { const k = p[A.indexOf(L)]; if (cnt[k]) { G.g[k] = L; G.lock[k] = 'st'; } });
+    if (duel) botReset();
+    $$('.side-box .plus').forEach(e => e.classList.remove('go'));
+    buildBoard(); buildKb();
+    $('#gSub').textContent = duel ? `Duel · ${lvName(S.lv)}` : `Solo · ${lvName(S.lv)}`;
+    $('#botBox').style.visibility = '';
+    const o = OPP[S.lv - 1];
+    $('#botAv').textContent = duel ? o[1] : '🧩'; $('#botNm').textContent = duel ? o[0] : 'Cracked';
+    $('#botBp').style.display = duel ? '' : 'none';
+    board.classList.remove('paused', 'tf-y', 'tf-r', 'tf-a', 'tf-b');
+    paintCoinBtns();
+    show('game');
+    nextEmpty(0, true);
+    say(`<span class="e">🗝️</span> Tap a cell, then type its letter`, 'info', 0);
+  }
+  function botReset() { G.botTot = Math.round(LV[G.lv - 1][4] * (0.75 + 0.5 * G.r())); G.botLeft = G.botTot; }
+
+  // ---------- the board ----------
+  function buildBoard() {
+    let i = 0;
+    const cell = () => `<span class="kd-c" data-i="${i++}"><span class="kd-cd"></span><span class="kd-lt"></span></span>`;
+    const word = w => `<span class="kd-w">${[...w].map(ch => /[A-Z]/.test(ch) ? cell() : `<span class="kd-pc">${ch}</span>`).join('')}</span>`;
+    const arrow = '<svg class="kd-arrow" viewBox="0 0 16 24" aria-hidden="true"><path d="M2 12h10M8 6.5l5.5 5.5L8 17.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    bd.innerHTML = G.pairs.map((pr, pi) => `<div class="kd-pr" data-p="${pi}"${pi === 0 ? ' data-pin="9"' : ''}>${pr.c.split(' ').map(word).join('')}<span class="kd-aw">${arrow}<span class="kd-ans">${word(pr.a)}</span></span><span class="kd-who"></span></div>`).join('');
+    G.els = $$('#bd .kd-c');
+    paintCodes(); paint();
+  }
+  function paintCodes() {
+    app.classList.remove('st-n', 'st-l', 'st-k'); app.classList.add('st-' + S.style);
+    if (!G) return;
+    G.els.forEach((el, i) => el.firstChild.innerHTML = code(G.cells[i].k));
+    paintKeyp();
+  }
+  function paint(popK) {
+    if (!G) return;
+    G.els.forEach((el, i) => {
+      const c = G.cells[i], v = G.g[c.k], lk = G.lock[c.k], lt = el.lastChild;
+      if (lt.textContent !== v) lt.textContent = v;
+      lt.className = 'kd-lt' + (v ? ' f' : '') + (lk === 'st' ? ' st' : lk === 'hn' ? ' hn' : '') + (v && G.bad.has(c.k) ? ' bad' : '') + (popK === c.k && v ? ' pop' : '');
+      el.classList.toggle('sel', c.k === G.sel); el.classList.toggle('cur', i === G.curI);
+    });
+    G.pairs.forEach((pr, pi) => {
+      const e = bd.children[pi]; e.classList.toggle('ok', pr.by === 'me'); e.classList.toggle('bot', pr.by === 'bot');
+      e.querySelector('.kd-who').innerHTML = pr.by === 'me' ? `✓ +${pr.pts}` : pr.by === 'bot' ? `<span class="e">${OPP[G.lv - 1][1]}</span> +${pr.pts}` : '';
+    });
+    paintKb(); paintKeyp(); paintBar(); paintCoinBtns();
+  }
+  function paintBar() {
+    if (!G) return;
+    $('#meSc').innerHTML = `${G.me}<small>pts</small>`;
+    const done = G.pairs.filter(p => p.by).length;
+    $('#botSc').innerHTML = G.duel ? `${G.bot}<small>pts</small>` : `${done}<small>of ${G.pairs.length}</small>`;
+    $('#clk').textContent = G.T ? fmtT(Math.max(0, G.T - G.el)) : fmtT(G.el);
+    $('#botBp i').style.width = G.duel && G.botTot ? (100 * (1 - G.botLeft / G.botTot)).toFixed(1) + '%' : '0';
+    $('#pz').innerHTML = G.paused ? PLAY : PAUSE;
+  }
+
+  // ---------- picking and typing ----------
+  function codeInfo(k) {
+    const pr = new Set(G.cells.filter(c => c.k === k).map(c => c.pi)).size, lk = G.lock[k];
+    const tail = lk === 'st' ? ' · starter letter (locked)' : lk === 'hn' ? ' · hint letter (locked)' : lk === 'ok' ? ' · in a cracked pair (locked)' : lk === 'bot' ? ' · cracked by the Bot (locked)' : '';
+    say(`<span class="chip">${code(k)}</span> appears ${G.cnt[k]}× in ${pr} pair${pr > 1 ? 's' : ''}${tail}`, '', 0);
+  }
+  function pick(i, quiet) {
+    G.curI = i; G.sel = G.cells[i].k; paint();
+    if (!quiet) codeInfo(G.sel);
+    const el = G.els[i], sr = bd.getBoundingClientRect(), er = el.getBoundingClientRect();
+    if (er.top < sr.top + 4 || er.bottom > sr.bottom - 4) bd.scrollTop += (er.top - sr.top) - sr.height / 3;
+  }
+  // the next cell (from the cursor, in reading order) whose code is still empty
+  function nextEmpty(dir, quiet) {
+    const n = G.cells.length, i = G.curI;
+    const start = i < 0 ? (dir === -1 ? n - 1 : 0) : dir === 0 ? i : i + dir;
+    for (let s = 0; s < n; s++) {
+      const j = (((dir === -1 ? start - s : start + s) % n) + n) % n, c = G.cells[j];
+      if (!G.g[c.k] && !G.lock[c.k] && !G.pairs[c.pi].by) { pick(j, quiet); return true; }
+    }
+    return false;
+  }
+  function assign(L) {
+    if (!G || G.over || G.paused) return;
+    const k = G.sel; if (k < 0) { say('Tap a cell first', 'dup', 1400, true); return; }
+    if (G.lock[k]) { say('That code is locked', 'dup', 1400, true); return; }
+    const k2 = G.g.indexOf(L);
+    if (k2 >= 0 && k2 !== k) {
+      if (G.lock[k2]) { say(`${L} is already locked on another code`, 'bad', 1800, true); return; }
+      G.g[k2] = ''; G.bad.delete(k2);
+    }
+    G.g[k] = L; G.bad.delete(k);
+    if (G.marks && L !== G.inv[k]) { G.bad.add(k); if (G.duel) { G.me--; G.miss++; } }
+    const got = cracks('me');
+    paint(k);
+    if (allDone()) { end(); return; }
+    if (!got) {
+      if (G.g.every((v, kk) => v || !G.cnt[kk])) say('All filled, but some letters are wrong. Try 🔍 Check', 'bad', 3000, true);
+      else if (G.marks && G.bad.has(k)) say(`${L} is not right for that code${G.duel ? ' (−1 point)' : ''}`, 'bad', 1500);
+    }
+    if (S.jump === 'next' && (!G.marks || !G.bad.has(k))) nextEmpty(1, !!got);
+  }
+  function clearSel() {
+    if (!G || G.over || G.paused || G.sel < 0) return;
+    const k = G.sel;
+    if (G.lock[k]) { say('That code is locked', 'dup', 1400, true); return; }
+    if (!G.g[k]) { move(-1); return; }
+    G.g[k] = ''; G.bad.delete(k); paint(); codeInfo(k);
+  }
+  function move(d) { if (!G || G.curI < 0) return; const n = G.cells.length; pick(((G.curI + d) % n + n) % n); }
+  function movePair(d) {
+    if (!G) return; const pi = G.curI < 0 ? 0 : G.cells[G.curI].pi, n = G.pairs.length, np = ((pi + d) % n + n) % n, ci = G.pairs[np].ci;
+    pick(ci.find(i => !G.g[G.cells[i].k]) ?? ci[0]);
+  }
+  // pairs whose every letter is now right are cracked (scored, locked, flashed)
+  function cracks(who) {
+    let n = 0, pts = 0, names = [];
+    G.pairs.forEach((pr, pi) => {
+      if (pr.by || !pr.ci.every(i => G.g[G.cells[i].k] === G.cells[i].L)) return;
+      pr.by = who; n++; pts += pr.pts; names.push(pr.a);
+      if (who === 'me') G.me += pr.pts; else G.bot += pr.pts;
+      pr.ci.forEach(i => { const k = G.cells[i].k; if (!G.lock[k]) G.lock[k] = who === 'me' ? 'ok' : 'bot'; });
+      const e = bd.children[pi]; e.classList.remove('flash', 'bflash'); void e.offsetWidth; e.classList.add(who === 'me' ? 'flash' : 'bflash');
+    });
+    if (n && who === 'me') { say(`✓ Cracked: ${names.join(', ')} · +${pts} pts`, 'good', 2400); plus('#mePlus', '+' + pts); }
+    return n;
+  }
+  const allDone = () => G.pairs.every(p => p.by);
+  function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+  let sayT = 0;
+  function say(html, cls, ms, shake) {
+    const m = $('#msg'); clearTimeout(sayT);
+    m.innerHTML = html ? `<span class="mt ${cls || ''}">${html}</span>` : '';
+    coinize(m);
+    if (shake) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); }
+    if (ms) sayT = setTimeout(() => { if (G && !G.over && G.sel >= 0) codeInfo(G.sel); else m.innerHTML = ''; }, ms);
+  }
+
+  // ---------- the drawn keyboard ----------
+  function buildKb() {
+    const row = s => `<div class="kd-kr">${[...s].map(ch => `<button class="kd-k" data-k="${ch}">${ch}<sub></sub></button>`).join('')}</div>`;
+    $('#kb').innerHTML = row('QWERTYUIOP') + row('ASDFGHJKL') + `<div class="kd-kr">${[...'ZXCVBNM'].map(ch => `<button class="kd-k" data-k="${ch}">${ch}<sub></sub></button>`).join('')}<button class="kd-k wide" data-k="BS" title="Clear (Backspace)">⌫</button></div>`;
+  }
+  function paintKb() {
+    $$('#kb .kd-k[data-k]').forEach(b => {
+      const L = b.dataset.k; if (L === 'BS') return;
+      const k = G.g.indexOf(L), sub = b.querySelector('sub');
+      b.classList.toggle('used', k >= 0);
+      sub.innerHTML = k >= 0 && S.style !== 'k' ? code(k) : k >= 0 ? '•' : '';
+    });
+  }
+  $('#kb').addEventListener('pointerdown', e => {
+    const b = e.target.closest('.kd-k'); if (!b) return; e.preventDefault();
+    b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120);
+    if (b.dataset.k === 'BS') clearSel(); else assign(b.dataset.k);
+  });
+  bd.addEventListener('click', e => {
+    const c = e.target.closest('.kd-c'); if (!c || !G || G.over) return;
+    const i = +c.dataset.i;
+    if (i === G.curI && !nextEmpty(1)) codeInfo(G.sel); else if (i !== G.curI) pick(i);
+  });
+
+  // ---------- the Code Key (frequency helper) ----------
+  function keyHtml() {
+    const ks = [...Array(26).keys()].filter(k => G.cnt[k]).sort((a, b) => G.cnt[b] - G.cnt[a] || a - b);
+    return ks.map(k => {
+      const v = G.g[k], lk = G.lock[k], cl = !v ? '' : lk === 'ok' ? 'ok' : lk === 'bot' ? 'bot' : lk ? 'lk' : 'f';
+      return `<button class="kk ${k === G.sel ? 'sel' : ''}" data-kc="${k}"><span class="cd">${code(k)}</span><span class="lt ${cl}">${v || '·'}</span><span class="n">${G.cnt[k]}×</span></button>`;
+    }).join('');
+  }
+  function paintKeyp() { if (G && app.classList.contains('wide')) $('#kks').innerHTML = keyHtml(); }
+  function pickCode(k) { const i = G.cells.findIndex(c => c.k === k); if (i >= 0) pick(i); }
+  $('#kks').addEventListener('click', e => { const b = e.target.closest('.kk'); if (b) pickCode(+b.dataset.kc); });
+
+  // ---------- hints (two taps to buy; free in Solo unless Solo Hints = Paid) ----------
+  const paid = () => G && (G.duel || S.sHint === 'paid');
+  const wordTarget = () => {
+    let pr = G.curI >= 0 ? G.pairs[G.cells[G.curI].pi] : null;
+    if (!pr || pr.by) pr = G.pairs.filter(p => !p.by).sort((a, b) => a.a.length - b.a.length)[0];
+    return pr;
+  };
+  const missing = pr => new Set(pr.ci.filter(i => G.cells[i].ans && G.g[G.cells[i].k] !== G.cells[i].L).map(i => G.cells[i].k)).size;
+  const price = id => !paid() ? 0 : id === 'hLetter' ? 2 : id === 'hCheck' ? 1 : (() => { const pr = wordTarget(); return pr ? Math.max(1, missing(pr)) : 1; })();
+  function paintCoinBtns() {
+    if (!G) return;
+    ['hLetter', 'hCheck', 'hWord'].forEach(id => {
+      const b = $('#' + id), p = price(id);
+      b.querySelector('.cp').innerHTML = p ? COIN + p : 'free';
+      b.classList.toggle('off', G.duel && G.hints >= 3);
+    });
+  }
+  function hintOk() {
+    if (!G || G.over || G.paused) return false;
+    if (G.duel && G.hints >= 3) { say('3 bought hints per Code in a Duel', 'dup', 1800, true); return false; }
+    return true;
+  }
+  function pay(p) { G.hints++; if (!p) return; S.coins -= p; G.spent += p; paintCoins(true); }
+  function giveLetter(k, lock) {
+    const L = G.inv[k], k2 = G.g.indexOf(L);
+    if (k2 >= 0 && k2 !== k) { G.g[k2] = ''; G.bad.delete(k2); }
+    G.g[k] = L; G.bad.delete(k); if (lock && !G.lock[k]) G.lock[k] = 'hn';
+  }
+  const doHint = {
+    hLetter() {
+      let k = G.sel;
+      if (k < 0 || G.lock[k] || G.g[k] === G.inv[k]) k = [...Array(26).keys()].filter(x => G.cnt[x] && !G.lock[x] && G.g[x] !== G.inv[x]).sort((a, b) => G.cnt[b] - G.cnt[a])[0];
+      if (k == null) { say('Every letter is already right', 'dup', 1500); return; }
+      pay(price('hLetter')); giveLetter(k, true); cracks('me'); pickCode(k);
+      say(`<span class="e">💡</span> <span class="chip">${code(k)}</span> = ${G.inv[k]}`, 'info', 2000);
+      paint(k); if (allDone()) end();
+    },
+    hCheck() {
+      const wrong = [...Array(26).keys()].filter(k => G.g[k] && G.g[k] !== G.inv[k]);
+      pay(price('hCheck'));
+      wrong.forEach(k => G.bad.add(k)); paint();
+      say(wrong.length ? `<span class="e">🔍</span> ${wrong.length} wrong letter${wrong.length > 1 ? 's' : ''} marked red` : '<span class="e">🔍</span> No wrong letters so far', wrong.length ? 'bad' : 'good', 2200);
+    },
+    hWord() {
+      const pr = wordTarget(); if (!pr) return;
+      pay(price('hWord'));
+      pr.ci.filter(i => G.cells[i].ans).forEach(i => giveLetter(G.cells[i].k, true));
+      cracks('me'); paint(); pick(pr.ci[0], true);
+      say(`<span class="e">🔑</span> The answer is ${pr.a}`, 'info', 2200);
+      if (allDone()) end();
+    }
+  };
+  ['hLetter', 'hCheck', 'hWord'].forEach(id => {
+    const b = $('#' + id);
+    b.addEventListener('click', () => {
+      if (!hintOk()) return;
+      const p = price(id);
+      if (!p) { doHint[id](); paintCoinBtns(); return; }
+      if (b.classList.contains('armed')) { b.classList.remove('armed'); clearTimeout(b.t); doHint[id](); paintCoinBtns(); return; }
+      $$('.coinbtn.armed').forEach(x => x.classList.remove('armed'));
+      b.querySelector('.arm-lab').innerHTML = 'Tap again\n' + COIN + p; b.classList.add('armed');
+      b.t = setTimeout(() => b.classList.remove('armed'), 2600);
+    });
+  });
+  $('#hKey').addEventListener('click', () => {
+    if (!G) return;
+    if (app.classList.contains('wide')) { const k = $('#keyp'); k.animate([{ boxShadow: '0 0 0 3px #2c6bd8' }, { boxShadow: 'none' }], 900); return; }
+    openModal(`<h3>🗝️ Code Key</h3><h4 class="kh"><span>Every code, most frequent first</span><span>tap to pick</span></h4><div class="kks" id="kks2">${keyHtml()}</div>
+      <p class="desc" style="margin:0">Tip: the most frequent code is often E, T, A or O. Gold = your letter, steel = locked, green / purple = cracked.</p><button class="btn primary" data-close>OK</button>`);
+    $('#kks2').addEventListener('click', e => { const b = e.target.closest('.kk'); if (b) { closeModal(); pickCode(+b.dataset.kc); } });
+  });
+
+  // ---------- the Bot (Duel) and the clock ----------
+  function botCrack() {
+    if (!G || !G.duel || G.over) return;
+    const open = G.pairs.filter(p => !p.by); if (!open.length) return;
+    const unk = pr => new Set(pr.ci.filter(i => G.g[G.cells[i].k] !== G.cells[i].L).map(i => G.cells[i].k)).size;
+    open.sort((a, b) => unk(a) - unk(b) || a.pts - b.pts);
+    const pr = open[0];
+    pr.ci.forEach(i => giveLetter(G.cells[i].k, false));
+    cracks('bot');
+    plus('#botPlus', '+' + pr.pts);
+    const o = OPP[G.lv - 1];
+    say(`<span class="e">${o[1]}</span> ${o[0]} cracked ${pr.a} (+${pr.pts}): its letters are yours now`, 'botm', 2800);
+    cracks('me'); // pairs the Bot's letters finish for the Player are the Player's
+    botReset(); paint();
+    if (G.curI >= 0 && G.lock[G.sel]) nextEmpty(1, true);
+    if (allDone()) end();
+  }
+  setInterval(() => {
+    if (!G || G.over || G.paused || cur !== 'game') return;
+    G.el++;
+    if (G.duel && --G.botLeft <= 0) botCrack();
+    if (G.T) {
+      const left = G.T - G.el;
+      board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
+      const ck = $('#clock'); ck.classList.toggle('y', left <= 10 && left > 5); ck.classList.toggle('r', left <= 5);
+      if (left <= 10 && left > 0) { void board.offsetWidth; board.classList.add(left > 5 ? 'tf-y' : 'tf-r', left % 2 ? 'tf-a' : 'tf-b'); }
+      if (left <= 0) { end('time'); return; }
+    }
+    paintBar();
+  }, 1000);
+  function setPause(on) {
+    if (!G || G.over) return;
+    G.paused = on; board.classList.toggle('paused', on); paintBar();
+  }
+  $('#pz').addEventListener('click', () => setPause(!G.paused));
+  $('#clock').addEventListener('click', () => setPause(!G.paused));
+  $('#pzv').addEventListener('click', () => setPause(false));
+  $('.pzi').innerHTML = PAUSE;
+
+  // ---------- the end of a Code ----------
+  function end(why) {
+    if (!G || G.over) return;
+    G.over = true; G.why = why || 'done'; G.paused = false;
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    const cracked = allDone();
+    G.earn = 0; G.speed = 0;
+    if (G.duel) G.earn = G.me > G.bot ? 10 : G.me === G.bot ? 5 : 0;
+    else if (S.sHint === 'paid' && cracked) G.earn = 10; // a new Solo best (the mockup counts every crack as a best)
+    if (G.T && cracked && (G.duel || S.sHint === 'paid')) G.speed = Math.min(G.T - G.el, Math.round(10 * G.T / 60));
+    S.coins += G.earn + G.speed;
+    paint();
+    setTimeout(() => { paintRes(); show('res'); if (cracked && (!G.duel || G.me > G.bot)) confetti(); }, cracked ? 1100 : 400);
+  }
+  function paintRes() {
+    const o = OPP[G.lv - 1], cracked = allDone();
+    $('#rSub').textContent = `${G.duel ? 'Duel' : 'Solo'} · ${lvName(G.lv)} · results`;
+    const wr = $('#winrow');
+    if (G.duel) wr.innerHTML = G.me > G.bot ? `<span class="e">🙂</span> YOU WIN! <span class="e">🏆</span> ${G.me}–${G.bot}` : G.me < G.bot ? `<span class="e">${o[1]}</span> ${o[0]} WINS! <span class="e">🏆</span> ${G.bot}–${G.me}` : `<span class="e">⚖️</span> DRAW! ${G.me}–${G.bot}`;
+    else wr.innerHTML = cracked ? `<span class="e">🧩</span> CODE CRACKED! <span class="e">⏱</span> ${fmtT(G.el)}` : `<span class="e">⏱</span> TIME'S UP · ${G.pairs.filter(p => p.by).length} of ${G.pairs.length}`;
+    fitWin();
+    const coinTxt = G.duel ? (G.earn === 10 ? 'Win +10' : G.earn === 5 ? 'Draw +5' : 'No win coins') : S.sHint === 'paid' ? (G.earn ? 'New best +10' : 'No coins') : 'Solo, free hints: no coins';
+    $('#sum').innerHTML = `<span class="pill"><span class="e">⏱</span> ${fmtT(G.el)}${G.T ? ' of ' + fmtT(G.T) : ''}</span><span class="pill"><span class="e">💡</span> ${G.hints} hint${G.hints === 1 ? '' : 's'}${G.spent ? ' · −' + G.spent : ''}</span>`
+      + (G.marks ? `<span class="pill"><span class="e">❌</span> ${G.miss} mistake mark${G.miss === 1 ? '' : 's'}${G.duel && G.miss ? ' · −' + G.miss + ' pts' : ''}</span>` : '')
+      + `<span class="pill">🪙 ${coinTxt}${G.speed ? ' · Speed +' + G.speed : ''}</span><span class="coin-pill" data-coins></span>`;
+    $('#rlist').innerHTML = G.pairs.map(pr => {
+      const who = pr.by === 'me' ? '🙂 You' : pr.by === 'bot' ? `<span class="e">${o[1]}</span> Bot` : 'Nobody';
+      return `<div class="rp ${pr.by || 'none'}"><span class="cl">${pr.cl}</span><span class="wh"><b>${pr.by ? pr.pts : 0}</b>${who}</span><span class="an">${pr.c}<span class="ar">→</span>${pr.a}</span></div>`;
+    }).join('');
+    const used = [...new Set(G.cells.map(c => c.L))].sort();
+    $('#keygrid').innerHTML = used.map(L => `<div><i>${code(G.p[A.indexOf(L)])}</i>${L}</div>`).join('');
+    coinize($('#s-res')); paintCoins();
+  }
+  function fitWin() { const w = $('#winrow'); let f = 28; w.style.fontSize = f + 'px'; while (w.scrollWidth > w.clientWidth && f > 15) { f -= 1; w.style.fontSize = f + 'px'; } }
+  function confetti() {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#f5b300', '#2c6bd8', '#1e9e4a', '#e0457b', '#7b4fc4'];
+    for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(e); }
+    app.appendChild(c); setTimeout(() => c.remove(), 2600);
+  }
+
+  // ---------- windows ----------
+  function openModal(html) { $('#mbox').innerHTML = html; coinize($('#mbox')); $('#modal').classList.add('on'); if (G && !G.over && cur === 'game') G.wasPaused = G.paused; }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+  const modalOn = () => $('#modal').classList.contains('on');
+  function openHelp() {
+    const sec = (t, b) => `<div class="hs"><h4>${t}</h4>${b}</div>`;
+    openModal(`<button class="icon-btn x" data-close title="Close">✕</button><h3>How To Play KeyCode</h3>
+      <label class="srch">🔎 <input type="text" id="hq" placeholder="Search How To Play"></label>
+      <div class="help" id="helpBody">
+      ${sec('The goal', '<p>Crack the Code. Each line is a Lexicon clue and its ANSWER (in the gold tag), written in a secret code. The same code always stands for the same letter, everywhere on the page.</p>')}
+      ${sec('Cracking', '<p>Tap a cell: every cell with the same code lights up. Type the letter you think it stands for, and it fills in everywhere. A letter can stand for only one code, so typing a letter already in use moves it. ⌫ clears a code.</p>')}
+      ${sec('Clues help answers, answers help clues', '<p>"_ _ _ G H T _ _ _ _ BIRD" must be FLIGHTLESS BIRD → PENGUIN, and that gives you P, E, N, G, U and I for every other line.</p>')}
+      ${sec('Starter letters', '<p>At the easier Challenge Levels a few letters are filled in for you (locked steel tiles), to give you a way in.</p>')}
+      ${sec('Cracked pairs and points', '<p>A pair is cracked when every letter in it is right. It turns green and scores 1 point per letter (clue + answer).</p>')}
+      ${sec('Duel', '<p>The Bot works on the same Code. When it cracks a pair first, it scores it, and that pair is shown to you, letters and all. More points when every pair is cracked = the win (🪙10; a draw 🪙5).</p>')}
+      ${sec('Hints', '<p>Two taps to buy: 💡 Letter (🪙2) fills the right letter for the picked code; 🔍 Check (🪙1) marks wrong letters red; 🔑 Word (🪙1 per missing letter) fills the picked pair\'s ANSWER; 🗝️ Key (free) lists every code, most frequent first. A Duel allows 3 bought hints. In Solo, hints are free unless Solo Hints = Paid (then a new best pays 🪙10).</p>')}
+      ${sec('Tips', '<ul><li>Short clue words first: THE, AND, OF, A.</li><li>The most frequent code is often E, T, A or O.</li><li>A double code inside a word is often LL, EE, SS, OO, TT or FF.</li><li>The ANSWER\'s length is a big clue.</li></ul>')}
+      ${sec('Timer and speed coins', '<p>Untimed by default. Pick 5–20 minutes for a challenge: the board flashes yellow, then red, in the last 10 seconds, and a Code cracked early pays 1 coin per second left (up to 10 per minute of the clock). ⏸️ pauses.</p>')}
+      ${sec('Keys (computer)', '<p>A–Z type · ← → move one cell · ↑ ↓ move a pair · Tab next empty code · Backspace clear · Esc drop the pick · Space pause · Enter twice = New Game.</p>')}
+      </div><button class="btn primary" data-close>OK</button>`);
+    $('#hq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('#helpBody .hs').forEach(s => s.style.display = !q || s.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+  }
+  function confirmNew() {
+    if (!G || G.over || cur !== 'game') { newGame(); return; }
+    openModal(`<h3>Start new?</h3><p style="margin:0;text-align:center">This Code ends unfinished${G.duel ? ' and counts as a loss' : ''}.</p><div class="bt2"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="goNew">🆕 Start new</button></div>`);
+    $('#goNew').onclick = () => { closeModal(); newGame(); };
+  }
+  $('#newBtn').addEventListener('click', confirmNew);
+
+  // ---------- screens, Setup and the Lobby ----------
+  function show(s) {
+    cur = s;
+    $$('.scr').forEach(x => x.classList.toggle('on', x.id === 's-' + s));
+    $$('#jump button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    if (s === 'setup') paintSetup();
+    if (s === 'lobby') paintLobby();
+    paintCoins();
+    requestAnimationFrame(() => { fit(); placePins(); });
+  }
+  function paintCoins(bump) { $$('[data-coins]').forEach(p => { p.innerHTML = COIN + '<b>' + fmtN(S.coins) + '</b>'; if (bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }); }
+  function lastLine() { return `🆕 New Game uses your last settings: ${S.mode === 'duel' ? 'Duel' : 'Solo'} · ${lvName(S.lv)} · ${S.timer ? S.timer / 60 + ' min' : 'Untimed'}`; }
+  function paintLobby() { $('#kdLast').textContent = lastLine(); coinize($('#kdLast')); }
+  function paintSetup() {
+    $$('#mSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+    $$('#cSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.style));
+    $('#lvSel').value = S.lv; $('#tmSel').value = S.timer; $('#bsSel').value = S.bs;
+    $('#stSel').value = S.st; $('#mkSel').value = S.mk; $('#jpSel').value = S.jump; $('#shSel').value = S.sHint;
+    const l = LV[S.lv - 1], o = OPP[S.lv - 1], pace = l[4] >= 60 ? `${Math.floor(l[4] / 60)} min${l[4] % 60 ? ' ' + l[4] % 60 + ' s' : ''}` : l[4] + ' s';
+    $('#lvDesc').innerHTML = `<span class="av">${S.mode === 'duel' ? o[1] : '🧩'}</span><span>${S.mode === 'duel' ? `<b>${o[0]}</b> cracks a pair about every ${pace}. ` : '<b>Solo:</b> no Bot, at your own pace. '}${l[0]} pairs · ${l[1]} starter letter${l[1] === 1 ? '' : 's'} · ${l[2]}${l[3] ? ' · mistake marks on' : ''}</span>`;
+    const more = [S.st !== 'auto' ? `${S.st} starters` : '', S.mk !== 'auto' ? `marks ${S.mk === 'on' ? 'always' : 'never'}` : '', S.jump === 'stay' ? 'stay' : '', S.sHint === 'paid' ? 'paid hints' : ''].filter(Boolean).join(' · ');
+    $('#moreSum').textContent = more ? '(' + more + ')' : '';
+  }
+  const seg = (sel, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); paintSetup(); placePins(); });
+  seg('#mSeg', v => { S.mode = v; });
+  seg('#cSeg', v => { S.style = v; paintCodes(); });
+  $('#lvSel').onchange = e => { S.lv = +e.target.value; paintSetup(); };
+  $('#tmSel').onchange = e => { S.timer = +e.target.value; paintSetup(); };
+  $('#bsSel').onchange = e => { S.bs = e.target.value; app.classList.remove('bs-a', 'bs-b', 'bs-c', 'bs-d', 'bs-e', 'bs-f'); app.classList.add('bs-' + S.bs); };
+  $('#stSel').onchange = e => { S.st = e.target.value; paintSetup(); };
+  $('#mkSel').onchange = e => { S.mk = e.target.value; paintSetup(); };
+  $('#jpSel').onchange = e => { S.jump = e.target.value; paintSetup(); };
+  $('#shSel').onchange = e => { S.sHint = e.target.value; paintSetup(); paintCoinBtns(); };
+  $('details.more').addEventListener('toggle', () => { $('details.more summary').firstChild.textContent = ($('details.more').open ? '▾' : '▸') + ' More options '; placePins(); });
+
+  // ---------- layout ----------
+  function fit() {
+    const W = app.clientWidth, H = app.clientHeight, wide = W >= 700 && W > H;
+    app.classList.toggle('wide', wide); app.classList.toggle('wide-lobby', W >= 700); app.classList.toggle('phonew', W < 500);
+    if (cur === 'game' && G) {
+      $('#kb').style.setProperty('--kh', (wide ? 46 : W < 500 ? (H < 700 ? 38 : 42) : 52) + 'px');
+      const max = wide ? 44 : W < 500 ? 30 : 46, min = W < 500 ? 22 : 26;
+      const bw = bd.clientWidth - 18;
+      const Lmax = Math.max(...G.pairs.flatMap(p => p.c.split(' ').map(w => w.length).concat([p.a.length + 1.4])));
+      // the largest cells that show the whole Code; if even the smallest would still scroll, keep cells easy to read and let it scroll
+      const top = Math.min(max, Math.floor(bw / (Lmax * 1.12)));
+      let cw = top;
+      for (; cw >= min; cw--) { bd.style.setProperty('--cw', cw + 'px'); if (bd.scrollHeight <= bd.clientHeight + 1) break; }
+      if (cw < min) cw = Math.min(top, W < 500 ? 24 : 34);
+      bd.style.setProperty('--cw', cw + 'px');
+      paintKeyp();
+    }
+    if (cur === 'res' && G) fitWin();
+  }
+  window.addEventListener('resize', () => { fit(); placePins(); });
+
+  // ---------- numbered notes ----------
+  function placePins() {
+    $$('#app > .pin').forEach(p => p.remove());
+    const ar = app.getBoundingClientRect();
+    $$('#app .scr.on [data-pin]').forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).display === 'none') return;
+      const p = document.createElement('span'); p.className = 'pin'; p.textContent = el.dataset.pin;
+      p.style.left = Math.min(ar.width - 22, Math.max(2, r.right - ar.left - 14)) + 'px'; p.style.top = Math.min(ar.height - 22, Math.max(2, r.top - ar.top - 8)) + 'px';
+      app.appendChild(p);
+    });
+  }
+  $$('.scr').forEach(s => s.addEventListener('scroll', placePins));
+  bd.addEventListener('scroll', placePins);
+
+  // ---------- the real keyboard (DT) ----------
+  let enterT = 0;
+  const AGAIN = $('#againBtn').innerHTML;
+  function resetEnter() { clearTimeout(enterT); const b = $('#againBtn'); b.classList.remove('enter2'); b.innerHTML = AGAIN; coinize(b); }
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (modalOn()) { if (e.key === 'Escape') closeModal(); if (e.key === 'Enter' && $('#goNew')) { e.preventDefault(); $('#goNew').click(); } return; }
+    if (cur === 'res' && e.key === 'Enter') { // two Enters start the New Game (the all-games standard)
+      e.preventDefault(); const b = $('#againBtn');
+      if (b.classList.contains('enter2')) { resetEnter(); newGame(); return; }
+      b.classList.add('enter2'); b.textContent = 'Enter again'; enterT = setTimeout(resetEnter, 3000); return;
+    }
+    if (cur !== 'game' || !G || G.over || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (/^[a-z]$/i.test(k)) { e.preventDefault(); if (G.paused) return; assign(k.toUpperCase()); return; }
+    const acts = { Backspace: clearSel, Delete: clearSel, ArrowLeft: () => move(-1), ArrowRight: () => move(1), ArrowUp: () => movePair(-1), ArrowDown: () => movePair(1),
+      Tab: () => nextEmpty(e.shiftKey ? -1 : 1), Escape: () => { G.sel = -1; G.curI = -1; paint(); say('', ''); }, ' ': () => setPause(!G.paused) };
+    if (acts[k]) { e.preventDefault(); if (G.paused && k !== ' ') return; acts[k](); }
+  });
+
+  // ---------- wiring ----------
+  app.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if (go) { if (cur === 'game' && G && !G.over) setPause(true); show(go.dataset.go); return; }
+    if (e.target.closest('[data-start]')) { resetEnter(); newGame(); return; }
+    if (e.target.closest('[data-help]')) { openHelp(); return; }
+    const ch = e.target.closest('.gchev'); if (ch) { ch.closest('.gcard').classList.toggle('open'); setTimeout(placePins, 320); }
+  });
+  // buttons never keep the focus, so Space / Enter always reach the game (as in the app)
+  document.addEventListener('click', e => { const b = e.target.closest('.ctrls button, .jump button, #app button'); if (b) b.blur(); });
+  $('#cDev').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cDev button').forEach(x => x.classList.toggle('on', x === b)); dev.className = 'device ' + b.dataset.v; requestAnimationFrame(() => { fit(); placePins(); }); });
+  $('#cScr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cScr button').forEach(x => x.classList.toggle('on', x === b)); app.dataset.screen = b.dataset.v; });
+  $('#cPins').addEventListener('change', e => app.classList.toggle('nopins', !e.target.checked));
+  $('#jump').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { if (cur === 'game' && G && !G.over) setPause(true); show(b.dataset.s); return; }
+    const j = b.dataset.j;
+    if (j === 'solo') { S.mode = 'solo'; newGame(); }
+    if (j === 'duel') { S.mode = 'duel'; newGame(); }
+    if (j === 'help') openHelp();
+    if (j === 'res') { // a sample Duel: you crack three pairs, the Bot two
+      S.mode = 'duel'; newGame();
+      [0, 2, 4].forEach(pi => G.pairs[pi].ci.forEach(i => { const c = G.cells[i]; G.g[c.k] = ''; }));
+      [0, 2, 4].forEach(pi => G.pairs[pi].ci.forEach(i => giveLetter(G.cells[i].k, false)));
+      G.hints = 1; G.spent = 2; G.el = 372; cracks('me'); botCrack(); botCrack();
+    }
+  });
+  $('#mBot').addEventListener('click', () => { if (G && cur === 'game' && G.duel && !G.over) botCrack(); else say('Start a ⚔ Duel Code first', 'dup', 1600); });
+  $('#mNear').addEventListener('click', () => {
+    if (!G || cur !== 'game' || G.over) return;
+    const left = [...Array(26).keys()].filter(k => G.cnt[k] && G.g[k] !== G.inv[k]);
+    left.slice(2).forEach(k => giveLetter(k, false));
+    left.slice(0, 2).forEach(k => { if (G.g[k] === G.inv[k]) G.g[k] = ''; });
+    cracks('me'); paint(); nextEmpty(0);
+    say('✨ Mockup: all but 2 codes filled. Find the last two!', 'info', 2600);
+  });
+  $('#mLast').addEventListener('click', () => {
+    if (!G || cur !== 'game' || G.over) return;
+    if (!G.T) { say('Pick a Timer in Setup first (Untimed has no countdown)', 'dup', 2200); return; }
+    G.el = G.T - 12; paintBar();
+  });
+
+  coinize(document.querySelector('main'));
+  paintCoins(); paintSetup();
+  show('lobby');
+})();
+</script>
+</body>
+</html>
