@@ -12,7 +12,7 @@
   const DB = 'master-keys', ST = 'save', KEY = 'copy', CACHE = 'mk-save', URL_ = './__mk_save.json';
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const CORE = ['cd.coins', 'cd.settings', 'cd.stats', 'cd.history', 'cd.vault.settings', 'cd.vault.stats', 'cd.kr.settings', 'cd.kr.stats',
-    'cd.kc.settings', 'cd.kc.stats', 'cd.hk.settings', 'cd.hk.stats']; // no game ever deletes these
+    'cd.kc.settings', 'cd.kc.stats', 'cd.hk.settings', 'cd.hk.stats', 'cd.kd.settings', 'cd.kd.stats']; // no game ever deletes these (v14: + KeyCode)
   const bad = k => { const v = ls(k); if (v === null) return true; try { JSON.parse(v); return false; } catch (e) { return true; } };
   // both read before any game writes anything
   const at0 = Number(ls('cd.at')) || 0, miss = CORE.filter(bad);

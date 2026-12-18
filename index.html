@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v13p</title>
+  <title>Master Keys · v14</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v13p</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v14</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -137,8 +137,21 @@
             <p class="glast" id="hkLast"></p>
           </div></div>
         </div>
-        <div class="gcard soon"><b>🗝️</b>More games on the way</div>
-      </div>
+        <!-- v14: KeyCode (JM CD-167: 1.1a, CD-172), the clue cryptogram -->
+        <div class="gcard" id="kdCard" data-g="code">
+          <div class="ghead"><img class="gico" src="icons/keycode.svg" alt=""><div><p class="gname"><span data-mk="code">KeyCode</span><span class="newb" id="kdNewB">NEW</span></p><p class="gpitch" data-pitch="Crack the secret code of clues and answers. Every answer helps.">Crack the secret code of clues and answers. Every answer helps.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyCode details" data-mk-aria="Show {code} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="kdRec"></div>
+            <div class="gres" id="kdUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="kdResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="kdNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="kdSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="kdLast"></p>
+          </div></div>
+        </div>
+        <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
     </div>
   </section>
 
@@ -599,8 +612,93 @@
     </div>
   </section>
 
-  <section id="game" class="screen" hidden>
-    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
+  <!-- ===== v14: KeyCode (keycode.js): Setup, the Code, the results. It borrows KeyCubes' glass bar, clock, Paused panel,
+       message strip, results pills and score card (kc-* classes), so a change to those reaches it too ===== -->
+  <section id="keycode" class="screen" hidden>
+    <header class="vt-top kc-top kd-top">
+      <button class="icon-btn" id="kdMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keycode.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="code">KeyCode</span><small id="kdSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="kdNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="kdSet" type="button" aria-label="KeyCode Setup" data-mk-aria="{code} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="kdHelp" type="button" aria-label="How To Play KeyCode" data-mk-aria="How To Play {code}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="kdSetup">
+      <div class="unfin" id="kdSetUnf" hidden><span id="kdSetUnfTxt"></span><button class="btn primary" id="kdSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="kdMode"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+      </div>
+      <div class="field"><span class="lbl">Code style</span>
+        <div class="seg kc-seg kd-style" id="kdStyle"><button type="button" data-v="n"><span class="sw" id="kdStyleSw"></span>Numbers<small>1–26</small></button><button type="button" data-v="l"><span class="sw" id="kdStyleL"></span>Letters<small>classic</small></button><button type="button" data-v="k"><span class="sw" id="kdStyleK"></span>Key cuts<small>our own</small></button></div>
+      </div>
+      <div class="kd-prevw" aria-hidden="true"><div id="kdPrev"></div><span class="btn coinbtn kd-prevb" title="Your Button Color"><span class="ic">💡</span><span class="nm">Letter</span><span class="cp">Button Color</span></span></div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Button Colors</span><select id="kdBs"></select></label>
+        <label class="field"><span class="lbl">Timer</span><select id="kdTm"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Challenge Level</span><select id="kdLv"></select></label>
+      </div>
+      <p class="opt-desc" id="kdDesc"></p>
+      <button class="btn primary big" id="kdStart" type="button">▶ Start KeyCode</button>
+      <details class="opts" id="kdOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="kdOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field"><span class="lbl">Pairs per Code</span><select id="kdPr"></select></label>
+            <label class="field"><span class="lbl">Starter letters</span><select id="kdSt"></select></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span class="lbl">Mistake marks</span><select id="kdMk"></select></label>
+            <label class="field"><span class="lbl">After a letter</span><select id="kdJp"><option value="next">Jump to the next empty code (default)</option><option value="stay">Stay</option></select></label>
+          </div>
+          <div class="pair">
+            <label class="field" id="kdShF"><span class="lbl">Solo Hints</span><select id="kdSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
+            <label class="field" id="kdRdF"><span class="lbl">Rounds per match</span><select id="kdRd"><option value="1">1 round (default)</option><option value="3">3 rounds</option></select></label>
+          </div>
+        </div>
+      </details>
+      <div class="vt-stats" id="kdStats"></div>
+    </div>
+    <div class="kc-play" id="kdPlay" hidden>
+      <div class="kd-main" id="kdMain">
+        <div class="kc-bar" id="kdBar">
+          <div class="kc-side me"><span class="av" id="kdMeAv">🙂</span><span class="nm" id="kdMeNm">You</span><span class="sc" id="kdMeSc">0</span><span class="rd" id="kdMeRd"></span><span class="plus" id="kdMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="kdClock" type="button" title="Pause"><span class="e" id="kdClkIco">⏸️</span><span id="kdClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="kdBot"><span class="av" id="kdBotAv">🤖</span><span class="nm" id="kdBotNm">Bot</span><span class="sc" id="kdBotSc">0</span><span class="rd" id="kdBotRd"></span><span class="plus" id="kdBotPlus"></span><span class="kd-bp" id="kdBotBp" title="The Bot's next crack"><i></i></span></div>
+        </div>
+        <div class="kd-board" id="kdBoard">
+          <div class="kd-scroll" id="kdBd"></div>
+          <button class="kc-pz" id="kdPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="kd-keyp" id="kdKeyp"><h4><span>🗝️ Code Key</span><span>most frequent first</span></h4><div class="kks" id="kdKks"></div></div>
+        <div class="kc-msg kd-msg" id="kdMsg" aria-live="polite"></div>
+        <div class="kc-btns kd-btns" id="kdBtns">
+          <button class="btn coinbtn" id="kdHLetter" type="button" title="💡 Letter: the right letter for the picked code"><span class="ic">💡</span><span class="nm">Letter</span><span class="cp"></span></button>
+          <button class="btn coinbtn" id="kdHCheck" type="button" title="🔍 Check: mark every wrong letter red"><span class="ic">🔍</span><span class="nm">Check</span><span class="cp"></span></button>
+          <button class="btn coinbtn" id="kdHWord" type="button" title="🔑 Word: fill in the picked pair's answer"><span class="ic">🔑</span><span class="nm">Word</span><span class="cp"></span></button>
+          <button class="btn coinbtn" id="kdHKey" type="button" title="🗝️ Code Key: every code, most frequent first (free)"><span class="ic">🗝️</span><span class="nm">Key</span><span class="cp">free</span></button>
+        </div>
+        <div class="kd-kb" id="kdKb"></div>
+        <p class="kc-tip kd-tip"><kbd>A–Z</kbd> type · <kbd>←</kbd><kbd>→</kbd> cell · <kbd>↑</kbd><kbd>↓</kbd> pair · <kbd>Tab</kbd> next empty · <kbd>⌫</kbd> clear · <kbd>Esc</kbd> drop · <kbd>Space</kbd> pause</p>
+      </div>
+    </div>
+    <div class="kc-res" id="kdRes" hidden>
+      <div class="kd-rmain" id="kdRMain">
+        <div class="overbar kc-win" id="kdWin"></div>
+        <div class="kc-score kd-score" id="kdScore" hidden></div>
+        <div class="kc-sum kd-sum" id="kdSum"></div>
+        <span class="lbl kd-rl">The pairs</span>
+        <div class="kd-rlist" id="kdRList"></div>
+        <span class="lbl kd-rl">The key (code → letter)</span>
+        <div class="kd-keygrid" id="kdKeyGrid"></div>
+        <div class="kc-nav kd-nav"><button class="btn" id="kdResLobby" type="button">☰ Lobby</button><button class="btn" id="kdResSetup" type="button">⚙ Setup</button><button class="btn primary" id="kdNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
     <header class="topbar">
@@ -709,5 +807,6 @@
   <script src="keycubes-words.js"></script><!-- v12: KeyCubes cubes, letter points, 9–16-letter words (tools/build-keycubes-words.ps1) -->
   <script src="keycubes.js"></script>
   <script src="hiddenkeys.js"></script><!-- v13: Hidden Keys, the clue word search (words and clues from lexicon.js) -->
+  <script src="keycode.js"></script><!-- v14: KeyCode, the clue cryptogram (clues and answers from lexicon.js) -->
 </body>
 </html>
