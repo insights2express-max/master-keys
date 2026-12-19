@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Master Keys · KeyMates clickable mockup for JM (RFI CD-179, Phase A). A preview only: the app is unchanged.
+     Our own look (Master Keys glass, gold lock tiles, steel key tiles, key-metal group tiers, the drawn gold coin and icons);
+     nothing is copied from any matching or word-group game. Pairs and Meaning use real one-word Literal mates from the
+     Master Keys Lexicon (L16.06). The Groups of 4 board is a HAND-MADE SAMPLE, not reviewed data. -->
+<title>KeyMates Mockup · CD-179</title>
+<style>
+  @font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/alfa-slab-one.woff2') format('woff2'); }
+  /* ---------- the page around the mockup ---------- */
+  :root { --pg: #f4f1ea; --pcard: #ffffff; --pink: #1f2933; --pmuted: #5f6b76; --pline: #ddd6c8; --pacc: #2c6bd8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --pg: #15181c; --pcard: #1f242a; --pink: #e4e4e4; --pmuted: #9aa4ad; --pline: #333b44; --pacc: #6f9ff0; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pg); color: var(--pink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .lead { color: var(--pmuted); margin: 0 0 14px; max-width: 860px; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+  .ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl > span { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--pmuted); }
+  .pseg { display: inline-flex; border: 1px solid var(--pline); border-radius: 10px; overflow: hidden; background: var(--pcard); }
+  .pseg button { border: 0; background: none; color: var(--pink); font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer; }
+  .pseg button + button { border-left: 1px solid var(--pline); }
+  .pseg button.on { background: var(--pacc); color: #fff; font-weight: 700; }
+  .pchk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 13px; color: var(--pmuted); }
+  .jump button { border: 1px solid var(--pline); background: var(--pcard); color: var(--pink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .jump button.on { border-color: var(--pacc); color: var(--pacc); font-weight: 700; }
+  .jump .sep { width: 10px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .stage .device { flex: none; margin: 0; max-width: 100%; }
+  .legend { flex: 1 1 300px; min-width: 0; background: var(--pcard); border: 1px solid var(--pline); border-radius: 14px; padding: 12px 14px; }
+  .legend h2 { font-size: 15px; margin: 0 0 6px; letter-spacing: .03em; text-transform: uppercase; }
+  .legend ol { margin: 0; padding-left: 0; list-style: none; }
+  .legend li { display: grid; grid-template-columns: 24px 1fr; gap: 6px; margin: 0 0 8px; font-size: 14px; }
+  .legend li b.n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font-size: 12px; margin-top: 1px; }
+  .legend .flow { font-weight: 700; margin: 0 0 10px; }
+  .legend .foot { color: var(--pmuted); font-size: 13px; margin: 10px 0 0; }
+  .legend h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; color: var(--pmuted); }
+  .legend table { border-collapse: collapse; font-size: 12.5px; margin: 4px 0; width: 100%; }
+  .legend td, .legend th { border: 1px solid var(--pline); padding: 2px 5px; text-align: center; }
+  @media (max-width: 700px) { main { padding: 12px; } }
+
+  /* ---------- the device frame ---------- */
+  .device { margin: 0 auto; border: 10px solid #111; border-radius: 38px; overflow: hidden; background: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); position: relative; }
+  .device.phone { width: 395px; height: 800px; }
+  .device.ipad { width: 788px; height: 1044px; border-radius: 28px; }
+  .device.desk { width: 1200px; height: 740px; border-radius: 12px; border-width: 8px; }
+  /* on a real phone the frame fills the screen */
+  @media (max-width: 520px) { .device.phone { width: 100%; height: calc(100svh - 24px); min-height: 560px; border-width: 4px; border-radius: 22px; } }
+
+  /* ---------- the app inside it: Master Keys colors ---------- */
+  .app {
+    --bg: #ece6d8; --surface: #fbf8f1; --ink: #1f2933; --muted: #69727d; --line: #b9b19f; --hl: #fff0b8;
+    --btn: #ffffff; --btn-ink: #1f2933; --primary: #2c6bd8; --primary-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .08);
+    --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+    --tfont: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .22), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+    --well: #0b1016; --tile-top: #fcebc0; --tile-bot: #efd18c; --tile-edge: #c39d4f; --tile-ink: #3b2a0b;
+    --glow: #4fc3f7; --side: #0d131a;
+    position: absolute; inset: 0; background: var(--bg); color: var(--ink); color-scheme: light;
+    font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .app[data-screen="dark"] {
+    --bg: #12181f; --surface: #1b232c; --ink: #e8edf2; --muted: #96a1ad; --line: #3a4552; --hl: #3a3420;
+    --btn: #26303b; --btn-ink: #e8edf2; --primary: #3f7fe8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); color-scheme: dark;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .10), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78);
+  }
+  .app[data-screen="night"] {
+    --bg: #121212; --surface: #1c1c1c; --ink: #a6a6a6; --muted: #6a6a6a; --line: #2e2e2e; --hl: #34321f;
+    --btn: #262626; --btn-ink: #bdbdbd; --primary: #3d5878; --primary-ink: #d0d0d0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5); color-scheme: dark; --fx: none;
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+    --well: #0e0e0e; --tile-top: #b9ad8e; --tile-bot: #9c8f6c; --tile-edge: #6f6448; --tile-ink: #111; --glow: #6f8fb0; --side: #070707;
+  }
+  .app[data-screen="night"] img.gi, .app[data-screen="night"] .kmi { filter: brightness(.75) saturate(.7); }
+  .scr { position: absolute; inset: 0; overflow-y: auto; display: none; flex-direction: column; }
+  .scr.on { display: flex; }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .lbl { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  select, input[type=text] { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .btn:not(.primary):not(.coinbtn), .app:not([data-screen="light"]) .icon-btn { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 3px 8px rgba(0, 0, 0, .4); }
+  .btn.primary { background: var(--primary); color: var(--primary-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -4px 0 rgba(0, 0, 0, .24), 0 3px 0 rgba(0, 0, 0, .32), 0 6px 12px rgba(0, 0, 0, .28); text-shadow: 0 -1px 0 rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 255, 255, .16); }
+  .btn:active, .icon-btn:active { transform: translateY(2px); }
+  .btn.big { font-size: 18px; padding: 13px 16px; border-radius: 14px; }
+  .btn.enter2 { box-shadow: 0 0 0 3px #f5b300, 0 0 16px rgba(245, 179, 0, .85); }
+  .icon-btn { width: 38px; height: 38px; border: 0; border-radius: 11px; background: var(--btn); color: var(--btn-ink); font-size: 19px; font-family: var(--emoji); cursor: pointer; display: inline-grid; place-items: center; padding: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .icon-btn.help { font: 900 19px system-ui, sans-serif; }
+  img.gi, .kmi { display: block; border-radius: 24%; }
+  .kmi svg { display: block; width: 100%; height: 100%; }
+  .vpill { display: inline-block; vertical-align: middle; font: 800 12px system-ui, sans-serif; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); margin-left: 4px; }
+  /* the drawn icons (app.js swaps 🪙 🆕 ⏸️ ▶️ for these on every device) */
+  .mk-coin { width: 1.18em; height: 1.18em; vertical-align: -.22em; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .42)); }
+  .mk-new { display: inline-flex; align-items: center; justify-content: center; padding: .34em .3em .3em; border-radius: .3em;
+    background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); color: #fff; font: 900 .5em/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .03em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 1px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+  .icon-btn .mk-new { padding: .44em .24em .4em; letter-spacing: 0; max-width: 92%; font-size: 9px; }
+  .mk-pp { width: 1.4em; height: 1.4em; vertical-align: -.3em; }
+  .app[data-screen="night"] .mk-new, .app[data-screen="night"] .mk-pp { filter: brightness(.75) saturate(.7); }
+  .coin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; font: 900 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+    border: 2px solid transparent; color: #ffd75e;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .28)) padding-box, linear-gradient(#10151d, #10151d) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 2px 0 #5e4100, 0 3px 7px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+    text-shadow: 0 1px 0 #a87400, 0 2px 0 #5e4100, 0 2px 5px rgba(0, 0, 0, .55); }
+  .coin-pill .mk-coin { width: 1.3em; height: 1.3em; }
+  .app[data-screen="night"] .coin-pill { color: #c9a646; filter: brightness(.8); }
+  .coin-pill.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  /* ---------- Lobby ---------- */
+  .corner { display: flex; gap: 6px; justify-content: flex-end; }
+  .brand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: -4px; }
+  .brand img { width: 60px; height: 60px; border-radius: 24%; }
+  .brand h1 { margin: 0; font: 400 30px/1.05 var(--tfont); }
+  .tag { margin: 0; font-size: 13px; color: var(--muted); }
+  .me-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .me-av { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 24px; font-family: var(--emoji); }
+  .games { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .wide-lobby .games { grid-template-columns: 1fr 1fr; }
+  .gcard { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; cursor: pointer; position: relative; }
+  .gcard.new { box-shadow: var(--shadow), inset 0 0 0 2px #f5b300; }
+  .ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .ghead img, .ghead .kmi { width: 46px; height: 46px; }
+  .gname { margin: 0; font: 400 21px/1.15 var(--tfont); }
+  .gname .newb { font: 800 11px system-ui, sans-serif; vertical-align: middle; background: #f5b300; color: #3a2a00; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+  .gpitch { margin: 2px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchev { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); display: grid; place-items: center; cursor: pointer; padding: 0; align-self: start; transition: background .2s, color .2s; }
+  .gchev svg { width: 20px; height: 20px; transition: transform .3s ease; }
+  .gcard.open .gchev { background: var(--primary); color: var(--primary-ink); }
+  .gcard.open .gchev svg { transform: rotate(180deg); }
+  .gbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .gbody > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .gcard.open .gbody { grid-template-rows: 1fr; }
+  .gcard.open .gbody > div { padding-top: 10px; }
+  .grec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grec div { background: var(--bg); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .grec b { display: block; font-size: 17px; }
+  .grec span { font-size: 11px; color: var(--muted); }
+  .gbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gbtns .btn { flex: 2 1 0; min-width: 0; white-space: nowrap; font-size: 16px; padding-left: 6px; padding-right: 6px; }
+  .gbtns .btn.set { flex: 1 1 0; }
+  .glast { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+
+  /* ---------- header + Setup ---------- */
+  .top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; gap: 7px; align-items: center; padding: 10px 10px 2px; }
+  .top .kmi { width: 38px; height: 38px; border-radius: 10px; }
+  .top h2 { margin: 0; font: 400 22px/1.05 var(--tfont); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top h2 small { display: block; font: 800 11px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .phonew .top { gap: 5px; padding: 8px 8px 2px; }
+  .phonew .top h2 { font-size: 19px; }
+  .phonew .side-box .nm { font-size: 10.5px; letter-spacing: -.01em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .seg button { font: inherit; font-size: 16px; font-weight: 800; border: 0; padding: 8px 2px; background: var(--btn); color: var(--btn-ink); cursor: pointer; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .seg button small { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--primary); color: var(--primary-ink); }
+  .seg .sw { height: 22px; display: flex; gap: 3px; align-items: center; }
+  .seg .sw i { width: 22px; height: 20px; border-radius: 5px; display: grid; place-items: center; font: 800 11px system-ui, sans-serif; font-style: normal; background: #1c2733; color: #cfe0f5; }
+  .seg .sw i.l { font: italic 700 13px Georgia, serif; }
+  .seg .sw i svg { width: 92%; height: 80%; }
+  .desc { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+  .rival { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: -2px 0 0; }
+  .rival .av { font-family: var(--emoji); font-size: 24px; }
+  .rival b { color: var(--ink); }
+  details.more { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 8px 12px; }
+  details.more summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary span { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  details.more[open] summary { margin-bottom: 10px; }
+  details.more .pair + .pair, details.more .pair + .desc { margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats div { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 2px; text-align: center; }
+  .stats b { display: block; font-size: 17px; }
+  .stats span { font-size: 11px; color: var(--muted); }
+
+  /* the bar: Player | clock + coins | Bot (or the Solo progress) */
+  .km-bar { grid-area: bar; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .side-box { border-radius: 14px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; padding: 5px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 7px; align-items: center; min-width: 0; position: relative; }
+  .side-box.bot { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
+  .side-box .av { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 23px; font-family: var(--emoji); background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); grid-row: span 2; }
+  .side-box.bot .av { grid-column: 2; grid-row: 1 / span 2; }
+  .side-box .nm { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+  .side-box .sc { font: 900 20px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .side-box .sc small { font-size: 11px; font-weight: 700; opacity: .75; margin-left: 3px; }
+  .side-box.me { box-shadow: var(--glass-edge), inset 0 0 0 2px rgba(79, 195, 247, .65); }
+  .side-box .bp { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .side-box .bp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b48cf2, #e3d1ff); transition: width 1s linear; }
+  .side-box .plus { position: absolute; top: -8px; right: 10px; background: #f5b300; color: #3a2a00; font: 900 12px system-ui; border-radius: 999px; padding: 1px 7px; opacity: 0; z-index: 2; }
+  .side-box.bot .plus { right: auto; left: 10px; }
+  .side-box .plus.go { animation: plus 1.4s ease-out; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+  .mid { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+  .clk-row { display: flex; gap: 4px; align-items: center; }
+  .clock { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; font: 900 17px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .clock .e { font-family: var(--emoji); font-size: 14px; }
+  .clock.y { background: #ffe600; color: #2a2400; }
+  .clock.r { background: #ff1a1a; color: #fff; }
+  .pz { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; font-size: 20px; }
+  .pz .mk-pp { width: 30px; height: 30px; }
+  .mid .coin-pill { font-size: 12.5px; padding: 1px 8px 1px 5px; }
+  /* pause + last-10-seconds flash */
+  .km-pzv { position: absolute; inset: 0; display: none; place-items: center; z-index: 5; cursor: pointer; border-radius: inherit; }
+  .km-board.paused .km-scroll { filter: blur(14px); pointer-events: none; }
+  .km-board.paused .km-pzv { display: grid; }
+  .km-pzv div { background: var(--glass); box-shadow: var(--glass-edge); color: #fff; border-radius: 18px; padding: 16px 26px 18px; text-align: center; }
+  .km-pzv .mk-pp { width: 98px; height: 98px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+  .phonew .km-pzv .mk-pp { width: 84px; height: 84px; }
+  .km-pzv b { display: block; font: 900 52px/1 system-ui, sans-serif; }
+  .km-pzv span { display: block; font-size: 22px; font-weight: 700; opacity: .85; margin-top: 8px; }
+  .km-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+  .km-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+  .km-board.tf-a { animation: tfA 1s ease-out; } .km-board.tf-b { animation: tfB 1s ease-out; }
+  @keyframes tfA { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  @keyframes tfB { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  /* message strip */
+  .km-msg { grid-area: msg; min-height: 34px; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: 800; font-size: 14px; }
+  .km-msg .mt { padding: 5px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); max-width: 100%; line-height: 1.35; display: inline-block; }
+  .km-msg .chip, .km-msg .mt .e { vertical-align: middle; margin: 0 2px; }
+  .km-msg .mt.good { background: #1e9e4a; color: #fff; }
+  .km-msg .mt.bad { background: #cf3f3f; color: #fff; }
+  .km-msg .mt.dup { background: #ff9800; color: #2a1600; }
+  .km-msg .mt.botm { background: #7b4fc4; color: #fff; }
+  .km-msg .mt.info { background: var(--primary); color: var(--primary-ink); }
+  .km-msg .mt .e { font-family: var(--emoji); }
+  .km-msg .chip { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 4px; border-radius: 6px; background: #2c6bd8; color: #fff; font: 800 13px system-ui; }
+  .st-l .km-msg .chip, .st-l .kk .cd { font: italic 700 15px Georgia, serif; }
+  .km-msg .chip svg { width: 28px; height: 18px; }
+  .km-msg.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .app[data-screen="night"] .km-msg .mt.good { background: #2f6b45; color: #ddd; }
+  .app[data-screen="night"] .km-msg .mt.bad { background: #7e3431; color: #ddd; }
+  /* coin buttons (Button Colors: Steel by default) */
+  .km-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .btn.coinbtn { height: 46px; padding: 3px 6px; border-radius: 13px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 14px; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  .btn.coinbtn .cp { font-size: 11.5px; font-weight: 900; }
+  .btn.coinbtn .cp .mk-coin { width: 1.15em; height: 1.15em; }
+  .phonew .btn.coinbtn { font-size: 13px; padding: 3px 4px; column-gap: 3px; }
+  .phonew .btn.coinbtn .ic { font-size: 17px; }
+  .bs-b .btn.coinbtn { background: linear-gradient(180deg, #fbfcfd, #d3dae1 50%, #a3aeba); color: #0d3a8a;
+    box-shadow: inset 0 0 0 1.5px #7d8995, inset 0 2px 0 #fff, inset 0 -4px 0 #8692a0, 0 4px 0 #4f5a66, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(0, 0, 0, .2); }
+  .bs-a .btn.coinbtn { background: linear-gradient(180deg, #6cb6ff, #2a7de8 52%, #155fc0); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0e4f99, 0 4px 0 #0b3f7a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-c .btn.coinbtn { background: linear-gradient(180deg, #34507f, #1a2b4f 50%, #0b1427); color: #ffd75e;
+    box-shadow: inset 0 0 0 1.5px #e7b416, inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 #050a14, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .4); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .bs-d .btn.coinbtn { background: linear-gradient(180deg, #ff7b7b, #d62828 52%, #9e1218); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #7d0f14, 0 4px 0 #5c0a0e, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-e .btn.coinbtn { background: linear-gradient(180deg, #6fe39a, #1f9d55 52%, #137a40); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0b5a2e, 0 4px 0 #08401f, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-f .btn.coinbtn { background: linear-gradient(180deg, #4a4f57, #1c1f24 50%, #050608); color: #fff;
+    box-shadow: inset 0 0 0 1.5px #8a9099, inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -4px 0 #000, 0 4px 0 #2b2f35, 0 7px 12px rgba(0, 0, 0, .45); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .app[data-screen="night"] .btn.coinbtn { filter: brightness(.7) saturate(.6); }
+  .btn.coinbtn:active { transform: translateY(3px); }
+  .btn.coinbtn.armed { box-shadow: 0 0 0 3px #64b5ff, 0 0 14px rgba(100, 181, 255, .9); }
+  .btn.coinbtn.off { opacity: .5; }
+  .btn > .arm-lab { display: none; }
+  .btn.armed > .arm-lab { display: grid; position: absolute; inset: 0; z-index: 2; border-radius: inherit; place-items: center; background: #0d47a1; color: #fff; font-weight: 900; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: pre-line; text-shadow: none; animation: armPulse .6s ease-in-out infinite alternate; }
+  @keyframes armPulse { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+  /* =========================================================================
+     Results
+     ========================================================================= */
+  #s-res { background: var(--fx), var(--bg); }
+  .res-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 14px; width: 100%; max-width: 760px; margin: 0 auto; }
+  .winrow { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px; white-space: nowrap; overflow: hidden;
+    font: 400 26px/1.15 var(--tfont); color: #3a2a00; border: 3px solid transparent;
+    background: linear-gradient(#fff6cf, #ffd75e) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 3px 0 #8f6200, 0 6px 14px rgba(0, 0, 0, .3); flex: none; }
+  .winrow .e { font-family: var(--emoji); }
+  .app[data-screen="night"] .winrow { filter: brightness(.7); }
+  .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill .e { font-family: var(--emoji); }
+  .rlist { display: flex; flex-direction: column; gap: 6px; }
+  .rp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 7px 10px; border-left: 5px solid var(--line); }
+  .rp.me { border-left-color: #1e9e4a; } .rp.bot { border-left-color: #7b4fc4; } .rp.none { border-left-color: #cf3f3f; }
+  .rp .cl { font-size: 14px; color: var(--muted); }
+  .rp .an { font-weight: 900; letter-spacing: .04em; font-size: 16px; }
+  .rp .an .ar { color: #e7a500; margin: 0 4px; }
+  .rp .wh { grid-row: span 2; text-align: right; font-weight: 800; font-size: 13px; }
+  .rp .wh b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .rp .wh .e { font-family: var(--emoji); }
+  .keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 8px; }
+  .keygrid div { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 900 15px system-ui; }
+  .keygrid div i { font-style: normal; display: grid; place-items: center; width: 34px; height: 20px; border-radius: 5px; background: #1c2733; color: #d5e5f7; font: 800 12px system-ui; }
+  .st-l .keygrid div i { font: italic 700 14px Georgia, serif; }
+  .keygrid div i svg { width: 30px; height: 17px; }
+  .rnav { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .rnav .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(1050px) rotate(540deg); opacity: .2; } }
+
+  /* windows (How To Play, Code Key on phones, Start new) */
+  .km-modal { position: absolute; inset: 0; z-index: 9; background: rgba(0, 0, 0, .5); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .km-modal.on { display: flex; }
+  .km-box { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .km-box h3 { margin: 0; font: 400 25px/1.1 var(--tfont); text-align: center; }
+  .km-box .x { position: absolute; top: 10px; right: 10px; }
+  .km-box .help h4 { margin: 8px 0 3px; font-size: 15px; }
+  .km-box .help p, .km-box .help li { font-size: 14px; line-height: 1.4; margin: 0 0 4px; }
+  .km-box .help ul { margin: 0; padding-left: 18px; }
+  .km-box .srch { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .km-box .kks { max-height: 50vh; }
+  .km-box .bt2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) { .km-lt.f.pop, .km-pr.flash, .km-pr.bflash, .confetti i, .km-msg.shake { animation: none; } }
+
+  /* numbered notes (pink pins) */
+  .pin { position: absolute; z-index: 8; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  .nopins .pin { display: none; }
+
+  /* =========================================================================
+     KeyMates game screen
+     ========================================================================= */
+  #s-game { background: var(--fx), var(--bg); overflow: hidden; }
+  .km-main { flex: 1; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar" "lives" "board" "msg" "btns"; }
+  .wide .km-main { padding: 8px 18px 16px; gap: 8px; }
+  .side-box.solo .bp { display: none; }
+  /* lives: Checks (Pairs) or mistakes (Groups), drawn as small keys; the streak in Meaning */
+  .km-lives { grid-area: lives; display: flex; justify-content: center; align-items: center; gap: 6px 10px; min-height: 26px; flex-wrap: wrap;
+    font: 800 11px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .km-lives .ks { display: inline-flex; gap: 2px; }
+  .km-lives .ks svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); transition: opacity .3s, filter .3s; }
+  .km-lives .ks svg.gone { opacity: .25; filter: grayscale(1); }
+  .km-lives .sam { background: #e0457b; color: #fff; border-radius: 999px; padding: 2px 8px; letter-spacing: .04em; }
+  .km-lives .real { background: var(--surface); color: var(--muted); box-shadow: var(--shadow); border-radius: 999px; padding: 2px 8px; letter-spacing: .03em; text-transform: none; font-weight: 700; }
+  .km-lives .stk { color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .km-lives .stk .e { font-family: var(--emoji); }
+  /* the board: dark glass, one panel for every mode */
+  .km-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--glass); box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  .km-scroll { --rh: 50px; --th: 64px; --tf: 15px; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 10px; display: flex; flex-direction: column; border-radius: inherit; }
+  .km-scroll > div { margin: auto 0; }
+
+  /* ---------- 🔗 Pairs: gold lock tiles (left, fixed) and steel key tiles (right, drag or tap to swap) ---------- */
+  .km-pairs { display: flex; flex-direction: column; gap: 8px; }
+  .km-head { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.15fr); font: 800 10.5px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: rgba(213, 229, 247, .7); text-align: center; margin-bottom: -3px; }
+  .km-row { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.15fr); align-items: center; height: var(--rh); position: relative; border-radius: 13px; transition: background .2s; }
+  .km-row.tgt { background: rgba(79, 195, 247, .22); box-shadow: inset 0 0 0 2px rgba(79, 195, 247, .7); }
+  .km-lock, .km-key { height: calc(var(--rh) - 4px); border-radius: 11px; display: flex; align-items: center; justify-content: center; min-width: 0; position: relative; font-size: min(calc(var(--rh) * .36), 20px); line-height: 1.05; }
+  .km-lock > span, .km-key > span { display: block; min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+  .km-lock { padding: 0 8px 0 26px; font-weight: 900; letter-spacing: .05em; color: var(--tile-ink);
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+    box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+  .km-lock .kh { position: absolute; left: 8px; top: 50%; width: 12px; height: 18px; margin-top: -9px; opacity: .7; }
+  .km-key { padding: 0 22px 0 18px; font-weight: 800; color: #16222e; cursor: grab; touch-action: none; transition: transform .18s ease;
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf);
+    box-shadow: inset 0 -4px 0 #7d8995, inset 0 1px 0 #fff; clip-path: polygon(13px 0, 100% 0, 100% 100%, 13px 100%, 0 50%); }
+  .km-key::after { content: '⠿'; position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: .45; }
+  .km-key.sel { background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); color: #fff; box-shadow: inset 0 -4px 0 #0e4f99, inset 0 1px 0 rgba(255, 255, 255, .45); }
+  .km-key.cur::before { content: ''; position: absolute; left: 20px; right: 24px; bottom: 6px; height: 3px; border-radius: 2px; background: #2c6bd8; }
+  .km-key.sel.cur::before { background: #fff; }
+  .km-key.drag { z-index: 6; cursor: grabbing; transition: none; filter: brightness(1.08); }
+  .km-key.pop { animation: kpop .34s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes kpop { 0% { transform: scale(.82); } 100% { transform: none; } }
+  .km-link { justify-self: center; width: 26px; height: 26px; display: grid; place-items: center; }
+  .km-link svg { width: 24px; height: 24px; display: block; }
+  .km-row.me .km-lock, .km-row.me .km-key, .km-row.hint .km-lock, .km-row.hint .km-key { color: #0c3b1c; background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -4px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .km-row.hint .km-key { background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); }
+  .km-row.bot .km-lock, .km-row.bot .km-key { color: #2e1259; background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -4px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .km-row.miss .km-key { color: #4a0d0d; background: linear-gradient(#ffe1e1, #f39a9a); box-shadow: inset 0 -4px 0 #b23a3a, inset 0 1px 0 rgba(255, 255, 255, .7); }
+  .km-row.miss .km-lock { filter: saturate(.55) brightness(.92); }
+  .km-row.locked .km-key { cursor: default; }
+  .km-row.locked .km-key::after { display: none; }
+  .km-row .pts { position: absolute; right: 2px; top: -6px; font: 900 11px system-ui, sans-serif; padding: 1px 6px; border-radius: 999px; background: #1e9e4a; color: #fff; z-index: 2; }
+  .km-row.bot .pts { background: #7b4fc4; } .km-row.miss .pts { background: #cf3f3f; } .km-row.hint .pts { background: #2c6bd8; }
+  .km-row .pts .e { font-family: var(--emoji); }
+  .km-row.shake .km-key { animation: kshake .45s; }
+  @keyframes kshake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  .km-row.flash { animation: rflash .9s; }
+  @keyframes rflash { 25% { background: rgba(46, 204, 113, .5); transform: scale(1.02); } }
+  .km-row.bflash { animation: rbflash .9s; }
+  @keyframes rbflash { 25% { background: rgba(180, 140, 242, .55); transform: scale(1.02); } }
+
+  /* ---------- 🗂️ Groups of 4: 16 tiles, 4 hidden groups; found groups become key-metal bands ---------- */
+  .km-groups { display: flex; flex-direction: column; gap: 6px; }
+  .km-band { min-height: calc(var(--th) * .8); border-radius: 12px; padding: 5px 54px 6px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(0, 0, 0, .45); animation: bandin .45s cubic-bezier(.3, 1.4, .5, 1); }
+  @keyframes bandin { 0% { transform: scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .km-band b { display: block; font: 900 min(calc(var(--th) * .25), 17px)/1.1 system-ui, sans-serif; letter-spacing: .06em; }
+  .km-band span { display: block; font: 700 min(calc(var(--th) * .22), 15px)/1.2 system-ui, sans-serif; opacity: .85; margin-top: 2px; }
+  .km-band .tr { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); font: 900 9.5px/1.15 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; text-align: center; width: 42px; opacity: .85; }
+  .km-band .who { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 900 11px/1.15 system-ui, sans-serif; text-align: center; width: 42px; }
+  .km-band .who .e { font-family: var(--emoji); font-size: 16px; display: block; }
+  .t-b { background: linear-gradient(#f3c897, #c98a4b 55%, #9a5f2a); color: #2e1606; }
+  .t-s { background: linear-gradient(#ffffff, #cdd5dd 55%, #9aa6b2); color: #1c2630; }
+  .t-g { background: linear-gradient(#fff3b0, #f5c542 55%, #c99200); color: #3a2a00; }
+  .t-m { background: linear-gradient(#5d6a7a, #2b3440 55%, #151b22); color: #ffd75e; }
+  .km-band.bot { box-shadow: inset 0 0 0 3px #9b6ee0, inset 0 -3px 0 rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .45); }
+  .km-band.none { outline: 2px dashed rgba(255, 255, 255, .65); outline-offset: -5px; filter: saturate(.6); }
+  .km-band.flash { animation: bandin .45s cubic-bezier(.3, 1.4, .5, 1), bflashA 1s; }
+  @keyframes bflashA { 30% { filter: brightness(1.35); } }
+  .km-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .km-tile { height: var(--th); min-width: 0; border: 0; border-radius: 11px; padding: 0 3px; display: grid; place-items: center; cursor: pointer; position: relative;
+    font: 900 var(--tf)/1 system-ui, sans-serif; letter-spacing: .02em; color: var(--tile-ink); overflow: hidden; white-space: nowrap;
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+    box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); transition: transform .12s; }
+  .km-tile:active { transform: translateY(2px); }
+  .km-tile.pk { color: #fff; background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); box-shadow: inset 0 -4px 0 #0e4f99, inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 2px var(--glow), 0 0 10px rgba(79, 195, 247, .6); transform: translateY(1px); }
+  .km-tile.mates::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px #ff9800; animation: mpulse .8s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes mpulse { to { box-shadow: inset 0 0 0 3px #ffcc80, 0 0 0 0 transparent; } }
+  .km-tile.cur { outline: 3px solid #fff; outline-offset: 1px; }
+  .app:not(.kbd) .km-tile.cur { outline: none; } .app:not(.kbd) .km-key.cur::before { display: none; } /* the cursor shows only after a key press */
+  .km-tile.shake { animation: kshake .45s; }
+  .km-lh { align-self: center; padding: 4px 12px; border-radius: 999px; background: #ff9800; color: #2a1600; font: 900 12.5px system-ui, sans-serif; letter-spacing: .03em; }
+  .km-lh .e { font-family: var(--emoji); }
+
+  /* ---------- 🎯 Meaning: a word in a gold tile, 4 meanings ---------- */
+  .km-mean { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+  .km-dots { display: flex; gap: 7px; }
+  .km-dots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+  .km-dots i.me { background: #4ccb77; } .km-dots i.bot { background: #b896f0; } .km-dots i.none { background: #f06363; }
+  .km-dots i.now { box-shadow: 0 0 0 2px #fff; background: rgba(255, 255, 255, .55); }
+  .km-ask { color: #d5e5f7; font-weight: 700; font-size: 14px; margin: 0; }
+  .km-word { font: 400 clamp(26px, 8vw, 42px)/1.1 var(--tfont); padding: 14px 24px 18px; border-radius: 18px; color: var(--tile-ink); letter-spacing: .05em; max-width: 100%; text-align: center;
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+    box-shadow: inset 0 -6px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 4px 8px rgba(0, 0, 0, .5); }
+  .km-chs { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; max-width: 560px; }
+  .wide .km-chs { grid-template-columns: 1fr 1fr; }
+  .km-ch { min-height: 52px; font: 800 18px system-ui, sans-serif; border: 0; border-radius: 13px; cursor: pointer; color: #16222e; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 44px;
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf);
+    box-shadow: inset 0 -4px 0 #7d8995, inset 0 1px 0 #fff, 0 3px 5px rgba(0, 0, 0, .45); transition: opacity .25s; }
+  .km-ch:active { transform: translateY(2px); }
+  .km-ch .n { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 800 12px system-ui, sans-serif; width: 22px; height: 22px; border-radius: 6px; background: rgba(0, 0, 0, .12); display: grid; place-items: center; }
+  .km-ch.ok { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -4px 0 #1e8a46, 0 0 0 3px rgba(46, 204, 113, .6); }
+  .km-ch.bad { color: #fff; background: linear-gradient(#ff8a8a, #d83a3a); box-shadow: inset 0 -4px 0 #8f1c1c; }
+  .km-ch.cut { opacity: .22; pointer-events: none; }
+  .km-ch .bp { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-family: var(--emoji); font-size: 20px; }
+  .km-ch.dim { opacity: .55; }
+  .app[data-screen="night"] .km-lock, .app[data-screen="night"] .km-key, .app[data-screen="night"] .km-tile, .app[data-screen="night"] .km-band, .app[data-screen="night"] .km-word, .app[data-screen="night"] .km-ch { filter: brightness(.78); }
+
+  /* the buttons under the board */
+  .km-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .km-btns .go { grid-column: span 2; height: 46px; font-size: 18px; padding: 4px 8px; white-space: nowrap; }
+  .km-btns .go.full { grid-column: 1 / -1; }
+  .km-btns .go.off { opacity: .5; }
+  .km-btns .coinbtn.w2 { grid-column: span 2; }
+  .km-btns .streak { grid-column: span 2; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 900; font-size: 15px; border-radius: 13px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; }
+  .km-btns .streak .e { font-family: var(--emoji); }
+  .km-tip { display: none; text-align: center; font-size: 11.5px; color: var(--muted); margin: 0; grid-column: 1 / -1; }
+  .wide .km-tip { display: block; }
+  kbd { font: 700 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+  .rp .an .ar { color: #e7a500; margin: 0 6px; }
+  .rbands { display: flex; flex-direction: column; gap: 6px; --th: 58px; }
+  .legend .sam { display: inline-block; background: #e0457b; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 800; }
+  .legend code { font-size: 12px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mkCoinFace" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".42" stop-color="#ffd54a"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  <linearGradient id="mkCoinIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a400"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <linearGradient id="mkBlueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset=".55" stop-color="#2a7de8"/><stop offset="1" stop-color="#1659c2"/></linearGradient>
+  <linearGradient id="kmGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".55" stop-color="#f5b300"/><stop offset="1" stop-color="#b57d00"/></linearGradient>
+</defs></svg>
+<main>
+  <h1>Master Keys · KeyMates mockup (Phase A)</h1>
+  <p class="lead">A clickable preview of <b>KeyMates</b>, the suite's first <b>meaning</b> game (Game Plan G4, RFI CD-179). It plays one sample round of each mode. <b>🔗 Pairs</b> (JM's idea): drag a steel key tile up or down (or tap two keys) to swap them, until every key sits beside its gold lock, then press <b>✔ Check</b>. <b>🗂️ Groups of 4</b>: pick 4 words that belong together and Submit. <b>🎯 Meaning</b>: tap the right meaning. Pairs and Meaning use real mates from our Lexicon; the Groups board is a <span class="sam">SAMPLE</span> made by hand. A preview only: the app itself is unchanged.</p>
+
+  <div class="ctrls">
+    <div class="ctrl"><span>Device</span><div class="pseg" id="cDev"><button data-v="phone" class="on">Phone</button><button data-v="ipad">iPad</button><button data-v="desk">Desktop</button></div></div>
+    <div class="ctrl"><span>Screen</span><div class="pseg" id="cScr"><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button><button data-v="night">Night</button></div></div>
+    <label class="pchk"><input type="checkbox" id="cPins" checked> Show numbered notes</label>
+  </div>
+  <div class="jump" id="jump">Jump to:
+    <button data-s="lobby">Lobby</button><button data-s="setup">Setup</button><button data-j="pairs">🔗 Pairs round</button><button data-j="groups">🗂️ Groups round</button><button data-j="mean">🎯 Meaning round</button><button data-j="duel">⚔ Duel (this mode)</button><button data-j="res">Results</button><button data-j="help">How To Play</button>
+    <span class="sep"></span>Mockup only: <button id="mBot">⏩ Bot scores now</button><button id="mNear">✨ Nearly done</button><button id="mLast">⏩ Last 12 seconds</button>
+  </div>
+
+  <div class="stage">
+    <div class="device phone" id="dev">
+      <div class="app bs-b" id="app" data-screen="light">
+
+        <!-- 1 · Lobby (with the new KeyMates card) -->
+        <section class="scr" id="s-lobby">
+          <div class="wrap">
+            <div class="corner"><button class="icon-btn" title="Sound">🔇</button><button class="icon-btn" title="Game History">📜</button><button class="icon-btn" title="Master Keys settings">⚙</button><button class="icon-btn help" data-help title="How To Play">?</button></div>
+            <header class="brand">
+              <img src="../icons/icon.svg" alt="">
+              <div><h1>Master Keys <span class="vpill">v14</span></h1><p class="tag">Word games. Play anywhere, even offline.</p></div>
+            </header>
+            <div class="field"><span class="lbl">You</span>
+              <div class="me-row"><button class="me-av">🙂</button><input type="text" value="JM" aria-label="Your name"><span class="coin-pill" data-coins></span></div>
+            </div>
+            <span class="lbl">Games</span>
+            <div class="games">
+              <div class="gcard new open" data-pin="1">
+                <div class="ghead"><span class="kmi" data-kmi></span><div><p class="gname">KeyMates <span class="newb">NEW</span></p><p class="gpitch">Words have mates. Pair them, group them, know what they mean.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+                <div class="gbody"><div>
+                  <div class="grec"><div><b>9</b><span>Games</span></div><div><b>67%</b><span>Duels won</span></div><div><b>18</b><span>Best Pairs</span></div></div>
+                  <div class="gbtns"><button class="btn primary big" data-start>🆕 New Game</button><button class="btn big set" data-go="setup">⚙ Setup</button></div>
+                  <p class="glast" id="kmLast"></p>
+                </div></div>
+              </div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/keycode.svg" alt=""><div><p class="gname">KeyCode</p><p class="gpitch">Crack the secret code of clues &amp; answers.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/crosskeys.svg" alt=""><div><p class="gname">CrossKeys</p><p class="gpitch">Head-to-head crossword tiles. Finish the words, beat the Bot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/lockword.svg" alt=""><div><p class="gname">LockWord</p><p class="gpitch">Crack the hidden word in a few guesses.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/keyring.svg" alt=""><div><p class="gname">KeyRing</p><p class="gpitch">Spell words from a ring of letters. Fill every slot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/keycubes.svg" alt=""><div><p class="gname">KeyCubes</p><p class="gpitch">Trace words through a grid of letter cubes. Out-hunt the Bot.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+              <div class="gcard"><div class="ghead"><img class="gi" src="../icons/hiddenkeys.svg" alt=""><div><p class="gname">Hidden Keys</p><p class="gpitch">Find the hidden words from their clues. Race the Bot to every one.</p></div><button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 · KeyMates Setup -->
+        <section class="scr" id="s-setup">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kmi" data-kmi></span>
+            <h2>KeyMates <small>Setup</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyMates">?</button>
+          </header>
+          <div class="wrap">
+            <div class="field" data-pin="2"><span class="lbl">Mode</span>
+              <div class="seg" id="modeSeg"><button data-v="pairs">🔗 Pairs<small>line up the mates</small></button><button data-v="groups">🗂️ Groups of 4<small>find 4 groups</small></button><button data-v="mean">🎯 Meaning<small>pick 1 of 4</small></button></div>
+            </div>
+            <div class="field" data-pin="3"><span class="lbl">Play</span>
+              <div class="seg" id="playSeg"><button data-v="solo">🧩 Solo<small>calm · no Bot</small></button><button data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+            </div>
+            <div class="pair" data-pin="4">
+              <label class="field"><span class="lbl">Challenge Level</span><select id="lvSel"></select></label>
+              <label class="field"><span class="lbl">Timer (per round)</span><select id="tmSel"><option value="0">Untimed</option><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
+            </div>
+            <p class="rival" id="lvDesc"></p>
+            <label class="field" data-pin="5"><span class="lbl">Button Colors</span><select id="bsSel"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
+            <button class="btn primary big" data-start>▶ Start KeyMates</button>
+            <details class="more" data-pin="6"><summary>▸ More options <span id="moreSum"></span></summary>
+              <div class="pair">
+                <label class="field"><span class="lbl">Rounds per game</span><select disabled><option>Auto (Pairs 3 · Groups 1 · Meaning 10 words)</option></select></label>
+                <label class="field"><span class="lbl">Pairs per round</span><select disabled><option>Auto (by level)</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Checks (Pairs)</span><select id="ckSel"><option value="auto">Auto (by level)</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+                <label class="field"><span class="lbl">Mistakes (Groups)</span><select id="msSel"><option value="auto">Auto (by level)</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">"3 of 4" message</span><select id="nrSel"><option value="on">On</option><option value="off">Off</option></select></label>
+                <label class="field"><span class="lbl">Solo Hints</span><select id="shSel"><option value="free">Free</option><option value="paid">Paid (best pays 🪙10)</option></select></label>
+              </div>
+              <p class="desc" style="margin-top:8px">Mockup: one sample round per mode (6 pairs, 1 Groups board, 5 Meaning words). The real game draws fresh words from the Lexicon every round.</p>
+            </details>
+            <div class="stats"><div><b>9</b><span>Games</span></div><div><b>67%</b><span>Duels won</span></div><div><b>18</b><span>Best Pairs</span></div><div><b>3</b><span>Boards solved</span></div></div>
+          </div>
+        </section>
+
+        <!-- 3 · KeyMates game screen (one screen, three boards) -->
+        <section class="scr" id="s-game">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kmi" data-kmi></span>
+            <h2>KeyMates <small id="gSub">Pairs</small></h2>
+            <button class="icon-btn" id="newBtn" title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyMates">?</button>
+          </header>
+          <div class="km-main" id="kmMain">
+            <div class="km-bar" id="bar" data-pin="7">
+              <div class="side-box me"><span class="av">🙂</span><span class="nm">JM</span><span class="sc" id="meSc">0<small>pts</small></span><span class="plus" id="mePlus"></span></div>
+              <div class="mid"><div class="clk-row"><span class="clock" id="clock" title="Pause"><span class="e">⏱</span><span id="clk">0:00</span></span><button class="pz" id="pz" title="Pause (Space)"></button></div><span class="coin-pill" data-coins></span></div>
+              <div class="side-box bot" id="botBox"><span class="av" id="botAv">🐰</span><span class="nm" id="botNm">Rosie Rabbit</span><span class="sc" id="botSc">0<small>pts</small></span><span class="plus" id="botPlus"></span><span class="bp" id="botBp"><i></i></span></div>
+            </div>
+            <div class="km-lives" id="lives" data-pin="8"></div>
+            <div class="km-board" id="board" data-pin="9">
+              <div class="km-scroll" id="bd"></div>
+              <div class="km-pzv" id="pzv"><div><span class="pzi"></span><b>Paused</b><span>Tap to resume play</span></div></div>
+            </div>
+            <div class="km-msg" id="msg" data-pin="10"></div>
+            <div class="km-btns" id="btns" data-pin="11"></div>
+          </div>
+        </section>
+
+        <!-- 4 · Results -->
+        <section class="scr" id="s-res">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="kmi" data-kmi></span>
+            <h2>KeyMates <small id="rSub">Results</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeyMates">?</button>
+          </header>
+          <div class="res-main">
+            <div class="winrow" id="winrow" data-pin="14"></div>
+            <div class="sum" id="sum"></div>
+            <span class="lbl" id="rLbl">The mates</span>
+            <div class="rlist" id="rlist" data-pin="15"></div>
+            <div class="rnav" data-pin="16"><button class="btn" data-go="lobby">☰ Lobby</button><button class="btn" data-go="setup">⚙ Setup</button><button class="btn primary" id="againBtn" data-start>🆕 New Game</button></div>
+          </div>
+        </section>
+
+        <div class="km-modal" id="modal"><div class="km-box" id="mbox"></div></div>
+      </div>
+    </div>
+
+    <aside class="legend">
+      <h2>What you see</h2>
+      <p class="flow">Lobby → KeyMates Setup → a round → results → 🆕 New Game</p>
+      <ol>
+        <li><b class="n">1</b><span><b>Lobby card</b>, built like the others (NEW badge for a while): Games, Duels won, Best Pairs score; 🆕 New Game (last settings) and ⚙ Setup. Our own icon: a steel key meeting its gold lock.</span></li>
+        <li><b class="n">2</b><span><b>Mode:</b> 🔗 Pairs (the default, JM's own idea), 🗂️ Groups of 4, 🎯 Meaning (CD-75: 1.4).</span></li>
+        <li><b class="n">3</b><span><b>Play:</b> 🧩 Solo, calm and the default, or ⚔ Duel, a race with the Bot on the same board.</span></li>
+        <li><b class="n">4</b><span><b>Challenge Level</b> 1 · Apprentice … 10 · Master sets the rival, the words, the clue kind, the pairs per round, the Checks / mistakes allowed and the Bot's pace. <b>Timer:</b> Untimed by default; 1–5 min per round for a challenge (speed coins, 10-second flash).</span></li>
+        <li><b class="n">5</b><span><b>Button Colors</b> in the upper section, as in every game (Steel by default).</span></li>
+        <li><b class="n">6</b><span><b>More options:</b> Rounds, Pairs per round, Checks, Mistakes, the "3 of 4" message, Solo Hints (Free / Paid).</span></li>
+        <li><b class="n">7</b><span><b>The bar</b> on dark glass: you (points), the clock with ⏸ Pause, your coins, and the Bot (points, with a thin purple bar that fills toward its next move). Solo shows your progress instead of a Bot.</span></li>
+        <li><b class="n">8</b><span><b>Lives, drawn as keys:</b> Checks left (Pairs) or mistakes left (Groups); the streak in Meaning. The pink tag marks the hand-made sample board.</span></li>
+        <li><b class="n">9</b><span><b>The board.</b> <b>Pairs:</b> gold <b>lock</b> tiles (left, fixed) and steel <b>key</b> tiles (right). Drag a key onto another row, or tap two keys, and they swap. ✔ Check locks every right row green (3 points on the 1st Check, 2 on the 2nd, then 1). <b>Groups:</b> found groups rise into key-metal bands (Bronze → Silver → Gold → Master). <b>Meaning:</b> the word in a gold tile and 4 meanings.</span></li>
+        <li><b class="n">10</b><span><b>Message strip:</b> what to do next, then what happened (green = locked / right, purple = the Bot, red = wrong, orange = "3 of 4: so close!").</span></li>
+        <li><b class="n">11</b><span><b>Buttons</b> (coin buttons need two taps to buy, as in every game). Pairs: 💡 Key 🪙2, ➕ Check 🪙2, ✔ Check. Groups: 🔀 Shuffle, ✕ Clear (free), 💡 Link 🪙2, 🧲 Mates 🪙1, ✔ Submit. Meaning: 💡 50 : 50 🪙1. In a Duel at most 3 bought hints; in Solo they are free unless Solo Hints = Paid.</span></li>
+        <li><b class="n">12</b><span><b>DT keys:</b> Pairs ↑ ↓ cursor, Shift + ↑ ↓ move the key, Enter = Check. Groups arrows + Enter (with 4 picked, Enter = Submit), ⌫ drop the last pick, Esc clear. Meaning 1–4. Space pauses.</span></li>
+        <li><b class="n">13</b><span><b>Duel:</b> the Bot claims a pair (purple, +2), a group (easiest first) or a Meaning word at its pace. Use <b>⏩ Bot scores now</b> above to see it without waiting.</span></li>
+        <li><b class="n">14</b><span><b>One-row win report</b> in the gold frame, as in every game.</span></li>
+        <li><b class="n">15</b><span><b>The mates</b> in plain text: who got each one and its points.</span></li>
+        <li><b class="n">16</b><span>☰ Lobby · ⚙ Setup · 🆕 New Game (on a computer, Enter twice).</span></li>
+      </ol>
+      <h3>Challenge Levels (proposed; the play test tunes them)</h3>
+      <table>
+        <tr><th>Level</th><th>Pairs</th><th>Checks</th><th>Groups board · mistakes</th><th>Bot: 1 pair per…</th></tr>
+        <tr><td>1–3</td><td>4–5</td><td>5</td><td>Easy · 5</td><td>22–18 s</td></tr>
+        <tr><td>4–7</td><td>6–7</td><td>4</td><td>Medium · 4</td><td>16–10 s</td></tr>
+        <tr><td>8–10</td><td>7–8</td><td>3</td><td>Hard · 3</td><td>9–7 s</td></tr>
+      </table>
+      <h3>The sample data</h3>
+      <p class="foot" style="margin-top:0"><b>Pairs</b> and <b>Meaning</b>: real one-word Literal mates from the Lexicon (L16.06), e.g. DUSK = Twilight. The real game picks fresh ones each round from <b>3,789</b> answers that have a one-word mate. <b>Groups of 4</b>: <span class="sam">SAMPLE</span> one hand-made board (Trees · Parts of a hand · Workshop tools · ___ NAIL), with red herrings: PALM and PLANE are trees too, THUMB is a hand part. Real boards would be drafted in batches and reviewed by JM first.</p>
+      <h3>Try this</h3>
+      <p class="foot" style="margin-top:0">Play a <b>Pairs round</b> (drag a key, or tap two keys, then ✔ Check). Then a <b>Groups round</b> (watch for the herrings) and a <b>Meaning round</b>. Press <b>⚔ Duel</b> and <b>⏩ Bot scores now</b> to see the race. Switch the Device and Screen buttons above.</p>
+      <p class="foot">Not in this mockup: sounds, Game History, saving an unfinished game, 3-round games, fresh words each round, and the final Bot pace tables (those come with the build).</p>
+    </aside>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const app = $('#app'), dev = $('#dev'), bd = $('#bd'), board = $('#board');
+  const fmtN = n => Number(n).toLocaleString('en-US');
+  const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------- the drawn icons (the same art app.js uses) ----------
+  const COIN = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="10.5" ry="10.3" fill="#7a5100"/><circle cx="12" cy="12" r="10.5" fill="url(#mkCoinFace)" stroke="#a56f00" stroke-width=".9"/><circle cx="12" cy="12" r="7.4" fill="url(#mkCoinIn)" stroke="#c48a00" stroke-width="1"/><path d="M12 7.7l1.24 2.52 2.78.4-2.01 1.96.47 2.77L12 14.05l-2.48 1.3.47-2.77-2.01-1.96 2.78-.4z" fill="#ffe58a" stroke="#a87400" stroke-width=".6"/><path d="M6.4 7.9a6.9 6.9 0 0 1 8.8-2.4" fill="none" stroke="#fffbe0" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>';
+  const NEWB = '<span class="mk-new" aria-hidden="true">NEW</span>';
+  const PP = d => `<svg class="mk-pp" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#mkBlueG)"/><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>${d}</svg>`;
+  const PAUSE = PP('<rect x="7" y="6" width="3.6" height="12" rx="1" fill="#fff"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="#fff"/>');
+  const PLAY = PP('<path d="M9 6.2v11.6l9.2-5.8z" fill="#fff"/>');
+  const SWAPS = { '🪙': COIN, '🆕': NEWB, '⏸️': PAUSE, '▶️': PLAY };
+  function coinize(root) { // swap 🪙 🆕 ⏸️ ▶️ in text for the drawn versions, as app.js does
+    const re = /(🪙|🆕|⏸️|▶️)/, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => re.test(n.nodeValue) && n.parentNode && !/^(SCRIPT|STYLE|OPTION|SELECT|TITLE|INPUT)$/.test(n.parentNode.nodeName) && !n.parentNode.closest('svg') ? 1 : 3 });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const tn of list) { const f = document.createDocumentFragment(); tn.nodeValue.split(re).forEach(p => { if (!p) return; if (SWAPS[p]) { const s = document.createElement('span'); s.innerHTML = SWAPS[p]; f.appendChild(s.firstChild); } else f.appendChild(document.createTextNode(p)); }); tn.replaceWith(f); }
+  }
+  // a small drawn key (lives), a keyhole (lock tiles), the link mark and the closed padlock (Pairs)
+  const KEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="5.2" fill="url(#kmGold)" stroke="#8f6200" stroke-width="1"/><circle cx="7" cy="12" r="2" fill="#3b2a0b"/><path d="M11.6 10.6h10.2v2.8h-1.8v3h-2.2v-3h-1.6v2.2H14v-2.2h-2.4z" fill="url(#kmGold)" stroke="#8f6200" stroke-width=".8"/></svg>';
+  const KH = '<svg class="kh" viewBox="0 0 12 18" aria-hidden="true"><circle cx="6" cy="5.5" r="4.2" fill="currentColor"/><path d="M3.4 8h5.2l1.4 9H2z" fill="currentColor"/></svg>';
+  const LINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20" stroke="rgba(213,229,247,.45)" stroke-width="2" stroke-dasharray="2 3" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="rgba(213,229,247,.6)"/></svg>';
+  const LOCKED = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="${c}"/><circle cx="12" cy="15.5" r="1.8" fill="#fff"/></svg>`;
+
+  // ---------- the KeyMates icon: a steel key meeting its gold lock ----------
+  const KMI = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5068"/><stop offset="1" stop-color="#1c2733"/></linearGradient><linearGradient id="kmt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcebc0"/><stop offset="1" stop-color="#e2bd66"/></linearGradient><linearGradient id="kms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#c3ccd5"/><stop offset="1" stop-color="#8f9ba7"/></linearGradient></defs>
+    <rect width="512" height="512" rx="112" fill="url(#kmb)"/>
+    <rect x="52" y="140" width="186" height="236" rx="38" fill="#8a6a2c"/><rect x="52" y="132" width="186" height="228" rx="38" fill="url(#kmt)"/>
+    <circle cx="145" cy="218" r="32" fill="#3b2a0b"/><path d="M122 236h46l14 82h-74z" fill="#3b2a0b"/>
+    <g transform="translate(0 4)"><path d="M182 236h170v40H322v38h-30v-38h-22v28h-30v-28h-58z" fill="#4f5a66" transform="translate(0 8)"/><path d="M182 236h170v40H322v38h-30v-38h-22v28h-30v-28h-58z" fill="url(#kms)"/>
+    <circle cx="402" cy="262" r="66" fill="#4f5a66" transform="translate(0 8)"/><circle cx="402" cy="262" r="66" fill="url(#kms)"/><circle cx="402" cy="262" r="26" fill="#24323f"/>
+    <rect x="196" y="244" width="140" height="7" rx="3.5" fill="#fff" opacity=".75"/></g>
+    <circle cx="420" cy="120" r="40" fill="#1e9e4a"/><path d="M400 120l14 14 26-28" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $$('[data-kmi]').forEach(el => el.innerHTML = KMI);
+
+  // ---------- the rivals (CDUI.OPP) and the Challenge Levels ----------
+  const OPP = [['Benny Bear', '🐻'], ['Dotty Duckling', '🐥'], ['Pip Penguin', '🐧'], ['Rosie Rabbit', '🐰'], ['Rusty Fox', '🦊'], ['Kiko Koala', '🐨'], ['Luna Cat', '🐱'], ['Otto Octopus', '🐙'], ['Duchess Dragon', '🐉'], ['Professor Hoot', '🦉']];
+  // pairs per round, Checks, Groups board, Groups mistakes, Bot s per pair, Bot s per group, Bot s per Meaning word, Bot right %, Pairs clue kind
+  const LV = [
+    [4, 5, 'Easy', 5, 22, 100, 7, .70, '1-word Literal mates'], [5, 5, 'Easy', 5, 20, 90, 6.5, .72, '1-word Literal mates'], [5, 5, 'Easy', 5, 18, 80, 6, .75, '1-word Literal mates'],
+    [6, 4, 'Medium', 4, 16, 75, 5.5, .78, '1-word Literal mates'], [6, 4, 'Medium', 4, 14, 70, 5, .80, '1–2-word Literal mates'], [6, 4, 'Medium', 4, 12, 62, 4.5, .83, '1–2-word Literal mates'],
+    [7, 4, 'Medium', 4, 10, 55, 4, .86, 'Literal + some Indirect mates'], [7, 3, 'Hard', 3, 9, 45, 3.5, .90, 'mixed mates'], [8, 3, 'Hard', 3, 8, 38, 3, .93, 'mostly Indirect mates'], [8, 3, 'Hard', 3, 7, 30, 2.5, .96, 'Indirect (figurative) mates']];
+  const lvName = l => l === 1 ? '1 · Apprentice' : l === 10 ? '10 · Master' : String(l);
+  $('#lvSel').innerHTML = LV.map((_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
+  const MODE = { pairs: ['🔗', 'Pairs'], groups: ['🗂️', 'Groups of 4'], mean: ['🎯', 'Meaning'] };
+
+  // ---------- the sample data ----------
+  // Pairs: six real one-word Literal mates from the Lexicon (L16.06), word levels 1–2
+  const PAIRS = [['DUSK', 'Twilight'], ['SHY', 'Bashful'], ['QUOTE', 'Cite'], ['STUCK', 'Jammed'], ['INCOME', 'Earnings'], ['CRASH', 'Collide']];
+  // Groups of 4: ONE HAND-MADE SAMPLE board (not reviewed data). Herrings: PALM and PLANE are trees too; THUMB is a hand part.
+  const TIERS = [['Bronze', 't-b', 1], ['Silver', 't-s', 2], ['Gold', 't-g', 3], ['Master', 't-m', 4]];
+  const SET = [['TREES', ['CEDAR', 'BIRCH', 'SPRUCE', 'WILLOW']], ['PARTS OF A HAND', ['PALM', 'KNUCKLE', 'WRIST', 'PINKY']], ['WORKSHOP TOOLS', ['PLANE', 'LEVEL', 'FILE', 'VISE']], ['___ NAIL', ['THUMB', 'TOE', 'HANG', 'DOOR']]];
+  // Meaning: real Lexicon words and their Literal mates; the wrong meanings are other words' Literal clues
+  const MEAN = [['ABYSMAL', 'Dreadful', ['Typical', 'Scorched', 'Bashful']], ['FACET', 'Aspect', ['Routes', 'Warmth', 'Tiara']], ['KINDRED', 'Related', ['Considered', 'Meanness', 'Earnings']],
+    ['TUTOR', 'Teacher', ['Singers', 'Pigpen', 'Twilight']], ['LAYOUT', 'Arrangement', ['Clarifies', 'Challenge', 'Identical']]];
+
+  const S = { mode: 'pairs', play: 'solo', lv: 4, timer: 0, bs: 'b', ck: 'auto', ms: 'auto', near: 'on', sHint: 'free', coins: 1250 };
+  let G = null, cur = 'lobby', msgT = 0;
+  const L = () => LV[G.lv - 1];
+  const opp = () => OPP[G.lv - 1];
+
+  // ---------- a new game (one sample round of the chosen mode) ----------
+  function newGame() {
+    closeModal();
+    G = { mode: S.mode, duel: S.play === 'duel', lv: S.lv, T: S.timer, el: 0, paused: false, over: false, me: 0, bot: 0, hints: 0, spent: 0, botTot: 0, botLeft: 0 };
+    if (G.mode === 'pairs') initPairs(); else if (G.mode === 'groups') initGroups(); else initMean();
+    const o = opp();
+    $('#gSub').textContent = `${MODE[G.mode][1]} · ${G.duel ? 'Duel' : 'Solo'} · ${lvName(G.lv)}`;
+    $('#botAv').textContent = G.duel ? o[1] : '🧩'; $('#botNm').textContent = G.duel ? o[0] : 'Solo';
+    $('#botBox').classList.toggle('solo', !G.duel);
+    board.dataset.pin = { pairs: 9, groups: 9, mean: 9 }[G.mode];
+    board.classList.remove('paused', 'tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    botReset(); buildBtns(); render(); show('game'); say('', '');
+  }
+  const botPace = () => G.mode === 'pairs' ? L()[4] : G.mode === 'groups' ? L()[5] : L()[6];
+  function botReset() { G.botTot = Math.max(1, Math.round(botPace() * (0.75 + 0.5 * Math.random()))); G.botLeft = G.botTot; }
+  function render() { if (G.mode === 'pairs') renderPairs(); else if (G.mode === 'groups') renderGroups(); else renderMean(); paintLives(); paintBar(); paintBtns(); requestAnimationFrame(() => { fit(); placePins(); }); }
+
+  // =====================================================================
+  // 🔗 Pairs
+  // =====================================================================
+  function initPairs() {
+    G.P = PAIRS.map(([a, m]) => ({ a, m })); const n = G.P.length;
+    let o; do { o = shuffle([...Array(n).keys()]); } while (o.some((v, i) => v === i)); // no key starts in its own row
+    G.order = o; G.lock = Array(n).fill(null); G.pts = Array(n).fill(0);
+    G.max = S.ck === 'auto' ? L()[1] : +S.ck; G.used = 0; G.sel = -1; G.cur = 0;
+  }
+  const pLocked = () => G.lock.filter(Boolean).length;
+  function renderPairs(fx) {
+    fx = fx || {};
+    const rows = G.P.map((p, r) => {
+      const k = G.P[G.order[r]], lk = G.lock[r], cls = ['km-row', lk || '', lk ? 'locked' : '', (fx.shake || []).includes(r) ? 'shake' : '', fx.flash === r ? (lk === 'bot' ? 'bflash' : 'flash') : ''].join(' ');
+      const kc = ['km-key', G.sel === r ? 'sel' : '', G.cur === r && !lk ? 'cur' : '', (fx.pop || []).includes(r) ? 'pop' : ''].join(' ');
+      const mark = lk === 'me' || lk === 'hint' ? LOCKED('#1e9e4a') : lk === 'bot' ? LOCKED('#7b4fc4') : lk === 'miss' ? LOCKED('#cf3f3f') : LINK;
+      const pts = lk ? `<span class="pts">${lk === 'miss' ? '0' : (lk === 'bot' ? '<span class="e">' + opp()[1] + '</span> +' : '+') + G.pts[r]}</span>` : '';
+      return `<div class="${cls}" data-r="${r}"><div class="km-lock">${KH}<span>${p.a}</span></div><div class="km-link">${mark}</div><div class="${kc}" data-r="${r}"><span>${k.m}</span></div>${pts}</div>`;
+    }).join('');
+    bd.innerHTML = `<div class="km-pairs" id="pairs"><div class="km-head"><span>Locks</span><span></span><span>Keys: drag or tap to swap</span></div>${rows}</div>`;
+  }
+  function swap(a, b, quiet) {
+    [G.order[a], G.order[b]] = [G.order[b], G.order[a]]; G.sel = -1; G.cur = b;
+    if (!quiet) { renderPairs({ pop: [a, b] }); paintBtns(); requestAnimationFrame(fit); say(`Swapped. Press ✔ Check when every key looks right.`, '', 1800); }
+  }
+  function tapKey(r) {
+    if (G.lock[r]) return;
+    if (G.sel < 0) { G.sel = r; G.cur = r; renderPairs(); requestAnimationFrame(fit); say('Now tap the key to swap it with', 'info', 2200); }
+    else if (G.sel === r) { G.sel = -1; renderPairs(); requestAnimationFrame(fit); say('', ''); }
+    else swap(G.sel, r);
+  }
+  function check() {
+    if (G.over || G.paused) return;
+    if (G.used >= G.max) { say('No Checks left', 'bad', 1500); return; }
+    G.used++; let got = 0, sum = 0; const shake = [];
+    const v = [3, 2, 1][Math.min(G.used - 1, 2)];
+    G.P.forEach((_, r) => { if (G.lock[r]) return; if (G.order[r] === r) { G.lock[r] = 'me'; G.pts[r] = v; G.me += v; got++; sum += v; } else shake.push(r); });
+    G.sel = -1;
+    if (got) plus('#mePlus', '+' + sum);
+    const left = G.max - G.used;
+    if (!shake.length) { renderPairs(); paintAll(); say(`✔ All locked! +${sum}`, 'good'); end('done'); return; }
+    if (!left) { // out of Checks: show the right keys in red; they score nothing
+      G.order = G.P.map((_, i) => i); shake.forEach(r => { G.lock[r] = 'miss'; G.pts[r] = 0; });
+      renderPairs({ shake }); paintAll(); say(`No Checks left: ${shake.length} pair${shake.length === 1 ? '' : 's'} shown in red`, 'bad'); end('checks'); return;
+    }
+    renderPairs({ shake }); paintAll();
+    say(got ? `✔ ${got} pair${got === 1 ? '' : 's'} locked · +${sum} · ${left} Check${left === 1 ? '' : 's'} left` : `No new pairs: ${shake.length} rows shook · ${left} Check${left === 1 ? '' : 's'} left`, got ? 'good' : 'bad', 2600, !got);
+  }
+  function botPairs() {
+    const u = G.P.map((_, r) => r).filter(r => !G.lock[r]); if (!u.length) return;
+    const p = u[Math.floor(Math.random() * u.length)], q = G.order.indexOf(p);
+    if (q !== p) swap(q, p, true);
+    G.lock[p] = 'bot'; G.pts[p] = 2; G.bot += 2; plus('#botPlus', '+2');
+    renderPairs({ flash: p }); paintAll(); say(`<span class="e">${opp()[1]}</span> ${opp()[0]} claimed ${G.P[p].a} ⟷ ${G.P[p].m} · +2`, 'botm', 2400);
+    if (pLocked() === G.P.length) end('done');
+  }
+
+  // drag (mouse and touch alike) and tap-to-swap
+  let D = null;
+  bd.addEventListener('pointerdown', e => {
+    const k = e.target.closest('.km-key'); if (!k || !G || G.over || G.paused || G.mode !== 'pairs') return;
+    const r = +k.dataset.r; if (G.lock[r]) return;
+    e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    D = { r, k, y0: e.clientY, drag: false, tgt: -1 };
+  });
+  bd.addEventListener('pointermove', e => {
+    if (!D) return; const dy = e.clientY - D.y0;
+    if (!D.drag && Math.abs(dy) > 6) { D.drag = true; D.k.classList.add('drag'); }
+    if (!D.drag) return;
+    D.k.style.transform = `translateY(${dy}px)`;
+    let t = -1; $$('#pairs .km-row').forEach(row => { const rc = row.getBoundingClientRect(); if (e.clientY >= rc.top - 4 && e.clientY <= rc.bottom + 4) t = +row.dataset.r; });
+    if (t >= 0 && G.lock[t]) t = -1;
+    D.tgt = t; $$('#pairs .km-row').forEach(row => row.classList.toggle('tgt', +row.dataset.r === t && t !== D.r));
+  });
+  const dragEnd = () => {
+    if (!D) return; const d = D; D = null;
+    d.k.classList.remove('drag'); d.k.style.transform = ''; $$('#pairs .km-row.tgt').forEach(x => x.classList.remove('tgt'));
+    if (d.drag) { if (d.tgt >= 0 && d.tgt !== d.r) swap(d.r, d.tgt); } else tapKey(d.r);
+  };
+  app.addEventListener('pointerdown', () => app.classList.remove('kbd'));
+  bd.addEventListener('pointerup', dragEnd); bd.addEventListener('pointercancel', dragEnd);
+
+  // =====================================================================
+  // 🗂️ Groups of 4
+  // =====================================================================
+  function initGroups() {
+    G.tiles = shuffle(SET.flatMap(([, ws], g) => ws.map(w => ({ w, g }))));
+    G.pick = []; G.found = []; G.miss = 0; G.maxMiss = S.ms === 'auto' ? L()[3] : +S.ms; G.linkHint = -1; G.mates = []; G.cur = 0; G.tried = new Set();
+  }
+  function bandHtml(f) {
+    const [tn, tc, tp] = TIERS[f.g], [link, ws] = SET[f.g];
+    const who = f.by === 'me' ? `<span class="e">🙂</span>+${tp}` : f.by === 'bot' ? `<span class="e">${opp()[1]}</span>+${tp}` : '<span class="e">🔓</span>0';
+    return `<div class="km-band ${tc} ${f.by} ${f.fl ? 'flash' : ''}"><span class="tr">${tn}<br>${tp} pt${tp > 1 ? 's' : ''}</span><b>${link}</b><span>${ws.join(' · ')}</span><span class="who">${who}</span></div>`;
+  }
+  function renderGroups(fx) {
+    fx = fx || {};
+    const lh = G.linkHint >= 0 && !G.found.some(f => f.g === G.linkHint) ? `<div class="km-lh"><span class="e">💡</span> One link: ${SET[G.linkHint][0]}</div>` : '';
+    const tiles = G.tiles.map((t, i) => `<button class="km-tile ${G.pick.includes(t.w) ? 'pk' : ''} ${G.mates.includes(t.w) ? 'mates' : ''} ${G.cur === i ? 'cur' : ''} ${(fx.shake || []).includes(t.w) ? 'shake' : ''}" data-i="${i}">${t.w}</button>`).join('');
+    bd.innerHTML = `<div class="km-groups"><div class="km-bands" style="display:flex;flex-direction:column;gap:6px">${G.found.map(bandHtml).join('')}</div>${lh}<div class="km-grid">${tiles}</div></div>`;
+    G.found.forEach(f => delete f.fl);
+  }
+  function tapTile(i) {
+    if (G.over || G.paused) return; const t = G.tiles[i]; if (!t) return; G.cur = i;
+    const k = G.pick.indexOf(t.w);
+    if (k >= 0) G.pick.splice(k, 1);
+    else if (G.pick.length >= 4) { say('4 picked: ✔ Submit, or tap one to drop it', 'dup', 1800); return; }
+    else G.pick.push(t.w);
+    renderGroups(); paintBtns(); requestAnimationFrame(fit);
+  }
+  function foundGroup(g, by) {
+    G.found.push({ g, by, fl: true }); G.tiles = G.tiles.filter(t => t.g !== g);
+    G.pick = G.pick.filter(w => G.tiles.some(t => t.w === w)); G.mates = G.mates.filter(w => G.tiles.some(t => t.w === w));
+    const p = TIERS[g][2]; if (by === 'me') { G.me += p; plus('#mePlus', '+' + p); } else if (by === 'bot') { G.bot += p; plus('#botPlus', '+' + p); }
+    G.cur = Math.min(G.cur, Math.max(0, G.tiles.length - 1));
+  }
+  function submit() {
+    if (G.over || G.paused) return;
+    if (G.pick.length < 4) { say(`Pick ${4 - G.pick.length} more`, 'dup', 1400); return; }
+    const key = G.pick.slice().sort().join(' ');
+    if (G.tried.has(key)) { say('You tried those four already (no mistake)', 'dup', 2000); return; }
+    G.tried.add(key);
+    const gs = G.pick.map(w => G.tiles.find(t => t.w === w).g), cnt = {}; gs.forEach(g => cnt[g] = (cnt[g] || 0) + 1);
+    const top = Math.max(...Object.values(cnt));
+    if (top === 4) {
+      const g = gs[0]; foundGroup(g, 'me'); renderGroups(); paintAll();
+      say(`✔ ${TIERS[g][0]}: ${SET[g][0]} · +${TIERS[g][2]}`, 'good', 2400);
+      if (G.found.length === 4) end('done');
+      return;
+    }
+    G.miss++; const shake = G.pick.slice(); const left = G.maxMiss - G.miss;
+    renderGroups({ shake }); paintAll();
+    if (left <= 0) { // out of mistakes: show the groups not found
+      SET.forEach((_, g) => { if (!G.found.some(f => f.g === g)) foundGroup(g, 'none'); });
+      setTimeout(() => { renderGroups(); paintAll(); }, 500);
+      say('No mistakes left: the other groups are shown', 'bad'); end('miss'); return;
+    }
+    say(top === 3 && S.near === 'on' ? `3 of 4: so close! · ${left} mistake${left === 1 ? '' : 's'} left` : `Not a group · ${left} mistake${left === 1 ? '' : 's'} left`, top === 3 && S.near === 'on' ? 'dup' : 'bad', 2400, true);
+  }
+  function botGroups() {
+    const g = [0, 1, 2, 3].find(x => !G.found.some(f => f.g === x)); if (g == null) return;
+    foundGroup(g, 'bot'); renderGroups(); paintAll();
+    say(`<span class="e">${opp()[1]}</span> ${opp()[0]} found ${TIERS[g][0]}: ${SET[g][0]} · +${TIERS[g][2]}`, 'botm', 2600);
+    if (G.found.length === 4) end('done');
+  }
+
+  // =====================================================================
+  // 🎯 Meaning
+  // =====================================================================
+  function initMean() { G.Q = MEAN.map(([w, ok, bad]) => ({ w, ok, ch: shuffle([ok, ...bad]), by: null, mine: null, botp: null, out: false, done: false, cut: [] })); G.qi = 0; G.streak = 0; G.best = 0; }
+  function renderMean() {
+    const q = G.Q[G.qi];
+    const dots = G.Q.map((x, i) => `<i class="${x.done ? (x.by || 'none') : i === G.qi ? 'now' : ''}"></i>`).join('');
+    const chs = q.ch.map((c, i) => {
+      const cls = q.done ? (c === q.ok ? 'ok' : c === q.mine ? 'bad' : 'dim') : (c === q.mine ? 'bad' : q.cut.includes(c) ? 'cut' : '');
+      const bp = q.botp === c || (q.done && q.by === 'bot' && c === q.ok) ? `<span class="bp">${opp()[1]}</span>` : '';
+      return `<button class="km-ch ${cls}" data-c="${i}"><span class="n">${i + 1}</span>${c}${bp}</button>`;
+    }).join('');
+    bd.innerHTML = `<div class="km-mean"><div class="km-dots">${dots}</div><p class="km-ask">Word ${G.qi + 1} of ${G.Q.length}: which meaning fits?</p><div class="km-word">${q.w}</div><div class="km-chs">${chs}</div></div>`;
+  }
+  function answer(i) {
+    if (G.over || G.paused) return; const q = G.Q[G.qi]; if (q.done || q.out) return; const c = q.ch[i]; if (!c || q.cut.includes(c)) return;
+    if (c === q.ok) { q.by = 'me'; q.done = true; G.me++; G.streak++; G.best = Math.max(G.best, G.streak); plus('#mePlus', '+1'); render(); say(`✔ Right: ${q.w} = ${q.ok}${G.streak > 1 ? ' · 🔥 ' + G.streak + ' in a row' : ''}`, 'good', 1200); setTimeout(nextWord, 1100); return; }
+    q.mine = c; q.out = true; G.streak = 0;
+    if (!G.duel || q.botp) { q.done = true; render(); say(`✗ ${q.w} = ${q.ok}`, 'bad', 1500); setTimeout(nextWord, 1500); return; }
+    render(); say(`✗ Not ${c}. You are out of this word; ${opp()[0]} can still take it`, 'bad', 2400);
+  }
+  function botMean() {
+    const q = G.Q[G.qi]; if (q.done || q.botp) return;
+    if (Math.random() < L()[7]) { q.by = 'bot'; q.done = true; G.bot++; plus('#botPlus', '+1'); G.streak = 0; render(); say(`<span class="e">${opp()[1]}</span> ${opp()[0]} got it: ${q.w} = ${q.ok}`, 'botm', 1500); setTimeout(nextWord, 1400); return; }
+    const wrong = q.ch.filter(c => c !== q.ok && c !== q.mine && !q.cut.includes(c)); q.botp = wrong[0];
+    if (q.out) { q.done = true; render(); say(`Nobody: ${q.w} = ${q.ok}`, 'bad', 1500); setTimeout(nextWord, 1500); return; }
+    render(); say(`<span class="e">${opp()[1]}</span> ${opp()[0]} picked ${q.botp}: wrong! Your turn`, 'botm', 2400);
+  }
+  function nextWord() { if (!G || G.over || G.mode !== 'mean') return; if (G.qi >= G.Q.length - 1) { end('done'); return; } G.qi++; botReset(); render(); }
+
+  // ---------- the buttons under the board (coin buttons: two taps to buy) ----------
+  const CB = (h, ic, t, p, w2) => `<button class="btn coinbtn ${w2 ? 'w2' : ''}" data-h="${h}" data-p="${p}"><span class="ic">${ic}</span>${t}<span class="cp"></span><span class="arm-lab"></span></button>`;
+  function buildBtns() {
+    const b = $('#btns');
+    if (G.mode === 'pairs') b.innerHTML = CB('key', '💡', 'Key', 2) + CB('chk', '➕', 'Check', 2) + '<button class="btn primary go" data-h="check">✔ Check</button><p class="km-tip"><kbd>↑</kbd><kbd>↓</kbd> pick a key · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> move it · <kbd>Enter</kbd> Check · <kbd>Space</kbd> pause</p>';
+    if (G.mode === 'groups') b.innerHTML = CB('shuf', '🔀', 'Shuffle', 0) + CB('clr', '✕', 'Clear', 0) + CB('link', '💡', 'Link', 2) + CB('mates', '🧲', 'Mates', 1) + '<button class="btn primary go full" data-h="submit">✔ Submit</button><p class="km-tip"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> pick (4 picked: Submit) · <kbd>⌫</kbd> drop last · <kbd>Esc</kbd> clear · <kbd>Space</kbd> pause</p>';
+    if (G.mode === 'mean') b.innerHTML = CB('fifty', '💡', '50 : 50', 1, true) + '<div class="streak" id="stk"></div><p class="km-tip"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Space</kbd> pause</p>';
+    coinize(b);
+  }
+  const price = base => base && (G.duel || S.sHint === 'paid') ? base : 0;
+  function paintBtns() {
+    if (!G) return;
+    $$('#btns [data-p]').forEach(b => { const p = price(+b.dataset.p); b.querySelector('.cp').innerHTML = +b.dataset.p === 0 ? 'free' : p ? `${COIN}${p}` : 'free'; });
+    const go = $('#btns .go'); if (go) go.classList.toggle('off', G.mode === 'groups' ? G.pick.length < 4 : G.used >= G.max);
+    const st = $('#stk'); if (st) st.innerHTML = `<span class="e">🔥</span> Streak ${G.streak} · best ${G.best}`;
+  }
+  function arm(btn, p, fn) {
+    if (!p) { fn(); return; }
+    if (btn.classList.contains('armed')) { clearTimeout(btn._t); btn.classList.remove('armed'); fn(); return; }
+    $$('.btn.armed').forEach(x => x.classList.remove('armed'));
+    const lab = btn.querySelector('.arm-lab'); lab.textContent = `Tap again\nto buy 🪙${p}`; coinize(lab); btn.classList.add('armed');
+    btn._t = setTimeout(() => btn.classList.remove('armed'), 3000);
+  }
+  function pay(p) { G.hints++; if (!p) return; S.coins -= p; G.spent += p; paintCoins(true); }
+  function hintOk(p) {
+    if (G.duel && p && G.hints >= 3) { say('No hints left (3 per round in a Duel)', 'dup', 2000); return false; }
+    if (p > S.coins) { say('Not enough coins', 'dup', 1600); return false; }
+    return true;
+  }
+  $('#btns').addEventListener('click', e => {
+    const b = e.target.closest('[data-h]'); if (!b || !G || G.over || G.paused) return; const h = b.dataset.h;
+    if (h === 'check') { check(); return; }
+    if (h === 'submit') { submit(); return; }
+    if (h === 'shuf') { G.tiles = shuffle(G.tiles); G.cur = 0; renderGroups(); requestAnimationFrame(fit); return; }
+    if (h === 'clr') { G.pick = []; renderGroups(); paintBtns(); requestAnimationFrame(fit); return; }
+    const p = price(+b.dataset.p); if (!hintOk(p)) return;
+    arm(b, p, () => {
+      if (h === 'key') {
+        const r = G.sel >= 0 ? G.order[G.sel] : G.P.findIndex((_, i) => !G.lock[i] && G.order[i] !== i);
+        const t = r >= 0 ? r : G.P.findIndex((_, i) => !G.lock[i]); if (t < 0) return;
+        const q = G.order.indexOf(t); if (q !== t) swap(q, t, true);
+        G.lock[t] = 'hint'; G.pts[t] = 1; G.me += 1; pay(p); renderPairs({ flash: t }); paintAll(); say(`💡 ${G.P[t].a} ⟷ ${G.P[t].m} placed and locked · +1`, 'info', 2200);
+        if (pLocked() === G.P.length) end('done');
+      }
+      if (h === 'chk') { G.max++; pay(p); paintAll(); say('➕ One more Check this round', 'info', 1800); }
+      if (h === 'link') {
+        const g = [0, 1, 2, 3].find(x => !G.found.some(f => f.g === x) && x !== G.linkHint); if (g == null) return;
+        G.linkHint = g; pay(p); renderGroups(); paintAll(); say(`💡 One group is ${SET[g][0]}`, 'info', 2200);
+      }
+      if (h === 'mates') {
+        const g = [0, 1, 2, 3].find(x => !G.found.some(f => f.g === x)); if (g == null) return;
+        G.mates = G.tiles.filter(t => t.g === g).slice(0, 2).map(t => t.w); pay(p); renderGroups(); paintAll(); say('🧲 The two glowing tiles belong to the same group', 'info', 2400);
+      }
+      if (h === 'fifty') {
+        const q = G.Q[G.qi]; if (q.done || q.cut.length) return;
+        q.cut = shuffle(q.ch.filter(c => c !== q.ok && c !== q.mine && c !== q.botp)).slice(0, 2); pay(p); render(); say('💡 Two wrong meanings removed', 'info', 1600);
+      }
+    });
+  });
+
+  // ---------- the bar, lives and the message strip ----------
+  function paintAll() { paintLives(); paintBar(); paintBtns(); requestAnimationFrame(fit); }
+  function paintBar() {
+    if (!G) return;
+    $('#meSc').innerHTML = G.me + '<small>pts</small>';
+    const prog = G.mode === 'pairs' ? `${pLocked()}<small>/ ${G.P.length} locked</small>` : G.mode === 'groups' ? `${G.found.length}<small>/ 4 groups</small>` : `${G.qi + 1}<small>/ ${G.Q.length} words</small>`;
+    $('#botSc').innerHTML = G.duel ? G.bot + '<small>pts</small>' : prog;
+    $('#clk').textContent = G.T ? fmtT(Math.max(0, G.T - G.el)) : fmtT(G.el);
+    $('#pz').innerHTML = G.paused ? PLAY : PAUSE;
+    $('#botBp i').style.width = G.duel && !G.over ? Math.min(100, (1 - G.botLeft / G.botTot) * 100) + '%' : '0';
+  }
+  function paintLives() {
+    const keys = (n, used) => `<span class="ks">${Array.from({ length: n }, (_, i) => KEY.replace('<svg', `<svg class="${i < n - used ? '' : 'gone'}"`)).join('')}</span>`;
+    let h = '';
+    if (G.mode === 'pairs') h = `Checks ${keys(G.max, G.used)}<span class="real">real Lexicon mates</span>`;
+    if (G.mode === 'groups') h = `Mistakes left ${keys(G.maxMiss, G.miss)}<span class="sam">SAMPLE board</span>`;
+    if (G.mode === 'mean') h = `<span class="stk"><span class="e">🔥</span> ${G.streak} in a row</span><span class="real">real Lexicon mates</span>`;
+    $('#lives').innerHTML = h;
+  }
+  function defMsg() {
+    if (!G || G.over) return '';
+    if (G.mode === 'pairs') return G.sel >= 0 ? 'Now tap the key to swap it with' : 'Drag a key (or tap two keys) to line it up with its lock';
+    if (G.mode === 'groups') return G.pick.length === 4 ? 'Four picked: ✔ Submit' : 'Pick 4 words that belong together';
+    return 'Tap the meaning that fits the word';
+  }
+  function say(html, cls, ms, shake) {
+    clearTimeout(msgT);
+    const m = $('#msg'); m.innerHTML = `<span class="mt ${html ? cls : ''}">${html || defMsg()}</span>`; coinize(m);
+    if (shake) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); }
+    if (ms) msgT = setTimeout(() => say('', ''), ms);
+  }
+  function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+
+  // ---------- the clock, the Bot and the last-10-seconds flash ----------
+  setInterval(() => {
+    if (!G || G.over || G.paused || cur !== 'game' || modalOn()) return;
+    G.el++;
+    if (G.duel) { G.botLeft--; if (G.botLeft <= 0) { botMove(); if (G.over) return; botReset(); } }
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
+    if (G.T) {
+      const left = G.T - G.el, ck = $('#clock');
+      ck.classList.toggle('y', left <= 10 && left > 5); ck.classList.toggle('r', left <= 5);
+      if (left <= 10 && left > 0) { void board.offsetWidth; board.classList.add(left > 5 ? 'tf-y' : 'tf-r', left % 2 ? 'tf-a' : 'tf-b'); }
+      if (left <= 0) { end('time'); return; }
+    }
+    paintBar();
+  }, 1000);
+  function botMove() { if (G.mode === 'pairs') botPairs(); else if (G.mode === 'groups') botGroups(); else botMean(); }
+  function setPause(on) { if (!G || G.over) return; G.paused = on; board.classList.toggle('paused', on); paintBar(); }
+  $('#pz').addEventListener('click', () => setPause(!G.paused));
+  $('#clock').addEventListener('click', () => setPause(!G.paused));
+  $('#pzv').addEventListener('click', () => setPause(false));
+  $('.pzi').innerHTML = PAUSE;
+  bd.addEventListener('click', e => {
+    if (!G) return;
+    const t = e.target.closest('.km-tile'); if (t) { tapTile(+t.dataset.i); return; }
+    const c = e.target.closest('.km-ch'); if (c) answer(+c.dataset.c);
+  });
+
+  // ---------- the end of a round ----------
+  function end(why) {
+    if (!G || G.over) return;
+    G.over = true; G.why = why; G.paused = false;
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    const all = G.mode === 'pairs' ? G.lock.every(x => x && x !== 'miss') : G.mode === 'groups' ? G.found.every(f => f.by !== 'none') && G.found.length === 4 : true;
+    G.all = all; G.earn = 0; G.speed = 0;
+    if (G.duel) G.earn = G.me > G.bot ? 10 : G.me === G.bot ? 5 : 0;
+    else if (S.sHint === 'paid' && all) G.earn = 10; // a new Solo best (the mockup counts every clean finish as a best)
+    if (G.T && all && why !== 'time' && (G.duel || S.sHint === 'paid')) G.speed = Math.min(G.T - G.el, Math.round(10 * G.T / 60));
+    S.coins += G.earn + G.speed;
+    paintBar(); paintBtns();
+    setTimeout(() => { paintRes(); show('res'); if (all && (!G.duel || G.me > G.bot)) confetti(); }, 1300);
+  }
+  function paintRes() {
+    const o = opp(), md = MODE[G.mode];
+    $('#rSub').textContent = `${md[1]} · ${G.duel ? 'Duel' : 'Solo'} · results`;
+    const wr = $('#winrow');
+    if (G.duel) wr.innerHTML = G.me > G.bot ? `<span class="e">🙂</span> YOU WIN! <span class="e">🏆</span> ${G.me}–${G.bot}` : G.me < G.bot ? `<span class="e">${o[1]}</span> ${o[0]} WINS! <span class="e">🏆</span> ${G.bot}–${G.me}` : `<span class="e">⚖️</span> DRAW! ${G.me}–${G.bot}`;
+    else if (G.mode === 'pairs') wr.innerHTML = G.all ? `<span class="e">🔗</span> ALL PAIRS LOCKED! ${G.me} pts` : `<span class="e">🔗</span> ${G.lock.filter(x => x && x !== 'miss').length} OF ${G.P.length} LOCKED · ${G.me} pts`;
+    else if (G.mode === 'groups') wr.innerHTML = G.all ? `<span class="e">🗂️</span> BOARD SOLVED! ${G.me} pts` : `<span class="e">🗂️</span> ${G.found.filter(f => f.by === 'me').length} OF 4 GROUPS · ${G.me} pts`;
+    else wr.innerHTML = `<span class="e">🎯</span> ${G.me} OF ${G.Q.length} RIGHT! <span class="e">🔥</span> ${G.best}`;
+    fitWin();
+    const coinTxt = G.duel ? (G.earn === 10 ? 'Win +10' : G.earn === 5 ? 'Draw +5' : 'No win coins') : S.sHint === 'paid' ? (G.earn ? 'New best +10' : 'No coins') : 'Solo, free hints: no coins';
+    const life = G.mode === 'pairs' ? `<span class="pill"><span class="e">✔</span> ${G.used} of ${G.max} Checks</span>` : G.mode === 'groups' ? `<span class="pill"><span class="e">❌</span> ${G.miss} of ${G.maxMiss} mistakes</span>` : '';
+    $('#sum').innerHTML = `<span class="pill"><span class="e">⏱</span> ${fmtT(G.el)}${G.T ? ' of ' + fmtT(G.T) : ''}</span>${life}<span class="pill"><span class="e">💡</span> ${G.hints} hint${G.hints === 1 ? '' : 's'}${G.spent ? ' · −' + G.spent : ''}</span><span class="pill">🪙 ${coinTxt}${G.speed ? ' · Speed +' + G.speed : ''}</span><span class="coin-pill" data-coins></span>`;
+    const who = by => by === 'me' || by === 'hint' ? '🙂 You' : by === 'bot' ? `<span class="e">${o[1]}</span> Bot` : 'Nobody';
+    if (G.mode === 'pairs') { $('#rLbl').textContent = 'The pairs'; $('#rlist').className = 'rlist'; $('#rlist').innerHTML = G.P.map((p, r) => { const lk = G.lock[r] || 'miss'; return `<div class="rp ${lk === 'hint' ? 'me' : lk === 'miss' ? 'none' : lk}"><span class="cl">${lk === 'hint' ? 'placed with 💡 Key' : lk === 'miss' ? 'not found' : lk === 'bot' ? 'claimed by the Bot' : 'locked by you'}</span><span class="wh"><b>${G.pts[r]}</b>${who(lk)}</span><span class="an">${p.a}<span class="ar">⟷</span>${p.m}</span></div>`; }).join(''); }
+    if (G.mode === 'groups') { $('#rLbl').textContent = 'The groups (SAMPLE board)'; $('#rlist').className = 'rlist rbands'; $('#rlist').innerHTML = G.found.slice().sort((a, b) => a.g - b.g).map(bandHtml).join(''); }
+    if (G.mode === 'mean') { $('#rLbl').textContent = 'The words'; $('#rlist').className = 'rlist'; $('#rlist').innerHTML = G.Q.map(q => `<div class="rp ${q.by || 'none'}"><span class="cl">${q.mine ? 'you picked ' + q.mine : q.by === 'me' ? 'right first time' : 'not answered by you'}</span><span class="wh"><b>${q.by ? 1 : 0}</b>${who(q.by)}</span><span class="an">${q.w}<span class="ar">=</span>${q.ok}</span></div>`).join(''); }
+    coinize($('#s-res')); paintCoins();
+  }
+  function fitWin() { const w = $('#winrow'); let f = 28; w.style.fontSize = f + 'px'; while (w.scrollWidth > w.clientWidth && f > 14) { f -= 1; w.style.fontSize = f + 'px'; } }
+  function confetti() {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#f5b300', '#2c6bd8', '#1e9e4a', '#e0457b', '#7b4fc4'];
+    for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(e); }
+    app.appendChild(c); setTimeout(() => c.remove(), 2600);
+  }
+
+  // ---------- windows ----------
+  function openModal(html) { $('#mbox').innerHTML = html; coinize($('#mbox')); $('#modal').classList.add('on'); }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+  const modalOn = () => $('#modal').classList.contains('on');
+  function openHelp() {
+    const sec = (t, b) => `<div class="hs"><h4>${t}</h4>${b}</div>`;
+    openModal(`<button class="icon-btn x" data-close title="Close">✕</button><h3>How To Play KeyMates</h3>
+      <label class="srch">🔎 <input type="text" id="hq" placeholder="Search How To Play"></label>
+      <div class="help" id="helpBody">
+      ${sec('The goal', '<p>Words have mates: words that mean the same, or nearly. Find them three ways: 🔗 Pairs, 🗂️ Groups of 4 and 🎯 Meaning (pick the mode in Setup).</p>')}
+      ${sec('🔗 Pairs', '<p>Gold lock tiles on the left, steel key tiles on the right. Drag a key onto another row (or tap two keys) and they swap. When every key looks right, press ✔ Check: right rows lock green. A pair locked on your 1st Check scores 3, on the 2nd 2, after that 1. Checks are your lives (shown as keys); when they run out, the round ends.</p>')}
+      ${sec('🗂️ Groups of 4', '<p>16 words hide 4 groups of 4. Pick 4 that belong together and press ✔ Submit. Watch for red herrings: words that seem to fit two groups. A wrong four costs a mistake ("3 of 4: so close!" means one word is off). Groups are Bronze (1 point), Silver (2), Gold (3) and Master (4, usually wordplay). 🔀 Shuffle and ✕ Clear are free.</p>')}
+      ${sec('🎯 Meaning', '<p>A word and 4 meanings: tap the right one (1 point). Keep a streak going!</p>')}
+      ${sec('Solo and Duel', '<p>Solo is calm, with no Bot. In a Duel the Bot races you on the same board: it claims pairs (+2 each), groups (easiest first) or words at its own pace. More points at the end = the win (🪙10; a draw 🪙5).</p>')}
+      ${sec('Hints', '<p>Two taps to buy. Pairs: 💡 Key (🪙2) places and locks one key; ➕ Check (🪙2) gives one more Check. Groups: 💡 Link (🪙2) shows one group\'s link; 🧲 Mates (🪙1) lights two tiles of the same group. Meaning: 💡 50 : 50 (🪙1). A Duel allows 3 bought hints. In Solo, hints are free unless Solo Hints = Paid (then a new best pays 🪙10).</p>')}
+      ${sec('Timer and speed coins', '<p>Untimed by default. Pick 1–5 minutes per round for a challenge: the board flashes yellow, then red, in the last 10 seconds, and a round finished early pays 1 coin per second left (up to 10 per minute of the clock). ⏸️ pauses.</p>')}
+      ${sec('Keys (computer)', '<p>Pairs: ↑ ↓ pick a key · Shift + ↑ ↓ move it · Enter = Check. Groups: arrows move · Enter picks (with 4 picked, Enter = Submit) · Backspace drops the last pick · Esc clears. Meaning: 1–4. Space pauses. After a game, Enter twice = New Game.</p>')}
+      </div><button class="btn primary" data-close>OK</button>`);
+    $('#hq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('#helpBody .hs').forEach(s => s.style.display = !q || s.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+  }
+  function confirmNew() {
+    if (!G || G.over || cur !== 'game') { newGame(); return; }
+    openModal(`<h3>Start new?</h3><p style="margin:0;text-align:center">This round ends unfinished${G.duel ? ' and counts as a loss' : ''}.</p><div class="bt2"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="goNew">🆕 Start new</button></div>`);
+    $('#goNew').onclick = () => { closeModal(); newGame(); };
+  }
+  $('#newBtn').addEventListener('click', confirmNew);
+
+  // ---------- screens, Setup and the Lobby ----------
+  function show(s) {
+    cur = s;
+    $$('.scr').forEach(x => x.classList.toggle('on', x.id === 's-' + s));
+    $$('#jump button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    if (s === 'setup') paintSetup();
+    if (s === 'lobby') paintLobby();
+    paintCoins();
+    requestAnimationFrame(() => { fit(); placePins(); });
+  }
+  function paintCoins(bump) { $$('[data-coins]').forEach(p => { p.innerHTML = COIN + '<b>' + fmtN(S.coins) + '</b>'; if (bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }); }
+  function paintLobby() { $('#kmLast').textContent = `🆕 New Game uses your last settings: ${MODE[S.mode][1]} · ${S.play === 'duel' ? 'Duel' : 'Solo'} · ${lvName(S.lv)} · ${S.timer ? S.timer / 60 + ' min' : 'Untimed'}`; coinize($('#kmLast')); }
+  function paintSetup() {
+    $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+    $$('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.play));
+    $('#lvSel').value = S.lv; $('#tmSel').value = S.timer; $('#bsSel').value = S.bs; $('#ckSel').value = S.ck; $('#msSel').value = S.ms; $('#nrSel').value = S.near; $('#shSel').value = S.sHint;
+    const l = LV[S.lv - 1], o = OPP[S.lv - 1];
+    const what = S.mode === 'pairs' ? `${l[0]} pairs a round · ${l[8]} · ${S.ck === 'auto' ? l[1] : S.ck} Checks` : S.mode === 'groups' ? `${l[2]} boards · ${S.ms === 'auto' ? l[3] : S.ms} mistakes allowed` : `10 words · wrong meanings from words of the same level`;
+    const pace = S.mode === 'pairs' ? `claims a pair about every ${l[4]} s` : S.mode === 'groups' ? `finds a group about every ${l[5]} s` : `answers in about ${l[6]} s, right ${Math.round(l[7] * 100)} % of the time`;
+    $('#lvDesc').innerHTML = `<span class="av">${S.play === 'duel' ? o[1] : '🧩'}</span><span>${S.play === 'duel' ? `<b>${o[0]}</b> ${pace}. ` : '<b>Solo:</b> no Bot, at your own pace. '}${what}</span>`;
+    const more = [S.ck !== 'auto' ? `${S.ck} Checks` : '', S.ms !== 'auto' ? `${S.ms} mistakes` : '', S.near === 'off' ? '"3 of 4" off' : '', S.sHint === 'paid' ? 'paid hints' : ''].filter(Boolean).join(' · ');
+    $('#moreSum').textContent = more ? '(' + more + ')' : '';
+  }
+  const seg = (sel, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); paintSetup(); placePins(); });
+  seg('#modeSeg', v => { S.mode = v; });
+  seg('#playSeg', v => { S.play = v; });
+  $('#lvSel').onchange = e => { S.lv = +e.target.value; paintSetup(); };
+  $('#tmSel').onchange = e => { S.timer = +e.target.value; paintSetup(); };
+  $('#bsSel').onchange = e => { S.bs = e.target.value; app.classList.remove('bs-a', 'bs-b', 'bs-c', 'bs-d', 'bs-e', 'bs-f'); app.classList.add('bs-' + S.bs); };
+  $('#ckSel').onchange = e => { S.ck = e.target.value; paintSetup(); };
+  $('#msSel').onchange = e => { S.ms = e.target.value; paintSetup(); };
+  $('#nrSel').onchange = e => { S.near = e.target.value; paintSetup(); };
+  $('#shSel').onchange = e => { S.sHint = e.target.value; paintSetup(); paintBtns(); };
+  $('details.more').addEventListener('toggle', () => { $('details.more summary').firstChild.textContent = ($('details.more').open ? '▾' : '▸') + ' More options '; placePins(); });
+
+  // ---------- layout: rows and tiles as large as the board allows ----------
+  function shrink(sel) { $$(sel).forEach(el => { el.style.fontSize = ''; let f = parseFloat(getComputedStyle(el).fontSize), i = 0; while (el.scrollWidth > el.clientWidth + 1 && f > 9 && i++ < 24) { f -= 1; el.style.fontSize = f + 'px'; } }); }
+  function fit() {
+    const W = app.clientWidth, H = app.clientHeight, wide = W >= 700 && W > H;
+    app.classList.toggle('wide', wide); app.classList.toggle('wide-lobby', W >= 700); app.classList.toggle('phonew', W < 500);
+    if (cur === 'game' && G) {
+      const bh = bd.clientHeight - 20;
+      if (G.mode === 'pairs') { const n = G.P.length; const rh = Math.max(40, Math.min(W >= 700 ? 66 : 58, Math.floor((bh - 20 - 8 * n) / n))); bd.style.setProperty('--rh', rh + 'px'); shrink('#pairs .km-lock > span, #pairs .km-key > span'); }
+      if (G.mode === 'groups') {
+        const rows = Math.ceil(G.tiles.length / 4), nb = G.found.length, extra = $('.km-lh') ? 34 : 0;
+        const th = Math.max(44, Math.min(W >= 700 ? 92 : 74, Math.floor((bh - extra - 6 * (rows + nb)) / Math.max(1, rows + nb * .8))));
+        bd.style.setProperty('--th', th + 'px'); bd.style.setProperty('--tf', Math.round(Math.min(th * .3, W >= 700 ? 21 : 16)) + 'px'); shrink('.km-tile');
+      }
+    }
+    if (cur === 'res' && G) fitWin();
+  }
+  window.addEventListener('resize', () => { fit(); placePins(); });
+
+  // ---------- numbered notes ----------
+  function placePins() {
+    $$('#app > .pin').forEach(p => p.remove());
+    const ar = app.getBoundingClientRect();
+    $$('#app .scr.on [data-pin]').forEach(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || getComputedStyle(el).display === 'none') return;
+      const p = document.createElement('span'); p.className = 'pin'; p.textContent = el.dataset.pin;
+      p.style.left = Math.min(ar.width - 22, Math.max(2, r.right - ar.left - 14)) + 'px'; p.style.top = Math.min(ar.height - 22, Math.max(2, r.top - ar.top - 8)) + 'px';
+      app.appendChild(p);
+    });
+  }
+  $$('.scr').forEach(s => s.addEventListener('scroll', placePins));
+
+  // ---------- the real keyboard (DT) ----------
+  let enterT = 0;
+  const AGAIN = $('#againBtn').innerHTML;
+  function resetEnter() { clearTimeout(enterT); const b = $('#againBtn'); b.classList.remove('enter2'); b.innerHTML = AGAIN; coinize(b); }
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (modalOn()) { if (e.key === 'Escape') closeModal(); if (e.key === 'Enter' && $('#goNew')) { e.preventDefault(); $('#goNew').click(); } return; }
+    if (cur === 'res' && e.key === 'Enter') { // two Enters start the New Game (the all-games standard)
+      e.preventDefault(); const b = $('#againBtn');
+      if (b.classList.contains('enter2')) { resetEnter(); newGame(); return; }
+      b.classList.add('enter2'); b.textContent = 'Enter again'; enterT = setTimeout(resetEnter, 3000); return;
+    }
+    if (cur !== 'game' || !G || G.over || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key; if (/^Arrow/.test(k)) app.classList.add('kbd');
+    if (k === ' ') { e.preventDefault(); setPause(!G.paused); return; }
+    if (G.paused) return;
+    if (G.mode === 'pairs') {
+      const free = G.P.map((_, r) => r).filter(r => !G.lock[r]); if (!free.length) return;
+      if (k === 'ArrowUp' || k === 'ArrowDown') {
+        e.preventDefault(); const d = k === 'ArrowUp' ? -1 : 1; let i = free.indexOf(G.cur); if (i < 0) i = 0;
+        const j = Math.min(free.length - 1, Math.max(0, i + d));
+        if (e.shiftKey && free[j] !== G.cur && free.includes(G.cur)) swap(G.cur, free[j]); else { G.cur = free[j]; G.sel = -1; renderPairs(); requestAnimationFrame(fit); }
+      }
+      if (k === 'Enter') { e.preventDefault(); check(); }
+      if (k === 'Escape') { G.sel = -1; renderPairs(); requestAnimationFrame(fit); }
+    }
+    if (G.mode === 'groups') {
+      const n = G.tiles.length, mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[k];
+      if (mv) { e.preventDefault(); G.cur = Math.min(n - 1, Math.max(0, G.cur + mv)); renderGroups(); requestAnimationFrame(fit); }
+      if (k === 'Enter') { e.preventDefault(); if (G.pick.length === 4) submit(); else tapTile(G.cur); }
+      if (k === 'Backspace') { e.preventDefault(); G.pick.pop(); renderGroups(); paintBtns(); requestAnimationFrame(fit); }
+      if (k === 'Escape') { G.pick = []; renderGroups(); paintBtns(); requestAnimationFrame(fit); }
+    }
+    if (G.mode === 'mean' && /^[1-4]$/.test(k)) answer(+k - 1);
+  });
+
+  // ---------- wiring ----------
+  app.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if (go) { if (cur === 'game' && G && !G.over) setPause(true); show(go.dataset.go); return; }
+    if (e.target.closest('[data-start]')) { resetEnter(); newGame(); return; }
+    if (e.target.closest('[data-help]')) { openHelp(); return; }
+    const ch = e.target.closest('.gchev'); if (ch) { ch.closest('.gcard').classList.toggle('open'); setTimeout(placePins, 320); }
+  });
+  // buttons never keep the focus, so Space / Enter always reach the game (as in the app)
+  document.addEventListener('click', e => { const b = e.target.closest('.ctrls button, .jump button, #app button'); if (b) b.blur(); });
+  $('#cDev').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cDev button').forEach(x => x.classList.toggle('on', x === b)); dev.className = 'device ' + b.dataset.v; requestAnimationFrame(() => { fit(); placePins(); }); });
+  $('#cScr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cScr button').forEach(x => x.classList.toggle('on', x === b)); app.dataset.screen = b.dataset.v; });
+  $('#cPins').addEventListener('change', e => app.classList.toggle('nopins', !e.target.checked));
+  $('#jump').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.s) { if (cur === 'game' && G && !G.over) setPause(true); show(b.dataset.s); return; }
+    const j = b.dataset.j;
+    if (MODE[j]) { S.mode = j; S.play = 'solo'; newGame(); }
+    if (j === 'duel') { S.play = 'duel'; newGame(); }
+    if (j === 'help') openHelp();
+    if (j === 'res') { // a sample finished Duel in the chosen mode
+      S.play = 'duel'; newGame();
+      if (G.mode === 'pairs') { G.order = G.order.map((v, r) => r); [G.order[4], G.order[5]] = [G.order[5], G.order[4]]; G.lock[4] = 'bot'; G.pts[4] = 2; G.bot = 2; G.order[4] = 4; G.order[5] = 5; G.lock[5] = 'bot'; G.pts[5] = 2; G.bot = 4; check(); }
+      else if (G.mode === 'groups') { foundGroup(0, 'bot'); foundGroup(1, 'me'); G.miss = 1; foundGroup(2, 'me'); foundGroup(3, 'me'); end('done'); }
+      else { G.Q.forEach((q, i) => { q.done = true; q.by = i === 2 ? 'bot' : 'me'; }); G.Q[3].mine = G.Q[3].ch.find(c => c !== G.Q[3].ok); G.Q[3].by = null; G.me = 3; G.bot = 1; G.best = 2; end('done'); }
+      G.el = 95;
+    }
+  });
+  $('#mBot').addEventListener('click', () => { if (G && cur === 'game' && G.duel && !G.over) { botMove(); if (G && !G.over) botReset(); } else say('Start a ⚔ Duel round first', 'dup', 1600); });
+  $('#mNear').addEventListener('click', () => {
+    if (!G || cur !== 'game' || G.over) return;
+    if (G.mode === 'pairs') { const free = G.P.map((_, r) => r).filter(r => !G.lock[r]); free.forEach(r => { const q = G.order.indexOf(r); if (q !== r) swap(q, r, true); }); if (free.length >= 2) swap(free[free.length - 1], free[free.length - 2], true); renderPairs(); paintAll(); say('✨ Mockup: all keys placed but two. Swap the last two, then ✔ Check', 'info', 3000); }
+    if (G.mode === 'groups') { [0, 1].forEach(g => { if (!G.found.some(f => f.g === g)) foundGroup(g, 'me'); }); G.pick = []; renderGroups(); paintAll(); say('✨ Mockup: two groups found for you. Two to go!', 'info', 2600); }
+    if (G.mode === 'mean') { G.Q.slice(0, -1).forEach(q => { if (!q.done) { q.done = true; q.by = 'me'; G.me++; } }); G.qi = G.Q.length - 1; render(); say('✨ Mockup: jumped to the last word', 'info', 2000); }
+  });
+  $('#mLast').addEventListener('click', () => {
+    if (!G || cur !== 'game' || G.over) return;
+    if (!G.T) { say('Pick a Timer in Setup first (Untimed has no countdown)', 'dup', 2200); return; }
+    G.el = G.T - 12; paintBar();
+  });
+
+  coinize(document.querySelector('main'));
+  paintCoins(); paintSetup();
+  show('lobby');
+})();
+</script>
+</body>
+</html>
