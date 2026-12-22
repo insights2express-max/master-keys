@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v14</title>
+  <title>Master Keys · v15</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v14</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v15</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -149,6 +149,20 @@
               <button class="btn big" id="kdSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="kdLast"></p>
+          </div></div>
+        </div>
+        <!-- v15: KeyMates (Game Plan G4; JM CD-179), the meaning game: Pairs and Meaning -->
+        <div class="gcard" id="kmCard" data-g="mates">
+          <div class="ghead"><img class="gico" src="icons/keymates.svg" alt=""><div><p class="gname"><span data-mk="mates">KeyMates</span><span class="newb" id="kmNewB">NEW</span></p><p class="gpitch" data-pitch="Words have mates. Line them up, or pick the meaning that fits.">Words have mates. Line them up, or pick the meaning that fits.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyMates details" data-mk-aria="Show {mates} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="kmRec"></div>
+            <div class="gres" id="kmUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="kmResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="kmNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="kmSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="kmLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -698,6 +712,80 @@
     </div>
   </section>
 
+  <!-- ===== v15: KeyMates (keymates.js): Setup, a round, the results. Like KeyCode it borrows KeyCubes' glass bar, clock,
+       Paused panel, message strip, results pills and score card (kc-* classes) ===== -->
+  <section id="keymates" class="screen" hidden>
+    <header class="vt-top kc-top km-top">
+      <button class="icon-btn" id="kmMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keymates.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="mates">KeyMates</span><small id="kmSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="kmNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="kmSet" type="button" aria-label="KeyMates Setup" data-mk-aria="{mates} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="kmHelp" type="button" aria-label="How To Play KeyMates" data-mk-aria="How To Play {mates}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="kmSetup">
+      <div class="unfin" id="kmSetUnf" hidden><span id="kmSetUnfTxt"></span><button class="btn primary" id="kmSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Mode</span>
+        <div class="seg kc-seg km-mode" id="kmMode"><button type="button" data-v="pairs">🔗 Pairs<small>line up the mates</small></button><button type="button" data-v="mean">🎯 Meaning<small>pick 1 of 4</small></button><button type="button" data-v="groups">🗂️ Groups of 4<small>coming soon</small></button></div>
+      </div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="kmPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Button Colors</span><select id="kmBs"></select></label>
+        <label class="field"><span class="lbl">Timer</span><select id="kmTm"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Challenge Level</span><select id="kmLv"></select></label>
+      </div>
+      <p class="opt-desc" id="kmDesc"></p>
+      <button class="btn primary big" id="kmStart" type="button">▶ Start KeyMates</button>
+      <details class="opts" id="kmOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="kmOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field" id="kmRdF"><span class="lbl">Rounds per game</span><select id="kmRd"></select></label>
+            <label class="field" id="kmPrF"><span class="lbl">Pairs per round</span><select id="kmPr"></select></label>
+          </div>
+          <div class="pair">
+            <label class="field" id="kmCkF"><span class="lbl">Checks per round</span><select id="kmCk"></select></label>
+            <label class="field" id="kmWdF"><span class="lbl">Words per game</span><select id="kmWd"></select></label>
+            <label class="field" id="kmShF"><span class="lbl">Solo Hints</span><select id="kmSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
+          </div>
+        </div>
+      </details>
+      <div class="vt-stats" id="kmStats"></div>
+    </div>
+    <div class="kc-play" id="kmPlay" hidden>
+      <div class="km-main" id="kmMain">
+        <div class="kc-bar" id="kmBar">
+          <div class="kc-side me"><span class="av" id="kmMeAv">🙂</span><span class="nm" id="kmMeNm">You</span><span class="sc" id="kmMeSc">0</span><span class="rd" id="kmMeRd"></span><span class="plus" id="kmMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="kmClock" type="button" title="Pause"><span class="e" id="kmClkIco">⏸️</span><span id="kmClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="kmBot"><span class="av" id="kmBotAv">🤖</span><span class="nm" id="kmBotNm">Bot</span><span class="sc" id="kmBotSc">0</span><span class="rd" id="kmBotRd"></span><span class="plus" id="kmBotPlus"></span><span class="km-bp" id="kmBotBp" title="The Bot's next move"><i></i></span></div>
+        </div>
+        <div class="km-lives" id="kmLives"></div>
+        <div class="km-board" id="kmBoard">
+          <div class="km-scroll" id="kmBd"></div>
+          <button class="kc-pz" id="kmPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="kc-msg km-msg" id="kmMsg" aria-live="polite"></div>
+        <div class="km-btns" id="kmBtns"></div>
+        <p class="kc-tip km-tip" id="kmTip"></p>
+      </div>
+    </div>
+    <div class="kc-res" id="kmRes" hidden>
+      <div class="km-rmain" id="kmRMain">
+        <div class="overbar kc-win" id="kmWin"></div>
+        <div class="kc-score km-score" id="kmScore" hidden></div>
+        <div class="kc-sum km-sum" id="kmSum"></div>
+        <span class="lbl km-rl" id="kmRL">The pairs</span>
+        <div class="km-rlist" id="kmRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="kmResLobby" type="button">☰ Lobby</button><button class="btn" id="kmResSetup" type="button">⚙ Setup</button><button class="btn primary" id="kmNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -808,5 +896,6 @@
   <script src="keycubes.js"></script>
   <script src="hiddenkeys.js"></script><!-- v13: Hidden Keys, the clue word search (words and clues from lexicon.js) -->
   <script src="keycode.js"></script><!-- v14: KeyCode, the clue cryptogram (clues and answers from lexicon.js) -->
+  <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
 </body>
 </html>
