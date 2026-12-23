@@ -3815,3 +3815,127 @@ html[data-screen="night"] .km-msg .kc-mt.botm { background: #4b3577; color: #ddd
 html[data-screen="night"] #keymates :is(.km-tile, .km-band) { filter: brightness(.78) saturate(.7); }
 html[data-screen="night"] #keymates .km-tile.pk { filter: none; }
 @media (prefers-reduced-motion: reduce) { .km-band, .km-band.flash, .km-tile.shake, .km-tile.mates::after { animation: none; } }
+
+/* =====================================================================
+   v16 (Game Plan C01; JM CD-184): KEYSTEPS, the word ladder (keysteps.js). Like KeyMates it borrows KeyCubes' glass bar,
+   clock, Paused panel, message strip, results pills and score card (kc-*), KeyMates' Bot line and results list (km-*) and
+   KeyCode's drawn keyboard (kd-*); this block adds the ladder: gold rails, letter tiles, a clue beside every rung.
+   Button Colors (mk-bs-*) style the coin buttons as everywhere.
+   ===================================================================== */
+#keysteps {
+  --kc-fx: radial-gradient(60% 45% at 10% 6%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 94%, rgba(245, 179, 0, .22), transparent 70%);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+  --kc-well: #0b1016; --kc-glow: #4fc3f7; --km-me: #1e9e4a; --km-bot: #7b4fc4;
+  --ts: 320px; --kh: 42px;
+  background: var(--kc-fx), var(--bg); overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  #keysteps { --kc-fx: radial-gradient(60% 45% at 10% 6%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 94%, rgba(245, 179, 0, .10), transparent 70%);
+    --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78); }
+}
+html[data-screen="night"] #keysteps {
+  --kc-fx: linear-gradient(transparent, transparent);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+  --kc-well: #0e0e0e; --kc-glow: #6f8fb0;
+}
+html[data-screen="night"] #keysteps :is(.ks-t, .ck-ico) { filter: brightness(.78) saturate(.7); }
+#keysteps .kc-top { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto; }
+#keysteps .ck-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ksMkF[hidden], #ksTgF[hidden], #ksShF[hidden], #ksBotBp[hidden] { display: none; }
+#keysteps.km-phone .kc-top { gap: 5px; padding-left: 7px; padding-right: 7px; }
+#keysteps.km-phone .ck-title { font-size: 19px; }
+
+/* ---------- coin buttons (Button Colors as in every game) ---------- */
+#keysteps .btn.coinbtn { min-width: 0; height: 48px; padding: 4px 8px; border-radius: 14px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 15px; line-height: 1.1; }
+#keysteps .btn.coinbtn .ic { grid-row: span 2; font-size: 22px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+#keysteps .btn.coinbtn .nm { font-weight: 900; white-space: nowrap; }
+#keysteps .btn.coinbtn .cp { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+#keysteps .btn.coinbtn:disabled { opacity: .5; }
+#keysteps.km-phone .btn.coinbtn { height: 46px; padding: 3px 4px; column-gap: 3px; font-size: 13.5px; }
+#keysteps.km-phone .btn.coinbtn .ic { font-size: 18px; }
+#keysteps.km-phone .btn.coinbtn .cp { font-size: 10.5px; }
+@media (min-width: 700px) { #keysteps .btn.coinbtn { height: 54px; font-size: 17px; } #keysteps .btn.coinbtn .ic { font-size: 26px; } #keysteps .btn.coinbtn .cp { font-size: 12.5px; } }
+
+/* ---------- the game screen ---------- */
+.ks-main { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "bar" "board" "msg" "btns" "kb" "tip"; }
+.km-wide .ks-main { padding: 8px 18px 12px; gap: 8px; }
+.ks-main .kc-bar { grid-area: bar; }
+.ks-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--kc-glass); box-shadow: var(--kc-edge); }
+.ks-scroll { --rh: 44px; --tw: 40px; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 8px; display: flex; flex-direction: column; border-radius: inherit; overscroll-behavior: contain; }
+.ks-board.paused .ks-scroll { filter: blur(14px); pointer-events: none; }
+#ksPz { top: 50%; }
+.ks-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+.ks-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+.ks-board.tf-y.tf-a { animation: tfYa 1s ease-out; } .ks-board.tf-y.tf-b { animation: tfYb 1s ease-out; }
+.ks-board.tf-r.tf-a { animation: tfRa 1s ease-out; } .ks-board.tf-r.tf-b { animation: tfRb 1s ease-out; }
+
+/* ---------- the ladder ---------- */
+.ks-lad { width: 100%; max-width: 640px; margin: auto; }
+.ks-r { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; height: var(--rh); border-radius: 10px; position: relative; }
+.ks-t { display: flex; gap: 3px; height: 100%; align-items: center; padding: 0 14px; background: linear-gradient(90deg, #8f6200, #fff0a8 3px, #e0a818 7px, transparent 7px calc(100% - 7px), #8f6200 calc(100% - 7px), #fff0a8 calc(100% - 4px), #e0a818); }
+.ks-l { width: var(--tw); height: calc(var(--rh) - 5px); border-radius: 8px; display: grid; place-items: center; border: 0; padding: 0; position: relative; font: 900 calc(min(var(--tw), var(--rh)) * .56)/1 system-ui, sans-serif; color: var(--tile-ink); touch-action: manipulation;
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+.ks-l.ch { color: #0b3a80; }
+.ks-l.ch::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; background: #2c6bd8; }
+.ks-r.end .ks-l { background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf); color: #16222e; box-shadow: inset 0 -3px 0 #7d8995, inset 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .55); }
+.ks-r.me .ks-l, .ks-r.hint .ks-l { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.ks-r.hint .ks-l { background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); }
+.ks-r.bot .ks-l { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.ks-r.shut .ks-l { background: rgba(8, 13, 19, .62); color: rgba(213, 229, 247, .3); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.ks-r.next { cursor: pointer; }
+.ks-r.next .ks-l { box-shadow: inset 0 0 0 2px rgba(79, 195, 247, .45); }
+.ks-r.ks-on { background: rgba(79, 195, 247, .18); box-shadow: 0 0 0 2px rgba(79, 195, 247, .75); z-index: 1; }
+.ks-r.ks-on .ks-l { cursor: pointer; background: linear-gradient(#2b3d50, #1a2734); color: #cfe3f8; box-shadow: inset 0 0 0 2px rgba(143, 193, 255, .55), 0 2px 3px rgba(0, 0, 0, .5); }
+.ks-r.ks-on .ks-l.mark { box-shadow: inset 0 0 0 3px #ff9800; }
+.ks-r.ks-on .ks-l.sel { color: #fff; background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); box-shadow: inset 0 -3px 0 #0e4f99, 0 0 0 2px #fff; animation: ksSel .8s ease-in-out infinite alternate; }
+.ks-r.ks-on .ks-l.sel.mark { box-shadow: inset 0 0 0 3px #ff9800, 0 0 0 2px #fff; }
+@keyframes ksSel { to { filter: brightness(1.22); } }
+.ks-l.hit::before { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.ks-c { min-width: 0; color: #e8f1fb; font: 700 15px/1.15 system-ui, sans-serif; display: flex; align-items: center; gap: 6px; padding-right: 4px; }
+.ks-c > span.t { min-width: 0; overflow-wrap: anywhere; }
+.ks-c small { display: block; font-size: 11px; font-weight: 700; color: rgba(213, 229, 247, .72); }
+@media (min-width: 700px) { .ks-c { font-size: 19px; } .ks-c small { font-size: 13px; } }
+.ks-r.shut .ks-c { color: rgba(232, 241, 251, .78); }
+.ks-r.ks-on .ks-c { color: #fff; }
+.ks-c .bl { color: #ffb74d; font-weight: 900; }
+.ks-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: var(--km-me); color: #fff; }
+.ks-r.bot .pts { background: var(--km-bot); } .ks-r.hint .pts { background: #2c6bd8; } .ks-c .pts .e { font-family: var(--emoji); }
+.ks-gap { height: 22px; display: flex; align-items: center; gap: 10px; color: rgba(213, 229, 247, .75); font: 700 12px system-ui, sans-serif; }
+.ks-gap i { flex: none; height: 100%; border-left: 7px dotted rgba(224, 168, 24, .7); border-right: 7px dotted rgba(224, 168, 24, .7); }
+.ks-r.shake .ks-t { animation: kmShake .45s; }
+.ks-r.pop .ks-l { animation: kmPop .34s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* ---------- the message strip, the buttons and the keyboard ---------- */
+.ks-main .ks-msg { min-height: 34px; font-size: 14px; }
+.ks-msg .kc-mt { padding: 5px 12px; line-height: 1.35; }
+.ks-msg .kc-mt.info { background: var(--surface); color: var(--ink); }
+.ks-msg .kc-mt.botm { background: var(--km-bot); color: #fff; }
+html[data-screen="night"] .ks-msg .kc-mt.botm { background: #4b3577; color: #ddd; }
+.ks-btns { grid-area: btns; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+.ks-btns.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ks-main .ks-kb { width: 100%; max-width: 620px; justify-self: center; }
+.ks-main .ks-tip { grid-area: tip; display: none; }
+@media (pointer: fine) { .km-wide .ks-main .ks-tip { display: block; } }
+#keysteps.km-wide { --kh: 38px; }
+@media (min-width: 700px) and (min-height: 1000px) { #keysteps:not(.km-wide) { --kh: 54px; } }
+#keysteps.ks-short { --kh: 36px; }
+#keysteps.ks-short .ks-main { gap: 4px; padding-bottom: 6px; }
+#keysteps.ks-short .ks-kb { gap: 4px; }
+#keysteps.ks-short.km-phone .btn.coinbtn { height: 40px; }
+
+/* ---------- results ---------- */
+.ks-rp .cl { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.ks-rp .cl .bl { font-weight: 900; }
+.ks-rp .wh { grid-row: 1 / span 2; }
+#ksRL { font-weight: 800; }
+#ksRL small { font-weight: 700; text-transform: none; letter-spacing: 0; }
+.ks-path { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 9px 12px; border-left: 5px solid var(--line); font-weight: 900; letter-spacing: .03em; font-size: 16px; line-height: 1.7; }
+.ks-path.me { border-left-color: var(--km-me); } .ks-path.bot { border-left-color: var(--km-bot); }
+.ks-path small { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: 0; color: var(--muted); line-height: 1.35; }
+.ks-path small .e { font-family: var(--emoji); }
+.ks-path .ar { color: #e7a500; margin: 0 5px; }
+@media (prefers-reduced-motion: reduce) { .ks-r.shake .ks-t, .ks-r.pop .ks-l, .ks-r.ks-on .ks-l.sel { animation: none !important; } }

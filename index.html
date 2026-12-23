@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v15a</title>
+  <title>Master Keys · v16</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v15a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v16</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -163,6 +163,20 @@
               <button class="btn big" id="kmSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="kmLast"></p>
+          </div></div>
+        </div>
+        <!-- v16: KeySteps (Game Plan C01; JM CD-184), the word ladder: Clue Ladder and Open Ladder -->
+        <div class="gcard" id="ksCard" data-g="steps">
+          <div class="ghead"><img class="gico" src="icons/keysteps.svg" alt=""><div><p class="gname"><span data-mk="steps">KeySteps</span><span class="newb" id="ksNewB">NEW</span></p><p class="gpitch" data-pitch="Change one letter per step. Climb to the goal.">Change one letter per step. Climb to the goal.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeySteps details" data-mk-aria="Show {steps} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="ksRec"></div>
+            <div class="gres" id="ksUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="ksResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="ksNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="ksSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="ksLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -791,6 +805,83 @@
     </div>
   </section>
 
+  <!-- ===== v16: KeySteps (keysteps.js): Setup, a ladder, the results. It borrows KeyCubes' glass bar, clock and results,
+       KeyMates' results list and KeyCode's drawn keyboard ===== -->
+  <section id="keysteps" class="screen" hidden>
+    <header class="vt-top kc-top ks-top">
+      <button class="icon-btn" id="ksMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keysteps.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="steps">KeySteps</span><small id="ksSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="ksNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="ksSet" type="button" aria-label="KeySteps Setup" data-mk-aria="{steps} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="ksHelp" type="button" aria-label="How To Play KeySteps" data-mk-aria="How To Play {steps}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="ksSetup">
+      <div class="unfin" id="ksSetUnf" hidden><span id="ksSetUnfTxt"></span><button class="btn primary" id="ksSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Mode</span>
+        <div class="seg kc-seg km-mode" id="ksMode"><button type="button" data-v="clue">🗝️ Clue Ladder<small>a clue on every rung</small></button><button type="button" data-v="open">🪜 Open Ladder<small>any words, fewest steps</small></button></div>
+      </div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="ksPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Button Colors</span><select id="ksBs"></select></label>
+        <label class="field"><span class="lbl">Timer</span><select id="ksTm"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Challenge Level</span><select id="ksLv"></select></label>
+      </div>
+      <p class="opt-desc" id="ksDesc"></p>
+      <button class="btn primary big" id="ksStart" type="button">▶ Start KeySteps</button>
+      <details class="opts" id="ksOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="ksOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field"><span class="lbl">Word length</span><select id="ksLen"></select></label>
+            <label class="field"><span class="lbl" id="ksStpL">Steps per ladder</span><select id="ksStp"></select></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span class="lbl">Ladders per game</span><select id="ksLad"></select></label>
+            <label class="field" id="ksMkF"><span class="lbl">Mark the letter</span><select id="ksMk"></select></label>
+            <label class="field" id="ksTgF"><span class="lbl">"Steps to go"</span><select id="ksTg"></select></label>
+          </div>
+          <div class="pair">
+            <label class="field" id="ksShF"><span class="lbl">Solo Hints</span><select id="ksSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
+          </div>
+        </div>
+      </details>
+      <div class="vt-stats" id="ksStats"></div>
+    </div>
+    <div class="kc-play" id="ksPlay" hidden>
+      <div class="ks-main" id="ksMain">
+        <div class="kc-bar" id="ksBar">
+          <div class="kc-side me"><span class="av" id="ksMeAv">🙂</span><span class="nm" id="ksMeNm">You</span><span class="sc" id="ksMeSc">0</span><span class="rd" id="ksMeRd"></span><span class="plus" id="ksMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="ksClock" type="button" title="Pause"><span class="e" id="ksClkIco">⏸️</span><span id="ksClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="ksBot"><span class="av" id="ksBotAv">🤖</span><span class="nm" id="ksBotNm">Bot</span><span class="sc" id="ksBotSc">0</span><span class="rd" id="ksBotRd"></span><span class="plus" id="ksBotPlus"></span><span class="km-bp" id="ksBotBp" title="The Bot's next move"><i></i></span></div>
+        </div>
+        <div class="ks-board" id="ksBoard">
+          <div class="ks-scroll" id="ksBd"></div>
+          <button class="kc-pz" id="ksPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="kc-msg ks-msg" id="ksMsg" aria-live="polite"></div>
+        <div class="ks-btns" id="ksBtns"></div>
+        <div class="kd-kb ks-kb" id="ksKb"></div>
+        <p class="kc-tip ks-tip" id="ksTip"></p>
+      </div>
+    </div>
+    <div class="kc-res" id="ksRes" hidden>
+      <div class="km-rmain" id="ksRMain">
+        <div class="overbar kc-win" id="ksWin"></div>
+        <div class="kc-score km-score" id="ksScore" hidden></div>
+        <div class="kc-sum km-sum" id="ksSum"></div>
+        <span class="lbl km-rl" id="ksRL">The ladder</span>
+        <div class="km-rlist" id="ksRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="ksResLobby" type="button">☰ Lobby</button><button class="btn" id="ksResSetup" type="button">⚙ Setup</button><button class="btn primary" id="ksNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -903,5 +994,6 @@
   <script src="keycode.js"></script><!-- v14: KeyCode, the clue cryptogram (clues and answers from lexicon.js) -->
   <script src="keymates-groups.js"></script><!-- v15a: the Groups of 4 boards (generated by tools/build-keymates-groups.ps1; JM CD-183) -->
   <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
+  <script src="keysteps.js"></script><!-- v16: KeySteps, the word ladder (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
 </body>
 </html>
