@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Master Keys · KeySteps clickable mockup for JM (RFI CD-184, Phase A). A preview only: the app is unchanged.
+     Our own look (Master Keys glass, a ladder with gold rails, gold letter tiles, the drawn gold coin and icons) and our own
+     ladders, worked out from the Master Keys Lexicon (L16.06): nothing is copied from any word-ladder game.
+     Words are checked against the public-domain ENABLE list, without the words Master Keys blocks. -->
+<title>KeySteps Mockup · CD-184</title>
+<style>
+  @font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/alfa-slab-one.woff2') format('woff2'); }
+  /* ---------- the page around the mockup ---------- */
+  :root { --pg: #f4f1ea; --pcard: #ffffff; --pink: #1f2933; --pmuted: #5f6b76; --pline: #ddd6c8; --pacc: #2c6bd8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --pg: #15181c; --pcard: #1f242a; --pink: #e4e4e4; --pmuted: #9aa4ad; --pline: #333b44; --pacc: #6f9ff0; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pg); color: var(--pink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .lead { color: var(--pmuted); margin: 0 0 14px; max-width: 860px; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+  .ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl > span { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--pmuted); }
+  .pseg { display: inline-flex; border: 1px solid var(--pline); border-radius: 10px; overflow: hidden; background: var(--pcard); }
+  .pseg button { border: 0; background: none; color: var(--pink); font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer; }
+  .pseg button + button { border-left: 1px solid var(--pline); }
+  .pseg button.on { background: var(--pacc); color: #fff; font-weight: 700; }
+  .pchk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 13px; color: var(--pmuted); }
+  .jump button { border: 1px solid var(--pline); background: var(--pcard); color: var(--pink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .jump button.on { border-color: var(--pacc); color: var(--pacc); font-weight: 700; }
+  .jump .sep { width: 10px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .stage .device { flex: none; margin: 0; max-width: 100%; }
+  .legend { flex: 1 1 300px; min-width: 0; background: var(--pcard); border: 1px solid var(--pline); border-radius: 14px; padding: 12px 14px; }
+  .legend h2 { font-size: 15px; margin: 0 0 6px; letter-spacing: .03em; text-transform: uppercase; }
+  .legend ol { margin: 0; padding-left: 0; list-style: none; }
+  .legend li { display: grid; grid-template-columns: 24px 1fr; gap: 6px; margin: 0 0 8px; font-size: 14px; }
+  .legend li b.n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font-size: 12px; margin-top: 1px; }
+  .legend .flow { font-weight: 700; margin: 0 0 10px; }
+  .legend .foot { color: var(--pmuted); font-size: 13px; margin: 10px 0 0; }
+  .legend h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; color: var(--pmuted); }
+  .legend table { border-collapse: collapse; font-size: 12.5px; margin: 4px 0; width: 100%; }
+  .legend td, .legend th { border: 1px solid var(--pline); padding: 2px 5px; text-align: center; }
+  @media (max-width: 700px) { main { padding: 12px; } }
+
+  /* ---------- the device frame ---------- */
+  .device { margin: 0 auto; border: 10px solid #111; border-radius: 38px; overflow: hidden; background: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); position: relative; }
+  .device.phone { width: 395px; height: 800px; }
+  .device.ipad { width: 788px; height: 1044px; border-radius: 28px; }
+  .device.desk { width: 1200px; height: 740px; border-radius: 12px; border-width: 8px; }
+  /* on a real phone the frame fills the screen */
+  @media (max-width: 520px) { .device.phone { width: 100%; height: calc(100svh - 24px); min-height: 560px; border-width: 4px; border-radius: 22px; } }
+
+  /* ---------- the app inside it: Master Keys colors ---------- */
+  .app {
+    --bg: #ece6d8; --surface: #fbf8f1; --ink: #1f2933; --muted: #69727d; --line: #b9b19f; --hl: #fff0b8;
+    --btn: #ffffff; --btn-ink: #1f2933; --primary: #2c6bd8; --primary-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .08);
+    --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+    --tfont: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .22), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+    --well: #0b1016; --tile-top: #fcebc0; --tile-bot: #efd18c; --tile-edge: #c39d4f; --tile-ink: #3b2a0b;
+    --glow: #4fc3f7; --side: #0d131a;
+    position: absolute; inset: 0; background: var(--bg); color: var(--ink); color-scheme: light;
+    font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .app[data-screen="dark"] {
+    --bg: #12181f; --surface: #1b232c; --ink: #e8edf2; --muted: #96a1ad; --line: #3a4552; --hl: #3a3420;
+    --btn: #26303b; --btn-ink: #e8edf2; --primary: #3f7fe8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); color-scheme: dark;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .10), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78);
+  }
+  .app[data-screen="night"] {
+    --bg: #121212; --surface: #1c1c1c; --ink: #a6a6a6; --muted: #6a6a6a; --line: #2e2e2e; --hl: #34321f;
+    --btn: #262626; --btn-ink: #bdbdbd; --primary: #3d5878; --primary-ink: #d0d0d0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5); color-scheme: dark; --fx: none;
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+    --well: #0e0e0e; --tile-top: #b9ad8e; --tile-bot: #9c8f6c; --tile-edge: #6f6448; --tile-ink: #111; --glow: #6f8fb0; --side: #070707;
+  }
+  .app[data-screen="night"] img.gi, .app[data-screen="night"] .ksi { filter: brightness(.75) saturate(.7); }
+  .scr { position: absolute; inset: 0; overflow-y: auto; display: none; flex-direction: column; }
+  .scr.on { display: flex; }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .lbl { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  select, input[type=text] { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .btn:not(.primary):not(.coinbtn), .app:not([data-screen="light"]) .icon-btn { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 3px 8px rgba(0, 0, 0, .4); }
+  .btn.primary { background: var(--primary); color: var(--primary-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -4px 0 rgba(0, 0, 0, .24), 0 3px 0 rgba(0, 0, 0, .32), 0 6px 12px rgba(0, 0, 0, .28); text-shadow: 0 -1px 0 rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 255, 255, .16); }
+  .btn:active, .icon-btn:active { transform: translateY(2px); }
+  .btn.big { font-size: 18px; padding: 13px 16px; border-radius: 14px; }
+  .btn.enter2 { box-shadow: 0 0 0 3px #f5b300, 0 0 16px rgba(245, 179, 0, .85); }
+  .icon-btn { width: 38px; height: 38px; border: 0; border-radius: 11px; background: var(--btn); color: var(--btn-ink); font-size: 19px; font-family: var(--emoji); cursor: pointer; display: inline-grid; place-items: center; padding: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .icon-btn.help { font: 900 19px system-ui, sans-serif; }
+  img.gi, .ksi { display: block; border-radius: 24%; }
+  .ksi svg { display: block; width: 100%; height: 100%; }
+  .vpill { display: inline-block; vertical-align: middle; font: 800 12px system-ui, sans-serif; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); margin-left: 4px; }
+  /* the drawn icons (app.js swaps 🪙 🆕 ⏸️ ▶️ for these on every device) */
+  .mk-coin { width: 1.18em; height: 1.18em; vertical-align: -.22em; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .42)); }
+  .mk-new { display: inline-flex; align-items: center; justify-content: center; padding: .34em .3em .3em; border-radius: .3em;
+    background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); color: #fff; font: 900 .5em/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .03em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 1px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+  .icon-btn .mk-new { padding: .44em .24em .4em; letter-spacing: 0; max-width: 92%; font-size: 9px; }
+  .mk-pp { width: 1.4em; height: 1.4em; vertical-align: -.3em; }
+  .app[data-screen="night"] .mk-new, .app[data-screen="night"] .mk-pp { filter: brightness(.75) saturate(.7); }
+  .coin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; font: 900 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+    border: 2px solid transparent; color: #ffd75e;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .28)) padding-box, linear-gradient(#10151d, #10151d) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 2px 0 #5e4100, 0 3px 7px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+    text-shadow: 0 1px 0 #a87400, 0 2px 0 #5e4100, 0 2px 5px rgba(0, 0, 0, .55); }
+  .coin-pill .mk-coin { width: 1.3em; height: 1.3em; }
+  .app[data-screen="night"] .coin-pill { color: #c9a646; filter: brightness(.8); }
+  .coin-pill.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  /* ---------- Lobby ---------- */
+  .corner { display: flex; gap: 6px; justify-content: flex-end; }
+  .brand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: -4px; }
+  .brand img { width: 60px; height: 60px; border-radius: 24%; }
+  .brand h1 { margin: 0; font: 400 30px/1.05 var(--tfont); }
+  .tag { margin: 0; font-size: 13px; color: var(--muted); }
+  .me-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .me-av { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 24px; font-family: var(--emoji); }
+  .games { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .wide-lobby .games { grid-template-columns: 1fr 1fr; }
+  .gcard { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; cursor: pointer; position: relative; }
+  .gcard.new { box-shadow: var(--shadow), inset 0 0 0 2px #f5b300; }
+  .ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .ghead img, .ghead .ksi { width: 46px; height: 46px; }
+  .gname { margin: 0; font: 400 21px/1.15 var(--tfont); }
+  .gname .newb { font: 800 11px system-ui, sans-serif; vertical-align: middle; background: #f5b300; color: #3a2a00; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+  .gpitch { margin: 2px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchev { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); display: grid; place-items: center; cursor: pointer; padding: 0; align-self: start; transition: background .2s, color .2s; }
+  .gchev svg { width: 20px; height: 20px; transition: transform .3s ease; }
+  .gcard.open .gchev { background: var(--primary); color: var(--primary-ink); }
+  .gcard.open .gchev svg { transform: rotate(180deg); }
+  .gbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .gbody > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .gcard.open .gbody { grid-template-rows: 1fr; }
+  .gcard.open .gbody > div { padding-top: 10px; }
+  .grec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grec div { background: var(--bg); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .grec b { display: block; font-size: 17px; }
+  .grec span { font-size: 11px; color: var(--muted); }
+  .gbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gbtns .btn { flex: 2 1 0; min-width: 0; white-space: nowrap; font-size: 16px; padding-left: 6px; padding-right: 6px; }
+  .gbtns .btn.set { flex: 1 1 0; }
+  .glast { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+
+  /* ---------- header + Setup ---------- */
+  .top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; gap: 7px; align-items: center; padding: 10px 10px 2px; }
+  .top .ksi { width: 38px; height: 38px; border-radius: 10px; }
+  .top h2 { margin: 0; font: 400 22px/1.05 var(--tfont); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top h2 small { display: block; font: 800 11px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .phonew .top { gap: 5px; padding: 8px 8px 2px; }
+  .phonew .top h2 { font-size: 19px; }
+  .phonew .side-box .nm { font-size: 10.5px; letter-spacing: -.01em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .seg button { font: inherit; font-size: 16px; font-weight: 800; border: 0; padding: 8px 2px; background: var(--btn); color: var(--btn-ink); cursor: pointer; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .seg button small { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--primary); color: var(--primary-ink); }
+  .seg .sw { height: 22px; display: flex; gap: 3px; align-items: center; }
+  .seg .sw i { width: 22px; height: 20px; border-radius: 5px; display: grid; place-items: center; font: 800 11px system-ui, sans-serif; font-style: normal; background: #1c2733; color: #cfe0f5; }
+  .seg .sw i.l { font: italic 700 13px Georgia, serif; }
+  .seg .sw i svg { width: 92%; height: 80%; }
+  .desc { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+  .rival { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: -2px 0 0; }
+  .rival .av { font-family: var(--emoji); font-size: 24px; }
+  .rival b { color: var(--ink); }
+  details.more { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 8px 12px; }
+  details.more summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary span { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  details.more[open] summary { margin-bottom: 10px; }
+  details.more .pair + .pair, details.more .pair + .desc { margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats div { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 2px; text-align: center; }
+  .stats b { display: block; font-size: 17px; }
+  .stats span { font-size: 11px; color: var(--muted); }
+
+  /* the bar: Player | clock + coins | Bot (or the Solo progress) */
+  .ks-bar { grid-area: bar; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .side-box { border-radius: 14px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; padding: 5px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 7px; align-items: center; min-width: 0; position: relative; }
+  .side-box.bot { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
+  .side-box .av { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 23px; font-family: var(--emoji); background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); grid-row: span 2; }
+  .side-box.bot .av { grid-column: 2; grid-row: 1 / span 2; }
+  .side-box .nm { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+  .side-box .sc { font: 900 20px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .side-box .sc small { font-size: 11px; font-weight: 700; opacity: .75; margin-left: 3px; }
+  .side-box.me { box-shadow: var(--glass-edge), inset 0 0 0 2px rgba(79, 195, 247, .65); }
+  .side-box .bp { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .side-box .bp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b48cf2, #e3d1ff); transition: width 1s linear; }
+  .side-box .plus { position: absolute; top: -8px; right: 10px; background: #f5b300; color: #3a2a00; font: 900 12px system-ui; border-radius: 999px; padding: 1px 7px; opacity: 0; z-index: 2; }
+  .side-box.bot .plus { right: auto; left: 10px; }
+  .side-box .plus.go { animation: plus 1.4s ease-out; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+  .mid { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+  .clk-row { display: flex; gap: 4px; align-items: center; }
+  .clock { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; font: 900 17px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .clock .e { font-family: var(--emoji); font-size: 14px; }
+  .clock.y { background: #ffe600; color: #2a2400; }
+  .clock.r { background: #ff1a1a; color: #fff; }
+  .pz { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; font-size: 20px; }
+  .pz .mk-pp { width: 30px; height: 30px; }
+  .mid .coin-pill { font-size: 12.5px; padding: 1px 8px 1px 5px; }
+  /* pause + last-10-seconds flash */
+  .ks-pzv { position: absolute; inset: 0; display: none; place-items: center; z-index: 5; cursor: pointer; border-radius: inherit; }
+  .ks-board.paused .ks-scroll { filter: blur(14px); pointer-events: none; }
+  .ks-board.paused .ks-pzv { display: grid; }
+  .ks-pzv div { background: var(--glass); box-shadow: var(--glass-edge); color: #fff; border-radius: 18px; padding: 16px 26px 18px; text-align: center; }
+  .ks-pzv .mk-pp { width: 98px; height: 98px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+  .phonew .ks-pzv .mk-pp { width: 84px; height: 84px; }
+  .ks-pzv b { display: block; font: 900 52px/1 system-ui, sans-serif; }
+  .ks-pzv span { display: block; font-size: 22px; font-weight: 700; opacity: .85; margin-top: 8px; }
+  .ks-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+  .ks-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+  .ks-board.tf-a { animation: tfA 1s ease-out; } .ks-board.tf-b { animation: tfB 1s ease-out; }
+  @keyframes tfA { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  @keyframes tfB { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  /* message strip */
+  .ks-msg { grid-area: msg; min-height: 34px; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: 800; font-size: 14px; }
+  .ks-msg .mt { padding: 5px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); max-width: 100%; line-height: 1.35; display: inline-block; }
+  .ks-msg .chip, .ks-msg .mt .e { vertical-align: middle; margin: 0 2px; }
+  .ks-msg .mt.good { background: #1e9e4a; color: #fff; }
+  .ks-msg .mt.bad { background: #cf3f3f; color: #fff; }
+  .ks-msg .mt.dup { background: #ff9800; color: #2a1600; }
+  .ks-msg .mt.botm { background: #7b4fc4; color: #fff; }
+  .ks-msg .mt.info { background: var(--primary); color: var(--primary-ink); }
+  .ks-msg .mt .e { font-family: var(--emoji); }
+  .ks-msg .chip { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 4px; border-radius: 6px; background: #2c6bd8; color: #fff; font: 800 13px system-ui; }
+  .ks-msg .chip svg { width: 28px; height: 18px; }
+  .ks-msg.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .app[data-screen="night"] .ks-msg .mt.good { background: #2f6b45; color: #ddd; }
+  .app[data-screen="night"] .ks-msg .mt.bad { background: #7e3431; color: #ddd; }
+  /* coin buttons (Button Colors: Steel by default) */
+  .ks-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .btn.coinbtn { height: 46px; padding: 3px 6px; border-radius: 13px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 14px; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  .phonew .btn.coinbtn .ic { font-size: 17px; }
+  .bs-b .btn.coinbtn { background: linear-gradient(180deg, #fbfcfd, #d3dae1 50%, #a3aeba); color: #0d3a8a;
+    box-shadow: inset 0 0 0 1.5px #7d8995, inset 0 2px 0 #fff, inset 0 -4px 0 #8692a0, 0 4px 0 #4f5a66, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(0, 0, 0, .2); }
+  .bs-a .btn.coinbtn { background: linear-gradient(180deg, #6cb6ff, #2a7de8 52%, #155fc0); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0e4f99, 0 4px 0 #0b3f7a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-c .btn.coinbtn { background: linear-gradient(180deg, #34507f, #1a2b4f 50%, #0b1427); color: #ffd75e;
+    box-shadow: inset 0 0 0 1.5px #e7b416, inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 #050a14, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .4); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .bs-d .btn.coinbtn { background: linear-gradient(180deg, #ff7b7b, #d62828 52%, #9e1218); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #7d0f14, 0 4px 0 #5c0a0e, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-e .btn.coinbtn { background: linear-gradient(180deg, #6fe39a, #1f9d55 52%, #137a40); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0b5a2e, 0 4px 0 #08401f, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-f .btn.coinbtn { background: linear-gradient(180deg, #4a4f57, #1c1f24 50%, #050608); color: #fff;
+    box-shadow: inset 0 0 0 1.5px #8a9099, inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -4px 0 #000, 0 4px 0 #2b2f35, 0 7px 12px rgba(0, 0, 0, .45); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .app[data-screen="night"] .btn.coinbtn { filter: brightness(.7) saturate(.6); }
+  .btn.coinbtn:active { transform: translateY(3px); }
+  .btn.coinbtn.armed { box-shadow: 0 0 0 3px #64b5ff, 0 0 14px rgba(100, 181, 255, .9); }
+  .btn.coinbtn.off { opacity: .5; }
+  .btn > .arm-lab { display: none; }
+  .btn.armed > .arm-lab { display: grid; position: absolute; inset: 0; z-index: 2; border-radius: inherit; place-items: center; background: #0d47a1; color: #fff; font-weight: 900; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: pre-line; text-shadow: none; animation: armPulse .6s ease-in-out infinite alternate; }
+  @keyframes armPulse { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+  /* =========================================================================
+     Results
+     ========================================================================= */
+  #s-res { background: var(--fx), var(--bg); }
+  .res-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 14px; width: 100%; max-width: 760px; margin: 0 auto; }
+  .winrow { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px; white-space: nowrap; overflow: hidden;
+    font: 400 26px/1.15 var(--tfont); color: #3a2a00; border: 3px solid transparent;
+    background: linear-gradient(#fff6cf, #ffd75e) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 3px 0 #8f6200, 0 6px 14px rgba(0, 0, 0, .3); flex: none; }
+  .winrow .e { font-family: var(--emoji); }
+  .app[data-screen="night"] .winrow { filter: brightness(.7); }
+  .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill .e { font-family: var(--emoji); }
+  .rlist { display: flex; flex-direction: column; gap: 6px; }
+  .rp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 7px 10px; border-left: 5px solid var(--line); }
+  .rp.me { border-left-color: #1e9e4a; } .rp.bot { border-left-color: #7b4fc4; } .rp.none { border-left-color: #cf3f3f; }
+  .rp .cl { font-size: 14px; color: var(--muted); }
+  .rp .an { font-weight: 900; letter-spacing: .04em; font-size: 16px; }
+  .rp .an .ar { color: #e7a500; margin: 0 4px; }
+  .rp .wh { grid-row: span 2; text-align: right; font-weight: 800; font-size: 13px; }
+  .rp .wh b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .rp .wh .e { font-family: var(--emoji); }
+  .rnav { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .rnav .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(1050px) rotate(540deg); opacity: .2; } }
+
+  /* windows (How To Play, Code Key on phones, Start new) */
+  .ks-modal { position: absolute; inset: 0; z-index: 9; background: rgba(0, 0, 0, .5); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .ks-modal.on { display: flex; }
+  .ks-box { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .ks-box h3 { margin: 0; font: 400 25px/1.1 var(--tfont); text-align: center; }
+  .ks-box .x { position: absolute; top: 10px; right: 10px; }
+  .ks-box .help h4 { margin: 8px 0 3px; font-size: 15px; }
+  .ks-box .help p, .ks-box .help li { font-size: 14px; line-height: 1.4; margin: 0 0 4px; }
+  .ks-box .help ul { margin: 0; padding-left: 18px; }
+  .ks-box .srch { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .ks-box .bt2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* numbered notes (pink pins) */
+  .pin { position: absolute; z-index: 8; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  .nopins .pin { display: none; }
+
+  #s-game { background: var(--fx), var(--bg); overflow: hidden; }
+  .side-box.solo .bp { display: none; }
+  .ks-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--glass); box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  .ks-tip { display: none; text-align: center; font-size: 11.5px; color: var(--muted); margin: 0; grid-column: 1 / -1; }
+  .wide .ks-tip { display: block; }
+  kbd { font: 700 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+  .rp .an .ar { color: #e7a500; margin: 0 6px; }
+
+  /* =========================================================================
+     KeySteps: the ladder (gold rails, letter tiles, a clue beside every rung)
+     ========================================================================= */
+  .ks-main { flex: 1; min-height: 0; width: 100%; max-width: 820px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "bar" "board" "msg" "btns" "kb"; }
+  .wide .ks-main { padding: 8px 18px 14px; gap: 8px; }
+  .ks-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 8px; display: flex; flex-direction: column; border-radius: inherit; --rh: 44px; --tw: 40px; }
+  .ks-lad { width: 100%; max-width: 640px; margin: auto; }
+  .ks-r { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; height: var(--rh); border-radius: 10px; position: relative; }
+  .ks-t { display: flex; gap: 3px; height: 100%; align-items: center; padding: 0 14px; background: linear-gradient(90deg, #8f6200, #fff0a8 3px, #e0a818 7px, transparent 7px calc(100% - 7px), #8f6200 calc(100% - 7px), #fff0a8 calc(100% - 4px), #e0a818); }
+  .ks-l { width: var(--tw); height: calc(var(--rh) - 5px); border-radius: 8px; display: grid; place-items: center; border: 0; padding: 0; position: relative; font: 900 calc(min(var(--tw), var(--rh)) * .56)/1 system-ui, sans-serif; color: var(--tile-ink);
+    background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+    box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+  .ks-l.ch { color: #0b3a80; }
+  .ks-l.ch::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; background: #2c6bd8; }
+  .ks-r.end .ks-l { background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf); color: #16222e; box-shadow: inset 0 -3px 0 #7d8995, inset 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .55); }
+  .ks-r.me .ks-l, .ks-r.hint .ks-l { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .ks-r.hint .ks-l { background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); }
+  .ks-r.bot .ks-l { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .ks-r.shut .ks-l { background: rgba(8, 13, 19, .62); color: rgba(213, 229, 247, .3); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  .ks-r.next { cursor: pointer; }
+  .ks-r.next .ks-l { box-shadow: inset 0 0 0 2px rgba(79, 195, 247, .45); }
+  .ks-r.act { background: rgba(79, 195, 247, .18); box-shadow: 0 0 0 2px rgba(79, 195, 247, .75); z-index: 1; }
+  .ks-r.act .ks-l { cursor: pointer; background: linear-gradient(#2b3d50, #1a2734); color: #cfe3f8; box-shadow: inset 0 0 0 2px rgba(143, 193, 255, .55), 0 2px 3px rgba(0, 0, 0, .5); }
+  .ks-r.act .ks-l.mark { box-shadow: inset 0 0 0 3px #ff9800; }
+  .ks-r.act .ks-l.sel { color: #fff; background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); box-shadow: inset 0 -3px 0 #0e4f99, 0 0 0 2px #fff; animation: selp .8s ease-in-out infinite alternate; }
+  .ks-r.act .ks-l.sel.mark { box-shadow: inset 0 0 0 3px #ff9800, 0 0 0 2px #fff; }
+  @keyframes selp { to { filter: brightness(1.22); } }
+  .ks-l.hit::before { content: ''; position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+  .ks-c { min-width: 0; color: #e8f1fb; font: 700 15px/1.15 system-ui, sans-serif; display: flex; align-items: center; gap: 6px; padding-right: 4px; }
+  .ks-c > span.t { min-width: 0; overflow-wrap: anywhere; }
+  .ks-c small { display: block; font-size: 11px; font-weight: 700; color: rgba(213, 229, 247, .72); }
+  .wide .ks-c, .tab .ks-c { font-size: 18px; } .wide .ks-c small, .tab .ks-c small { font-size: 12.5px; }
+  .ks-r.shut .ks-c { color: rgba(232, 241, 251, .78); }
+  .ks-r.act .ks-c { color: #fff; }
+  .ks-c .bl { color: #ffb74d; font-weight: 900; }
+  .ks-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: #1e9e4a; color: #fff; }
+  .ks-r.bot .pts { background: #7b4fc4; } .ks-r.hint .pts { background: #2c6bd8; } .ks-c .pts .e { font-family: var(--emoji); }
+  .ks-gap { height: 22px; display: flex; align-items: center; gap: 10px; color: rgba(213, 229, 247, .75); font: 700 12px system-ui, sans-serif; }
+  .ks-gap i { height: 100%; border-left: 7px dotted rgba(224, 168, 24, .7); border-right: 7px dotted rgba(224, 168, 24, .7); }
+  .ks-r.shake .ks-t { animation: shake .4s; }
+  .ks-r.pop .ks-l { animation: kpop .34s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes kpop { 0% { transform: scale(.75); } 100% { transform: none; } }
+  .app[data-screen="night"] .ks-t { filter: brightness(.78); }
+  .btn.coinbtn.lit { opacity: .55; }
+  /* the drawn keyboard (KeyCode's) */
+  .ks-kb { grid-area: kb; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 620px; justify-self: center; }
+  .ks-kr { display: flex; gap: 4px; justify-content: center; } .ks-kr:nth-child(2) { padding: 0 5%; }
+  .ks-k { flex: 1 1 0; min-width: 0; height: 42px; border: 0; border-radius: 8px; padding: 0; cursor: pointer; font: 800 19px/1 system-ui, sans-serif; color: var(--btn-ink); background: var(--btn); touch-action: manipulation;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 2px 0 rgba(0, 0, 0, .2), 0 3px 6px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .ks-k { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 6px rgba(0, 0, 0, .4); }
+  .ks-k:active, .ks-k.press { transform: translateY(2px); background: var(--primary); color: var(--primary-ink); }
+  .wide .ks-k { height: 36px; }
+  .short .ks-k { height: 36px; } .short .ks-kb { gap: 4px; } .short .btn.coinbtn { height: 40px; } .short .ks-main { gap: 4px; }
+  .ks-tip { display: none; text-align: center; font-size: 11.5px; color: var(--muted); margin: 0; grid-column: 1 / -1; }
+  .wide .ks-tip { display: block; }
+  .ks-btns .btn.coinbtn.w2 { grid-column: span 2; }
+  .side-box.solo .bp { display: none; }
+  .rpath { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 9px 12px; font-weight: 900; letter-spacing: .03em; font-size: 15px; line-height: 1.7; }
+  .rpath small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--muted); line-height: 1.3; }
+  .rpath .ar { color: #e7a500; margin: 0 5px; }
+  @media (prefers-reduced-motion: reduce) { .ks-r.shake .ks-t, .ks-r.pop .ks-l, .ks-l.sel { animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mkCoinFace" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".42" stop-color="#ffd54a"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  <linearGradient id="mkCoinIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a400"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <linearGradient id="mkBlueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset=".55" stop-color="#2a7de8"/><stop offset="1" stop-color="#1659c2"/></linearGradient>
+</defs></svg>
+<main>
+  <h1>Master Keys · KeySteps mockup (Phase A)</h1>
+  <p class="lead">A clickable preview of <b>KeySteps</b>, the word ladder (Game Plan C01, RFI CD-184): change <b>one letter per step</b> to climb from the start word to the goal word. <b>🗝️ Clue Ladder</b> (recommended default): every rung has a clue from our Lexicon; solve it by changing one letter of the word next to it, from the bottom up or from the top down. <b>🪜 Open Ladder</b>: no clues, any real words, reach the goal in as few steps as you can. A preview only: the app itself is unchanged.</p>
+
+  <div class="ctrls">
+    <div class="ctrl"><span>Device</span><div class="pseg" id="cDev"><button data-v="phone" class="on">Phone</button><button data-v="ipad">iPad</button><button data-v="desk">Desktop</button></div></div>
+    <div class="ctrl"><span>Screen</span><div class="pseg" id="cScr"><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button><button data-v="night">Night</button></div></div>
+    <label class="pchk"><input type="checkbox" id="cPins"> Show numbered notes</label>
+  </div>
+  <div class="jump" id="jump">Jump to:
+    <button data-s="lobby">Lobby</button><button data-s="setup">Setup</button><button data-j="clue">🗝️ Clue Ladder</button><button data-j="open">🪜 Open Ladder</button><button data-j="duel">⚔ Duel (this mode)</button><button data-j="help">How To Play</button>
+    <span class="sep"></span>Mockup only: <button id="mBot">⏩ Bot moves now</button><button id="mNear">✨ Nearly done</button><button id="mLast">⏩ Last 12 seconds</button>
+  </div>
+
+  <div class="stage">
+    <div class="device phone" id="dev">
+      <div class="app bs-b nopins" id="app" data-screen="light">
+
+        <section class="scr" id="s-lobby">
+          <div class="wrap">
+            <div class="corner"><button class="icon-btn" title="Sound">🔇</button><button class="icon-btn" title="Game History">📜</button><button class="icon-btn" title="Master Keys settings">⚙</button><button class="icon-btn help" data-help title="How To Play">?</button></div>
+            <header class="brand">
+              <img src="../icons/icon.svg" alt="">
+              <div><h1>Master Keys <span class="vpill">v15</span></h1><p class="tag">Word games. Play anywhere, even offline.</p></div>
+            </header>
+            <div class="field"><span class="lbl">You</span>
+              <div class="me-row"><button class="me-av">🙂</button><input type="text" value="JM" aria-label="Your name"><span class="coin-pill" data-coins></span></div>
+            </div>
+            <span class="lbl">Games</span>
+            <div class="games" id="games"></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-setup">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="ksi" data-ksi></span>
+            <h2>KeySteps <small>Setup</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeySteps">?</button>
+          </header>
+          <div class="wrap">
+            <div class="field" data-pin="2"><span class="lbl">Mode</span>
+              <div class="seg" id="modeSeg"><button data-v="clue">🗝️ Clue Ladder<small>a clue on every rung</small></button><button data-v="open">🪜 Open Ladder<small>any words, fewest steps</small></button></div>
+            </div>
+            <div class="field" data-pin="3"><span class="lbl">Play</span>
+              <div class="seg" id="playSeg"><button data-v="solo">🧩 Solo<small>calm · no Bot</small></button><button data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+            </div>
+            <div class="pair" data-pin="4">
+              <label class="field"><span class="lbl">Challenge Level</span><select id="lvSel"></select></label>
+              <label class="field"><span class="lbl">Timer (per ladder)</span><select id="tmSel"><option value="0">Untimed</option><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
+            </div>
+            <p class="rival" id="lvDesc"></p>
+            <label class="field" data-pin="5"><span class="lbl">Button Colors</span><select id="bsSel"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
+            <button class="btn primary big" data-start>▶ Start KeySteps</button>
+            <details class="more" data-pin="6"><summary>▸ More options <span id="moreSum"></span></summary>
+              <div class="pair">
+                <label class="field"><span class="lbl">Word length</span><select disabled><option>Auto (by level)</option></select></label>
+                <label class="field"><span class="lbl">Ladders per game</span><select disabled><option>Auto (Clue 3 · Open 1)</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Mark the letter to change</span><select id="mkSel"><option value="auto">Auto (levels 1–3)</option><option value="on">On</option><option value="off">Off</option></select></label>
+                <label class="field"><span class="lbl">"Steps to go" (Open)</span><select id="tgSel"><option value="auto">Auto (levels 1–5)</option><option value="on">On</option><option value="off">Off</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Solo Hints</span><select id="shSel"><option value="free">Free</option><option value="paid">Paid (best pays 🪙10)</option></select></label>
+              </div>
+              <p class="desc" style="margin-top:8px">Mockup: one ladder per game, from a few samples per level. The real game makes a fresh ladder every time.</p>
+            </details>
+            <div class="stats"><div><b>9</b><span>Games</span></div><div><b>67%</b><span>Duels won</span></div><div><b>27</b><span>Best Clue score</span></div><div><b>4</b><span>On par</span></div></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-game">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="ksi" data-ksi></span>
+            <h2>KeySteps <small id="gSub"></small></h2>
+            <button class="icon-btn" id="newBtn" title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeySteps">?</button>
+          </header>
+          <div class="ks-main">
+            <div class="ks-bar" data-pin="7">
+              <div class="side-box me"><span class="av">🙂</span><span class="nm">JM</span><span class="sc" id="meSc"></span><span class="plus" id="mePlus"></span></div>
+              <div class="mid"><div class="clk-row"><span class="clock" id="clock" title="Pause"><span class="e">⏱</span><span id="clk">0:00</span></span><button class="pz" id="pz" title="Pause (Space)"></button></div><span class="coin-pill" data-coins></span></div>
+              <div class="side-box bot" id="botBox"><span class="av" id="botAv"></span><span class="nm" id="botNm"></span><span class="sc" id="botSc"></span><span class="plus" id="botPlus"></span><span class="bp" id="botBp"><i></i></span></div>
+            </div>
+            <div class="ks-board" id="board" data-pin="8">
+              <div class="ks-scroll" id="bd"></div>
+              <div class="ks-pzv" id="pzv"><div><span class="pzi"></span><b>Paused</b><span>Tap to resume play</span></div></div>
+            </div>
+            <div class="ks-msg" id="msg" data-pin="9"></div>
+            <div class="ks-btns" id="btns" data-pin="10"></div>
+            <div class="ks-kb" id="kb" data-pin="11"></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-res">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="ksi" data-ksi></span>
+            <h2>KeySteps <small id="rSub">Results</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play KeySteps">?</button>
+          </header>
+          <div class="res-main">
+            <div class="winrow" id="winrow" data-pin="12"></div>
+            <div class="sum" id="sum"></div>
+            <span class="lbl" id="rLbl">The ladder</span>
+            <div class="rlist" id="rlist"></div>
+            <div class="rnav"><button class="btn" data-go="lobby">☰ Lobby</button><button class="btn" data-go="setup">⚙ Setup</button><button class="btn primary" id="againBtn" data-start>🆕 New Game</button></div>
+          </div>
+        </section>
+
+        <div class="ks-modal" id="modal"><div class="ks-box" id="mbox"></div></div>
+      </div>
+    </div>
+
+    <aside class="legend">
+      <h2>What you see</h2>
+      <p class="flow">Lobby → KeySteps Setup → a ladder → results → 🆕 New Game</p>
+      <ol>
+        <li><b class="n">1</b><span><b>Lobby card</b>, built like the others.</span></li>
+        <li><b class="n">2</b><span><b>Mode:</b> 🗝️ Clue Ladder (the recommended default) or 🪜 Open Ladder.</span></li>
+        <li><b class="n">3</b><span><b>Play:</b> 🧩 Solo, calm and the default, or ⚔ Duel.</span></li>
+        <li><b class="n">4</b><span><b>Challenge Level</b> sets the word length, the number of steps, the kind of clue, whether the letter to change is marked, and the Bot's pace. <b>Timer:</b> Untimed by default.</span></li>
+        <li><b class="n">5</b><span><b>Button Colors</b> in the upper section, as in every game.</span></li>
+        <li><b class="n">6</b><span><b>More options:</b> Word length, Ladders per game, Mark the letter to change, "Steps to go", Solo Hints.</span></li>
+        <li><b class="n">7</b><span><b>The bar:</b> you, the clock with ⏸ Pause and your coins, and the Bot. Solo shows your progress instead of a Bot.</span></li>
+        <li><b class="n">8</b><span><b>The ladder.</b> Steel tiles = the start (bottom) and the goal (top). The blue rung is the one you're on. It shows the word next to it: tap the letter that changes, then type the new letter. Green = yours, purple = the Bot's. An orange ring marks the letter to change (levels 1–3, or the 🔦 Spot hint).</span></li>
+        <li><b class="n">9</b><span><b>Message strip:</b> what to do next, then what happened.</span></li>
+        <li><b class="n">10</b><span><b>Buttons</b> (coin buttons need two taps to buy). Clue: 🔦 Spot 🪙1, 💬 Clue 2 🪙1, 🔑 Rung 🪙2. Open: 🔦 Spot 🪙1, 🔑 Step 🪙2, ↩ Undo and ⟲ Restart (free).</span></li>
+        <li><b class="n">11</b><span><b>Keyboard.</b> On a computer: ← → pick the letter, type the new one, ↑ ↓ switch between the bottom and the top rung, Backspace = Undo (Open), Space = pause.</span></li>
+        <li><b class="n">12</b><span><b>One-row win report</b>, then the whole ladder with its clues (Open: your ladder beside a par ladder).</span></li>
+      </ol>
+      <h3>Challenge Levels (proposed; the play test tunes them)</h3>
+      <table>
+        <tr><th>Level</th><th>Clue Ladder</th><th>Letter marked</th><th>Clues</th><th>Bot: 1 rung per…</th></tr>
+        <tr><td>1–2</td><td>3 letters · 4 steps</td><td>yes</td><td>Literal</td><td>35–30 s</td></tr>
+        <tr><td>3</td><td>4 letters · 4 steps</td><td>yes</td><td>Literal</td><td>26 s</td></tr>
+        <tr><td>4–5</td><td>4 letters · 5 steps</td><td>no</td><td>Literal</td><td>23–20 s</td></tr>
+        <tr><td>6–7</td><td>4 letters · 6 steps</td><td>no</td><td>+ some Indirect</td><td>17–15 s</td></tr>
+        <tr><td>8–10</td><td>4 or 5 letters · 6–7 steps</td><td>no</td><td>Indirect</td><td>13–9 s</td></tr>
+      </table>
+      <h3>The sample ladders</h3>
+      <p class="foot" style="margin-top:0">All real: words and clues from the Lexicon (L16.06), paths worked out by computer. Most are "linked" ladders, where the goal is itself a clue for the start word (LAKE → POND). The Lexicon holds over <b>170,000</b> start / goal pairs of 4-letter words, 3 to 7 steps apart, with a clue on every rung.</p>
+      <h3>Not in this mockup</h3>
+      <p class="foot" style="margin-top:0">Sounds, Game History, saving an unfinished game, 3-ladder games, fresh ladders every time, and the final Bot pace (those come with the build).</p>
+    </aside>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const fmtN = n => Number(n).toLocaleString('en-US');
+  const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // ---------- the drawn icons (the same art app.js uses) ----------
+  const COIN = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="10.5" ry="10.3" fill="#7a5100"/><circle cx="12" cy="12" r="10.5" fill="url(#mkCoinFace)" stroke="#a56f00" stroke-width=".9"/><circle cx="12" cy="12" r="7.4" fill="url(#mkCoinIn)" stroke="#c48a00" stroke-width="1"/><path d="M12 7.7l1.24 2.52 2.78.4-2.01 1.96.47 2.77L12 14.05l-2.48 1.3.47-2.77-2.01-1.96 2.78-.4z" fill="#ffe58a" stroke="#a87400" stroke-width=".6"/><path d="M6.4 7.9a6.9 6.9 0 0 1 8.8-2.4" fill="none" stroke="#fffbe0" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>';
+  const NEWB = '<span class="mk-new" aria-hidden="true">NEW</span>';
+  const PP = d => `<svg class="mk-pp" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#mkBlueG)"/><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>${d}</svg>`;
+  const PAUSE = PP('<rect x="7" y="6" width="3.6" height="12" rx="1" fill="#fff"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="#fff"/>');
+  const PLAY = PP('<path d="M9 6.2v11.6l9.2-5.8z" fill="#fff"/>');
+  const SWAPS = { '🪙': COIN, '🆕': NEWB, '⏸️': PAUSE, '▶️': PLAY };
+  function coinize(root) { // swap 🪙 🆕 ⏸️ ▶️ in text for the drawn versions, as app.js does
+    const re = /(🪙|🆕|⏸️|▶️)/, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => re.test(n.nodeValue) && n.parentNode && !/^(SCRIPT|STYLE|OPTION|SELECT|TITLE|INPUT)$/.test(n.parentNode.nodeName) && !n.parentNode.closest('svg') ? 1 : 3 });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const tn of list) { const f = document.createDocumentFragment(); tn.nodeValue.split(re).forEach(p => { if (!p) return; if (SWAPS[p]) { const s = document.createElement('span'); s.innerHTML = SWAPS[p]; f.appendChild(s.firstChild); } else f.appendChild(document.createTextNode(p)); }); tn.replaceWith(f); }
+  }
+  const app = $('#app'), dev = $('#dev'), bd = $('#bd'), board = $('#board');
+  // ---------- the KeySteps icon: three gold steps, a steel key climbing them ----------
+  const KSI = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ksb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5068"/><stop offset="1" stop-color="#1c2733"/></linearGradient><linearGradient id="kst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcebc0"/><stop offset="1" stop-color="#e2bd66"/></linearGradient><linearGradient id="kss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset=".55" stop-color="#c3ccd5"/><stop offset="1" stop-color="#8f9ba7"/></linearGradient></defs>
+    <rect width="512" height="512" rx="112" fill="url(#ksb)"/>
+    <g fill="#8a6a2c"><rect x="52" y="346" width="124" height="114" rx="22"/><rect x="194" y="272" width="124" height="188" rx="22"/><rect x="336" y="198" width="124" height="262" rx="22"/></g>
+    <g fill="url(#kst)"><rect x="52" y="338" width="124" height="110" rx="22"/><rect x="194" y="264" width="124" height="184" rx="22"/><rect x="336" y="190" width="124" height="258" rx="22"/></g>
+    <circle cx="398" cy="272" r="22" fill="#3b2a0b"/><path d="M384 284h28l10 58h-48z" fill="#3b2a0b"/>
+    <g transform="rotate(-27 200 170)"><path d="M150 152h190v34h-22v34h-28v-34h-20v24h-28v-24h-92z" fill="#4f5a66" transform="translate(0 7)"/><path d="M150 152h190v34h-22v34h-28v-34h-20v24h-28v-24h-92z" fill="url(#kss)"/><circle cx="112" cy="169" r="56" fill="#4f5a66" transform="translate(0 7)"/><circle cx="112" cy="169" r="56" fill="url(#kss)"/><circle cx="112" cy="169" r="22" fill="#24323f"/></g></svg>`;
+
+  // ---------- the rivals (CDUI.OPP) and the Challenge Levels ----------
+  const OPP = [['Benny Bear', '🐻'], ['Dotty Duckling', '🐥'], ['Pip Penguin', '🐧'], ['Rosie Rabbit', '🐰'], ['Rusty Fox', '🦊'], ['Kiko Koala', '🐨'], ['Luna Cat', '🐱'], ['Otto Octopus', '🐙'], ['Duchess Dragon', '🐉'], ['Professor Hoot', '🦉']];
+  // [Clue Ladder text, Bot seconds per rung (Clue), Bot seconds per step (Open), most extra steps the Bot takes (Open), clue kind]
+  const LV = [
+    ['3 letters · 4 steps', 35, 30, 3, 'Literal clues'], ['3 letters · 4 steps', 30, 27, 3, 'Literal clues'], ['4 letters · 4 steps', 26, 24, 3, 'Literal clues'],
+    ['4 letters · 5 steps', 23, 22, 2, 'Literal clues'], ['4 letters · 5 steps', 20, 20, 2, 'Literal clues'], ['4 letters · 6 steps', 17, 18, 2, 'some Indirect clues'],
+    ['4 letters · 6 steps', 15, 16, 1, 'some Indirect clues'], ['4–5 letters · 6–7 steps', 13, 14, 1, 'Indirect clues'], ['4–5 letters · 6–7 steps', 11, 12, 1, 'Indirect clues'], ['4–5 letters · 6–7 steps', 9, 10, 0, 'Indirect clues']];
+  const lvName = l => l === 1 ? '1 · Apprentice' : l === 10 ? '10 · Master' : String(l);
+  $('#lvSel').innerHTML = LV.map((_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
+  const MODE = { clue: ['🗝️', 'Clue Ladder'], open: ['🪜', 'Open Ladder'] };
+
+  // ---------- the sample ladders: real Lexicon words; two real clues per rung ([shown, "Clue 2"]) ----------
+  const CLUE = [
+    { lv: [1, 2], w: 'BUS BUT CUT CAT CAR', c: [['However', 'Yet'], ['Slice', 'Snip'], ['Feline', 'Mouser']] },
+    { lv: [1, 2], w: 'BED BAD BAT CAT COT', c: [['Not good', 'Poor'], ['Cave flyer', 'Club'], ['Kitty', 'Feline']] },
+    { lv: [3, 3], w: 'HAND HARD HERD HELD HELP', c: [['Difficult', 'Firm'], ['Group of cows', 'Flock'], ['Gripped', 'Owned']] },
+    { lv: [4, 5], w: 'LAKE LANE LAND BAND BOND POND', c: [['Path', 'Alley'], ['Ground', 'Arrive'], ['Music group', 'Garage ___'], ['Agent 007', 'Link']] },
+    { lv: [4, 5], w: 'HOPE ROPE ROSE RISE WISE WISH', c: [['Cord', 'Lasso'], ['Flower', 'Ascended'], ['Ascend', 'Increase'], ['Sage', 'Smart']] },
+    { lv: [6, 7], w: 'CALL WALL WILL WILD WIND WING RING', c: [['Barrier', 'Partition'], ['Testament', 'Desire'], ['Untamed', 'Savage'], ['Gust', 'Coil'], ['Plane part', 'Hospital part']] },
+    { lv: [8, 9], w: 'KIND FIND FINE FILE TILE TALE TAPE TYPE', c: [['Locate', 'Discover'], ['Parking ticket', 'Penalty'], ['Nail tool', 'Folder'], ['Floor slab', 'Square piece'], ['Fable', 'Story'], ['Record', 'Adhesive strip']] },
+    { lv: [8, 10], w: 'BLOCK CLOCK CLICK CHICK THICK TRICK BRICK', c: [['Punch in', 'Timepiece'], ['Hit it off', 'Mouse sound'], ['Peeper', 'Baby bird'], ['Stocky', 'Dense'], ['Stunt', 'Prank']] }];
+  const OPEN = [
+    { lv: [1, 3], s: 'SAND', g: 'ROCK' }, { lv: [1, 3], s: 'DOOR', g: 'LOCK' }, { lv: [1, 3], s: 'SALT', g: 'LIME' },
+    { lv: [4, 7], s: 'HAND', g: 'FOOT' }, { lv: [4, 7], s: 'RICE', g: 'CORN' }, { lv: [4, 7], s: 'SEED', g: 'TREE' },
+    { lv: [8, 10], s: 'COOK', g: 'MEAL' }, { lv: [8, 10], s: 'BOOK', g: 'PAGE' }];
+  // ---------- the word check: ENABLE (public domain) without the blocked words; COM = everyday words, RARE = the rest ----------
+  const COM3 = 'ABSACEACTADDADOADSAFTAGEAGOAHAAIDAILAIMAIRALAALEALLALPALTAMPANDANTANYAPEAPTARCAREARKARMARTASHASKASPASSATEAVEAWEAWLAXEAYEBAABADBAGBAHBANBARBATBAYBEDBEEBEGBETBIBBIDBIGBINBIOBITBOABOBBOGBOOBOPBOSBOWBOXBOYBRABROBUDBUGBUNBUSBUTBUYBYECABCADCAMCANCAPCARCATCAWCHICOBCODCOGCONCOOCOPCOTCOWCOXCOYCRYCUBCUDCUECUPCURCUTDABDADDAMDAYDEBDELDENDEWDIDDIEDIGDIMDINDIPDOEDOGDONDOSDOTDRYDUBDUDDUEDUGDUODYEEAREATEBBEELEGGEGOEKEELFELKELMEMUENDEONERAEREERRETAEVEEWEEYEFADFANFARFATFAXFEDFEEFENFEWFEZFIBFIGFINFIRFITFIXFLUFLYFOEFOGFORFOXFROFRYFUNFURGABGAGGALGAPGASGAYGEEGELGEMGETGIGGINGNUGOBGODGOOGOTGUMGUNGUTGUYGYMHADHAGHAMHASHATHAYHEMHENHERHESHEWHEYHIDHIMHIPHISHITHOGHOPHOTHOWHUBHUEHUGHUHHUMHUTICEICYIFSILKILLIMPINKINNINSIONIREIRKITSIVYJABJAMJARJAWJAYJETJIGJOBJOGJOTJOYJUGJUTKEGKENKEYKIDKINKITLABLADLAGLAPLASLAWLAXLAYLEDLEELEGLEILETLIDLIELIPLITLOBLOGLOOLOPLOTLOWLUGLYEMADMANMAPMARMASMATMAYMENMETMEWMIDMIXMOBMODMOMMOOMOPMOWMUDMUGMUMNABNAGNAPNAYNEENETNEWNIBNILNIPNITNODNORNOTNOWNUNNUTOAFOAKOAROATODDODEOFFOHMOHSOILOLDOLEONEOPTORBORCOREORTOUDOUROUTOVAOWEOWLOWNPADPALPANPAPPARPASPATPAWPAYPEAPEGPENPEPPERPETPEWPHIPIEPIGPINPISPITPLYPODPOPPOTPROPRYPUBPUGPUNPUPPUSPUTQUARAGRAMRANRAPRATRAWRAYREDREVRHORIBRIDRIGRIMRIPROBROCRODROEROTROWRUBRUERUGRUMRUNRUTRYESACSADSAGSAPSATSAWSAYSEASEESETSEWSHESHHSHYSICSINSIPSIRSITSIXSKISKYSLYSOBSODSONSOPSOUSOWSOYSPASPYSTYSUBSUESUMSUNSUPTABTADTAGTANTAOTAPTARTAXTEATEETENTHETHYTICTIETINTIPTOETOMTONTOOTOPTOTTOWTOYTRYTSKTUBTUGTUXTWOUGHUPSURNUSEVANVATVETVEXVIAVIEVOWWADWAGWANWARWASWAXWAYWEBWEDWEEWETWHOWHYWIGWINWITWIZWOEWOKWONWOOWOTWOWWRYYAKYAMYAPYENYESYETYEWYOUZAPZIGZIPZOO';
+  const RARE3 = 'AAHAALAASABAABYADZAFFAGAAINAISAITALBALSAMAAMIAMUANAANEANIARBARFARSATTAUKAVAAVOAWAAWNAYSAZOBALBAMBAPBASBELBENBEYBISBIZBODBOTBRRBUBBURBYSCAYCEECELCEPCISCOLCORCOSCOZCWMDAGDAHDAKDALDAPDAWDEEDEVDEXDEYDIBDISDITDOCDOLDOMDORDOWDUIDUNDUPEAUECUEDHEFFEFSEFTELDELLELSEMEEMFEMSENGENSERGERNERSESSETHFASFAYFEHFEMFERFETFEUFEYFIDFIEFILFIZFOBFOHFONFOPFOUFOYFUBFUDFUGGADGAEGAMGANGARGATGEDGENGEYGHIGIBGIDGIEGIPGITGOAGORGOXGULGUVHAEHAHHAJHAOHAPHAWHEHHEPHETHEXHICHIEHINHMMHOBHODHONHOYHUNHUPHYPICHICKIDSIFFISMJAGJEEJEUJEWJIBJINJOEJOWJUNJUSKABKAEKAFKASKATKAYKEAKEFKEPKEXKHIKIFKIPKIRKOAKOBKOIKOPKORKOSKUELACLAMLARLATLAVLEALEKLEULEVLEXLEYLIBLINLISLOXLUMLUVLUXMACMAEMAGMAWMAXMEDMELMEMMHOMIBMIGMILMIMMIRMISMOAMOCMOGMOLMONMORMOSMOTMUNMUSMUTNAENAHNAMNANNAWNEBNIMNIXNOBNOGNOHNOMNOONOSNTHNUBNUSOBEOBIOCAODSOESOFTOHOOKAOKEOMSONSOOHOOTOPEOPSORAORSOSEOXOOXYPACPAHPAMPAXPECPEDPEEPEHPESPHTPIAPICPIPPIUPIXPOHPOIPOLPOMPOWPOXPSIPUDPULPURPYAPYEPYXQATRADRAHRAJRASRAXREBRECREEREFREGREIREMREPRESRETREXRIARIFRINROMRYASABSAESALSAUSAXSECSEGSEISELSENSERSHASIBSIMSISSKASOLSOSSOTSOXSRISUQSYNTAETAJTAMTASTATTAUTAVTAWTEDTEGTELTETTEWTHOTILTISTODTOGTORTUITUNTUPTUTTWATYEUDOUKEULUUMMUMPUNSUPOURBURDUTAUTSVACVARVASVAUVAVVAWVEEVEGVIGVIMVISVOEVOXVUGWABWAEWAPWATWAWWENWHAWISWOGWOSWUDWYEWYNXISYAHYARYAWYAYYEAYEHYEPYINYIPYOBYODYOKYOMYONYOWYUKYUMYUPZAGZAXZEDZEEZEKZINZITZOA';
+  const COM4 = 'ABETABLEABLYACEDACESACHEACIDACNEACREACTSADDSADZEAEONAFARAGEDAGESAGOGAGUEAHOYAIDEAIDSAILSAIMSAIRSAIRYAJARAKINALASALEEALESALGAALITALLYALMSALOEALSOALTOAMENAMIDAMOKAMPSANEWANONANTEANTSAPEDAPESAPEXARCHARCSAREAARESARIAARIDARKSARMSARMYARTSASKSATOMATOPAUNTAURAAUTOAVERAVIDAVOWAWAYAWEDAWESAWRYAXEDAXESAXISAXLEAYESBABEBABYBACKBADEBAGSBAILBAITBAKEBALDBALEBALKBALLBALMBANDBANGBANIBANKBANSBARBBARDBAREBARKBARNBARSBASEBASHBASKBASSBATHBATSBAUDBAWLBAYSBEADBEAKBEAMBEANBEARBEATBEDSBEEFBEENBEERBEESBEETBEGSBELLBELTBENDBENTBESTBETABETSBIASBIBSBIDEBIDSBIKEBILEBILLBINDBINSBIRDBITEBITSBLABBLEDBLEWBLIPBLOBBLOCBLOTBLOWBLUEBLURBOARBOASBOATBOBSBODEBODYBOGSBOILBOLDBOLTBOMBBONDBONEBONYBOOKBOOMBOONBOORBOOSBOOTBOREBORNBOSSBOTHBOUTBOWLBOWSBOYSBRAGBRANBRASBRATBRAYBREDBREWBRIMBRIOBROWBUCKBUDSBUFFBUGSBULBBULKBULLBUMPBUMSBUNGBUNKBUNSBUOYBURNBURPBURRBURYBUSHBUSTBUSYBUTSBUTTBUYSBUZZBYESBYTECABSCAFECAGECAKECALFCALKCALLCALMCAMECAMPCANECANSCANTCAPECAPSCARDCARECARPCARSCARTCASECASHCASKCASTCATSCAVECAWSCEDECELLCENTCHAPCHARCHATCHEFCHEWCHICCHINCHIPCHOPCHOWCHUGCHUMCITECITYCLADCLAMCLANCLAPCLAWCLAYCLEFCLIPCLODCLOGCLOTCLUBCLUECOALCOATCOAXCOBSCODECODSCOGSCOILCOINCOKECOLDCOLTCOMACOMBCOMECONECONSCOOKCOOLCOOPCOOSCOPECOPSCOPYCORDCORECORKCORNCOSTCOTSCOUPCOVECOWSCOZYCRABCRAGCRAMCREWCRIBCROPCROWCRUXCUBECUBSCUEDCUESCUFFCULLCULTCUPSCURBCURDCURECURLCURTCUTECUTSCYSTCZARDABSDADSDAFTDAISDAMEDAMPDAMSDANKDAREDARKDARNDARTDASHDATADATEDAUBDAWNDAYSDAZEDEADDEAFDEALDEANDEARDEBTDECKDEEDDEEMDEEPDEERDEFTDEFYDELIDENSDENTDENYDESKDIALDICEDIEDDIESDIETDIGSDIKEDILLDIMEDIMSDINEDINSDIPSDIREDIRTDISCDISHDISKDIVEDOCKDODODOERDOESDOFFDOGSDOLEDOLLDOMEDONEDONSDOOMDOORDOPEDOSEDOTEDOTSDOURDOVEDOWNDOZEDRABDRAGDRAWDREWDRIPDROPDRUGDRUMDRYSDUALDUBSDUCKDUCTDUDEDUDSDUELDUESDUETDUFFDUKEDULLDULYDUMBDUMPDUNEDUNGDUNKDUPEDUSKDUSTDUTYDYEDDYESEACHEARLEARNEARSEASEEASTEASYEATSEAVEEBBSECHOEDDYEDGEEDGYEDITEELSEGGSEGOSEKEDEKESELANELKSELMSELSEEMIREMITENDSENVYEONSEPEEEPICERASERGOERNEERRSESPYETCHETUIEVENEVEREVESEVILEWESEXAMEXITEXPOEYEDEYESFACEFACTFADEFADSFAILFAIRFAKEFALLFAMEFANGFANSFAREFARMFASTFATEFATSFAUXFAWNFAZEFEARFEATFEDSFEEDFEELFEESFEETFELLFELTFENDFERNFEUDFIBSFIGSFILEFILLFILMFINDFINEFINSFIREFIRMFIRSFISHFISTFITSFIVEFIZZFLAGFLAKFLAPFLATFLAWFLEAFLEDFLEEFLEWFLEXFLIPFLITFLOGFLOPFLOWFLUEFLUXFOALFOAMFOESFOGSFOGYFOILFOLDFOLKFONDFONTFOODFOOLFOOTFORDFOREFORKFORMFORTFOULFOURFOWLFOXYFRAYFREEFRETFROGFROMFUELFULLFUMEFUNDFURLFURSFURYFUSEFUSSFUZZGABSGAGSGAINGAITGALAGALEGALLGALSGAMEGANGGAPEGAPSGARBGASHGASPGATEGAVEGAWKGAYSGAZEGEARGEEDGEESGELDGEMSGENEGENTGERMGETSGIBEGIFTGIGSGILDGILLGILTGINSGIRLGISTGIVEGLADGLEEGLENGLIBGLOWGLUEGLUMGLUTGNATGNAWGNUSGOADGOALGOATGOBSGODSGOESGOLDGOLFGONEGONGGOODGOOFGOONGOREGORYGOSHGOUTGOWNGRABGRAMGRAYGREWGRIDGRIMGRINGRIPGRITGROWGRUBGULFGULLGULPGUMSGUNSGURUGUSHGUSTGUTSGUYSGYMSHACKHAGSHAILHAIRHALEHALFHALLHALOHALTHAMSHANDHANGHARDHAREHARKHARMHARPHARTHASHHATEHATSHAULHAVEHAWKHAYSHAZEHAZYHEADHEALHEAPHEARHEATHEEDHEELHEIRHELDHELMHELPHEMPHEMSHENSHERBHERDHEREHEROHERSHEWSHICKHIDEHIGHHIKEHILLHILTHINDHINTHIPSHIREHISSHITSHIVEHOAXHOBOHOCKHOEDHOGSHOLDHOLEHOLYHOMEHONEHONKHOODHOOFHOOKHOOPHOOTHOPEHOPSHORNHOSEHOSTHOURHOVEHOWLHOWSHUBSHUEDHUESHUFFHUGEHUGSHULKHULLHUMPHUMSHUNGHUNKHUNTHURLHURTHUSHHUSKHUTSHYMNICEDICESICONIDEAIDLEIDLYIDOLILLSIMPSINCHINFOINKSINKYINNSINTOIONSIOTAIRISIRKSIRONISLEITCHITEMJABSJACKJADEJAILJAMBJAMSJARSJAWSJAYSJAZZJEANJEEPJEERJELLJERKJESTJETSJIBEJIGSJILTJINXJOBSJOGSJOINJOKEJOLTJOTSJOYSJUDOJUGSJUMPJUNKJURYJUSTJUTEJUTSKALEKEELKEENKEEPKEGSKELPKEPTKEYSKICKKIDSKILLKILNKILOKILTKINDKINGKINKKISSKITEKITSKIWIKNEEKNEWKNITKNOBKNOTKNOWLABSLACELACKLACYLADELADSLADYLAGSLAIDLAINLAIRLAKELAMBLAMELAMPLANDLANELAPSLARDLARKLASHLASSLASTLATELATHLAUDLAVALAWNLAWSLAYSLAZYLEADLEAFLEAKLEANLEAPLEEKLEERLEFTLEGSLENDLENSLENTLESSLESTLETSLEVYLEWDLIARLICELICKLIDSLIEDLIESLIEULIFELIFTLIKELILTLILYLIMBLIMELIMPLINELINKLINTLIONLIPSLISPLISTLIVELOADLOAFLOAMLOANLOBELOBSLOCKLOFTLOGOLOGSLOINLOLLLONELONGLOOKLOOMLOONLOOPLOOTLOPELOPSLORDLORELOSELOSSLOSTLOTSLOUDLOVELOWSLUCKLUGSLULLLUMPLUNGLURELURKLUSHLUSTLUTELYREMACEMADEMADSMAIDMAILMAIMMAINMAKEMALEMALLMALTMAMAMANEMANSMANYMAPSMAREMARKMARSMARTMASHMASKMASSMASTMATEMATHMATSMAULMAZEMEALMEANMEATMEEKMEETMELTMEMOMENDMENUMEOWMEREMESHMESSMETEMEWSMICEMIENMIKEMILDMILEMILKMILLMIMEMINDMINEMINKMINTMIREMISSMISTMITEMITTMOANMOATMOBSMOCKMODEMOLDMOLEMOLTMOMSMONKMOODMOONMOORMOOSMOOTMOPEMOPSMOREMORNMOSSMOSTMOTHMOVEMOWSMUCHMUCKMUFFMUGSMULEMULLMURKMUSEMUSHMUSKMUSSMUSTMUTEMUTTMYTHNABSNAGSNAILNAMENAPENAPSNAVYNAYSNEARNEATNECKNEEDNEONNESTNETSNEWSNEWTNEXTNICENICKNIGHNINENIPSNITSNODENODSNOESNONENOOKNOONNORMNOSENOSYNOTENOUNNOVANUDENULLNUMBNUNSNUTSOAFSOAKSOARSOATHOBEYOBOEODDSODESODOROFFSOGLEOGREOHMSOILSOILYOKAYOKRAOLIOOMENOMITONCEONESONLYONTOONUSOOZEOPALOPENOPTSOPUSORALORCAORESORZOOUCHOURSOUSTOUTSOVALOVENOVEROVUMOWEDOWESOWLSOWNSOXENPACEPACKPACTPADSPAGEPAIDPAILPAINPAIRPALEPALLPALMPALSPANEPANGPANSPANTPAPAPAREPARKPARSPARTPASSPASTPATEPATHPATSPAVEPAWNPAWSPAYSPEAKPEALPEARPEASPEATPECKPEEKPEELPEEPPEERPEGSPELTPENSPEONPEPSPERKPERTPESTPETSPEWSPICKPIERPIESPIGSPIKEPILEPILLPINEPINKPINSPINTPIPEPITHPITSPITYPLANPLAYPLEAPLODPLOPPLOTPLOWPLOYPLUGPLUMPLUSPODSPOEMPOETPOKEPOKYPOLEPOLLPOLOPOMPPONDPONYPOOLPOOPPOORPOPEPOPSPOREPORKPORTPOSEPOSHPOSTPOSYPOTSPOURPOUTPRAMPRAYPREYPRIMPRODPROMPROPPROSPROWPUCKPUFFPUKEPULLPULPPUMAPUMPPUNKPUNSPUNTPUNYPUPSPUREPURRPUSHPUSSPUTSPUTTPYREQUAYQUIPQUITQUIZRACERACKRACYRAFTRAGERAGSRAIDRAILRAINRAKERAMPRAMSRANGRANKRANTRAPSRAPTRARERASHRASPRATERATSRAVERAYSRAZEREADREALREAMREAPREARREDOREDSREEDREEFREEKREELREINRELYRENDRENTRESTREVSRIBSRICERICHRIDERIDSRIFERIFTRIGSRILERIMSRINDRINGRINKRIOTRIPERIPSRISERISKRITEROADROAMROARROBEROBSROCKRODERODSROESROLEROLLROMPROOFROOKROOMROOTROPEROSEROSYROTEROTSROUTROWSRUBSRUBYRUDERUEDRUESRUFFRUGSRUINRULERUMPRUMSRUNERUNGRUNSRUNTRUSERUSHRUSTRUTSSACKSACSSAFESAGASAGESAGSSAIDSAILSAKESALESALTSAMESANDSANESANGSANKSAPSSARISASHSAVESAWSSAYSSCABSCANSCARSCUMSEALSEAMSEARSEASSEATSECTSEEDSEEKSEEMSEENSEEPSEERSEESSELFSELLSENDSENTSETSSEWNSEWSSHAMSHEDSHESSHINSHIPSHODSHOESHOOSHOPSHOTSHOWSHUNSHUTSICKSICSSIDESIFTSIGHSIGNSILKSILLSILOSILTSINESINGSINKSINSSIPSSIRESIRSSITESITSSIZESKEWSKIDSKIMSKINSKIPSKISSKITSLABSLAGSLAMSLAPSLATSLAYSLEDSLEWSLIDSLIMSLIPSLITSLOBSLOGSLOPSLOTSLOWSLUGSLUMSLURSMOGSMUGSNAGSNAPSNIPSNOBSNOTSNOWSNUBSNUGSOAKSOAPSOARSOBSSOCKSODASODSSOFASOFTSOILSOLDSOLESOLOSOMESONGSONSSOONSOOTSOPSSORESORTSOULSOUPSOURSOWNSOWSSPANSPARSPASSPATSPAYSPEDSPEWSPINSPITSPOTSPRYSPUDSPUNSPURSTABSTAGSTARSTAYSTEMSTEPSTEWSTIRSTOASTOPSTOWSTUBSTUDSTUNSUBSSUCHSUCKSUDSSUEDSUESSUITSULKSUMSSUNGSUNKSUNSSURESURFSWABSWAMSWANSWAPSWATSWAYSWIGSWIMSWUMTABSTACKTACOTACTTAGSTAILTAKETALCTALETALKTALLTAMETANGTANKTANSTAPETAPSTARSTARTTASKTAUTTAXITEAKTEAMTEARTEASTEATTEEDTEEMTEENTEESTELLTEMPTENDTENSTENTTERMTESTTEXTTHANTHATTHAWTHEETHEMTHENTHEYTHINTHISTHOUTHUDTHUGTHUSTICKTIDETIDYTIEDTIERTIESTIFFTILETILLTILTTIMETINGTINSTINTTINYTIPSTIRETOADTOEDTOESTOGATOILTOLDTOLLTOMBTOMETONETONGTONSTOOKTOOLTOOTTOPSTORETORNTOSSTOTETOTSTOURTOUTTOWNTOWSTOYSTRAPTRAYTREETREKTRIMTRIOTRIPTRODTROTTRUETSARTUBATUBETUBSTUCKTUFTTUGSTUNATUNETURFTURNTUSKTWEETWIGTWINTWOSTYPEUGLYUNAUUNDOUNITUNTOUPONURGEURNSUSEDUSERUSESVAINVALEVANEVANSVARYVASEVASTVATSVEALVEERVEILVEINVENDVENTVERBVERYVESTVETOVETSVIALVICEVIEDVIESVIEWVILEVINEVISAVISEVOIDVOLTVOTEVOWSWADEWADSWAFTWAGEWAGSWAIFWAILWAITWAKEWALKWALLWANDWANEWANTWARDWARMWARNWARPWARSWARTWARYWASHWASPWATTWAVEWAVYWAXYWAYSWEAKWEANWEARWEBSWEDSWEEDWEEKWEEPWEERWEESWELDWELLWELTWENTWEPTWEREWESTWETSWHATWHENWHETWHEWWHIMWHIPWHIRWHIZWHOAWHOMWHYSWICKWIDEWIFEWIGSWILDWILLWILTWILYWINDWINEWINGWINKWINSWIPEWIREWIRYWISEWISHWISPWISTWITHWITSWIVEWOESWOKEWOKSWOLFWOMBWONTWOODWOOFWOOLWOOSWORDWOREWORKWORMWORNWOVEWOWSWRAPWRENWRITYAKSYAMSYANKYAPSYARDYARNYAWNYEARYELLYELPYENSYETIYEWSYOGAYOKEYOLKYOURYOWLYUCKZANYZEALZEROZESTZETAZINCZIPSZONEZOOMZOOS';
+  const RARE4 = 'AAHSAALSABASABBAABBEABEDABRIABUTABYEABYSACHYACMEACTAACYLADITADOSAEROAERYAGARAGASAGEEAGERAGHAAGINAGIOAGLYAGMAAGONAHEMAINSAIRNAIRTAITSAJEEAKEEALAEALANALARALBAALBSALECALEFALFAALIFALKYALLSALMAALMEALOWALPSALTSALUMAMAHAMASAMBOAMIAAMIEAMINAMIRAMISAMMOAMUSAMYLANASANDSANESANGAANILANISANKHANNAANOAANSAANTAANTIAPERAPODAPSEAQUAARAKARBSARCOARFSARILARTYARUMARVOARYLASCIASEAASHYASPSATAPATESATMAAUKSAULDAVESAVOSAWEEAWLSAWNSAWNYAWOLAXALAXELAXILAXONAYAHAYINAZANAZONBAALBAASBABABABUBACHBADSBAFFBAHTBALSBAMSBANEBAPSBARFBARMBASTBATEBATTBAWDBEAUBECKBEDUBEEPBELSBEMABENEBENSBERGBERMBETHBEVYBEYSBHUTBIBBBICEBIERBIFFBIGSBILKBIMABINEBINTBIOSBIRKBIRLBIRRBISEBISKBITTBIZEBLAEBLAHBLAMBLATBLAWBLEBBLETBLINBLUBBOCKBODSBOFFBOGYBOLABOLEBOLLBOLOBONGBONKBOPSBORABORTBOSHBOSKBOTABOTSBOTTBOXYBOYOBOZOBRADBRAEBRAWBREEBRENBRIEBRIGBRINBRISBRITBROOBROSBRRRBRUTBUBOBUBSBUHLBUHRBUMFBUNDBUNNBUNTBURABURDBURGBURLBURSBUSKBUSSBUTEBYREBYRLCACACADECADICADSCAFFCAGYCAIDCAINCAKYCALOCALXCAMSCAPHCAPOCARBCARKCARLCARNCARRCASACATECAULCAVYCAYSCECACEDICEESCEILCELSCELTCEPECEPSCERECEROCESSCETECHADCHAMCHAOCHAWCHAYCHEZCHIACHIDCHISCHITCHONCHUBCIAOCINECIONCIRECISTCLAGCLEWCLONCLOPCLOYCOBBCOCACOCOCODACOEDCOFFCOFTCOHOCOIFCOIRCOLACOLECOLSCOLYCOMPCONICONKCONNCONYCOOFCOOTCORFCORMCORYCOSHCOSSCOSYCOTECOWLCOWYCOXACOYSCRAWCRISCROCCRUDCRUSCUDSCUIFCUKECULMCURFCURNCURRCURSCUSKCUSPCUSSCWMSCYANCYMACYMEDACEDADADADODAFFDAGSDAHLDAHSDAKSDALEDALSDANGDAPSDARBDATODAUTDAVYDAWKDAWSDAWTDEBSDECODEESDEETDEFIDEILDEKEDELEDELFDELLDELSDEMEDEMODEMYDENEDEREDERMDEVADEVSDEWSDEWYDEXYDEYSDHAKDHALDHOWDIBSDIDODIDYDIELDINGDINKDINTDIOLDIPTDIRKDIRLDISSDITADITEDITSDITZDIVADJINDOATDOBYDOCSDOGEDOGYDOITDOJODOLSDOLTDOMSDONADOPADOPYDOREDORKDORMDORPDORRDORSDORYDOSSDOSTDOTHDOTYDOUMDOUXDOWSDOXYDOZYDRAMDRATDRAYDREEDREGDREKDRIBDRUBDUADDUCEDUCIDUGSDUITDUMADUNSDUNTDUOSDUPSDURADUREDURNDURODURRDYADDYERDYNEEATHEAUXEBONECHEECRUECUSEDDOEDHSEELYEERYEFFSEFTSEGADEGALEGEREGGYEGISEIDEELDSELHIELLSELMYEMESEMEUEMFSEMICEMUSEMYDENGSENOLENOWEPHAEPOSERGSERNSEROSERSTESESETASETHSETICETNAEUROEWEREXECEXESEXONEYASEYENEYEREYNEEYRAEYREEYRYFADOFAINFALXFANEFANOFARDFARLFAROFASHFAUNFAVAFAVEFAYSFEALFECKFEHSFEMEFEMSFENSFEODFEREFESSFETAFETEFETSFEUSFIARFIATFICEFICOFIDOFIDSFIEFFIFEFILAFILOFILSFINKFINOFIRNFISCFIXTFLABFLAMFLANFLAXFLAYFLEYFLICFLOCFLOEFLUBFLUSFOBSFOCIFOHNFOINFONSFOPSFORAFORBFOSSFOYSFOZYFRAEFRAGFRAPFRATFRIGFRITFRIZFROEFROWFRUGFUBSFUCIFUDSFUGSFUGUFUJIFUMYFUNKFUNSFUTZFUZEFYCEFYKEGABYGADIGADSGAEDGAENGAESGAFFGAGAGAGEGAMAGAMBGAMPGAMSGAMYGANEGAOLGAPYGARSGASTGATSGAUDGAUMGAUNGAURGAWPGECKGEDSGEEKGEEZGELSGELTGENSGENUGESTGETAGEUMGHATGHEEGHISGIBSGIDSGIEDGIENGIESGIGAGIMPGINKGIPSGIRDGIRNGIROGIRTGITSGLEDGLEGGLEYGLIAGLIMGLOBGLOMGLOPGLUGGNARGOASGOBOGOBYGOERGOGOGOOPGOOSGORPGOWDGOWKGRADGRANGRATGREEGREYGRIGGROGGROTGRUEGRUMGUANGUARGUCKGUDEGUFFGUIDGULSGUNKGUVSGYBEGYREGYRIGYROGYVEHAAFHAARHABUHADEHADJHAEDHAEMHAENHAESHAETHAFTHAHAHAHSHAIKHAJIHAJJHAKEHALMHAMEHANKHANTHAPSHARLHASPHASTHATHHAUTHAWSHECKHEFTHEHSHEILHELOHEMEHENTHERLHERMHERNHESTHETHHETSHEWNHIEDHIESHILAHILIHINSHISNHISTHOARHOBSHODSHOERHOGGHOKEHOLKHOLMHOLPHOLSHOLTHOMYHONGHONSHORAHOTSHOWEHOWFHOWKHOYAHOYSHUCKHUICHULAHUNHHUNSHWANHYLAHYPEHYPOHYPSHYTEIAMBIBEXIBISICHSICKYIDEMIDESIDYLIFFYIGLUIKATIKONILEAILEXILIAILKAILKSILLYIMAMIMIDIMMYIMPIINBYINIAINLYINROINTIIREDIRESIRIDISBAISMSIWISIXIAIZARJAGGJAGSJAKEJANEJAPEJARLJATOJAUKJAUPJAVAJEEDJEESJEEZJEFEJEHUJEONJESSJETEJEUXJEWSJIAOJIBBJIBSJIFFJILLJIMPJINKJINNJINSJIVEJOCKJOESJOEYJOHNJOKYJOLEJOSHJOSSJOTAJOUKJOWLJOWSJUBAJUBEJUGAJUJUJUKEJUPEJURAKAASKABSKADIKAESKAFSKAGUKAIFKAILKAINKAKAKAKIKAMEKAMIKANAKANEKAONKAPAKAPHKARNKARTKATAKATSKAVAKAYOKAYSKBARKEASKECKKEEFKEEKKEETKEFSKEIRKEMPKENOKENSKENTKEPIKEPSKERBKERFKERNKETOKHAFKHANKHATKHETKHISKIBEKIEFKIERKIFSKINAKINEKINOKINSKIPSKIRKKIRNKIRSKISTKITHKIVAKNAPKNARKNOPKNURKOANKOASKOBOKOBSKOELKOHLKOLAKOLOKONKKOOKKOPHKOPSKOREKORSKOSSKOTOKRISKUDOKUDUKUESKURUKVASKYAKKYARKYATKYTELACSLAICLAKHLAKYLALLLAMALAMSLANGLANKLARILARSLASELATILATSLAVELAVSLAZELEALLEARLEASLECHLEESLEETLEHRLEISLEKELEKSLEKULENOLEPTLEUDLEVALEVOLEYSLIBSLICHLIDOLIEFLIENLIERLIMALIMNLIMOLIMYLINGLINNLINOLINSLINYLIRALIRELIRILITELITSLITULOBOLOCALOCHLOCILOCOLODELOGELOGYLOOFLOOSLORNLORYLOTALOTHLOTILOUPLOURLOUTLOWELOWNLUAULUBELUCELUDELUESLUFFLUGELULULUMSLUNALUNELUNKLUNTLUNYLUTZLUVSLUXELWEILYESLYNXLYSEMAARMABEMACHMACKMACSMAESMAGEMAGIMAGSMAIRMAKOMALMMANAMANOMARCMARLMATTMAUDMAUNMAUTMAWNMAWSMAXIMAYAMAYOMAYSMAZYMEADMEEDMELDMELLMELSMEMSMENOMEOUMERKMERLMESAMETAMETHMEWLMEZEMHOSMIBSMICAMIDIMIDSMIFFMIGGMIGSMILOMILSMILTMINAMINIMINXMIRIMIRKMIRSMIRYMISEMISOMITYMIXTMOASMOCSMODIMODSMOGSMOILMOJOMOKEMOLAMOLLMOLSMOLYMOMEMOMIMONOMONSMONYMOOLMOPYMORAMORSMORTMOSKMOTEMOTSMOTTMOUEMOWNMOXAMOZOMUDSMUGGMUMMMUMPMUMSMUMUMUNIMUNSMUONMURAMUREMURRMUTSMYNANAANNABENADANAIFNANANANSNAOINAOSNARCNARDNARKNARYNAVENEAPNEBSNEEMNEEPNEIFNEMANENENERDNESSNETTNEUKNEUMNEVENEVINIBSNIDENIDINILLNILSNIMSNIPANISINITENIXENIXYNOBSNOCKNODINOELNOGGNOGSNOILNOIRNOLONOMANOMENOMSNONANOPENORINOSHNOTANOUSNOWSNOWTNUBSNUKENURDNURLOASTOATSOBESOBIAOBISOBITOBOLOCASODEAODICODYLOFAYOGAMOGEEOHEDOHIAOINKOKASOKEHOKESOLDSOLDYOLEAOLEOOLESOLLAOMERONYXOOHSOOPSOOTSOOZYOPAHOPEDOPESORADORBSORBYORCSORDOORLEORRAORTSORYXOSAROSESOSSAOTICOTTOOUDSOUPHOUZOOWSEOXESOXIDOXIMOYEROYESOYEZPACAPACSPADIPAIKPALPPALYPAMSPAPSPARAPARDPARRPASEPASHPATYPAWLPEAGPEANPECHPECSPEDSPEEDPEENPEESPEHSPEINPEKEPELEPELFPENDPENTPEPOPERIPERMPESOPFFTPFUIPHATPHEWPHISPHIZPHONPHOTPHUTPIALPIANPIASPICAPICEPICSPIEDPIKAPIKIPILIPILYPIMAPINAPINGPINYPIONPIPSPIPYPIRNPISHPISOPITAPIXYPLATPLEBPLEDPLEWPLIEPOCKPOCOPOGYPOISPOLSPOLYPOMEPOMSPONEPONGPONSPOODPOOHPOONPOUFPOWSPRAOPRATPRAUPREEPREPPREXPREZPRIGPROAPROFPROGPSISPSSTPUBSPUCEPUDSPUGHPUGSPUJAPULAPULEPULIPULSPUNAPUNGPUPAPURIPURLPURSPUTZPYASPYESPYICPYINQAIDQATSQOPHQUADQUAGQUAIQUEYQUIDQUINQUODRADSRAFFRAGARAGIRAIARAJARAKIRALERAMIRANDRANIRASERATHRATORAWSRAYARAZZREBSRECKRECSREDDREDEREESREFSREFTREGSREIFREISREMSREPOREPPREPSRESHRETERETSRHEARHOSRHUSRIALRIASRICKRIELRIFFRIFSRILLRIMERIMYRINSRITZRIVEROANROCSROILROLFROMSROODROPYROTAROTIROTLROTOROUEROUPROUXROVERUBERUCKRUDDRUERRUGARULYRUSKRUTHRYASRYESRYKERYNDRYOTSABESABSSADESADISAGOSAGYSAINSAKISALLSALPSALSSAMPSANSSARDSARKSASSSATESATISAULSAWNSCADSCAGSCAMSCATSCOPSCOTSCOWSCRYSCUDSCUPSCUTSECSSEELSEGOSEGSSEIFSEISSELSSEMESEMISENESEPTSERASERESERFSERSSETASETTSEXTSHADSHAGSHAHSHAWSHAYSHEASHEWSHIMSHIVSHMOSHOGSHRISHULSIALSIBBSIBSSICESIKESILDSIMASIMPSIMSSINHSIPESITHSIZYSKAGSKASSKATSKEESKEGSKEPSKUASLAWSLOESLUBSLUESMEWSMITSNAWSNEDSNIBSNITSNOGSNYESOJASOKESOLASOLISOLSSOMASONESOOKSOPHSORASORBSORDSORISORNSOTHSOTSSOUKSOUSSOYASOYSSPAESPECSPIVSPUESRISSTATSTAWSTETSTEYSTOBSTUMSTYESUBASUDDSUERSUETSUGHSULUSUMOSUMPSUNNSUPESUPSSUQSSURASURDSUSSSWAGSWOBSWOPSWOTSYBOSYCESYKESYLISYNCSYNESYPHTABUTACETACHTADSTAELTAHRTAINTAKATALATALITAMPTAMSTAOSTAPATARETARNTAROTARPTASSTATETATSTAUSTAVSTAWSTAXATEALTEDSTEELTEFFTEGSTELATELETELSTEPATERNTETHTETSTEWSTHAETHEWTHIOTHIRTHROTHRUTICSTIKETIKITILSTINETIPITIRLTIROTITITIVYTOBYTODSTODYTOEATOFFTOFTTOFUTOGSTOITTOKETOLATOLETOLUTOMSTONYTOOMTOONTOPETOPHTOPITORATORCTORITOROTORRTORSTORTTORYTOSHTOSTTOWYTOYOTRADTRAMTREFTRETTREYTRIGTROPTROWTROYTRUGTSKSTUFATUFFTUISTULETUMPTUNGTUNSTUPSTURKTUSHTUTSTUTUTWAETWASTWITTYEETYERTYESTYKETYNETYPOTYPPTYPYTYRETYROTZARUDOSUGHSUKESULANULNAULUSULVAUMBOUMPSUNAIUNBEUNCIUNCOUNDEUNDYUPASUPBYUPDOURBSURDSUREAURICURSAURUSUTASUVEAVACSVAGIVAILVAIRVAMPVANGVARAVARSVASAVATUVAUSVAVSVAWSVEEPVEESVELAVELDVENAVERAVERTVEXTVIBEVIDEVIERVIGAVIGSVILLVIMSVINAVINOVINYVIOLVIRLVITAVIVAVIVEVOESVOLEVROWVUGGVUGHVUGSWABSWACKWADIWADYWAESWAFFWAINWAIRWALEWALYWAMEWANSWANYWAPSWAREWARKWASTWATSWAUKWAULWAURWAWLWAWSWEALWEELWEENWEETWEFTWEIRWEKAWENDWENSWERTWHAMWHAPWHEEWHEYWHIDWHIGWHINWHITWHOPWICHWILEWIMPWINOWINYWISSWITEWOADWOGSWOLDWONKWONSWORTWOSTWOTSWUSSWYCHWYESWYLEWYNDWYNNWYNSWYTEXYSTYACKYAFFYAGIYALDYANGYAREYAUDYAUPYAWLYAWPYAWSYAYSYEAHYEANYEASYECHYEGGYELDYELKYERKYETTYEUKYILLYINSYIPEYIPSYIRDYIRRYLEMYOBSYOCKYODHYODSYOGHYOGIYOKSYONDYONIYOREYOWEYOWSYUANYUCAYUCHYUGAYUKSYULEYUPSYURTYWISZAGSZAPSZARFZEBUZEDSZEESZEINZEKSZERKZIGSZILLZINGZINSZITIZITSZOEAZOICZONKZOONZORIZYME';
+  // 5-letter words one step from the sample 5-letter rungs
+  const ANY5 = 'BLACK BLOCK BLOCS BRICK BRINK BRISK BROCK CHECK CHICK CHICO CHICS CHIRK CHOCK CHUCK CLACK CLICK CLINK CLOAK CLOCK CLONK CLUCK CRICK CROCK FLICK FLOCK SHOCK SLICK SMOCK STICK STOCK THACK THICK THINK TRACK TRICE TRICK TROCK TRUCK WRICK'.split(' ');
+  const cut = (s, n) => s.match(new RegExp(`.{${n}}`, 'g'));
+  const EVERY = new Set(cut(COM4, 4)), WORDS = new Set([...cut(COM3, 3), ...cut(RARE3, 3), ...EVERY, ...cut(RARE4, 4), ...ANY5]);
+  const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const nbrs = (w, set) => { const o = []; for (let i = 0; i < w.length; i++) for (const c of AZ) if (c !== w[i]) { const x = w.slice(0, i) + c + w.slice(i + 1); if (set.has(x)) o.push(x); } return o; };
+  const distTo = (goal, set) => { const d = new Map([[goal, 0]]), q = [goal]; for (let i = 0; i < q.length; i++) for (const x of nbrs(q[i], set)) if (!d.has(x)) { d.set(x, d.get(q[i]) + 1); q.push(x); } return d; };
+  const diffAt = (a, b) => [...a].findIndex((c, i) => c !== b[i]);
+
+  const S = { mode: 'clue', play: 'solo', lv: 4, timer: 0, bs: 'b', mk: 'auto', tg: 'auto', sHint: 'free', coins: 1250 };
+  let G = null, cur = 'lobby', msgT = 0; const last = {};
+  const L = () => LV[G.lv - 1], opp = () => OPP[G.lv - 1], first = () => opp()[0].split(' ')[0];
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  // ---------- a new game (one sample ladder of the chosen mode and level) ----------
+  function newGame() {
+    closeModal();
+    G = { mode: S.mode, duel: S.play === 'duel', lv: S.lv, T: S.timer, el: 0, paused: false, over: false, me: 0, bot: 0, hints: 0, spent: 0, botTot: 0, botLeft: 0, sel: -1, mark: -1 };
+    const list = (G.mode === 'clue' ? CLUE : OPEN).filter(x => G.lv >= x.lv[0] && G.lv <= x.lv[1]), k = G.mode + list[0].lv[0];
+    last[k] = last[k] === undefined ? 0 : (last[k] + 1) % list.length; const P = list[last[k]];
+    if (G.mode === 'clue') {
+      G.W = P.w.split(' '); G.n = G.W.length; // W[0] = the start (bottom) … W[n-1] = the goal (top)
+      G.C = [null, ...P.c, null]; G.by = G.W.map((_, i) => i === 0 || i === G.n - 1 ? 'end' : null); G.pts = G.W.map(() => 0); G.miss = G.W.map(() => 0); G.c2 = G.W.map(() => false); G.spot = G.W.map(() => false);
+      G.dir = 'up'; aim();
+    } else {
+      G.s = P.s; G.g = P.g; G.path = [P.s]; G.D = distTo(P.g, EVERY); G.par = G.D.get(P.s);
+      G.botGoal = G.par + Math.floor(Math.random() * (L()[3] + 1)); G.botN = 0; G.botEnd = 0;
+    }
+    const o = opp();
+    $("#gSub").textContent = `${G.mode === "clue" ? "Clue" : "Open"} · ${G.duel ? 'Duel' : 'Solo'} · ${lvName(G.lv)}`;
+    $('#botAv').textContent = G.duel ? o[1] : '🧩'; $('#botNm').textContent = G.duel ? o[0] : 'Solo'; $('#botBox').classList.toggle('solo', !G.duel);
+    board.classList.remove('paused', 'tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    botReset(); buildBtns(); show('game'); render(); say('', '');
+  }
+  function botReset() { const p = L()[G.mode === 'clue' ? 1 : 2]; G.botTot = Math.max(1, Math.round(p * (0.75 + 0.5 * Math.random()))); G.botLeft = G.botTot; }
+
+  // ---------- Clue Ladder: where the Player stands ----------
+  const lo = () => { let i = 0; while (G.by[i + 1]) i++; return i + 1; };          // the lowest empty rung
+  const hi = () => { let i = G.n - 1; while (G.by[i - 1]) i--; return i - 1; };    // the highest empty rung
+  const left = () => G.by.filter(x => !x).length;
+  const baseOf = i => G.dir === 'up' ? G.W[i - 1] : G.W[i + 1];
+  function aim() { // pick the rung to climb, and mark its letter when the level (or a hint) says so
+    if (!left()) { G.act = -1; return; }
+    G.act = G.dir === 'up' ? lo() : hi();
+    const on = S.mk === 'on' || (S.mk === 'auto' && G.lv <= 3);
+    G.mark = on || G.spot[G.act] ? diffAt(baseOf(G.act), G.W[G.act]) : -1; G.sel = G.mark;
+  }
+  const toGo = w => { if (G.D.has(w)) return G.D.get(w); const m = nbrs(w, EVERY).map(x => G.D.has(x) ? G.D.get(x) + 1 : 99); return m.length ? Math.min(...m) : 99; };
+  const nextStep = w => nbrs(w, EVERY).filter(x => G.D.has(x) && !G.path.includes(x)).sort((a, b) => G.D.get(a) - G.D.get(b))[0];
+  const baseWord = () => G.mode === 'clue' ? baseOf(G.act) : G.path[G.path.length - 1];
+
+  // ---------- typing a letter: the whole move ----------
+  function typeL(c) {
+    if (!G || G.over || G.paused) return;
+    const b = baseWord();
+    if (G.sel < 0) { say('First tap the letter that changes', 'dup', 1800); return; }
+    if (b[G.sel] === c) { say(`It's already ${c}: pick a new letter`, 'dup', 1500); return; }
+    const w = b.slice(0, G.sel) + c + b.slice(G.sel + 1);
+    if (G.mode === 'clue') tryClue(w); else tryOpen(w);
+  }
+  function tryClue(w) {
+    const r = G.act;
+    if (w === G.W[r]) {
+      const p = [3, 2, 1][Math.min(G.miss[r], 2)]; G.by[r] = 'me'; G.pts[r] = p; G.me += p; plus('#mePlus', '+' + p);
+      aim(); render(r); say(`✔ ${w} · +${p}`, 'good', 1800); if (!left()) end('done'); return;
+    }
+    if (!WORDS.has(w)) { shake(); say(`${w} isn't in our word list (no penalty)`, 'dup', 2000, true); return; }
+    G.miss[r]++; shake(); say(`${w} is a word, but it doesn't fit the clue`, 'bad', 2400, true);
+  }
+  function tryOpen(w, hint) {
+    if (!WORDS.has(w)) { shake(); say(`${w} isn't in our word list`, 'dup', 2000, true); return; }
+    if (G.path.includes(w)) { shake(); say(`${w} is already on your ladder`, 'dup', 1800, true); return; }
+    if (G.path.length > 14) { say('14 steps is the limit: ↩ Undo a few', 'bad', 2200); return; }
+    G.path.push(w); G.sel = -1; G.mark = -1; const n = G.path.length - 1;
+    if (w === G.g) { render(n); say(`✔ ${w}! You reached the goal in ${plural(n, 'step')}`, 'good'); end('done'); return; }
+    render(n); const t = toGo(w);
+    say(hint ? `🔑 ${w} placed` : t > 90 ? `${w} · no everyday way up from here: ↩ Undo` : `${w} · step ${n}`, hint ? 'info' : t > 90 ? 'dup' : 'good', 1600);
+  }
+  function shake() { const r = $('.ks-r.act'); if (r) { r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); } }
+
+  // ---------- the Bot: climbs DOWN from the goal (Clue); builds its own hidden ladder (Open) ----------
+  function botMove() {
+    if (G.mode === 'clue') {
+      const r = hi(); G.by[r] = 'bot'; G.pts[r] = 2; G.bot += 2; plus('#botPlus', '+2');
+      if (left()) { const a = G.act, s = G.sel; aim(); if (a === G.act) G.sel = s; }
+      render(r); say(`<span class="e">${opp()[1]}</span> ${first()} took ${G.W[r]} · +2`, 'botm', 2200); if (!left()) end('done'); return;
+    }
+    if (G.botEnd) return;
+    G.botN++; if (G.botN >= G.botGoal) { G.botEnd = Math.max(1, G.el); say(`<span class="e">${opp()[1]}</span> ${first()} reached the goal in ${plural(G.botGoal, 'step')}. Finish in fewer to win!`, 'botm', 4200); }
+    paintBar();
+  }
+
+  // ---------- drawing the ladder ----------
+  const clueT = t => t.replace(/_+/g, '<span class="bl">___</span>');
+  function render(pop) {
+    let h = '';
+    const tiles = (w, o) => [...w].map((c, i) => `<${o.act ? 'button' : 'span'} class="ks-l ${o.ch === i ? 'ch' : ''} ${o.act && G.sel === i ? 'sel' : ''} ${o.act && G.mark === i ? 'mark' : ''} ${o.hit && w[i] === G.g[i] ? 'hit' : ''}" data-i="${i}">${c.trim() || '&nbsp;'}</${o.act ? 'button' : 'span'}>`).join('');
+    const row = (cls, w, o, c) => `<div class="ks-r ${cls} ${o.r === pop && pop !== undefined ? 'pop' : ''}" data-r="${o.r}"><div class="ks-t">${tiles(w, o)}</div><div class="ks-c">${c}</div></div>`;
+    if (G.mode === 'clue') {
+      for (let r = G.n - 1; r >= 0; r--) {
+        const w = G.W[r], b = G.by[r];
+        if (b === 'end') { h += row('end', w, { r }, `<span class="t">${r ? 'Goal' : 'Start'}</span>`); continue; }
+        const t = `<span class="t">${clueT(G.C[r][0])}${G.c2[r] ? `<small>or: ${clueT(G.C[r][1])}</small>` : ''}</span>`;
+        if (b) h += row(b, w, { r, ch: diffAt(G.W[r - 1], w) }, `${t}<span class="pts">${b === 'bot' ? `<span class="e">${opp()[1]}</span> ` : b === 'hint' ? '🔑 ' : ''}+${G.pts[r]}</span>`);
+        else if (r === G.act && !G.over) h += row('act', baseOf(r), { r, act: 1 }, t);
+        else h += row('shut ' + (r === lo() || r === hi() ? 'next' : ''), ' '.repeat(w.length), { r }, t);
+      }
+    } else {
+      const n = G.path.length - 1, done = G.path[n] === G.g, go = S.tg === 'on' || (S.tg === 'auto' && G.lv <= 5), t = toGo(G.path[n]);
+      if (!done) {
+        h += row('end', G.g, { r: 99 }, `<span class="t">Goal<small>Par ${G.par} steps</small></span>`);
+        h += `<div class="ks-gap"><i style="width:calc(${G.g.length} * (var(--tw) + 3px) + 25px)"></i>${go ? (t > 90 ? 'no everyday way up' : `${t} to go`) : ''}</div>`;
+        h += row('act', G.path[n], { r: 98, act: 1, hit: 1 }, `<span class="t">Step ${n + 1}<small>Change one letter</small></span>`);
+      }
+      for (let r = n; r >= 0; r--) h += row(r === 0 || r === n && done ? 'end' : 'me', G.path[r], { r, ch: r ? diffAt(G.path[r - 1], G.path[r]) : -1, hit: r && r !== n }, `<span class="t">${r === 0 ? 'Start' : done && r === n ? `Goal · step ${r}` : `Step ${r}`}</span>`);
+    }
+    bd.innerHTML = `<div class="ks-lad">${h}</div>`; coinize(bd); paintBar(); paintBtns();
+    requestAnimationFrame(() => { fit(); const a = $('.ks-r.act'); if (a) { const x = a.offsetTop - bd.clientHeight / 2; if (bd.scrollHeight > bd.clientHeight + 2) bd.scrollTop = Math.max(0, x); } placePins(); });
+  }
+  bd.addEventListener('click', e => {
+    if (!G || G.over || G.paused) return; const r = e.target.closest('.ks-r'); if (!r) return;
+    if (r.classList.contains('act')) { const t = e.target.closest('.ks-l'); if (t) { G.sel = +t.dataset.i; render(); say(`Now type the new letter for ${baseWord()[G.sel]}`, 'info', 2600); } return; }
+    if (r.classList.contains('next')) { G.dir = +r.dataset.r === lo() ? 'up' : 'down'; aim(); render(); say(G.dir === 'up' ? 'Climbing up from the bottom' : 'Climbing down from the goal', 'info', 1800); }
+  });
+
+  // ---------- buttons and hints (coin buttons: two taps to buy) ----------
+  const CB = (h, ic, t, p, w2) => `<button class="btn coinbtn ${w2 ? 'w2' : ''}" data-h="${h}" data-p="${p}"><span class="ic">${ic}</span>${t}<span class="cp"></span><span class="arm-lab"></span></button>`;
+  function buildBtns() {
+    $('#btns').innerHTML = G.mode === 'clue'
+      ? CB('spot', '🔦', 'Spot', 1) + CB('c2', '💬', 'Clue 2', 1) + CB('rung', '🔑', 'Rung', 2, true) + '<p class="ks-tip"><kbd>←</kbd><kbd>→</kbd> pick the letter · type the new one · <kbd>↑</kbd><kbd>↓</kbd> top or bottom rung · <kbd>Space</kbd> pause</p>'
+      : CB('spot', '🔦', 'Spot', 1) + CB('step', '🔑', 'Step', 2) + CB('undo', '↩', 'Undo', 0) + CB('again', '⟲', 'Restart', 0) + '<p class="ks-tip"><kbd>←</kbd><kbd>→</kbd> pick the letter · type the new one · <kbd>⌫</kbd> undo · <kbd>Space</kbd> pause</p>';
+  }
+  const price = p => p && (G.duel || S.sHint === 'paid') ? p : 0;
+  function paintBtns() {
+    $$('#btns [data-p]').forEach(b => { const p = price(+b.dataset.p); b.querySelector('.cp').innerHTML = p ? COIN + p : 'free'; });
+    const sp = $('#btns [data-h=spot]'); if (sp) sp.classList.toggle('lit', G.mark >= 0);
+    const c2 = $('#btns [data-h=c2]'); if (c2) c2.classList.toggle('lit', G.act >= 0 && G.c2[G.act]);
+    const un = $('#btns [data-h=undo]'); if (un) { un.classList.toggle('lit', G.path.length < 2); $('#btns [data-h=again]').classList.toggle('lit', G.path.length < 2); }
+  }
+  function arm(btn, p, fn) {
+    if (!p) { fn(); return; }
+    if (btn.classList.contains('armed')) { clearTimeout(btn._t); btn.classList.remove('armed'); fn(); return; }
+    $$('.btn.armed').forEach(x => x.classList.remove('armed'));
+    const lab = btn.querySelector('.arm-lab'); lab.textContent = `Tap again\nto buy 🪙${p}`; coinize(lab); btn.classList.add('armed');
+    btn._t = setTimeout(() => btn.classList.remove('armed'), 3000);
+  }
+  function pay(p) { G.hints++; if (!p) return; S.coins -= p; G.spent += p; paintCoins(true); }
+  function undo() { if (G.path.length < 2) { say('Nothing to undo', 'dup', 1200); return; } const w = G.path.pop(); G.sel = G.mark = -1; render(); say(`↩ ${w} removed`, 'info', 1400); }
+  $('#btns').addEventListener('click', e => {
+    const b = e.target.closest('[data-h]'); if (!b || !G || G.over || G.paused) return; const h = b.dataset.h, p = price(+b.dataset.p);
+    if (h === 'undo') { undo(); return; }
+    if (h === 'again') { G.path = [G.s]; G.sel = G.mark = -1; render(); say('⟲ Back to the start', 'info', 1400); return; }
+    if (h === 'spot' && G.mark >= 0) { say('The letter to change is already marked', 'dup', 1600); return; }
+    if (h === 'c2' && G.c2[G.act]) { say('Both clues are showing', 'dup', 1600); return; }
+    if (G.mode === 'open' && !nextStep(baseWord())) { say('No everyday way up from here: ↩ Undo first', 'dup', 2200); return; }
+    if (G.duel && G.hints >= 3) { say('No hints left (3 per ladder in a Duel)', 'dup', 2000); return; }
+    if (p > S.coins) { say('Not enough coins', 'dup', 1600); return; }
+    arm(b, p, () => {
+      pay(p);
+      if (h === 'spot') { if (G.mode === 'clue') { G.spot[G.act] = true; aim(); } else { G.mark = G.sel = diffAt(baseWord(), nextStep(baseWord())); } render(); say('🔦 The orange ring marks the letter to change', 'info', 2200); }
+      if (h === 'c2') { G.c2[G.act] = true; render(); say(`💬 Second clue: ${G.C[G.act][1]}`, 'info', 2400); }
+      if (h === 'rung') { const r = G.act; G.by[r] = 'hint'; G.pts[r] = 1; G.me++; plus('#mePlus', '+1'); aim(); render(r); say(`🔑 ${G.W[r]} placed · +1`, 'info', 2000); if (!left()) end('done'); }
+      if (h === 'step') tryOpen(nextStep(baseWord()), true);
+    });
+  });
+  $('#kb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map(r => `<div class="ks-kr">${[...r].map(c => `<button class="ks-k" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+  $('#kb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) typeL(k.dataset.k); });
+
+  // ---------- the bar and the message strip ----------
+  function paintBar() {
+    if (!G) return;
+    const n = G.mode === 'open' ? G.path.length - 1 : 0;
+    $('#meSc').innerHTML = G.mode === 'clue' ? `${G.me}<small>pts</small>` : `${n}<small>step${n === 1 ? '' : 's'}</small>`;
+    $('#botSc').innerHTML = G.mode === 'clue' ? (G.duel ? `${G.bot}<small>pts</small>` : `${G.n - 2 - left()}<small>/ ${G.n - 2}${app.clientWidth < 500 ? "" : " rungs"}</small>`) : (G.duel ? `${G.botEnd ? '🏁 ' : ''}${G.botN}<small>step${G.botN === 1 ? '' : 's'}</small>` : `${G.par}<small>par</small>`);
+    $('#clk').textContent = G.T ? fmtT(Math.max(0, G.T - G.el)) : fmtT(G.el); $('#pz').innerHTML = G.paused ? PLAY : PAUSE;
+    $('#botBp i').style.width = G.duel && !G.over && !G.botEnd ? Math.min(100, (1 - G.botLeft / G.botTot) * 100) + '%' : '0';
+  }
+  const defMsg = () => !G || G.over ? '' : G.sel >= 0 ? `Type the new letter for ${baseWord()[G.sel]}` : G.mode === 'clue' ? `Tap the letter of ${baseWord()} that changes` : `Tap a letter of ${baseWord()} to change it`;
+  function say(html, cls, ms, shk) {
+    clearTimeout(msgT); const m = $('#msg'); m.innerHTML = `<span class="mt ${html ? cls : ''}">${html || defMsg()}</span>`; coinize(m);
+    if (shk) { m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); }
+    if (ms) msgT = setTimeout(() => say('', ''), ms);
+  }
+  function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+
+  // ---------- the clock, the Bot and the last-10-seconds flash ----------
+  setInterval(() => {
+    if (!G || G.over || G.paused || cur !== 'game' || modalOn()) return;
+    G.el++;
+    if (G.duel && !G.botEnd) { G.botLeft--; if (G.botLeft <= 0) { botMove(); if (G.over) return; botReset(); } }
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
+    if (G.T) {
+      const lf = G.T - G.el, ck = $('#clock'); ck.classList.toggle('y', lf <= 10 && lf > 5); ck.classList.toggle('r', lf <= 5);
+      if (lf <= 10 && lf > 0) { void board.offsetWidth; board.classList.add(lf > 5 ? 'tf-y' : 'tf-r', lf % 2 ? 'tf-a' : 'tf-b'); }
+      if (lf <= 0) { say("⏱ Time's up", 'bad'); end('time'); return; }
+    }
+    paintBar();
+  }, 1000);
+  function setPause(on) { if (!G || G.over) return; G.paused = on; board.classList.toggle('paused', on); paintBar(); }
+  $('#pz').addEventListener('click', () => setPause(!G.paused)); $('#clock').addEventListener('click', () => setPause(!G.paused)); $('#pzv').addEventListener('click', () => setPause(false)); $('.pzi').innerHTML = PAUSE;
+
+  // ---------- the end of a ladder ----------
+  function end(why) {
+    if (!G || G.over) return; G.over = true; G.why = why; G.sel = G.mark = -1;
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    if (G.mode === 'clue') { G.all = !left(); G.win = G.me > G.bot ? 1 : G.me === G.bot ? 0 : -1; }
+    else { // fewest steps wins; the same number: the first to get there
+      G.steps = G.path.length - 1; G.all = why === 'done';
+      G.win = G.all ? (G.steps < G.botGoal ? 1 : G.steps > G.botGoal ? -1 : G.botEnd ? -1 : 1) : G.botEnd ? -1 : 0;
+    }
+    G.earn = G.duel ? (G.win > 0 ? 10 : G.win === 0 ? 5 : 0) : S.sHint === 'paid' && G.all ? 10 : 0;
+    G.speed = G.T && G.all && (G.duel || S.sHint === 'paid') ? Math.min(G.T - G.el, Math.round(10 * G.T / 60)) : 0;
+    S.coins += G.earn + G.speed; paintBar(); const g = G;
+    setTimeout(() => { if (G !== g) return; paintRes(); show('res'); if (G.all && (!G.duel || G.win > 0)) confetti(); }, 1400);
+  }
+  const parPath = () => { const p = [G.s]; while (p[p.length - 1] !== G.g) { const u = p[p.length - 1]; p.push(nbrs(u, EVERY).find(x => G.D.get(x) === G.D.get(u) - 1)); } return p; };
+  function paintRes() {
+    const o = opp(), wr = $('#winrow'); $("#rSub").textContent = `${G.mode === "clue" ? "Clue" : "Open"} · ${G.duel ? 'Duel' : 'Solo'} · results`;
+    const sc = G.mode === 'clue' ? [G.me, G.bot] : [G.all ? G.steps : '–', G.botGoal];
+    const vs = (a, b) => G.mode === 'clue' ? `${a}–${b}` : a === '–' || b === '–' ? '' : a === b ? `${a} steps, first!` : `${a} v ${b} steps`;
+    if (G.duel) wr.innerHTML = G.win > 0 ? `<span class="e">🙂</span> YOU WIN! <span class="e">🏆</span> ${vs(sc[0], sc[1])}` : G.win < 0 ? `<span class="e">${o[1]}</span> ${o[0]} WINS! <span class="e">🏆</span> ${vs(sc[1], sc[0])}` : `<span class="e">⚖️</span> DRAW! ${G.mode === 'clue' ? vs(sc[0], sc[1]) : ''}`;
+    else if (G.mode === 'clue') wr.innerHTML = G.all ? `<span class="e">🗝️</span> LADDER CLIMBED! ${G.me} pts` : `<span class="e">🗝️</span> ${G.n - 2 - left()} OF ${G.n - 2} RUNGS · ${G.me} pts`;
+    else { const d = G.steps - G.par; wr.innerHTML = !G.all ? '<span class="e">🪜</span> GOAL NOT REACHED' : `<span class="e">🪜</span> ${G.steps} STEPS: ${d < 0 ? `${-d} UNDER PAR!` : d === 0 ? 'ON PAR!' : `${d} OVER PAR`}`; }
+    fitWin();
+    const coinTxt = G.duel ? (G.earn === 10 ? 'Win +10' : G.earn === 5 ? 'Draw +5' : 'No win coins') : S.sHint === 'paid' ? (G.earn ? 'New best +10' : 'No coins') : 'Solo, free hints: no coins';
+    $('#sum').innerHTML = `<span class="pill"><span class="e">⏱</span> ${fmtT(G.el)}${G.T ? ' of ' + fmtT(G.T) : ''}</span><span class="pill"><span class="e">💡</span> ${plural(G.hints, 'hint')}${G.spent ? ' · −' + G.spent : ''}</span>${G.mode === 'open' ? `<span class="pill">Par ${G.par}</span>` : ''}<span class="pill">🪙 ${coinTxt}${G.speed ? ' · Speed +' + G.speed : ''}</span><span class="coin-pill" data-coins></span>`;
+    if (G.mode === 'clue') {
+      $('#rLbl').textContent = `The ladder: ${G.W[0]} → ${G.W[G.n - 1]}`;
+      $('#rlist').innerHTML = G.W.map((w, r) => { const b = G.by[r]; if (b === 'end') return ''; return `<div class="rp ${b === 'hint' ? 'me' : b || 'none'}"><span class="cl">${clueT(G.C[r][0])}${b === 'hint' ? ' · placed with 🔑' : G.miss[r] && b === 'me' ? ` · ${plural(G.miss[r] + 1, 'try').replace('trys', 'tries')}` : ''}</span><span class="wh"><b>${G.pts[r]}</b>${b === 'bot' ? `<span class="e">${o[1]}</span> Bot` : b ? '🙂 You' : 'Nobody'}</span><span class="an">${G.W[r - 1]}<span class="ar">→</span>${w}</span></div>`; }).join('');
+    } else {
+      const line = p => p.join('<span class="ar">→</span>');
+      $('#rLbl').textContent = 'The ladders';
+      $('#rlist').innerHTML = `<div class="rpath"><small>🙂 Yours: ${plural(G.steps, 'step')}</small>${line(G.path)}${G.all ? '' : ' …'}</div><div class="rpath"><small>A par ladder: ${plural(G.par, 'step')}, everyday words only</small>${line(parPath())}</div>${G.duel ? `<div class="rpath"><small><span class="e">${o[1]}</span> ${o[0]}: ${plural(G.botGoal, 'step')}${G.botEnd ? ', got there ' + (G.all ? 'first' : 'in time') : ''}</small></div>` : ''}`;
+    }
+    coinize($('#s-res')); paintCoins();
+  }
+  function fitWin() { const w = $('#winrow'); let f = 28; w.style.fontSize = f + 'px'; while (w.scrollWidth > w.clientWidth && f > 13) { f -= 1; w.style.fontSize = f + 'px'; } }
+  function confetti() {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#f5b300', '#2c6bd8', '#1e9e4a', '#e0457b', '#7b4fc4'];
+    for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(e); }
+    app.appendChild(c); setTimeout(() => c.remove(), 2600);
+  }
+
+  // ---------- windows ----------
+  function openModal(html) { $('#mbox').innerHTML = html; coinize($('#mbox')); $('#modal').classList.add('on'); }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+  const modalOn = () => $('#modal').classList.contains('on');
+  function openHelp() {
+    const sec = (t, b) => `<div class="hs"><h4>${t}</h4><p>${b}</p></div>`;
+    openModal(`<button class="icon-btn x" data-close title="Close">✕</button><h3>How To Play KeySteps</h3>
+      <label class="srch">🔎 <input type="text" id="hq" placeholder="Search How To Play"></label><div class="help" id="helpBody">
+      ${sec('The goal', 'Climb from the start word (bottom) to the goal word (top). Every step changes exactly one letter, and every rung is a real word: LAKE → LANE → LAND …')}
+      ${sec('Making a step', 'Tap the letter that changes, then type the new letter. The word is checked at once. The other letters never move.')}
+      ${sec('🗝️ Clue Ladder', 'Every rung has a clue. The answer is one letter away from the word next to it. Work up from the bottom, or tap the top rung and work down from the goal: stuck at one end, try the other. A right answer scores 3 points, 2 after one wrong word, then 1. Letters that make no word cost nothing.')}
+      ${sec('🪜 Open Ladder', 'No clues: any real words will do. Reach the goal in as few steps as you can. Par is the shortest ladder of everyday words; a rare word may get you under par. ↩ Undo and ⟲ Restart are free. A green dot marks a letter that already matches the goal.')}
+      ${sec('Solo and Duel', 'Solo is calm, with no Bot. In a Clue Ladder Duel the Bot climbs down from the goal while you climb up: each rung it takes scores 2 for the Bot, and more points win. In an Open Ladder Duel both sides build their own ladder: fewest steps win, and with the same number the first to finish wins. A win pays 🪙10.')}
+      ${sec('Hints', 'Two taps to buy. 🔦 Spot (🪙1) marks the letter to change. 💬 Clue 2 (🪙1) shows a second clue. 🔑 Rung or Step (🪙2) places the next word (a placed rung scores 1). A Duel allows 3. In Solo, hints are free unless Solo Hints = Paid (then a new best pays 🪙10).')}
+      ${sec('Timer and speed coins', 'Untimed by default. Pick 1–5 minutes per ladder for a challenge: the board flashes yellow, then red, in the last 10 seconds, and a ladder finished early pays 1 coin per second left (up to 10 per minute of the clock). ⏸️ pauses.')}
+      ${sec('Keys (computer)', '← → pick the letter · type the new one · ↑ ↓ switch between the bottom and the top rung (Clue Ladder) · Backspace = Undo (Open Ladder) · Space pauses. After a game, Enter twice = New Game.')}
+      </div><button class="btn primary" data-close>OK</button>`);
+    $('#hq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('#helpBody .hs').forEach(s => s.style.display = !q || s.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+  }
+  $('#newBtn').addEventListener('click', () => {
+    if (!G || G.over || cur !== 'game') { newGame(); return; }
+    openModal(`<h3>Start new?</h3><p style="margin:0;text-align:center">This ladder ends unfinished${G.duel ? ' and counts as a loss' : ''}.</p><div class="bt2"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="goNew">🆕 Start new</button></div>`);
+    $('#goNew').onclick = () => newGame();
+  });
+
+  // ---------- screens, Setup and the Lobby ----------
+  const CHEV = '<button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  $('#games').innerHTML = `<div class="gcard new open" data-pin="1"><div class="ghead"><span class="ksi" data-ksi></span><div><p class="gname">KeySteps <span class="newb">NEW</span></p><p class="gpitch">Change one letter per step. Climb to the goal.</p></div>${CHEV}</div>
+    <div class="gbody"><div><div class="grec"><div><b>9</b><span>Games</span></div><div><b>67%</b><span>Duels won</span></div><div><b>27</b><span>Best Clue score</span></div></div>
+    <div class="gbtns"><button class="btn primary big" data-start>🆕 New Game</button><button class="btn big set" data-go="setup">⚙ Setup</button></div><p class="glast" id="ksLast"></p></div></div></div>` +
+    [['keymates', 'KeyMates', 'Words have mates. Line them up.'], ['keycode', 'KeyCode', 'Crack the secret code of clues &amp; answers.'], ['crosskeys', 'CrossKeys', 'Head-to-head crossword tiles.'], ['lockword', 'LockWord', 'Crack the hidden word in a few guesses.'], ['keyring', 'KeyRing', 'Spell words from a ring of letters.'], ['keycubes', 'KeyCubes', 'Trace words through letter cubes.'], ['hiddenkeys', 'Hidden Keys', 'Find the hidden words from their clues.']]
+      .map(([i, n, p]) => `<div class="gcard"><div class="ghead"><img class="gi" src="../icons/${i}.svg" alt=""><div><p class="gname">${n}</p><p class="gpitch">${p}</p></div>${CHEV}</div></div>`).join('');
+  $$('[data-ksi]').forEach(el => el.innerHTML = KSI);
+  function show(s) {
+    cur = s; $$('.scr').forEach(x => x.classList.toggle('on', x.id === 's-' + s)); $$('#jump button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    if (s === 'setup') paintSetup();
+    if (s === 'lobby') { $('#ksLast').textContent = `🆕 New Game uses your last settings: ${MODE[S.mode][1]} · ${S.play === 'duel' ? 'Duel' : 'Solo'} · ${lvName(S.lv)} · ${S.timer ? S.timer / 60 + ' min' : 'Untimed'}`; coinize($('#ksLast')); }
+    paintCoins(); requestAnimationFrame(() => { fit(); placePins(); });
+  }
+  function paintCoins(bump) { $$('[data-coins]').forEach(p => { p.innerHTML = COIN + '<b>' + fmtN(S.coins) + '</b>'; if (bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }); }
+  function paintSetup() {
+    $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode)); $$('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.play));
+    $('#lvSel').value = S.lv; $('#tmSel').value = S.timer; $('#bsSel').value = S.bs; $('#mkSel').value = S.mk; $('#tgSel').value = S.tg; $('#shSel').value = S.sHint;
+    const l = LV[S.lv - 1], o = OPP[S.lv - 1], duel = S.play === 'duel';
+    const what = S.mode === 'clue' ? `${l[0]} · ${l[4]}` : `4 letters · par ${S.lv <= 3 ? 4 : S.lv <= 7 ? 5 : 6}`;
+    const pace = S.mode === 'clue' ? `takes a rung about every ${l[1]} s. ` : `makes a step about every ${l[2]} s, ${l[3] ? `up to ${l[3]} over par` : 'always on par'}. `;
+    $('#lvDesc').innerHTML = `<span class="av">${duel ? o[1] : '🧩'}</span><span>${duel ? `<b>${o[0]}</b> ${pace}` : '<b>Solo:</b> no Bot, at your own pace. '}${what}</span>`;
+    const more = [S.mk !== 'auto' ? `letter mark ${S.mk}` : '', S.tg !== 'auto' ? `steps to go ${S.tg}` : '', S.sHint === 'paid' ? 'paid hints' : ''].filter(Boolean).join(' · '); $('#moreSum').textContent = more ? `(${more})` : '';
+  }
+  const seg = (sel, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); paintSetup(); placePins(); });
+  seg('#modeSeg', v => { S.mode = v; }); seg('#playSeg', v => { S.play = v; });
+  $('#lvSel').onchange = e => { S.lv = +e.target.value; paintSetup(); }; $('#tmSel').onchange = e => { S.timer = +e.target.value; paintSetup(); };
+  $('#bsSel').onchange = e => { S.bs = e.target.value; app.classList.remove('bs-a', 'bs-b', 'bs-c', 'bs-d', 'bs-e', 'bs-f'); app.classList.add('bs-' + S.bs); };
+  $('#mkSel').onchange = e => { S.mk = e.target.value; paintSetup(); }; $('#tgSel').onchange = e => { S.tg = e.target.value; paintSetup(); }; $('#shSel').onchange = e => { S.sHint = e.target.value; paintSetup(); };
+  $('details.more').addEventListener('toggle', () => { $('details.more summary').firstChild.textContent = ($('details.more').open ? '▾' : '▸') + ' More options '; placePins(); });
+
+  // ---------- layout: rungs as tall as the board allows ----------
+  function fit() {
+    const W = app.clientWidth, H = app.clientHeight, wide = W >= 700 && W > H;
+    app.classList.toggle('wide', wide); app.classList.toggle('tab', W >= 700 && !wide); app.classList.toggle('wide-lobby', W >= 700); app.classList.toggle('phonew', W < 500); app.classList.toggle('short', H < 640);
+    if (cur === 'game' && G) {
+      const n = G.mode === 'clue' ? G.n : Math.max(G.par + 2, G.path.length + 2), len = G.mode === 'clue' ? G.W[0].length : G.g.length, bh = bd.clientHeight - 16 - (G.mode === 'open' ? 22 : 0);
+      const rh = Math.max(32, Math.min(W >= 700 ? 62 : 50, Math.floor(bh / n))), tw = Math.min(rh + 2, Math.floor((bd.clientWidth * (W < 500 ? .52 : .5) - 28) / len));
+      bd.style.setProperty('--rh', rh + 'px'); bd.style.setProperty('--tw', tw + 'px');
+    }
+    if (cur === 'res' && G) fitWin();
+  }
+  window.addEventListener('resize', () => { fit(); placePins(); });
+  function placePins() {
+    $$('#app > .pin').forEach(p => p.remove()); if (app.classList.contains('nopins')) return; const ar = app.getBoundingClientRect();
+    $$('#app .scr.on [data-pin]').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width) return; const p = document.createElement('span'); p.className = 'pin'; p.textContent = el.dataset.pin;
+      p.style.left = Math.min(ar.width - 22, Math.max(2, r.right - ar.left - 14)) + 'px'; p.style.top = Math.min(ar.height - 22, Math.max(2, r.top - ar.top - 8)) + 'px'; app.appendChild(p); });
+  }
+  $$('.scr').forEach(s => s.addEventListener('scroll', placePins));
+
+  // ---------- the real keyboard (DT) ----------
+  let enterT = 0; const AGAIN = $('#againBtn').innerHTML;
+  function resetEnter() { clearTimeout(enterT); const b = $('#againBtn'); b.classList.remove('enter2'); b.innerHTML = AGAIN; coinize(b); }
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (modalOn()) { if (e.key === 'Escape') closeModal(); if (e.key === 'Enter' && $('#goNew')) { e.preventDefault(); $('#goNew').click(); } return; }
+    if (cur === 'res' && e.key === 'Enter') { // two Enters start the New Game (the all-games standard)
+      e.preventDefault(); const b = $('#againBtn'); if (b.classList.contains('enter2')) { resetEnter(); newGame(); return; }
+      b.classList.add('enter2'); b.textContent = 'Enter again'; enterT = setTimeout(resetEnter, 3000); return;
+    }
+    if (cur !== 'game' || !G || G.over || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key;
+    if (k === ' ') { e.preventDefault(); setPause(!G.paused); return; }
+    if (G.paused) return;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); const n = baseWord().length, d = k === 'ArrowLeft' ? -1 : 1; G.sel = G.sel < 0 ? (d > 0 ? 0 : n - 1) : (G.sel + d + n) % n; render(); say('', ''); }
+    if (G.mode === 'clue' && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); G.dir = k === 'ArrowUp' ? 'down' : 'up'; aim(); render(); say('', ''); }
+    if (G.mode === 'open' && k === 'Backspace') { e.preventDefault(); undo(); }
+    if (/^[a-z]$/i.test(k)) { const b = $(`.ks-k[data-k=${k.toUpperCase()}]`); b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120); typeL(k.toUpperCase()); }
+  });
+
+  // ---------- wiring ----------
+  app.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if (go) { if (cur === 'game' && G && !G.over) setPause(true); show(go.dataset.go); return; }
+    if (e.target.closest('[data-start]')) { resetEnter(); newGame(); return; }
+    if (e.target.closest('[data-help]')) { openHelp(); return; }
+    const ch = e.target.closest('.gchev'); if (ch) { ch.closest('.gcard').classList.toggle('open'); setTimeout(placePins, 320); }
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('.ctrls button, .jump button, #app button'); if (b) b.blur(); });
+  $('#cDev').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cDev button').forEach(x => x.classList.toggle('on', x === b)); dev.className = 'device ' + b.dataset.v; requestAnimationFrame(() => { fit(); placePins(); }); });
+  $('#cScr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cScr button').forEach(x => x.classList.toggle('on', x === b)); app.dataset.screen = b.dataset.v; });
+  $('#cPins').addEventListener('change', e => { app.classList.toggle('nopins', !e.target.checked); placePins(); });
+  $('#jump').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const j = b.dataset.j;
+    if (b.dataset.s) { if (cur === 'game' && G && !G.over) setPause(true); show(b.dataset.s); return; }
+    if (MODE[j]) { S.mode = j; S.play = 'solo'; newGame(); } if (j === 'duel') { S.play = 'duel'; newGame(); } if (j === 'help') openHelp();
+  });
+  $('#mBot').addEventListener('click', () => { if (G && cur === 'game' && G.duel && !G.over) { botMove(); if (!G.over) botReset(); } else say('Start a ⚔ Duel first', 'dup', 1600); });
+  $('#mNear').addEventListener('click', () => {
+    if (!G || cur !== 'game' || G.over) return;
+    if (G.mode === 'clue') { while (left() > 1) { const r = lo(); G.by[r] = 'me'; G.pts[r] = 3; G.me += 3; } G.dir = 'up'; aim(); render(); say('✨ Mockup: one rung left', 'info', 2200); }
+    else { let x; while (toGo(baseWord()) > 1 && toGo(baseWord()) < 90 && (x = nextStep(baseWord()))) G.path.push(x); G.sel = G.mark = -1; render(); say('✨ Mockup: one step from the goal', 'info', 2200); }
+  });
+  $('#mLast').addEventListener('click', () => { if (!G || cur !== 'game' || G.over) return; if (!G.T) { say('Pick a Timer in Setup first', 'dup', 2200); return; } G.el = G.T - 12; paintBar(); });
+
+  coinize(document.querySelector('main')); paintCoins(); paintSetup(); show('lobby');
+})();
+</script>
+</body>
+</html>
