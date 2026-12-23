@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Master Keys · CrossLock clickable mockup for JM (RFI CD-187, Phase A). A preview only: the app is unchanged.
+     Our own look (Master Keys glass, a gold padlock column, cream letter tiles, the drawn gold coin and icons) and our own
+     puzzles, made from the Master Keys Lexicon (L16.06): no puzzle, clue, art or story comes from any other game.
+     Typed words are checked against a short list (Lexicon + common words), without the words Master Keys blocks. -->
+<title>CrossLock Mockup · CD-187</title>
+<style>
+  @font-face { font-family: 'Alfa Slab One'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/alfa-slab-one.woff2') format('woff2'); }
+  /* ---------- the page around the mockup ---------- */
+  :root { --pg: #f4f1ea; --pcard: #ffffff; --pink: #1f2933; --pmuted: #5f6b76; --pline: #ddd6c8; --pacc: #2c6bd8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --pg: #15181c; --pcard: #1f242a; --pink: #e4e4e4; --pmuted: #9aa4ad; --pline: #333b44; --pacc: #6f9ff0; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pg); color: var(--pink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .lead { color: var(--pmuted); margin: 0 0 14px; max-width: 860px; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+  .ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ctrl > span { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--pmuted); }
+  .pseg { display: inline-flex; border: 1px solid var(--pline); border-radius: 10px; overflow: hidden; background: var(--pcard); }
+  .pseg button { border: 0; background: none; color: var(--pink); font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer; }
+  .pseg button + button { border-left: 1px solid var(--pline); }
+  .pseg button.on { background: var(--pacc); color: #fff; font-weight: 700; }
+  .pchk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 13px; color: var(--pmuted); }
+  .jump button { border: 1px solid var(--pline); background: var(--pcard); color: var(--pink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .jump button.on { border-color: var(--pacc); color: var(--pacc); font-weight: 700; }
+  .jump .sep { width: 10px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+  .stage .device { flex: none; margin: 0; max-width: 100%; }
+  .legend { flex: 1 1 300px; min-width: 0; background: var(--pcard); border: 1px solid var(--pline); border-radius: 14px; padding: 12px 14px; }
+  .legend h2 { font-size: 15px; margin: 0 0 6px; letter-spacing: .03em; text-transform: uppercase; }
+  .legend ol { margin: 0; padding-left: 0; list-style: none; }
+  .legend li { display: grid; grid-template-columns: 24px 1fr; gap: 6px; margin: 0 0 8px; font-size: 14px; }
+  .legend li b.n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font-size: 12px; margin-top: 1px; }
+  .legend .flow { font-weight: 700; margin: 0 0 10px; }
+  .legend .foot { color: var(--pmuted); font-size: 13px; margin: 10px 0 0; }
+  .legend h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 12px 0 6px; color: var(--pmuted); }
+  .legend table { border-collapse: collapse; font-size: 12.5px; margin: 4px 0; width: 100%; }
+  .legend td, .legend th { border: 1px solid var(--pline); padding: 2px 5px; text-align: center; }
+  @media (max-width: 700px) { main { padding: 12px; } }
+
+  /* ---------- the device frame ---------- */
+  .device { margin: 0 auto; border: 10px solid #111; border-radius: 38px; overflow: hidden; background: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); position: relative; }
+  .device.phone { width: 395px; height: 800px; }
+  .device.ipad { width: 788px; height: 1044px; border-radius: 28px; }
+  .device.desk { width: 1200px; height: 740px; border-radius: 12px; border-width: 8px; }
+  /* on a real phone the frame fills the screen */
+  @media (max-width: 520px) { .device.phone { width: 100%; height: calc(100svh - 24px); min-height: 560px; border-width: 4px; border-radius: 22px; } }
+
+  /* ---------- the app inside it: Master Keys colors ---------- */
+  .app {
+    --bg: #ece6d8; --surface: #fbf8f1; --ink: #1f2933; --muted: #69727d; --line: #b9b19f; --hl: #fff0b8;
+    --btn: #ffffff; --btn-ink: #1f2933; --primary: #2c6bd8; --primary-ink: #ffffff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 6px 18px rgba(0, 0, 0, .08);
+    --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif;
+    --tfont: 'Alfa Slab One', Rockwell, 'Roboto Slab', Georgia, serif;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .22), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+    --well: #0b1016; --tile-top: #fcebc0; --tile-bot: #efd18c; --tile-edge: #c39d4f; --tile-ink: #3b2a0b;
+    --glow: #4fc3f7; --side: #0d131a;
+    position: absolute; inset: 0; background: var(--bg); color: var(--ink); color-scheme: light;
+    font: 16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .app[data-screen="dark"] {
+    --bg: #12181f; --surface: #1b232c; --ink: #e8edf2; --muted: #96a1ad; --line: #3a4552; --hl: #3a3420;
+    --btn: #26303b; --btn-ink: #e8edf2; --primary: #3f7fe8;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .3); color-scheme: dark;
+    --fx: radial-gradient(60% 45% at 12% 8%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 92%, rgba(245, 179, 0, .10), transparent 70%);
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78);
+  }
+  .app[data-screen="night"] {
+    --bg: #121212; --surface: #1c1c1c; --ink: #a6a6a6; --muted: #6a6a6a; --line: #2e2e2e; --hl: #34321f;
+    --btn: #262626; --btn-ink: #bdbdbd; --primary: #3d5878; --primary-ink: #d0d0d0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5); color-scheme: dark; --fx: none;
+    --glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+    --well: #0e0e0e; --tile-top: #b9ad8e; --tile-bot: #9c8f6c; --tile-edge: #6f6448; --tile-ink: #111; --glow: #6f8fb0; --side: #070707;
+  }
+  .app[data-screen="night"] img.gi, .app[data-screen="night"] .xli { filter: brightness(.75) saturate(.7); }
+  .scr { position: absolute; inset: 0; overflow-y: auto; display: none; flex-direction: column; }
+  .scr.on { display: flex; }
+  .wrap { width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 14px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .lbl { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  select, input[type=text] { font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 14px; background: var(--btn); color: var(--btn-ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .app:not([data-screen="light"]) .btn:not(.primary):not(.coinbtn), .app:not([data-screen="light"]) .icon-btn { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 3px 8px rgba(0, 0, 0, .4); }
+  .btn.primary { background: var(--primary); color: var(--primary-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .32), inset 0 -4px 0 rgba(0, 0, 0, .24), 0 3px 0 rgba(0, 0, 0, .32), 0 6px 12px rgba(0, 0, 0, .28); text-shadow: 0 -1px 0 rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 255, 255, .16); }
+  .btn:active, .icon-btn:active { transform: translateY(2px); }
+  .btn.big { font-size: 18px; padding: 13px 16px; border-radius: 14px; }
+  .btn.enter2 { box-shadow: 0 0 0 3px #f5b300, 0 0 16px rgba(245, 179, 0, .85); }
+  .icon-btn { width: 38px; height: 38px; border: 0; border-radius: 11px; background: var(--btn); color: var(--btn-ink); font-size: 19px; font-family: var(--emoji); cursor: pointer; display: inline-grid; place-items: center; padding: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .1), 0 2px 0 rgba(0, 0, 0, .16), 0 4px 8px rgba(0, 0, 0, .12); }
+  .icon-btn.help { font: 900 19px system-ui, sans-serif; }
+  img.gi, .xli { display: block; border-radius: 24%; }
+  .xli svg { display: block; width: 100%; height: 100%; }
+  .vpill { display: inline-block; vertical-align: middle; font: 800 12px system-ui, sans-serif; padding: 1px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); margin-left: 4px; }
+  /* the drawn icons (app.js swaps 🪙 🆕 ⏸️ ▶️ for these on every device) */
+  .mk-coin { width: 1.18em; height: 1.18em; vertical-align: -.22em; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .42)); }
+  .mk-new { display: inline-flex; align-items: center; justify-content: center; padding: .34em .3em .3em; border-radius: .3em;
+    background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); color: #fff; font: 900 .5em/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: .03em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 1px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .25); }
+  .icon-btn .mk-new { padding: .44em .24em .4em; letter-spacing: 0; max-width: 92%; font-size: 9px; }
+  .mk-pp { width: 1.4em; height: 1.4em; vertical-align: -.3em; }
+  .app[data-screen="night"] .mk-new, .app[data-screen="night"] .mk-pp { filter: brightness(.75) saturate(.7); }
+  .coin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border-radius: 999px; font: 900 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap;
+    border: 2px solid transparent; color: #ffd75e;
+    background: linear-gradient(165deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .28)) padding-box, linear-gradient(#10151d, #10151d) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 2px 0 #5e4100, 0 3px 7px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+    text-shadow: 0 1px 0 #a87400, 0 2px 0 #5e4100, 0 2px 5px rgba(0, 0, 0, .55); }
+  .coin-pill .mk-coin { width: 1.3em; height: 1.3em; }
+  .app[data-screen="night"] .coin-pill { color: #c9a646; filter: brightness(.8); }
+  .coin-pill.bump { animation: bump .35s; }
+  @keyframes bump { 50% { transform: scale(1.15); } }
+
+  /* ---------- Lobby ---------- */
+  .corner { display: flex; gap: 6px; justify-content: flex-end; }
+  .brand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin-top: -4px; }
+  .brand img { width: 60px; height: 60px; border-radius: 24%; }
+  .brand h1 { margin: 0; font: 400 30px/1.05 var(--tfont); }
+  .tag { margin: 0; font-size: 13px; color: var(--muted); }
+  .me-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  .me-av { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); font-size: 24px; font-family: var(--emoji); }
+  .games { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+  .wide-lobby .games { grid-template-columns: 1fr 1fr; }
+  .gcard { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 10px 12px; display: flex; flex-direction: column; cursor: pointer; position: relative; }
+  .gcard.new { box-shadow: var(--shadow), inset 0 0 0 2px #f5b300; }
+  .ghead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .ghead img, .ghead .xli { width: 46px; height: 46px; }
+  .gname { margin: 0; font: 400 21px/1.15 var(--tfont); }
+  .gname .newb { font: 800 11px system-ui, sans-serif; vertical-align: middle; background: #f5b300; color: #3a2a00; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
+  .gpitch { margin: 2px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gchev { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); display: grid; place-items: center; cursor: pointer; padding: 0; align-self: start; transition: background .2s, color .2s; }
+  .gchev svg { width: 20px; height: 20px; transition: transform .3s ease; }
+  .gcard.open .gchev { background: var(--primary); color: var(--primary-ink); }
+  .gcard.open .gchev svg { transform: rotate(180deg); }
+  .gbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .gbody > div { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+  .gcard.open .gbody { grid-template-rows: 1fr; }
+  .gcard.open .gbody > div { padding-top: 10px; }
+  .grec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grec div { background: var(--bg); border-radius: 10px; padding: 6px 4px; text-align: center; }
+  .grec b { display: block; font-size: 17px; }
+  .grec span { font-size: 11px; color: var(--muted); }
+  .gbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .gbtns .btn { flex: 2 1 0; min-width: 0; white-space: nowrap; font-size: 16px; padding-left: 6px; padding-right: 6px; }
+  .gbtns .btn.set { flex: 1 1 0; }
+  .glast { font-size: 12px; color: var(--muted); margin: -4px 0 0; }
+
+  /* ---------- header + Setup ---------- */
+  .top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; gap: 7px; align-items: center; padding: 10px 10px 2px; }
+  .top .xli { width: 38px; height: 38px; border-radius: 10px; }
+  .top h2 { margin: 0; font: 400 22px/1.05 var(--tfont); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top h2 small { display: block; font: 800 11px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+  .phonew .top { gap: 5px; padding: 8px 8px 2px; }
+  .phonew .top h2 { font-size: 19px; }
+  .phonew .side-box .nm { font-size: 10.5px; letter-spacing: -.01em; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .seg button { font: inherit; font-size: 16px; font-weight: 800; border: 0; padding: 8px 2px; background: var(--btn); color: var(--btn-ink); cursor: pointer; line-height: 1.15; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .seg button small { display: block; font-size: 10px; font-weight: 700; opacity: .75; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--primary); color: var(--primary-ink); }
+  .seg .sw { height: 22px; display: flex; gap: 3px; align-items: center; }
+  .seg .sw i { width: 22px; height: 20px; border-radius: 5px; display: grid; place-items: center; font: 800 11px system-ui, sans-serif; font-style: normal; background: #1c2733; color: #cfe0f5; }
+  .seg .sw i.l { font: italic 700 13px Georgia, serif; }
+  .seg .sw i svg { width: 92%; height: 80%; }
+  .desc { font-size: 13px; color: var(--muted); margin: -4px 0 0; }
+  .rival { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin: -2px 0 0; }
+  .rival .av { font-family: var(--emoji); font-size: 24px; }
+  .rival b { color: var(--ink); }
+  details.more { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 8px 12px; }
+  details.more summary { cursor: pointer; font-weight: 800; font-size: 14px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary span { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  details.more[open] summary { margin-bottom: 10px; }
+  details.more .pair + .pair, details.more .pair + .desc { margin-top: 10px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .stats div { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 2px; text-align: center; }
+  .stats b { display: block; font-size: 17px; }
+  .stats span { font-size: 11px; color: var(--muted); }
+
+  /* the bar: Player | clock + coins | Bot (or the Solo progress) */
+  .xl-bar { grid-area: bar; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+  .side-box { border-radius: 14px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; padding: 5px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 7px; align-items: center; min-width: 0; position: relative; }
+  .side-box.bot { grid-template-columns: minmax(0, 1fr) auto; text-align: right; }
+  .side-box .av { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 23px; font-family: var(--emoji); background: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); grid-row: span 2; }
+  .side-box.bot .av { grid-column: 2; grid-row: 1 / span 2; }
+  .side-box .nm { font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+  .side-box .sc { font: 900 20px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .side-box .sc small { font-size: 11px; font-weight: 700; opacity: .75; margin-left: 3px; }
+  .side-box.me { box-shadow: var(--glass-edge), inset 0 0 0 2px rgba(79, 195, 247, .65); }
+  .side-box .bp { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+  .side-box .bp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b48cf2, #e3d1ff); transition: width 1s linear; }
+  .side-box .plus { position: absolute; top: -8px; right: 10px; background: #f5b300; color: #3a2a00; font: 900 12px system-ui; border-radius: 999px; padding: 1px 7px; opacity: 0; z-index: 2; }
+  .side-box.bot .plus { right: auto; left: 10px; }
+  .side-box .plus.go { animation: plus 1.4s ease-out; }
+  @keyframes plus { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+  .mid { display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; }
+  .clk-row { display: flex; gap: 4px; align-items: center; }
+  .clock { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--glass); box-shadow: var(--glass-edge); color: #fff; font: 900 17px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .clock .e { font-family: var(--emoji); font-size: 14px; }
+  .clock.y { background: #ffe600; color: #2a2400; }
+  .clock.r { background: #ff1a1a; color: #fff; }
+  .pz { width: 30px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; font-size: 20px; }
+  .pz .mk-pp { width: 30px; height: 30px; }
+  .mid .coin-pill { font-size: 12.5px; padding: 1px 8px 1px 5px; }
+  /* pause + last-10-seconds flash */
+  .xl-pzv { position: absolute; inset: 0; display: none; place-items: center; z-index: 5; cursor: pointer; border-radius: inherit; }
+  .xl-board.paused .xl-scroll { filter: blur(14px); pointer-events: none; }
+  .xl-board.paused .xl-pzv { display: grid; }
+  .xl-pzv div { background: var(--glass); box-shadow: var(--glass-edge); color: #fff; border-radius: 18px; padding: 16px 26px 18px; text-align: center; }
+  .xl-pzv .mk-pp { width: 98px; height: 98px; display: block; margin: 0 auto 8px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+  .phonew .xl-pzv .mk-pp { width: 84px; height: 84px; }
+  .xl-pzv b { display: block; font: 900 52px/1 system-ui, sans-serif; }
+  .xl-pzv span { display: block; font-size: 22px; font-weight: 700; opacity: .85; margin-top: 8px; }
+  .xl-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+  .xl-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+  .xl-board.tf-a { animation: tfA 1s ease-out; } .xl-board.tf-b { animation: tfB 1s ease-out; }
+  @keyframes tfA { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  @keyframes tfB { 0% { filter: brightness(1.3); } 100% { filter: none; } }
+  /* message strip */
+  .xl-msg { grid-area: msg; min-height: 34px; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: 800; font-size: 14px; }
+  .xl-msg .mt { padding: 5px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); max-width: 100%; line-height: 1.35; display: inline-block; }
+  .xl-msg .chip, .xl-msg .mt .e { vertical-align: middle; margin: 0 2px; }
+  .xl-msg .mt.good { background: #1e9e4a; color: #fff; }
+  .xl-msg .mt.bad { background: #cf3f3f; color: #fff; }
+  .xl-msg .mt.dup { background: #ff9800; color: #2a1600; }
+  .xl-msg .mt.botm { background: #7b4fc4; color: #fff; }
+  .xl-msg .mt.info { background: var(--primary); color: var(--primary-ink); }
+  .xl-msg .mt .e { font-family: var(--emoji); }
+  .xl-msg .chip { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 4px; border-radius: 6px; background: #2c6bd8; color: #fff; font: 800 13px system-ui; }
+  .xl-msg .chip svg { width: 28px; height: 18px; }
+  .xl-msg.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .app[data-screen="night"] .xl-msg .mt.good { background: #2f6b45; color: #ddd; }
+  .app[data-screen="night"] .xl-msg .mt.bad { background: #7e3431; color: #ddd; }
+  /* coin buttons (Button Colors: Steel by default) */
+  .xl-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .btn.coinbtn { height: 46px; padding: 3px 6px; border-radius: 13px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 14px; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+  .phonew .btn.coinbtn .ic { font-size: 17px; }
+  .bs-b .btn.coinbtn { background: linear-gradient(180deg, #fbfcfd, #d3dae1 50%, #a3aeba); color: #0d3a8a;
+    box-shadow: inset 0 0 0 1.5px #7d8995, inset 0 2px 0 #fff, inset 0 -4px 0 #8692a0, 0 4px 0 #4f5a66, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(0, 0, 0, .2); }
+  .bs-a .btn.coinbtn { background: linear-gradient(180deg, #6cb6ff, #2a7de8 52%, #155fc0); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0e4f99, 0 4px 0 #0b3f7a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-c .btn.coinbtn { background: linear-gradient(180deg, #34507f, #1a2b4f 50%, #0b1427); color: #ffd75e;
+    box-shadow: inset 0 0 0 1.5px #e7b416, inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 #050a14, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .4); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .bs-d .btn.coinbtn { background: linear-gradient(180deg, #ff7b7b, #d62828 52%, #9e1218); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #7d0f14, 0 4px 0 #5c0a0e, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-e .btn.coinbtn { background: linear-gradient(180deg, #6fe39a, #1f9d55 52%, #137a40); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -4px 0 #0b5a2e, 0 4px 0 #08401f, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 -1px 0 rgba(0, 0, 0, .35); }
+  .bs-f .btn.coinbtn { background: linear-gradient(180deg, #4a4f57, #1c1f24 50%, #050608); color: #fff;
+    box-shadow: inset 0 0 0 1.5px #8a9099, inset 0 2px 0 rgba(255, 255, 255, .22), inset 0 -4px 0 #000, 0 4px 0 #2b2f35, 0 7px 12px rgba(0, 0, 0, .45); text-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+  .app[data-screen="night"] .btn.coinbtn { filter: brightness(.7) saturate(.6); }
+  .btn.coinbtn:active { transform: translateY(3px); }
+  .btn.coinbtn.armed { box-shadow: 0 0 0 3px #64b5ff, 0 0 14px rgba(100, 181, 255, .9); }
+  .btn.coinbtn.off { opacity: .5; }
+  .btn > .arm-lab { display: none; }
+  .btn.armed > .arm-lab { display: grid; position: absolute; inset: 0; z-index: 2; border-radius: inherit; place-items: center; background: #0d47a1; color: #fff; font-weight: 900; font-size: 11.5px; line-height: 1.15; text-align: center; white-space: pre-line; text-shadow: none; animation: armPulse .6s ease-in-out infinite alternate; }
+  @keyframes armPulse { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+  /* =========================================================================
+     Results
+     ========================================================================= */
+  #s-res { background: var(--fx), var(--bg); }
+  .res-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 12px 14px; width: 100%; max-width: 760px; margin: 0 auto; }
+  .winrow { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 14px; white-space: nowrap; overflow: hidden;
+    font: 400 26px/1.15 var(--tfont); color: #3a2a00; border: 3px solid transparent;
+    background: linear-gradient(#fff6cf, #ffd75e) padding-box, linear-gradient(140deg, #fff3b0, #e7b416 38%, #8f6200 62%, #ffd75e) border-box;
+    box-shadow: 0 3px 0 #8f6200, 0 6px 14px rgba(0, 0, 0, .3); flex: none; }
+  .winrow .e { font-family: var(--emoji); }
+  .app[data-screen="night"] .winrow { filter: brightness(.7); }
+  .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pill .e { font-family: var(--emoji); }
+  .rlist { display: flex; flex-direction: column; gap: 6px; }
+  .rp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; padding: 7px 10px; border-left: 5px solid var(--line); }
+  .rp.me { border-left-color: #1e9e4a; } .rp.bot { border-left-color: #7b4fc4; } .rp.none { border-left-color: #cf3f3f; }
+  .rp .cl { font-size: 14px; color: var(--muted); }
+  .rp .an { font-weight: 900; letter-spacing: .04em; font-size: 16px; }
+  .rp .an .ar { color: #e7a500; margin: 0 4px; }
+  .rp .wh { grid-row: span 2; text-align: right; font-weight: 800; font-size: 13px; }
+  .rp .wh b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .rp .wh .e { font-family: var(--emoji); }
+  .rnav { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .rnav .btn { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 7; }
+  .confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.8s ease-in forwards; }
+  @keyframes fall { to { transform: translateY(1050px) rotate(540deg); opacity: .2; } }
+
+  /* windows (How To Play, Code Key on phones, Start new) */
+  .xl-modal { position: absolute; inset: 0; z-index: 9; background: rgba(0, 0, 0, .5); display: none; align-items: center; justify-content: center; padding: 14px; }
+  .xl-modal.on { display: flex; }
+  .xl-box { width: 100%; max-width: 460px; max-height: 100%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 20px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .45); position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .xl-box h3 { margin: 0; font: 400 25px/1.1 var(--tfont); text-align: center; }
+  .xl-box .x { position: absolute; top: 10px; right: 10px; }
+  .xl-box .help h4 { margin: 8px 0 3px; font-size: 15px; }
+  .xl-box .help p, .xl-box .help li { font-size: 14px; line-height: 1.4; margin: 0 0 4px; }
+  .xl-box .help ul { margin: 0; padding-left: 18px; }
+  .xl-box .srch { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .xl-box .bt2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* numbered notes (pink pins) */
+  .pin { position: absolute; z-index: 8; width: 20px; height: 20px; border-radius: 50%; background: #e0457b; color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+  .nopins .pin { display: none; }
+
+  #s-game { background: var(--fx), var(--bg); overflow: hidden; }
+  .side-box.solo .bp { display: none; }
+  .xl-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--glass); box-shadow: var(--glass-edge);
+    -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3); }
+  .xl-tip { display: none; text-align: center; font-size: 11.5px; color: var(--muted); margin: 0; grid-column: 1 / -1; }
+  .wide .xl-tip { display: block; }
+  kbd { font: 700 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--surface); }
+  .rp .an .ar { color: #e7a500; margin: 0 6px; }
+
+  /* =========================================================================
+     CrossLock: the stack of clued rows and the gold lock column
+     ========================================================================= */
+  .xl-main { flex: 1; min-height: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "bar" "board" "clue" "btns" "kb"; }
+  .wide .xl-main { padding: 4px 18px 10px; }
+  .xl-scroll { position: absolute; inset: 0; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; border-radius: inherit; --rh: 36px; --bx: 34px; --cols: 9; --gc: 4; --hd: 34px; }
+  .xl-grid { margin: auto; position: relative; }
+  /* the lock: a shackle on top of a long gold body that runs down through every row */
+  .xl-head { height: var(--hd); display: grid; grid-template-columns: calc(var(--bx) * var(--gc)) var(--bx) minmax(0, 1fr); align-items: center; position: relative; z-index: 2; }
+  .xl-head .side { font: 700 11.5px/1.15 system-ui, sans-serif; color: rgba(232, 241, 251, .82); min-width: 0; max-width: 100%; overflow: hidden; padding: 0 9px 0 2px; }
+  .xl-head .side.r { padding: 0 2px 0 9px; } .xl-head .side b { color: #ffd75e; }
+  .wide .xl-head .side, .tab .xl-head .side { font-size: 14px; }
+  .xl-shk { height: var(--hd); border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: end center; overflow: visible; }
+  .xl-shk svg { width: calc(var(--bx) * .95); height: calc(var(--hd) - 1px); display: block; overflow: visible; }
+  .xl-band { position: absolute; z-index: 0; top: calc(var(--hd) - 4px); bottom: -5px; left: calc(var(--bx) * var(--gc) - 3px); width: calc(var(--bx) + 6px); border-radius: 9px; background: linear-gradient(90deg, #8f6200, #ffe48c 14%, #e7b416 45%, #c08a08 85%, #7a5100); box-shadow: 0 0 14px rgba(231, 180, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .xl-grid.lk .xl-band { box-shadow: 0 0 0 3px #4fc3f7, 0 0 20px 5px rgba(79, 195, 247, .7); }
+  .lockopen .xl-band { background: linear-gradient(90deg, #0f6b34, #8ff0b0 14%, #35c167 45%, #1e9e4a 85%, #0c4d25); box-shadow: 0 0 16px rgba(53, 193, 103, .5); }
+  .xl-r { display: grid; grid-template-columns: repeat(var(--cols), var(--bx)) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; }
+  .xl-b { width: calc(var(--bx) - 3px); height: calc(var(--rh) - 4px); margin: 0 auto; border-radius: 7px; display: grid; place-items: center; font: 900 calc(min(var(--bx), var(--rh)) * .56)/1 system-ui, sans-serif; position: relative;
+    background: linear-gradient(#22303e, #17212b); color: #fff; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .17); }
+  .xl-b.g { background: linear-gradient(#4a3a10, #2e2307); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 225, 130, .6); }
+  .xl-b.sh { color: var(--tile-ink); background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .5); }
+  .xl-b.ty { color: #fff; background: linear-gradient(#4b93ee, #1f63c4); box-shadow: inset 0 -3px 0 #134a99, inset 0 1px 0 rgba(255, 255, 255, .5); }
+  .xl-b.bad { background: linear-gradient(#ee7070, #c43333); box-shadow: inset 0 -3px 0 #8e1c1c, inset 0 1px 0 rgba(255, 255, 255, .5); }
+  .xl-b.cu { box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #4fc3f7; animation: selp .8s ease-in-out infinite alternate; }
+  @keyframes selp { to { filter: brightness(1.35); } }
+  .xl-r.me .xl-b { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .xl-r.hint .xl-b { color: #0c3b1c; background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46; }
+  .xl-r.bot .xl-b { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+  .xl-r .xl-b.g.k { color: #3b2a0b; background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 70%), linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 3px rgba(0, 0, 0, .5); }
+  .xl-r.act::before { content: ''; position: absolute; inset: 0 -5px; border-radius: 9px; background: rgba(79, 195, 247, .2); box-shadow: 0 0 0 2px rgba(79, 195, 247, .85); z-index: -1; }
+  .xl-r.shake { animation: shake .4s; }
+  .xl-b.pop { animation: kpop .45s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes kpop { 0% { transform: scale(.4); } 100% { transform: none; } }
+  .xl-c { display: none; grid-column: -2 / -1; padding: 0 4px 0 16px; color: #e8f1fb; font: 700 17px/1.12 system-ui, sans-serif; align-items: center; gap: 8px; width: var(--cw, 300px); }
+  .wide .xl-c, .tab .xl-c { display: flex; }
+  .xl-c .t { min-width: 0; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
+  .xl-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: #1e9e4a; color: #fff; }
+  .xl-r.bot .pts { background: #7b4fc4; } .xl-r.hint .pts { background: #2c6bd8; } .xl-c .pts .e { font-family: var(--emoji); }
+  .xl-r.me .xl-c .t, .xl-r.bot .xl-c .t, .xl-r.hint .xl-c .t { opacity: .62; }
+  .bl { color: #ff9800; font-weight: 900; } .xl-c .bl { color: #ffb74d; }
+  .app[data-screen="night"] .xl-band, .app[data-screen="night"] .xl-shk { filter: brightness(.72); }
+  /* the one clue bar; messages lie on top of it for a moment */
+  .xl-cb { grid-area: clue; position: relative; height: 48px; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .xl-cb > button { border: 0; background: none; color: var(--primary); font: 900 24px/1 system-ui, sans-serif; cursor: pointer; padding: 0 0 3px; }
+  .xl-cb .ct { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; line-height: 1.15; font-weight: 800; font-size: 17px; }
+  .xl-cb .ct small { font-size: 12px; font-weight: 700; color: var(--muted); } .xl-cb .ct .ln { color: var(--muted); font-weight: 700; font-size: 14px; }
+  .xl-cb.lk { box-shadow: var(--shadow), inset 0 0 0 2px #e7b416; }
+  .wide .xl-cb { height: 40px; }
+  .xl-cb .xl-msg { position: absolute; inset: 0; min-height: 0; pointer-events: none; padding: 0; }
+  .xl-cb .xl-msg .mt { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: inherit; box-shadow: none; padding: 2px 10px; font-size: 15px; line-height: 1.2; gap: 4px; flex-wrap: wrap; align-content: center; }
+  .xl-cb .xl-msg:empty { display: none; }
+  .btn.coinbtn.lit { opacity: .55; }
+  .btn.coinbtn.lockb { background: linear-gradient(180deg, #ffe998, #f0b81c 52%, #c98f08); color: #3a2a00; box-shadow: inset 0 0 0 1.5px #8f6200, inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -4px 0 #a87400, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+  .btn.coinbtn.lockb.on { box-shadow: 0 0 0 3px #4fc3f7, 0 0 14px rgba(79, 195, 247, .9); }
+  /* the drawn keyboard (KeyCode's) */
+  .xl-kb { grid-area: kb; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 620px; justify-self: center; }
+  .xl-kr { display: flex; gap: 4px; justify-content: center; } .xl-kr:nth-child(2) { padding: 0 5%; }
+  .xl-k { flex: 1 1 0; min-width: 0; height: 42px; border: 0; border-radius: 8px; padding: 0; cursor: pointer; font: 800 19px/1 system-ui, sans-serif; color: var(--btn-ink); background: var(--btn); touch-action: manipulation;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 2px 0 rgba(0, 0, 0, .2), 0 3px 6px rgba(0, 0, 0, .12); }
+  .xl-k.bk { flex: 1.6 1 0; font-size: 20px; }
+  .app:not([data-screen="light"]) .xl-k { background: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02) 46%, rgba(0, 0, 0, .18)), var(--btn); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 2px 6px rgba(0, 0, 0, .4); }
+  .xl-k:active, .xl-k.press { transform: translateY(2px); background: var(--primary); color: var(--primary-ink); }
+  .wide .xl-k { height: 32px; } .wide .xl-kb { gap: 5px; }
+  .short .xl-k { height: 36px; } .short .xl-kb { gap: 4px; } .short .btn.coinbtn { height: 40px; } .short .xl-main { gap: 5px; } .short .xl-cb { height: 40px; }
+  .tiny .btn.coinbtn { font-size: 12px; column-gap: 3px; padding: 3px 3px; } .tiny .btn.coinbtn .ic { font-size: 14px; }
+  .lockw { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  .lockw i { width: 34px; height: 38px; border-radius: 7px; display: grid; place-items: center; font: 900 21px system-ui, sans-serif; color: #3b2a0b; background: linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 3px rgba(0, 0, 0, .35); }
+  .lockc { text-align: center; font-size: 14px; color: var(--muted); margin: 0; } .lockc b { color: var(--ink); }
+  .rp .an i { font-style: normal; color: #b27a00; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .app[data-screen="dark"] .rp .an i, .app[data-screen="night"] .rp .an i { color: #ffcf4d; }
+  @media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.pop, .xl-b.cu { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="mkCoinFace" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".42" stop-color="#ffd54a"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+  <linearGradient id="mkCoinIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3a400"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
+  <linearGradient id="mkBlueG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ff"/><stop offset=".55" stop-color="#2a7de8"/><stop offset="1" stop-color="#1659c2"/></linearGradient>
+  <linearGradient id="xlb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5068"/><stop offset="1" stop-color="#1c2733"/></linearGradient><linearGradient id="xlt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcebc0"/><stop offset="1" stop-color="#e2bd66"/></linearGradient><linearGradient id="xlg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b57d00"/><stop offset=".3" stop-color="#ffe48c"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+</defs></svg>
+<main>
+  <h1>Master Keys · CrossLock mockup (Phase A)</h1>
+  <p class="lead">A clickable preview of <b>CrossLock</b> (Game Plan J2, RFI CD-187): solve a stack of <b>clued rows</b>. The gold column that runs down through them is a <b>lock</b>, and it spells a <b>secret word</b>. Each row you solve lends letters to the others. Work out the secret word early and open the lock for bonus points. A preview only: the app itself is unchanged.</p>
+
+  <div class="ctrls">
+    <div class="ctrl"><span>Device</span><div class="pseg" id="cDev"><button data-v="phone" class="on">Phone</button><button data-v="ipad">iPad</button><button data-v="desk">Desktop</button></div></div>
+    <div class="ctrl"><span>Screen</span><div class="pseg" id="cScr"><button data-v="light" class="on">Light</button><button data-v="dark">Dark</button><button data-v="night">Night</button></div></div>
+    <label class="pchk"><input type="checkbox" id="cPins"> Show numbered notes</label>
+  </div>
+  <div class="jump" id="jump">Jump to:
+    <button data-s="lobby">Lobby</button><button data-s="setup">Setup</button><button data-j="solo">🧩 Solo</button><button data-j="duel">⚔ Duel</button><button data-j="easy">Level 1</button><button data-j="mid">Level 5</button><button data-j="hard">Level 10</button><button data-j="help">How To Play</button>
+    <span class="sep"></span>Mockup only: <button id="mRow">✨ Solve a row</button><button id="mBot">⏩ Bot moves now</button><button id="mNear">✨ Nearly done</button><button id="mLast">⏩ Last 12 seconds</button>
+  </div>
+
+  <div class="stage">
+    <div class="device phone" id="dev">
+      <div class="app bs-b nopins" id="app" data-screen="light">
+
+        <section class="scr" id="s-lobby">
+          <div class="wrap">
+            <div class="corner"><button class="icon-btn" title="Sound">🔇</button><button class="icon-btn" title="Game History">📜</button><button class="icon-btn" title="Master Keys settings">⚙</button><button class="icon-btn help" data-help title="How To Play">?</button></div>
+            <header class="brand">
+              <img src="../icons/icon.svg" alt="">
+              <div><h1>Master Keys <span class="vpill">v16b</span></h1><p class="tag">Word games. Play anywhere, even offline.</p></div>
+            </header>
+            <div class="field"><span class="lbl">You</span>
+              <div class="me-row"><button class="me-av">🙂</button><input type="text" value="JM" aria-label="Your name"><span class="coin-pill" data-coins></span></div>
+            </div>
+            <span class="lbl">Games</span>
+            <div class="games" id="games"></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-setup">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="xli" data-xli></span>
+            <h2>CrossLock <small>Setup</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play CrossLock">?</button>
+          </header>
+          <div class="wrap">
+            <div class="field" data-pin="2"><span class="lbl">Play</span>
+              <div class="seg" id="playSeg"><button data-v="solo">🧩 Solo<small>calm · no Bot</small></button><button data-v="duel">⚔ Duel<small>race the Bot for the rows</small></button></div>
+            </div>
+            <div class="pair" data-pin="3">
+              <label class="field"><span class="lbl">Challenge Level</span><select id="lvSel"></select></label>
+              <label class="field"><span class="lbl">Timer (per lock)</span><select id="tmSel"><option value="0">Untimed</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
+            </div>
+            <p class="rival" id="lvDesc"></p>
+            <label class="field" data-pin="4"><span class="lbl">Button Colors</span><select id="bsSel"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
+            <button class="btn primary big" data-start>▶ Start CrossLock</button>
+            <details class="more" data-pin="5"><summary>▸ More options <span id="moreSum"></span></summary>
+              <div class="pair">
+                <label class="field"><span class="lbl">Lock word's clue</span><select id="lcSel"><option value="half">After half the rows</option><option value="start">From the start</option><option value="end">Only at the end</option></select></label>
+                <label class="field"><span class="lbl">Letters lent per row</span><select id="ldSel"><option value="auto">Auto (3 · 2 · 1 by level)</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="1">1</option><option value="0">None</option></select></label>
+              </div>
+              <div class="pair">
+                <label class="field"><span class="lbl">Locks per game</span><select disabled><option>Auto (1)</option></select></label>
+                <label class="field"><span class="lbl">Solo Hints</span><select id="shSel"><option value="free">Free</option><option value="paid">Paid (best pays 🪙10)</option></select></label>
+              </div>
+              <p class="desc" style="margin-top:8px">Mockup: 11 sample locks. The real game makes a fresh one every time.</p>
+            </details>
+            <div class="stats"><div><b>12</b><span>Games</span></div><div><b>58%</b><span>Duels won</span></div><div><b>26</b><span>Best score</span></div><div><b>5</b><span>Opened early</span></div></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-game">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="xli" data-xli></span>
+            <h2>CrossLock <small id="gSub"></small></h2>
+            <button class="icon-btn" id="newBtn" title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play CrossLock">?</button>
+          </header>
+          <div class="xl-main">
+            <div class="xl-bar" data-pin="6">
+              <div class="side-box me"><span class="av">🙂</span><span class="nm">JM</span><span class="sc" id="meSc"></span><span class="plus" id="mePlus"></span></div>
+              <div class="mid"><div class="clk-row"><span class="clock" id="clock" title="Pause"><span class="e">⏱</span><span id="clk">0:00</span></span><button class="pz" id="pz" title="Pause (Space)"></button></div><span class="coin-pill" data-coins></span></div>
+              <div class="side-box bot" id="botBox"><span class="av" id="botAv"></span><span class="nm" id="botNm"></span><span class="sc" id="botSc"></span><span class="plus" id="botPlus"></span><span class="bp" id="botBp"><i></i></span></div>
+            </div>
+            <div class="xl-board" id="board" data-pin="7">
+              <div class="xl-scroll" id="bd"></div>
+              <div class="xl-pzv" id="pzv"><div><span class="pzi"></span><b>Paused</b><span>Tap to resume play</span></div></div>
+            </div>
+            <div class="xl-cb" id="cb" data-pin="8"><button id="cPrev" title="Row above">‹</button><div class="ct" id="ct"></div><button id="cNext" title="Row below">›</button><div class="xl-msg" id="msg"></div></div>
+            <div class="xl-btns" id="btns" data-pin="9"></div>
+            <div class="xl-kb" id="kb" data-pin="10"></div>
+          </div>
+        </section>
+
+        <section class="scr" id="s-res">
+          <header class="top">
+            <button class="icon-btn" data-go="lobby" title="Back to the Lobby">☰</button>
+            <span class="xli" data-xli></span>
+            <h2>CrossLock <small id="rSub">Results</small></h2>
+            <button class="icon-btn" data-start title="New Game">🆕</button>
+            <button class="icon-btn" title="Sound">🔇</button>
+            <button class="icon-btn help" data-help title="How To Play CrossLock">?</button>
+          </header>
+          <div class="res-main">
+            <div class="winrow" id="winrow" data-pin="11"></div>
+            <div class="lockw" id="rLock"></div><p class="lockc" id="rClue"></p>
+            <div class="sum" id="sum"></div>
+            <span class="lbl">The rows</span>
+            <div class="rlist" id="rlist"></div>
+            <div class="rnav"><button class="btn" data-go="lobby">☰ Lobby</button><button class="btn" data-go="setup">⚙ Setup</button><button class="btn primary" id="againBtn" data-start>🆕 New Game</button></div>
+          </div>
+        </section>
+
+        <div class="xl-modal" id="modal"><div class="xl-box" id="mbox"></div></div>
+      </div>
+    </div>
+
+    <aside class="legend">
+      <h2>What you see</h2>
+      <p class="flow">Lobby → CrossLock Setup → a lock → results → 🆕 New Game</p>
+      <ol>
+        <li><b class="n">1</b><span><b>Lobby card</b>, built like the others.</span></li>
+        <li><b class="n">2</b><span><b>Play:</b> 🧩 Solo, calm and the default, or ⚔ Duel: you and the Bot race for the same rows.</span></li>
+        <li><b class="n">3</b><span><b>Challenge Level</b> sets the number of rows, the word lengths, the kind of clue, the letters given at the start, the letters lent, and the Bot. <b>Timer:</b> Untimed by default.</span></li>
+        <li><b class="n">4</b><span><b>Button Colors</b> in the upper section, as in every game.</span></li>
+        <li><b class="n">5</b><span><b>More options:</b> when the lock word's clue shows, letters lent, Solo Hints. Try them: they work here.</span></li>
+        <li><b class="n">6</b><span><b>The bar:</b> you, the clock with ⏸ Pause and your coins, and the Bot. Solo shows the rows solved instead of a Bot.</span></li>
+        <li><b class="n">7</b><span><b>The lock.</b> Tap any row to work on it. The gold column spells the secret word. Cream tiles = letters lent or given, blue = you're typing, green = your row, purple = the Bot's. On iPad and Desktop each clue also sits beside its row.</span></li>
+        <li><b class="n">8</b><span><b>The clue bar:</b> the clue of the row you're on; ‹ › step to the next open row. Messages show here for a moment.</span></li>
+        <li><b class="n">9</b><span><b>Buttons.</b> 💬 Clue 2 🪙1, 🔤 Letter 🪙1, 🔑 Row 🪙2 (two taps to buy), and the gold 🔒 <b>Lock</b> button (free): type the secret word straight into the gold column.</span></li>
+        <li><b class="n">10</b><span><b>Keyboard.</b> On a computer: type · ↑ ↓ pick the row · ← → pick the box · Backspace · Enter = the lock · Esc = back to the rows · Space = pause.</span></li>
+        <li><b class="n">11</b><span><b>One-row win report</b>, the lock word with its clue, then every row.</span></li>
+      </ol>
+      <h3>Challenge Levels (proposed; the play test tunes them)</h3>
+      <table>
+        <tr><th>Level</th><th>Rows</th><th>Word length</th><th>Clues</th><th>Given / lent</th><th>Bot: 1 row per…</th></tr>
+        <tr><td>1–2</td><td>6</td><td>3–5</td><td>Literal</td><td>1 a row / 3</td><td>50–45 s</td></tr>
+        <tr><td>3</td><td>6</td><td>4–6</td><td>Literal</td><td>1 a row / 3</td><td>40 s</td></tr>
+        <tr><td>4–5</td><td>6–7</td><td>4–6</td><td>Literal</td><td>1 in every 2 rows / 2</td><td>36–32 s</td></tr>
+        <tr><td>6–7</td><td>7</td><td>4–7</td><td>+ some Indirect</td><td>none / 2</td><td>28–25 s</td></tr>
+        <tr><td>8–9</td><td>8</td><td>5–8</td><td>mostly Indirect</td><td>none / 2</td><td>22–19 s</td></tr>
+        <tr><td>10</td><td>8</td><td>5–8</td><td>Indirect</td><td>none / 1</td><td>16 s</td></tr>
+      </table>
+      <h3>The sample locks</h3>
+      <p class="foot" style="margin-top:0">All real: words and clues from the Master Keys Lexicon (L16.06). The level builder made 10,000 test locks (1,000 per level) with no faults.</p>
+      <h3>Not in this mockup</h3>
+      <p class="foot" style="margin-top:0">Sounds, Game History, saving an unfinished game, 3-lock games, fresh locks every time, the full word check (this page knows about 7,900 words) and the final Bot pace.</p>
+    </aside>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const fmtN = n => Number(n).toLocaleString('en-US');
+  const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // ---------- the drawn icons (the same art app.js uses) ----------
+  const COIN = '<svg class="mk-coin" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13.5" rx="10.5" ry="10.3" fill="#7a5100"/><circle cx="12" cy="12" r="10.5" fill="url(#mkCoinFace)" stroke="#a56f00" stroke-width=".9"/><circle cx="12" cy="12" r="7.4" fill="url(#mkCoinIn)" stroke="#c48a00" stroke-width="1"/><path d="M12 7.7l1.24 2.52 2.78.4-2.01 1.96.47 2.77L12 14.05l-2.48 1.3.47-2.77-2.01-1.96 2.78-.4z" fill="#ffe58a" stroke="#a87400" stroke-width=".6"/><path d="M6.4 7.9a6.9 6.9 0 0 1 8.8-2.4" fill="none" stroke="#fffbe0" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>';
+  const NEWB = '<span class="mk-new" aria-hidden="true">NEW</span>';
+  const PP = d => `<svg class="mk-pp" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="url(#mkBlueG)"/><rect x="1.6" y="1.6" width="20.8" height="20.8" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>${d}</svg>`;
+  const PAUSE = PP('<rect x="7" y="6" width="3.6" height="12" rx="1" fill="#fff"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="#fff"/>');
+  const PLAY = PP('<path d="M9 6.2v11.6l9.2-5.8z" fill="#fff"/>');
+  const SWAPS = { '🪙': COIN, '🆕': NEWB, '⏸️': PAUSE, '▶️': PLAY };
+  function coinize(root) { // swap 🪙 🆕 ⏸️ ▶️ in text for the drawn versions, as app.js does
+    const re = /(🪙|🆕|⏸️|▶️)/, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => re.test(n.nodeValue) && n.parentNode && !/^(SCRIPT|STYLE|OPTION|SELECT|TITLE|INPUT)$/.test(n.parentNode.nodeName) && !n.parentNode.closest('svg') ? 1 : 3 });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    for (const tn of list) { const f = document.createDocumentFragment(); tn.nodeValue.split(re).forEach(p => { if (!p) return; if (SWAPS[p]) { const s = document.createElement('span'); s.innerHTML = SWAPS[p]; f.appendChild(s.firstChild); } else f.appendChild(document.createTextNode(p)); }); tn.replaceWith(f); }
+  }
+  const app = $('#app'), dev = $('#dev'), bd = $('#bd'), board = $('#board');
+  // ---------- the CrossLock icon: rows of letter tiles crossing one gold padlock column ----------
+  const XLI = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <rect width="512" height="512" rx="112" fill="url(#xlb)"/>
+    <path d="M196 200v-54a60 60 0 0 1 120 0v54" fill="none" stroke="#4f5a66" stroke-width="34" transform="translate(0 7)"/><path d="M196 200v-54a60 60 0 0 1 120 0v54" fill="none" stroke="#dfe5eb" stroke-width="34"/>
+    <rect x="186" y="184" width="140" height="284" rx="30" fill="#7a5100" transform="translate(0 8)"/><rect x="186" y="184" width="140" height="284" rx="30" fill="url(#xlg)"/>
+    <g fill="#8a6a2c"><rect x="92" y="214" width="82" height="72" rx="15"/><rect x="338" y="214" width="82" height="72" rx="15"/><rect x="338" y="298" width="82" height="72" rx="15"/><rect x="92" y="382" width="82" height="72" rx="15"/></g>
+    <g fill="url(#xlt)"><rect x="92" y="208" width="82" height="70" rx="15"/><rect x="338" y="208" width="82" height="70" rx="15"/><rect x="338" y="292" width="82" height="70" rx="15"/><rect x="92" y="376" width="82" height="70" rx="15"/></g>
+    <circle cx="256" cy="312" r="30" fill="#3b2a0b"/><path d="M240 326h32l13 76h-58z" fill="#3b2a0b"/></svg>`;
+  const SHACKLE = open => { const d = open ? "M9 27V13a11 11 0 0 1 22 0v30" : "M9 42V20a11 11 0 0 1 22 0v22"; return `<svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${d}" fill="none" stroke="#56616d" stroke-width="7.5"/><path d="${d}" fill="none" stroke="#dfe5eb" stroke-width="5"/></svg>`; };
+
+  // ---------- the rivals (CDUI.OPP) and the Challenge Levels ----------
+  const OPP = [['Benny Bear', '🐻'], ['Dotty Duckling', '🐥'], ['Pip Penguin', '🐧'], ['Rosie Rabbit', '🐰'], ['Rusty Fox', '🦊'], ['Kiko Koala', '🐨'], ['Luna Cat', '🐱'], ['Otto Octopus', '🐙'], ['Duchess Dragon', '🐉'], ['Professor Hoot', '🦉']];
+  // rows and lengths (text), Bot seconds per row, the Bot opens the lock with this many rows left (0 = never early), letters given (per row), letters lent, clue kind
+  const LV = [
+    ['6 rows · 3–5 letters', 50, 0, 1, 3, 'Literal clues'], ['6 rows · 3–5 letters', 45, 0, 1, 3, 'Literal clues'], ['6 rows · 4–6 letters', 40, 0, 1, 3, 'Literal clues'], ['6 rows · 4–6 letters', 36, 1, .5, 2, 'Literal clues'], ['7 rows · 4–6 letters', 32, 1, .5, 2, 'Literal clues'],
+    ['7 rows · 4–7 letters', 28, 2, 0, 2, 'some Indirect clues'], ['7 rows · 4–7 letters', 25, 2, 0, 2, 'some Indirect clues'], ['8 rows · 5–8 letters', 22, 3, 0, 2, 'mostly Indirect clues'], ['8 rows · 5–8 letters', 19, 3, 0, 2, 'mostly Indirect clues'], ['8 rows · 5–8 letters', 16, 4, 0, 1, 'Indirect clues']];
+  const lvName = l => l === 1 ? '1 · Apprentice' : l === 10 ? '10 · Master' : String(l);
+  $('#lvSel').innerHTML = LV.map((_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
+
+  // ---------- the sample locks: { level, secret, its clue, rows: [word, lock letter's place, clue, Clue 2] } ----------
+  const PUZ = [
+    { lv: 1, s: 'PEPPER', sc: "Spice", rows: [["TIP",2,"Gratuity","Advice"],["DUNE",3,"Sand hill","Desert wave"],["PETAL",0,"Flower part","Daisy piece"],["CAPE",2,"Superhero wear","Cloak"],["VIDEO",3,"Clip","Footage"],["JAR",2,"Glass container","Cookie ___"]] },
+    { lv: 1, s: 'SPIDER', sc: "Arachnid", rows: [["STILL",0,"Motionless","Yet"],["LIP",2,"Mouth edge","___ balm"],["DIAL",1,"Clock face","Rotary phone part"],["PAD",2,"Notebook","Apartment"],["SHAPE",4,"Form","Figure"],["YARD",2,"Lawn","Three feet"]] },
+    { lv: 3, s: 'ENGINE', sc: "Motor", rows: [["ROBE",3,"Gown","Bathrobe"],["PHONE",3,"Telephone","Call"],["PIGPEN",2,"Sty","Messy room"],["CIRCUS",1,"Big-top show","Three-ring ___"],["BANG",2,"Boom","Slam"],["ENEMY",2,"Foe","Public ___ No. 1"]] },
+    { lv: 3, s: 'ISLAND', sc: "Isle", rows: [["PENCIL",4,"Writing tool","Lead holder"],["CROSS",3,"Go over","Hybrid"],["TILL",3,"Until","Cash drawer"],["GRACE",2,"Elegance","Saving ___"],["SENIOR",2,"Elder","Final student"],["SODA",2,"Fizzy drink","Pop"]] },
+    { lv: 5, s: 'WHISTLE', sc: "Referee's tool", rows: [["TOWN",2,"Village","City"],["HUMAN",0,"Person","Mortal"],["COSMIC",4,"Universal","Space-related"],["MINUS",4,"Less","Drawback"],["BITE",2,"Nip","Mosquito souvenir"],["UNLESS",2,"Except if","If not"],["SAFETY",3,"Security","___ pin"]] },
+    { lv: 5, s: 'HARVEST', sc: "Crop", rows: [["THOSE",1,"The ones there","___ were the days"],["BALLET",1,"Tutu dance","Swan Lake art"],["IRIS",1,"Eye part","Rainbow goddess"],["IVORY",1,"Tusk material","Piano key"],["BABIES",4,"Infants","Tots"],["LAST",2,"Final","Shoe form"],["KITTEN",2,"Young cat","___ heels"]] },
+    { lv: 7, s: 'COMPOST', sc: "Rotting garden pile", rows: [["MICE",2,"Computer clickers","Rodents"],["APOLOGY",4,"Saying sorry","Mea culpa"],["TIMING",2,"Good ___","Timekeeping"],["HIPPO",3,"River horse","Nile wallower"],["UNION",3,"Alliance","Merger"],["ELSE",2,"Otherwise","Or ___!"],["MATTERS",2,"Issues","Counts"]] },
+    { lv: 7, s: 'DELIGHT', sc: "Joy", rows: [["USED",3,"Secondhand","Utilized"],["ARISE",4,"Rise & shine","Get up"],["SPLITS",2,"Gymnast's move","Divides"],["IVORY",0,"Tusk material","Piano key"],["LOGGING",3,"Tree cutting","Recording"],["SHED",1,"Lawnmower hut","Cast off"],["GUITAR",3,"Air ___","String instrument"]] },
+    { lv: 9, s: 'BEHAVIOR', sc: "Conduct", rows: [["BIRCH",0,"Paper ___","Tree with white bark"],["SHOWER",4,"Wash","Rain"],["ACHIEVE",2,"Reach","Accomplish"],["PACKAGES",4,"Bundles","Parcels"],["REVEL",2,"Party","Celebrate"],["RECIPE",3,"Instructions","Formula"],["PROMISE",2,"Vow","Pledge"],["INTERACT",4,"Mix","Engage"]] },
+    { lv: 9, s: 'COMPLAIN', sc: "Gripe", rows: [["DELICATE",4,"Dainty","Fragile"],["UNICORN",4,"Mythical beast","Horned horse"],["WOMAN",2,"Female","Lady"],["RECIPE",4,"Formula","Instructions"],["IMPLIED",3,"Hinted","Suggested"],["SQUARE",3,"Plaza","Four-sided shape"],["MUSIC",3,"Face the ___","Tunes"],["PLANNING",4,"Plotting","Arranging"]] },
+    { lv: 10, s: 'ASSEMBLE', sc: "Put together", rows: [["PLEASE",3,"Satisfy","Kindly"],["BASIL",2,"Herb in a caprese","Pesto herb"],["CLUSTERS",3,"Clumps","Bunches"],["LANTERN",4,"Camping lamp","Carried light"],["MODEL",0,"Poser","Example"],["GAMBIT",3,"Chess ploy","Opening move"],["SIMILAR",4,"Close","Alike"],["RECENTLY",3,"Of late","Lately"]] }
+  ];
+  const bandOf = l => l <= 2 ? 1 : l <= 4 ? 3 : l === 5 ? 5 : l <= 7 ? 7 : l <= 9 ? 9 : 10;
+  // ---------- the word check: Lexicon words + common words, none of them on the block list; one string per length ----------
+  const PACK = {
+    3: 'ABSACEACTADDADOAFTAGEAGOAHAAIDAILAIMAIRALAALEALLALPALTAMPANDANTANYAPEAPTARCAREARKARMARTASHASKASPASSATEAVEAWEAWLAXEAYEBAABADBAGBAHBANBARBATBAYBEDBEEBEGBETBIBBIDBIGBINBIOBITBOABOBBOGBOOBOPBOWBOXBOYBRABROBUDBUGBUNBUSBUTBUYBYECABCAMCANCAPCARCATCAWCHICOBCODCOGCONCOOCOPCOTCOWCOYCRYCUBCUDCUECUPCUTDADDAMDAYDEBDENDEWDIDDIEDIGDIMDINDIPDOEDOGDONDOTDRYDUBDUDDUEDUGDUODYEEAREATEBBEELEGGEGOEKEELFELKELMEMUENDEONERAEREERRETAEVEEWEEYEFADFANFARFATFAXFEDFEEFEWFIBFIGFINFITFIXFLUFLYFOEFOGFORFOXFRYFUNFURGAGGALGAPGASGAYGEEGELGEMGETGIGGINGNUGODGOOGOTGUMGUNGUTGUYGYMHADHAMHASHATHAYHEMHENHEWHEYHIDHIMHIPHISHITHOEHOGHOPHOTHOWHUBHUEHUGHUHHUMHUTICEICYILKILLIMPINKINNIONIREITSIVYJABJAMJARJAWJETJOBJOGJOTJOYJUGKEGKENKEYKIDKINKITLABLADLAGLAPLAWLAXLAYLEDLEILETLIDLIELIPLITLOBLOGLOOLOTLOWLYEMADMANMAPMARMATMAYMENMETMEWMIDMIXMOBMODMOMMOOMOPMOWMUDMUGMUMNAGNAPNAYNEENETNEWNIBNITNODNORNOTNOWNUNNUTOAFOAKOATODDODEOFFOHMOILOLDOLEONEOPTORBORCOREORTOUDOUTOVAOWEOWLOWNPADPALPANPARPATPAWPAYPEAPEGPEPPERPETPEWPIEPIGPINPITPLYPODPOPPOTPRYPUGPUNPUPPUTRAGRAMRANRAPRATRAWRAYREDRIDRIGRIMRIPROCRODROEROTROWRUBRUERUGRUMRUNRUTRYESADSAGSAPSATSAWSAYSEASEESETSEWSHHSHYSICSINSIPSIRSITSIXSKISKYSLYSOBSODSONSOPSOUSOWSOYSPASPYSUBSUESUMSUNTABTAGTANTAOTAPTARTAXTEATEETENTHETHYTICTIETINTIPTOETOMTONTOOTOPTOTTOWTOYTSKTUGTUXUGHUPSURNUSEVATVETVEXVIAVIEVOWWADWAGWARWASWAXWAYWEBWEDWEEWETWHOWHYWIGWINWITWOKWONWOOWOWWRYYAMYESYETYOUZAPZIGZIPZOO',
+    4: 'ABETABLEACHEACIDACREACTSADDSADZEAEONAGEDAGESAGOGAGUEAIDEAIDSAIMSAIRYAJARALASALEEALITALOEALSOALTOAMENAMIDANEWANONANTEAPEXAREAARIAARIDARMSARMYARTSASKSATOMATOPAUNTAURAAVERAVIDAWAYAXESAXISAXLEBABYBACKBAGSBAKEBALDBALLBALMBANDBANGBANKBANSBAREBARKBARNBARSBASEBASSBATHBAUDBEADBEAKBEAMBEANBEARBEDSBEEFBEERBEETBELLBELTBENDBENTBESTBETABETSBIASBIDSBIKEBILLBINDBIRDBITEBITSBLEWBLOBBLUEBLURBOATBOBSBODYBOGSBOILBOLDBOLTBOMBBONEBOOKBOOMBOREBORNBOSSBOTHBOUTBOWLBOYSBREWBRIMBRIOBUCKBUGSBULBBULLBUMPBUOYBURNBURYBUSHBUSTBUSYBUYSBUZZBYTECAFECAGECAKECALFCALMCAMECAMPCANECANSCANTCAPECAPSCARDCARECARSCARTCASHCATSCAVECELLCENTCHAPCHATCHEFCHEWCHINCHIPCHOPCITECITYCLAPCLAWCLAYCLEFCLUBCLUECOALCOATCODECOINCOKECOMBCONECOOKCOOLCOPECOPYCORDCORECORNCOWSCOZYCREWCROWCULTCUPSCURECURLCUTECUTSDAISDAMPDARKDARTDATADATEDAWNDAYSDEADDEAFDEALDEARDEBTDECKDEEDDEEMDEEPDEERDEFYDENYDESKDIALDICEDIEDDIESDIETDIGSDIMEDINEDIREDIRTDISHDISKDIVEDOCKDOESDOFFDOGSDOLEDOLLDOMEDONEDONSDOOMDOORDOSEDOTSDOURDOVEDOWNDOZEDREWDRIPDROPDRUMDUCKDUELDUETDUFFDULLDULYDUMPDUNEDUPEDUSKDUSTEACHEARLEARNEARSEASEEASTEATSECHOEDDYEDGEEDITEGGSEGOSELANELSEEMIREMITENDSENVYEPEEEPICERNEETCHETUIEVEREVILEXITEYESFACEFACTFADEFAILFAKEFANGFANSFAREFARMFASTFATEFAUXFAWNFEARFEATFEEDFEELFEESFEETFELLFELTFERNFILEFILLFILMFINDFINEFIREFIRMFISHFISTFITSFIVEFLAGFLAPFLAWFLEAFLEWFLOWFOAMFOILFOLDFONDFONTFOOLFORKFORMFORTFOULFOURFRAYFREEFROMFUELFULLFUMEFUNDFUSEFUSSGAINGAMEGANGGAPSGASPGAVEGEARGENEGERMGETSGIFTGIRLGISTGIVEGLADGLIBGLOWGNATGOALGOATGODSGOESGOLDGOLFGOWNGRAYGREWGRIDGRIMGRINGROWGULFGULPGUNSGUSTGUTSGUYSHACKHAILHAIRHALLHALOHALTHANDHANGHARDHARMHASHHATEHATSHAVEHAWKHAZEHAZYHEADHEALHEAPHEARHEATHEEDHEELHELDHELPHERBHERDHEREHEROHIDEHIGHHIKEHINTHIREHITSHIVEHOLYHOMEHONEHOOKHOOPHOOTHOPEHORNHOSEHOSTHOURHUGEHUNGHURTHUSHICONIDEAIDLEIDOLINCHINFOINKYINTOIOTAIRISIRONISLEITCHITEMJACKJADEJAILJAMSJAZZJEEPJERKJESTJOBSJOINJOKEJOLTJUMPJUNKJURYKALEKEELKEEPKEPTKEYSKICKKIDSKILLKILTKINDKINGKITEKITSKIWIKNEEKNEWKNITKNOWLABSLACELACKLADYLAIDLAINLAKELAMBLAMPLANDLANELARKLASTLATELAUDLAVALAWSLAYSLAZYLEADLEAFLEAKLEAPLEGSLENDLENSLENTLESSLESTLETSLIARLIEDLIESLIFELIKELILYLIMBLIMELINELINKLIONLIPSLISPLISTLIVELOAFLOANLOCKLOFTLOGOLOGSLORDLORELOSELOSTLOTSLOUDLOVELUCKLUMPLUNGLURKLUSTLUTEMADEMAILMAIMMAINMAKEMALEMALLMANEMANSMAPSMASKMASSMASTMATEMATHMAZEMEALMEANMEATMEETMELTMENDMENUMICEMIENMILEMILLMINDMINEMISSMISTMOANMOATMOCKMODEMOLDMOLEMOODMOONMOOTMOREMOSSMOSTMOTHMOVEMUCKMUGSMULEMUSEMUSTMYTHNAILNAPENAVYNEATNECKNEONNESTNETSNEWSNICKNINENODENOONNORMNOTENOUNNOVANULLNUMBNUNSNUTSOATHOBEYODDSOGLEOKRAOLIOOMENONCEONESOPALOPENOPTSOPUSORALORCAORZOOURSOUSTOVALOVENOVEROWEDOWESOWNSPADSPAGEPAIDPAILPAIRPALEPANEPANTPARKPARTPASSPASTPATHPAYSPEELPEERPENSPICKPIGSPILEPILLPINEPINKPINSPINTPIPEPITYPLEAPLODPLOYPLUGPLUSPOEMPOETPOKEPONDPONYPOOLPOORPOPEPOPSPORKPORTPOSEPOURPRAYPREYPROPPUFFPULLPULPPUMAPUNSPUNTPUNYPURRPUTSPUTTRACKRAGERAIDRAILRAINRAKERAMPRANGRANTRARERASHRATSREADREALREARREEFREINRELYRENDRENTRESTRICHRIDSRIFERIOTRIPSRISERISKROADROAMROARROBEROCKRODEROLEROLLROOMROOTROPEROUTROWSRUBYRUDERUINRULERUNGRUNSRUSHRUSTSACKSAFESAGASAIDSAILSAKESALTSANDSANESANGSANKSAVESAYSSCUMSEAMSECTSEEMSEENSEERSEESSELFSENTSETSSHEDSHOESHOTSHUNSIGHSILOSINESINGSINKSINSSITESITSSIZESLAGSLAMSLIDSLIPSLOTSLOWSMUGSNAGSNAPSNOWSNUBSOCKSODASOFASOLDSOLOSOMESONGSONSSOONSORESOUPSOURSPANSPEDSPINSPITSPUDSPURSTAYSTEPSTEWSTIRSTOASTOPSTUNSUEDSUESSUMSSUNGSUNKSURFSWAMSWANSWAPSWAYSWIMSWUMTABSTACKTACOTACTTAILTALKTALLTAPETAUTTAXITEAMTEARTELLTENSTENTTERMTESTTEXTTHANTHEETHENTHEYTHISTHOUTICKTIDYTIEDTIESTILETILLTIMETINSTINYTIPSTOESTOGATOLDTOLLTOMETONETONSTOOKTOOLTOPSTORNTOSSTOTETOWNTOYSTRAPTRAYTREETREKTRIMTRIOTRUETUBATUBETUNATUNETUSKUGLYUNAUUNDOUNITUNTOUSEDUSERUSESVAINVALEVANSVARYVASEVASTVEERVEINVENDVERBVERYVESTVIALVICEVIEWVINEVISAVOIDVOTEWADEWAGEWAITWALKWARDWARMWARNWARPWARSWARYWASPWAVEWAYSWEAKWEANWEARWEDSWEEDWEEKWEEPWENTWESTWETSWHATWHENWHOMWIDEWILDWILYWINDWINEWINGWINKWINSWIPEWIREWISEWITHWIVEWOKEWOLFWONTWOODWOOLWORDWOREWORMWORNWRENYARDYARNYEARYETIYOGAYOLKYOURZANYZEALZEROZINCZOOM',
+    5: 'ABHORABIDEABORTABOUTABOVEABUSEACORNACRIDACTEDACTORACUTEADAGEADAPTADDEDADEPTADMITADOPTADORNADULTAEGISAFTERAGAINAGENTAGILEAGINGAGLOWAGONYAGREEAHEADAIDEDAIMEDAISLEALBUMALERTALIASALIENALIGNALIKEALIVEALLOWALOFTALONEALONGALOUDALPHAAMAZEAMBERAMBLEAMENDAMONGAMPLEAMUSEANGELANGLEANGRYANKLEANNEXANNOYAPARTAPPLYAPRONARDORAREASARENAARGUEARISEARMEDARMORAROMAAROSEARROWASHESASIDEASKEDASKEWASSETASTIRATLASATOMSATONEATTICAUDIOAUDITAVAILAVOIDAWAITAWAKEAWARDAWAREAWASHAWFULAXIOMBACKSBACONBADGEBADLYBAGELBAKEDBAKERBAKESBALLSBALMYBANALBANDSBANKSBARKSBASEDBASESBASICBASILBASINBASISBATHSBATONBAYOUBEACHBEANSBEARDBEARSBEASTBEATSBEERSBEFITBEGINBEINGBELIEBELLSBELLYBENDSBERETBIBLEBIGOTBILLSBINDSBIRCHBIRDSBIRTHBISONBITESBLACKBLADEBLAMEBLANKBLASEBLASTBLAZEBLENDBLESSBLINDBLINKBLOCKBLOODBLOOMBLOWNBLOWSBLUESBLURBBLUSHBOARDBOATSBOGUSBOILSBOMBSBONESBOOKSBOOSTBOOTHBOOTSBOREDBORESBORNEBOUNDBOXESBRAIDBRAINBRAKEBRASSBRAVEBREADBREEDBRICKBRIDEBRIEFBRINEBRINGBRINYBRISKBROADBROKEBROOKBROOMBROWNBRUSHBUCKSBUDDYBUGLEBUILDBUILTBULBSBUNCHBUNNYBURNSBURNTBURSTBUSESBUYERBYTESCABINCABLECACHECADETCAKESCALLSCAMELCAMEOCAMPSCANDYCANNYCANOECARDSCAREDCARESCARGOCAROLCARRYCASEDCASESCASTSCATCHCATERCELLSCHAINCHALKCHAOSCHAPSCHARMCHARSCHARTCHASECHATSCHEAPCHEATCHECKCHEEKCHEERCHESSCHESTCHEWSCHICKCHIDECHIEFCHILDCHILLCHIMECHIPSCHIRPCHOIRCHOPSCHORDCHOSECHUNKCIDERCIRCACITEDCITESCIVETCIVICCIVILCLAIMCLASHCLEANCLEARCLERKCLICKCLIFFCLIMBCLIPSCLOAKCLONECLOSECLOTHCLOUDCLOUTCLOWNCLUBSCLUESCOACHCOATSCOBRACOCOACODEDCODESCOINSCOMESCOMETCOMICCOOKSCOOLSCOPEDCOPESCORALCOSTSCOUCHCOUGHCOULDCOUNTCOURTCOVENCOVERCOVETCRACKCRAFTCRAMPCRANECRASSCRAWLCREAMCREDOCREEKCREEPCRIEDCRIESCRIMECRISPCRONYCROPSCROSSCROWDCROWNCRUDECRUMBCRUSHCRYPTCUBICCUREDCURESCURLYCURRYCURSECURVECYCLECYNICDAILYDAIRYDANCEDAREDDARESDATEDDATESDATUMDEALSDEALTDEATHDEBUGDEBUTDECAYDECORDEEDSDEEMSDEIGNDEITYDELAYDELTADENIMDENSEDEPTHDETERDEVILDIALSDINEDDINERDINESDIRTYDISCODISCSDITCHDITTODIVEDDIVESDIVOTDIZZYDOINGDONORDONUTDOORSDOSESDOUBTDOUGHDOWRYDOZENDRAFTDRAGSDRAINDRAMADRANKDRAWNDRAWSDREAMDRESSDRIEDDRIESDRIFTDRILLDRINKDRIPSDRIVEDROLLDROPSDROVEDRUGSDRUMSDRUNKDRYADDUCKSDUMMYDUMPSDUSTYDWARFDYINGEAGLEEARLYEARNSEARTHEASELEATENEATEREBONYEDGESEDICTEDITSEERIEEGRETEIGHTELATEELDERELECTELUDEEMBEDEMBEREMPTYENDEDENEMYENJOYENNUIENTERENVOYEPOCHERASEERRORESSAYETHICEVADEEVENSEVENTEVERYEVILSEXACTEXALTEXAMSEXILEEXISTEXITSEXPELEXTRAFABLEFACEDFACESFACETFACTSFAILSFAIRYFALLSFALSEFANCYFARCEFATALFAULTFAVORFEARSFEASTFEEDSFEELSFEIGNFENCEFERRYFETCHFETIDFEVERFEWERFIBERFICUSFIELDFIFTHFIFTYFIGHTFILEDFILESFILLSFILMSFINALFINDSFINEDFINERFINESFIREDFIRESFIRMSFIRSTFIVERFIXEDFIXESFIZZYFJORDFLAGSFLASHFLAWSFLEETFLESHFLIEDFLIESFLIPSFLOATFLOCKFLOODFLOORFLORAFLOURFLOWNFLOWSFLUIDFLUSHFLUTEFOCUSFOLDSFOLKSFONTSFOODSFOOLSFORAYFORGEFORMSFORTYFORUMFOUNDFOYERFRAMEFRANKFRAUDFREAKFREEDFREESFRIEDFRIESFROGSFRONTFROSTFROWNFROZEFRUITFUDGEFUMESFUNDSFUNNYFURORFURRYFUSSYFUZZYGAINSGAMESGATESGAUDYGAUZEGAVELGEARSGECKOGENESGENREGHOSTGIFTSGIRLSGIVENGIVESGLASSGLEANGLOBEGLORYGLOVEGLOWSGNOMEGOALSGOINGGOODSGOODYGORGEGRABSGRACEGRANTGRAPEGRAPHGRASPGRASSGRAVEGRAVYGREATGREEDGREENGREETGRIEFGRILLGRINDGRIPSGROANGROSSGROWNGROWSGUARDGUESSGUESTGUIDEGUILEGUILTHACKSHAIKUHAIRSHAIRYHALLSHALTSHALVEHANDSHANGSHAPPYHARDYHASTYHATCHHATEDHATESHAVOCHEADSHEARDHEARSHEARTHEATSHEAVYHEDGEHEELSHEISTHELIXHELLOHELPSHENCEHIDEDHIDESHILLSHINTSHIPPOHIREDHIRESHOBBYHOLDSHOLESHOMESHONEYHONORHOOKSHOPEDHOPESHORDEHORSEHOSTSHOURSHOUSEHOVELHUMANHUMORHUNTSHURRYHURTSHUSKYICONSIDEALIDEASIDIOMIDIOTIGLOOIMBUEIMPLYINANEINCURINDEXINEPTINERTINFERINLETINNERINPUTINTERIRONYISSUEITEMSIVORYJEANSJELLYJOINSJOKEDJOKERJOKESJOLLYJUDGEJUICEJUMPSKARMAKAYAKKEEPSKEYEDKICKSKILLSKINDSKINGSKNEESKNOCKKNOWNKNOWSKOALALABELLABORLACKSLADLELAGERLANDSLAPSELARGELASERLASTSLATTELAUGHLAYERLEACHLEADSLEANSLEARNLEASHLEASTLEAVELEDGELEGALLEMONLEMURLENDSLIBELLIEGELIFTSLIGHTLIKEDLIKESLILACLIMBSLIMITLINEDLINENLINESLINKSLISTSLITERLITHELIVEDLIVERLIVESLLAMALOADSLOANSLOBBYLOCKSLOOKSLOOPSLOOSELORDSLORRYLOSESLOUSYLOVEDLOVESLOWERLOYALLUCIDLUCKYLUMPSLUNARLUNCHLUNGELUNGSLURKSLYINGLYRICMAGICMAILSMAINSMAIZEMAKERMAKESMALESMANGOMANIAMANORMAPLEMARCHMARKSMARRYMAYBEMAYORMEALSMEANSMEANTMEDIAMEETSMELONMENDSMENUSMERGEMERRYMESSYMETALMETERMETROMILESMIMICMINDSMINEDMINESMINUSMISTSMIXEDMIXESMOANSMOCHAMODELMODESMOGULMONEYMONTHMOONSMOOSEMORALMORONMOTORMOTTOMOUNTMOUSEMOUTHMOVEDMOVESMOVIEMUCKSMUDDYMUMMYMURALMUSICMYTHSNACHONADIRNAILSNAIVENAKEDNAMEDNAMESNEEDSNESTSNEVERNEWERNEWLYNICERNICHENICKSNOBLENODESNOISYNOMADNORTHNOSESNOTEDNOTESNOUNSNURSEOBEYSOCCUROCEANOCTETODDLYOFFEROFTENOLDEROLIVEOMITSONIONOPENSOPTEDOPTICORATEORGANOTHEROTTEROUTEROWINGOWNEDOWNEROXIDEOZONEPACKSPAGEDPAGESPAINSPAIRSPANDAPANELPANICPANTSPAPERPARCHPARKSPARSEPARTSPARTYPASTAPASTEPATCHPATHSPATIOPAYEDPEAKSPECANPEERSPENCEPENDSPENNYPERILPETALPETTYPHASEPHONEPIANOPICKSPIECEPILESPILLSPILOTPINCHPINTSPIPESPIQUEPITCHPIZZAPLACEPLAIDPLANEPLANSPLANTPLATEPLAYSPLAZAPLOTSPLUGSPLUMEPLUSHPOEMSPOETSPOINTPOISEPOLARPOLLSPORCHPORTSPOSEDPOSESPOSTSPOUCHPOUNDPOURSPOWERPRAYSPRIDEPRIORPRISMPRONEPROOFPROSEPROUDPROXYPULLSPULSEPUMPSPUNCHPUNTSPUPILPURGEPURSEPUTTSQUAILQUALMQUASIQUEENQUERYQUESTQUEUEQUIRKQUITEQUITSQUOTAQUOTERABIDRACEDRACESRACKSRADARRADIORAIDSRAILSRAINSRANCHRANKSRANTSRARERRATEDRATESRATIORAVEDRAVELRAVENRAVESRAZORREACHREADSREBUSREFERREIGNRELAXRELAYRENDSRENEWRESETRESINRESTSREUSEREVELRHINORHYMERIDERRIDESRIGIDRINGSRISENRISESRISKSRISKYRIVALRIVETROADSROASTROBINROBOTROCKSROCKYROGUEROLESROLLSROMANROOMSROOTSROUGHROUNDROUTSROYALRUINSRULEDRULERRULESRUMORRURALRUSTYSABLESACKSSADLYSAFERSAILSSAINTSALADSALESSALSASAUCESAUNASAVEDSAVESSCALESCANSSCARESCARFSCIONSCOPESCORESCREWSEALSSEATSSECTSSEDANSEEKSSEEMSSELLSSENDSSERUMSERVESEXESSHAKESHAKYSHALLSHAMESHAPESHARKSHEDSSHEENSHEEPSHEERSHELFSHELLSHINESHINYSHIPSSHOCKSHOESSHONESHOOKSHOPSSHORESHORTSHOTSSHOUTSHOVESHOWNSHOWSSHUTSSIDEDSIDESSIEGESIGMASIGNSSILLYSINCESINEWSINGSSINKSSITESSIXTHSIXTYSIZEDSIZESSKIPSSKULLSKUNKSLANGSLASHSLAVESLEPTSLICESLIPSSLOPESLOTHSLOTSSLOWSSMALLSMASHSMILESMITHSMOKESNACKSNAILSNEAKSNIFFSOBERSOCKSSOLARSOLESSOLIDSONARSONGSSORRYSORTSSOULSSOUNDSPACESPADESPARKSPEEDSPELLSPENDSPENTSPIESSPIKESPILLSPINESPIRESPITSSPOILSPOKESPOOFSPOOLSPOONSPOTSSPOUTSPRAYSQUADSQUATSTACKSTAFFSTAGESTAKESTALESTALLSTAMPSTANDSTARESTARKSTARSSTARTSTAYSSTEALSTEELSTEEPSTEERSTEMSSTEPSSTICKSTIFFSTILLSTINGSTIRSSTOICSTOLESTONESTOOLSTOPSSTORKSTORMSTRAWSTRAYSTRIPSTUCKSTUDYSTUFFSTUNSSTUNTSUAVESUGARSUINGSUITESUITSSUNNYSUSHISWAMISWAMPSWAPSSWEARSWEATSWEEPSWEETSWEPTSWIMSSWORESWORNTABOOTACITTACKSTAILSTAKENTAKERTAKESTALESTALKSTALONTANKSTAPESTAPIRTASKSTAXESTEACHTEAMSTEARSTEETHTELLSTEMPTTENDSTENSETENTHTEPIDTERMSTERSETESTSTEXTSTHANKTHEFTTHEIRTHEMETHERETHESETHICKTHIEFTHINGTHINKTHIRDTHORNTHOSETHOUSTHREWTHUMBTIARATIGERTIGHTTILESTIMEDTIMERTIMESTIREDTIRESTITLETOASTTODAYTONESTONICTOOLSTOOTHTORCHTOUGHTOWELTOWERTOWNSTRACETRADETRAPSTRASHTREADTREESTRENDTRIALTRICKTRIEDTRIESTRIPSTROOPTROUTTRULYTRUNKTRYSTTUBESTULIPTUNEDTUNESTURNSTWICETWINSTYINGTYPEDTYPESULCERUNCLEUNDIDUNIONUNITEUNITSUNITYUNSETUPSETURBANURGEDURGESUSERSUSINGUSUALUSURPUTTERVAGUEVALVEVAPORVENDSVENUEVERBSVERSEVICARVIDEOVIEWSVIGILVINYLVIRUSVISITVISORVITALVIXENVOCALVOMITVOTEDVOTERVOTESVOUCHVOWELWADEDWADESWAGESWAGONWAITSWAKEDWAKESWALKSWALLSWANTSWARMSWARNSWARPSWASTEWATERWAVEDWAVESWEARSWEARYWEEKSWEIGHWHALEWHEREWHICHWHILEWHITEWHOOPWHOSEWIDERWIDOWWIDTHWILLSWINDSWINESWINGSWIPEDWIPESWIREDWIRESWISERWITCHWITTYWIVESWOKENWOMANWOMENWOODSWORDSWORKSWORLDWORMSWORRYWORSEWORSTWOULDWOUNDWRAPSWRECKWRITEWRONGWROTEYACHTYARDSYEARSYIELDYODELYOUTHZEBRAZEROSZONES',
+    6: 'ABJECTABORTSABROADABSENTABSORBABSURDABUSEDABUSESACCENTACCEPTACCESSACCORDACROSSACTINGACTIONACTIVEACTORSACTUALACUMENADAPTSADDICTADDINGADHEREADJUSTADMIREADMITSADOPTSADROITADULTSADVENTADVERTADVICEAERIALAFFAIRAFFECTAFRAIDAGENDAAGENTSAGHASTAGREEDAGREESAIDINGAIMINGALARMSALBEITALBUMSALIENSALIGNSALLIESALLOWSALLUREALMOSTALTERSALWAYSAMAZEDAMAZESAMOUNTAMUSEDAMUSESANALOGANCHORANGELSANGLESANIMALANNOYSANNUALANORAKANSWERAPATHYAPPALLAPPEARARCADEARCANEARGUEDARGUESARISENARISESARMINGAROUNDARRESTARRIVEARROWSARTISTASCENDASHCANASKINGASLEEPASPECTASSERTASSESSASSETSASSIGNASSISTASSORTASSUMEASSUREASTUTEATTACKATTAINATTENDAUGUSTAUTHORAUTUMNAVOIDSAWAITSAWARDSAXIOMSBABIESBACKEDBAKERYBAKINGBALLETBALLOTBANANABANNEDBANNERBANTERBARBERBARELYBARKEDBARREDBARRELBASHESBASICSBASINGBASKETBASSESBAZAARBEARDSBEASTSBEATENBEAUTYBEAVERBECAMEBECOMEBEDBUGBEDLAMBEETLEBEFOREBEGINSBEHALFBEHAVEBEHINDBEINGSBELIEFBELONGBEMUSEBESIDEBESTOWBETTERBEWAREBEYONDBIASEDBIASESBIGGERBINARYBINDERBISHOPBITINGBITTENBITTERBLACKSBLADESBLAMEDBLAMESBLANKSBLASTSBLITHEBLOCKSBLOODYBOARDSBODIESBOGGEDBOGGLEBOILEDBOMBEDBOOKEDBORDERBORROWBOTHERBOTTLEBOTTOMBOUGHTBOUNCEBOUNDSBRAINSBRAKESBRANCHBRANDSBREAKSBREATHBREEDSBREEZEBRICKSBRIGHTBRINGSBROKENBROWSEBRUTALBUBBLEBUCKETBUDGETBUFFERBUILDSBUNDLEBURDENBURIEDBURIESBURNEDBURSTSBUTTERBUYERSBUYINGBYPASSCABLEDCABLESCACTUSCAJOLECALLEDCALLERCAMERACAMPUSCANCELCANCERCANDLECANDORCANNOTCANVASCANYONCARBONCAREERCARINGCARPETCARROTCASTLECASUALCATERSCATTLECAUGHTCAUSEDCAUSESCEASEDCEASESCELERYCELLARCENSORCEREALCHAINSCHAIRSCHALETCHANCECHAPELCHARGECHARMSCHARTSCHASEDCHASESCHEATSCHECKSCHEERSCHEESECHEWEDCHOICECHORALCHORUSCHOSENCHUCKSCHUNKSCHURCHCINEMACIRCLECIRCUSCITIESCITINGCLAIMSCLAUSECLEANSCLEARSCLEVERCLIENTCLIMBSCLINICCLIQUECLOCKSCLOSEDCLOSERCLOSESCLOSETCLOTHECLOUDSCLOWNSCLUMSYCOARSECOBWEBCODINGCOFFEECOINEDCOLLARCOLONYCOLORSCOLUMNCOMEDYCOMICSCOMINGCOMMASCOMMITCOMMONCOMPELCOMPLYCONCURCONDOMCONVEYCOOKEDCOOKIECOOLEDCOPIEDCOPINGCOPPERCORNERCORPSECOSMICCOSTEDCOSTLYCOTTONCOUNTSCOUNTYCOUPLECOURSECOURTSCOUSINCOVERSCOWBOYCRACKSCRADLECRAMPSCRAWLSCRAYONCREATECREDITCRIMESCRISISCRISPSCRITICCROWDSCRUISECRUNCHCRYINGCUCKOOCUDDLYCURINGCURSORCURVESCUSTOMCYCLEDCYCLESDAGGERDAMAGEDANCEDDANCESDANGERDARINGDASHEDDASHESDATINGDEADLYDEALERDEATHSDEBATEDEBUGSDECADEDECENTDECIDEDECODEDEEMEDDEEPERDEEPLYDEFEATDEFECTDEFENDDEFINEDEGREEDELAYSDELETEDEMANDDEMISEDEMUREDENIEDDENIESDEPENDDEPTHSDESERTDESIREDETAILDETECTDEVICEDEVOIDDEVOTEDIALEDDIALOGDIAPERDIESELDIFFERDIGESTDIGITSDININGDINNERDISHESDIVERTDIVIDEDIVINEDIVINGDOCTORDOLLARDOMAINDONATEDONKEYDOOMEDDOTAGEDOTTEDDOUBLEDOUBTSDOZENSDRAFTSDRAGONDRAINSDRAWERDREADSDREAMSDRINKSDRIVELDRIVENDRIVERDRIVESDROWNSDRYINGDURINGDUTIESEARNEDEARWAXEASIEREATINGECHOEDECHOESEDITEDEDITOREFFECTEFFORTEGGCUPEIGHTHEITHERELECTSELEVENELICITELIXIREMBEDSEMERGEEMPIREEMPLOYENCODEENDINGENERGYENGAGEENGINEENJOYSENOUGHENSUREENTAILENTERSENTIREENTITYEQUALSEQUATEEQUIPSERASEDERASERERASESERRORSERSATZESCAPEESSAYSESTATEETHICSETHNICEVENEDEVENLYEVENTSEVOLVEEXCEEDEXCEPTEXCESSEXCITEEXCUSEEXEMPTEXISTSEXITEDEXODUSEXOTICEXPECTEXPERTEXPIREEXPIRYEXPORTEXPOSEEXTANTEXTENDEXTENTEXTRASFABRICFACINGFACTORFAILEDFAIRERFAIRLYFALCONFAMINEFAMOUSFARMERFASTERFATHERFAUCETFAULTSFAULTYFAVORSFEAREDFEEBLEFELLOWFEMALEFENCESFENDERFERVORFIASCOFIBERSFIDDLEFIELDSFIERCEFIGHTSFIGUREFILINGFILLEDFILMEDFILTERFILTHYFINALSFINESTFININGFINITEFIRINGFIRMLYFISCALFISHEDFISHESFITTEDFIXINGFLAMESFLAWEDFLIGHTFLOATSFLOODSFLOORSFLOPPYFLOWEDFLOWERFLUENTFLUFFYFLYINGFOLDEDFOLDERFOLLOWFOOLEDFORBIDFORCEDFORCESFORESTFORGETFORGOTFORMALFORMEDFORMERFOSSILFOUGHTFOUNDSFOURTHFRAMESFREAKSFREELYFREEZEFRENCHFRIDGEFRIENDFRINGEFROWNSFROZENFRUITSFRYINGFULLERFUNDEDFUSIONFUTILEFUTUREGAINEDGALAXYGAMBITGARAGEGARBLEGARISHGARLICGATHERGEAREDGENDERGENIUSGENTLEGENTLYGIANTSGINGERGIVINGGLADLYGLANCEGLEANSGLOBALGLOSSYGLOVESGLOWEDGOBLINGOLFERGOSPELGOSSIPGOTTENGOVERNGRADESGRANDSGRANTSGRAPHSGREASYGREEDYGRINDSGROUNDGROUPSGROWTHGUARDSGUESTSGUIDEDGUIDESGUILTYGUINEAGUITARGUTTERHABITSHACKEDHACKERHALTEDHALVESHAMLETHANDEDHANGEDHANGERHAPPENHARBORHARDENHARDERHARDLYHASSLEHASTENHATINGHATREDHAVINGHAZARDHEADEDHEADERHEALTHHEARTSHEATEDHEAVENHEIGHTHELIUMHELMETHELPEDHEREBYHERESYHEROESHEROICHEROINHEYDAYHIDDENHIDINGHIGHERHIGHLYHIKINGHINTEDHIRINGHOARSEHOCKEYHOLDERHOLLOWHONESTHONORSHOOKEDHOPINGHORDESHORRIDHORRORHORSESHOUSEDHOUSESHUGELYHUMANEHUMANSHUMBLEHUMBLYHUNGRYHUNTEDHYPHENICEBOXIDEALSIDIOTSIGUANAIMAGESIMMUNEIMPAIRIMPENDIMPORTIMPOSEINCHESINCITEINCOMEINCURSINDEEDINDENTINDUCEINFANTINFECTINJECTINJUREINJURYINPUTSINSANEINSERTINSIDEINSISTINSULTINTACTINTAKEINTENTINVADEINVERTINVESTINVITEINVOKEIRONICISLANDISSUEDISSUESJACKETJAMMEDJARGONJERSEYJEWELSJOINEDJOINTSJOKINGJOVIALJUDGEDJUDGESJUMPEDJUNGLEJUNIORKEEPERKERNELKETTLEKEYINGKICKEDKIDDEDKIDNAPKIDNEYKILLEDKILLERKINDLYKITTENKNIGHTKNOCKSLABELSLACKEDLADDERLADIESLAGOONLAMENTLANDEDLAPTOPLARGERLASERSLASTEDLATELYLATESTLATTERLAUGHSLAUNCHLAWYERLAYERSLAYINGLEADEDLEADERLEAGUELEANEDLEARNSLEAVEDLEAVESLEGENDLEMONSLENGTHLENSESLESSERLETHALLEVELSLIABLELIFTEDLIGHTSLIKELYLIKINGLIMITSLININGLINKEDLIQUIDLIQUORLISTEDLISTENLITTERLIVELYLIVESTLIVINGLIZARDLOADEDLOADERLOCALSLOCATELOCKEDLOCKETLOGGEDLONELYLONGERLOOKEDLOSINGLOSSESLOUDERLOUDLYLOVELYLOVERSLOVINGLOWERSLURKEDLUSTERLUXURYLYRICSMAGNETMAILEDMAINLYMAKERSMAKINGMALICEMANGLEMANNEDMANTRAMANUALMAPPEDMARBLEMARGINMARKEDMARKERMARKETMASSESMASTERMATRIXMATTERMATUREMEADOWMEDALSMELODYMEMBERMEMORYMENDEDMENTALMERGEDMERGESMERITSMESSEDMESSESMETERSMETRICMETROSMIDDAYMIDDLEMIGHTYMILDLYMINDEDMININGMIRRORMISERYMISLEDMISSEDMISSESMISUSEMITTENMIXINGMOANEDMOBILEMODELSMODERNMODESTMODULEMOMENTMONKEYMONTHSMORALSMORONSMORTALMOSTLYMOTHERMOTIVEMOTORSMOUNTSMOVIESMOVINGMUCKEDMUDDLEMUFFINMUMBLEMURDERMUSCLEMUSEUMMUTTERMUTUALMYSELFMYSTICNAILEDNAMELYNAMINGNAPKINNARROWNATIONNATIVENEARBYNEARERNEARLYNEATLYNEEDEDNEEDLENEGATENEPHEWNERVESNESTEDNEURALNEWESTNICELYNICESTNICKEDNIECESNIGHTSNOBODYNOISESNORMALNOTINGNOTIONNOVELSNOVICENURSESOBEYEDOBLIGEOBLONGOBSESSOBTAINOCCUPYOCCURSOCEANSOFFENDOFFERSOFFICEOFFSETOLDESTOMELETOPENEDOPENLYOPERASOPPOSEOPTINGOPTIONOPUSESORACLEORANGEORDERSORGANSORIENTORIGINOTHERSOUTCRYOUTPUTOUTSETOVERLYOWNERSOWNINGOXYGENOYSTERPACKEDPADDEDPADDLEPAGINGPAINTSPALACEPANELSPAPERSPARADEPARDONPARENTPARITYPARKEDPARODYPARROTPARSEDPARSESPARTLYPASSEDPASSESPATENTPAUSEDPAUSESPAYINGPEBBLEPEDANTPENCILPENDEDPEOPLEPEPPERPERIODPERSONPETROLPHASEDPHASESPHONEDPHONESPHOTOSPHRASEPHYSICPICKEDPICKLEPIECESPIGEONPIGPENPILLOWPIRATEPIZZASPLACEDPLACESPLAGUEPLANESPLANETPLANTSPLATESPLAYEDPLAYERPLEASEPLENTYPLURALPOETICPOINTSPOISONPOLICEPOLICYPOLISHPOLITEPOODLEPOORERPOORLYPOPPEDPORTEDPORTERPOSINGPOSTALPOSTEDPOSTERPOTATOPOUREDPOWDERPOWERSPRAISEPRAYEDPRAYERPREACHPREFERPREFIXPRETTYPRICEDPRICESPRIESTPRIMESPRINCEPRISONPRIZESPROFITPROMPTPROOFSPROPERPROVEDPROVENPROVESPSEUDOPUBLICPUDDLEPULLEDPULSESPUMPEDPUNISHPUPILSPUPPETPURELYPURITYPURPLEPURSUEPUSHEDPUSHESPUTTEDPYTHONQUAINTQUARTZQUEENSQUEUEDQUEUESQUOTASQUOTEDQUOTESRABBITRACIALRACINGRACISMRACISTRACKETRADIOSRADIUSRAINEDRAISEDRAISESRANDOMRANGEDRANGESRANTEDRARELYRARESTRATHERRATINGRATIOSRATTLERAVINGREACTSREADERREALLYREALMSREASONRECALLRECANTRECENTRECESSRECIPERECKONRECORDREDUCEREFERSREFINEREFLEXREFORMREFUNDREFUSEREFUTEREGAINREGARDREGIMEREGIONREGRETRELIEDRELIEFRELIESRELISHREMAINREMARKREMINDREMOTEREMOVERENAMERENDERRENEWSREPEATREPENTREREADRESCUERESENTRESETSRESIDERESIGNRESISTRESORTRESTEDRESUMERETAILRETAINRETIRERETURNREVEALREVERTREVIEWREVISEREVOLTREWARDRHYTHMRIBBONRICHERRIDDENRIDDLERIDINGRIGHTSRINGEDRIPPEDRISINGRISKEDRITUALRIVALSRIVERSROBOTSROBUSTROCKETROLLEDROTATEROTTENROUNDSROUTEDROUTESRUBBERRUINEDRULERSRULINGRUMORSRUSHEDRUSHESRUSTICSACKEDSACREDSADDENSADDLESAFARISAFELYSAFESTSAFETYSAILEDSAILORSALARYSANITYSATIRESAUCERSAVINGSAYINGSCALEDSCALESSCARCESCAREDSCARESSCENESSCHOOLSCOREDSCORESSCOTCHSCRAPSSCREAMSCREENSCREWSSCRIPTSCROLLSEALEDSEARCHSEASONSECONDSECTORSECURESEEINGSEEMEDSELDOMSENDERSENIORSENSESSEQUELSERMONSERVEDSERVERSERVESSETTLESEXISTSEXUALSHADESSHAKENSHAKESSHAPEDSHAPESSHAREDSHARESSHEETSSHELLSSHELVESHIFTSSHINEDSHINESSHOCKSSHOOTSSHORTSSHOULDSHOUTSSHOVELSHOWEDSHOWERSICKENSIDINGSIGHTSSIGNEDSILENTSILVERSIMPLESINFULSINGLESISTERSIZINGSKETCHSKIINGSKILLSSLAVESSLEEPSSLEEPYSLEEVESLICEDSLICESSLIDESSLOGANSLOPPYSLOWEDSLOWERSLOWLYSMELLSSMELLYSMILEDSMILESSMOKEDSMOKERSMOKESSMOOTHSNEAKSSNEAKYSNEEZESOCCERSOCIALSOCKETSODIUMSOLACESOLELYSOLEMNSOLVEDSOLVESSOONERSORDIDSORTEDSOUGHTSOUNDSSOURCESPACEDSPACESSPARESSPEAKSSPEEDSSPELLSSPENDSSPHERESPIDERSPIGOTSPIRALSPIRITSPLITSSPOILSSPONGESPOONSSPORTSSPRANGSPREADSPRITESPRUNGSQUARESQUASHSTABLESTACKSSTAGESSTAIRSSTAMPSSTANCESTANDSSTAREDSTARESSTARTSSTARVESTATESSTATICSTATUSSTAYEDSTEADYSTEALSSTEERSSTEREOSTICKSSTICKYSTOCKSSTOLENSTONESSTOREDSTORESSTORMSSTRAINSTREAMSTREETSTRESSSTRINGSTRIPSSTRIVESTROKESTRONGSTUDIOSTUFFSSTUPIDSTYLESSUBMITSUBSETSUBTLESUBTLYSUBWAYSUDDENSUFFERSUFFIXSUITEDSUMMEDSUMMITSUNDRYSUNLITSUNSETSUPERBSURELYSURVEYSWAMPSSWEARSSWEATSSWEEPSSYNTAXSYSTEMTABLESTABLETTACKEDTACKLETACTICTAILORTAKERSTAKINGTALENTTALKEDTANGLETARGETTASTEDTASTESTAUGHTTEACUPTEAREDTEMPERTEMPLETEMPTSTENDEDTENDERTENNISTERMEDTERRORTESTEDTHANKSTHEIRSTHEMESTHEORYTHESESTHESISTHIEVETHINGSTHINKSTHIRSTTHIRTYTHOUGHTHREADTHREATTHROATTHRONETHROWNTHROWSTHRUSTTHWARTTICKETTIDIEDTIDIESTIMINGTIRADETIRINGTITLESTOFFEETOGGLETOILETTOKENSTOPICSTOWARDTOWELSTOWERSTRACEDTRACESTRACKSTRADEDTRADESTRAGICTRAILSTRAINSTRAVELTREATSTREATYTRENDSTRENDYTRIALSTRIBESTRICKSTRICKYTRIFLETRIPLETRIPOSTRIVIATROOPSTROPHYTRUCKSTRUNKSTRUSTSTRUSTYTRUTHSTRYINGTUNINGTUNNELTURNEDTURTLETUXEDOTWISTSTYPINGUNABLEUNCLESUNDOESUNDONEUNDULYUNEASEUNEASYUNFAIRUNIONSUNIQUEUNITEDUNITESUNLESSUNLIKEUNLOADUNLOCKUNREADUNSAFEUNSEENUNSUREUNTIDYUNTRUEUNUSEDUNWISEUPDATEUPSETSUPSIDEUPWARDURGENTURGINGUSABLEUSEFULVACUUMVALLEYVALUEDVALUESVALVESVANISHVARIEDVASTLYVECTORVELLUMVELVETVENDEDVENDORVENUESVERBALVERIFYVERITYVERSESVERSUSVESSELVIABLEVICTIMVIEWEDVIEWERVIOLINVIRGINVIRTUEVISIONVISITSVISUALVOICESVOLUMEVOTERSVOTINGWADINGWAITEDWAKINGWALKEDWALLETWALNUTWALRUSWANDERWANTEDWARMEDWARNEDWARPEDWASHEDWASHESWASTEDWASTESWATERSWAVINGWEALTHWEAPONWEASELWEDDEDWEEKLYWEIGHTWHALESWHEELSWHENCEWHITESWHOLLYWHOOPSWICKEDWIDELYWIDESTWILDLYWILLEDWINDEDWINDOWWINNERWIPINGWIRINGWISDOMWISESTWISHEDWISHESWITHINWOMBATWONDERWORDEDWORKEDWORKERWORLDSWORTHYWRECKSWRITERWRITESWRONGSYEARLYYELLOWYIELDSYOGURTZEALOT',
+    7: 'ABANDONABILITYABORTEDABSENCEABSORBSABUSINGABUSIVEABYSMALACCENTSACCEPTSACCORDSACCOUNTACCUSEDACCUSESACHIEVEACROBATACRONYMACTIONSADAPTEDADAPTERADDICTSADDRESSADHERESADJUSTSADOPTEDADVANCEADVERTSADVISEDADVISESAFFAIRSAFFECTSAGAINSTAIRPORTALARMEDALCHEMYALCOHOLALGEBRAALIASESALIGNEDALLEGEDALLOWEDALREADYALTEREDAMATEURAMAZINGAMBIENTAMENDEDAMMONIAAMOUNTSANAGRAMANALOGYANALYSTANARCHYANATOMYANCIENTANGUISHANIMALSANIMATEANNOYEDANOMALYANORAKSANOTHERANSWERSANTENNAANTIQUEANXIOUSAPOLOGYAPPALLSAPPEALSAPPLIEDAPPLIESAPPROVEAPRICOTARCHAICARCHIVEARGUINGARISINGARMOIREARRESTSARRIVALARRIVEDARRIVESARTICLEARTISTSASCENDSASHAMEDASPECTSASSAULTASSERTSASSIGNSASSISTSASSORTSASSUMESASSUREDASSURESATHEISMATHEISTATTACKSATTEMPTATTENDSAUTHORSAVARICEAVERAGEAVOCADOAVOIDEDAWAITEDAWARDEDAWFULLYAWKWARDBACKINGBACKLOGBAFFLEDBAFFLESBAGGAGEBAGPIPEBALANCEBALCONYBALLOONBANANASBANDAGEBANNINGBARKINGBAROQUEBARRIERBARRINGBASHINGBATHTUBBATTERYBEARDEDBEARINGBEATINGBEDROOMBEHAVEDBEHAVESBELIEFSBELIEVEBELLHOPBELONGSBENDINGBENEATHBENEFITBESIDESBETTINGBETWEENBIASINGBICYCLEBIDDINGBIGGESTBIGOTEDBIGOTRYBILLIONBINDINGBIOLOGYBISCUITBIZARREBLAMINGBLANKETBLASTEDBLATANTBLESSEDBLESSESBLINDLYBLOCKEDBLOSSOMBLOWINGBOGGINGBOGGLESBOILINGBOMBINGBOOKENDBOOKINGBOOKLETBOREDOMBORROWSBOTHERSBOTTLESBOWLINGBRACKETBRANDEDBRAVADOBREATHEBRIDGESBRIEFLYBRIGADEBROADLYBROTHERBROUGHTBROWNIEBROWSEDBROWSESBUFFALOBUFFERSBUGGERSBULLDOGBULLETSBULLPENBURNINGBURRITOBURYINGBUTTONSCABBAGECABINETCABLINGCADENCECALLINGCAMERASCAMPINGCANCELSCANDLESCAPABLECAPITALCAPRICECAPTAINCAPTURECARAMELCARAVANCAREERSCAREFULCARPOOLCARRIEDCARRIERCARRIESCARROTSCARTOONCASHIERCASTINGCATALOGCATCHESCATEREDCATFISHCAUSINGCAUTIONCEASINGCEILINGCENSORSCENTURYCERTAINCHANCESCHANGEDCHANGESCHANNELCHAOTICCHAPTERCHARGEDCHARGESCHARIOTCHARITYCHARMEDCHARTERCHASINGCHATTEDCHEAPERCHEAPLYCHEATEDCHECKEDCHECKERCHEETAHCHEMISTCHEWINGCHICKENCHIMERACHIMNEYCHOICESCHOWDERCHUCKEDCIRCLESCIRCUITCITIZENCLAIMEDCLARIONCLARITYCLASHESCLASSEDCLASSESCLAUSESCLEANEDCLEANERCLEANLYCLEAREDCLEARERCLEARLYCLIENTSCLIMATECLIMBEDCLIPPEDCLOSELYCLOSESTCLOSINGCLOTHEDCLOTHESCLUSTERCOBBLERCOCONUTCOININGCOLLEGECOLOREDCOLUMNSCOMFORTCOMMENTCOMMITSCOMMONSCOMPACTCOMPARECOMPASSCOMPELSCOMPETECOMPLEXCOMPOSTCOMPUTECONCEALCONCERTCONDEMNCONDONECONDUCTCONFIRMCONFORMCONFUSECONGESTCONSENTCONSISTCONSOLECONSUMECONTACTCONTAINCONTENDCONTENTCONTESTCONTOURCONVERTCONVICTCOOKIESCOOKINGCOOLINGCOPYINGCORPSESCORRECTCORRUPTCOSTINGCOTTAGECOUNCILCOUNSELCOUNTEDCOUNTERCOUNTRYCOUPLEDCOURAGECOURIERCOURSESCOUSINSCOVEREDCOWGIRLCRACKERCRAMPEDCRASHEDCRASHESCRAWLEDCRAYONSCREATEDCREATESCREATORCREDITSCRICKETCRITICSCROSSEDCROSSESCROWDEDCRUCIALCRUELTYCRUISEDCRUISESCRUSHEDCRUSHESCRYPTICCRYSTALCULPRITCULTURECUPCAKECURIOUSCURTAINCUSTARDCUSTOMSCUTTINGCYCLINGCYCLISTCYNICALDAMAGEDDAMAGESDANCINGDANGERSDASHINGDAYTIMEDEALERSDEALINGDEBATEDDEBATESDECADESDECIDEDDECIDESDECIMALDECLAREDECLINEDECODEDDECODESDECORUMDEDUCEDDEDUCESDEEMINGDEEPESTDEFAULTDEFEATSDEFECTSDEFENDSDEFENSEDEFINEDDEFINESDEGRADEDEGREESDELAYEDDELETEDDELETESDELIGHTDELIVERDEMANDSDENSITYDENTISTDENYINGDEPENDSDEPOSITDEPRESSDEPRIVEDERANGEDERIVEDDERIVESDESCENDDESERTSDESERVEDESIREDDESIRESDESKTOPDESPAIRDESPISEDESPITEDESSERTDESTINEDESTROYDETAILSDETECTSDETRACTDEVELOPDEVICESDEVIOUSDEVOTEDDEVOTESDIAGRAMDIALECTDIALINGDIAMONDDIFFERSDIGGINGDIGITALDIGNITYDILEMMADIRECTSDISABLEDISCARDDISCUSSDISEASEDISGUSTDISLIKEDISMISSDISPOSEDISPUTEDISRUPTDISTANTDISTORTDIVERSEDIVERTSDIVIDESDIVORCEDOCTORSDOGSLEDDOLLARSDOLPHINDONATEDDOORMATDOTTINGDOUBLEDDRAFTEDDRAGGEDDRAINEDDRASTICDREADEDDREAMEDDRESSEDDRESSERDRESSESDRIPPEDDRIVERSDRIVINGDROWNEDDRUMMERDRUNKENDUBIOUSDUMPINGDUSTBINDYNAMICEAGERLYEARLIEREARNINGEARRINGEASIESTEASTERNECHOINGECLIPSEECOLOGYECONOMYEDITINGEDITIONEDITORSEDUCATEEFFECTSEFFORTSELDERLYELECTEDELEGANTELITISTEMERGEDEMERGESEMINENTEMOTIONEMPEROREMPLOYSEMPTIEDEMPTIESEMULATEENABLEDENCLOSEENCODEDENCODESENDINGSENDLESSENEMIESENFORCEENGAGEDENGAGESENGINESENHANCEENJOYEDENLARGEENSUREDENSURESENTAILSENTEREDENTRIESEPISODEEQUALLYERASINGESCAPEDESCAPESESSENCEETERNALETHICALEVENINGEVIDENTEVOLVEDEVOLVESEXACTLYEXAMINEEXAMPLEEXCEEDSEXCEPTSEXCITEDEXCITESEXCLUDEEXCUSESEXECUTEEXHAUSTEXHIBITEXISTEDEXITINGEXPECTSEXPENSEEXPERTSEXPIREDEXPIRESEXPLAINEXPLODEEXPLOITEXPLOREEXPOSEDEXPOSESEXTENDSEXTENTSEXTRACTEXTREMEEYEBALLFACTORSFACTORYFACTUALFACULTYFAILINGFAILUREFAINTERFAIRESTFAIRIESFALLACYFALLINGFANTASYFARMERSFARTHERFASCISTFASHIONFATHERSFATUOUSFAVOREDFEARINGFEATHERFEEDINGFEELINGFELLOWSFEMALESFENDERSFERVENTFIDDLEDFIDDLESFIDGETYFIFTEENFIGHTERFIGUREDFIGURESFILLINGFILMINGFILTERSFINALLYFINANCEFINDINGFINGERSFIREFLYFIRSTLYFISHINGFISHNETFITTINGFLAGGEDFLASHEDFLASHESFLAWINGFLIPPEDFLOATEDFLOODEDFLOWERSFLOWINGFLUSHEDFLUSHESFOLDERSFOLDINGFOLLOWSFOOLINGFOOLISHFORBADEFORBIDSFORCINGFOREIGNFORESTSFORGAVEFORGETSFORGIVEFORMATSFORMINGFORMULAFORTUNEFORWARDFOUNDEDFRAGILEFRANKLYFRANTICFREEDOMFREEINGFREEWAYFREEZERFREEZESFRIENDSFROWNEDFULFILLFULLESTFUNDINGFUNERALFUNNIERFURTHERGAININGGALLANTGALLERYGARBLEDGARBLESGARDENSGATEWAYGATHERSGEARINGGENERALGENERICGENETICGENUINEGEOLOGYGESTUREGETTINGGHASTLYGIRAFFEGLACIERGLASSESGLEANEDGLIMMERGLITTERGLOWINGGOODBYEGOODIESGORILLAGOVERNSGRABBEDGRADUALGRAMMARGRANTEDGRAPHICGRAVITYGREATERGREATLYGROSSESGROSSLYGROUPEDGROWINGGUARDEDGUESSEDGUESSESGUIDINGHACKERSHACKINGHAIRCUTHALIBUTHALLWAYHALTINGHAMSTERHANDBAGHANDFULHANDINGHANDLEDHANDLERHANDLESHANGINGHAPPENSHAPPIERHAPPILYHARDENSHARDESTHARMFULHARMONYHARVESTHAUGHTYHAZARDSHEADERSHEADINGHEALTHYHEARINGHEATINGHEAVENSHEAVIERHEAVILYHEIGHTSHELPFULHELPINGHERRINGHICCUPSHIDEOUSHIGHESTHIGHWAYHINTINGHISTORYHITTINGHOLDERSHOLDINGHOLIDAYHONESTYHONOREDHOOKINGHOPEFULHORIZONHORRIFYHOSTILEHOTDOGSHOUSINGHOWEVERHUNDREDHUNTINGHURTINGHUSBANDIDEALLYIDIOTICIGNOREDIGNORESILLEGALILLNESSIMAGINEIMMENSEIMMORALIMPAIRSIMPENDSIMPLIEDIMPLIESIMPORTSIMPOSEDIMPOSESIMPRESSIMPROVEIMPULSEINCLINEINCLUDEINDEXEDINDEXESINDUCEDINDUCESINDULGEINERTIAINFECTSINFLICTINHABITINHERITINHIBITINJUREDINJURESINQUIREINQUIRYINSECTSINSERTSINSIGHTINSISTSINSOFARINSPECTINSPIREINSTANTINSTEADINSULTSINTEGERINTENSEINTERIMINVADEDINVADESINVALIDINVERSEINVERTSINVITEDINVITESINVOKEDINVOKESISLANDSISOLATEISSUINGJACKETSJACKPOTJAMMINGJASMINEJEALOUSJELLIESJOCULARJOININGJOINTLYJOURNALJOURNEYJUDGINGJUMPINGJUSTICEKEEPINGKETCHUPKEYHOLEKEYWORDKICKINGKIDDINGKIDNAPSKILLINGKINDREDKINGDOMKITCHENKNOCKEDKNOWINGLABELEDLACKINGLADYBUGLANDINGLANTERNLARGELYLARGESTLASTINGLAUGHEDLAUNDRYLAWYERSLEADERSLEADINGLEAFLETLEANINGLEARNEDLEATHERLEAVINGLECTURELEGALLYLEGIBLELEISURELENDINGLENGTHSLENGTHYLENIENTLEOPARDLESBIANLESSONSLETTERSLETTINGLETTUCELIAISONLIBERALLIBERTYLIBRARYLICENSELIFTINGLIGHTEDLIGHTERLIGHTLYLIMITEDLINKAGELINKINGLISTENSLISTINGLITERALLOADINGLOCALLYLOCATEDLOCATESLOCKINGLOGGINGLOGICALLONGESTLOOKINGLOOSELYLORRIESLOUDESTLOWEREDLUCKILYLUGGAGELUNATICLUNCHESLURKINGMACHINEMADNESSMAGICALMAILBOXMAILINGMANAGEDMANAGERMANAGESMANDATEMANGLEDMANGLESMANKINDMANNINGMANUALSMAPPINGMARBLESMARGINSMARITALMARKERSMARKETSMARKINGMARRIEDMARRIESMASTERSMATCHEDMATCHESMATTERSMAXIMUMMEANINGMEASUREMEDICALMEETINGMEMBERSMENDINGMENTIONMERCURYMERGINGMERMAIDMESSINGMETHANEMETHODSMIGRATEMILEAGEMILLIONMINDINGMINERALMINIVANMINUTESMIRACLEMIRRORSMISLEADMISREADMISSILEMISSINGMISSIONMISTAKEMITTENSMIXTUREMOANINGMODELEDMODULESMOMENTSMONARCHMONKEYSMONSOONMONSTERMONTHLYMOONLITMORALLYMORNINGMORTALSMOTHERSMOTIONSMOTIVESMOUNTEDMUCKINGMUDDLEDMUDDLESMUNDANEMURDERSMUSCLESMUSEUMSMUSICALMUSTARDMUTTERSMYSTERYNAILINGNASTIERNATIONSNATIVESNAUGHTYNEARESTNEEDINGNEEDLESNEGLECTNEITHERNESTINGNETWORKNEUTRALNICKINGNOMINALNOODLESNOSTRUMNOTABLENOTABLYNOTHINGNOTICEDNOTIONSNOVELTYNOVICESNOWHERENUCLEARNUGGETSNUMBERSNUMBESTNUMERALNUMERICOATMEALOBEYINGOBJECTSOBLIGEDOBLIGESOBSCENEOBSCUREOBTAINSOCTOPUSOFFENDSOFFENSEOFFEREDOFFHANDOFFICEROFFICESOFFSETSOMITTEDONESELFONGOINGOPENINGOPERATEOPINIONOPPOSEDOPPOSESOPPRESSOPTICALOPTIMALOPTIMUMOPTIONSOPULENTORANGESORBITALORCHARDORDEREDORGANICORIENTSORIGINSOSTRICHOUTCOMEOUTLINEOUTLOOKOUTPUTSOUTRAGEOVERDUEOVERLAPPACKAGEPACKETSPACKINGPADDINGPAINFULPAINTEDPAINTERPAJAMASPANCAKEPARADOXPARENTSPARKINGPARSINGPARSLEYPARTIALPARTIESPARTNERPASSAGEPASSINGPASSIONPASSIVEPATCHEDPATCHESPATTERNPAUSINGPAYMENTPEACHESPEACOCKPEANUTSPEASANTPEDANTSPELICANPENALTYPENDINGPENGUINPENNIESPENSIVEPEOPLESPERCENTPERHAPSPERIODSPERSISTPERSONSPHASINGPHOENIXPHONINGPHRASEDPHRASESPHYSICSPICKINGPICKLESPILGRIMPINCHEDPINCHESPITCHERPITFALLPLACINGPLAGUEDPLAGUESPLAINLYPLANETSPLANNEDPLANTEDPLASTERPLASTICPLAYERSPLAYINGPLAYPENPLEASEDPLEASESPLOTTEDPLOTTERPLUGGEDPLUMBERPOCKETSPOINTEDPOINTERPOISONSPOMPOUSPOORESTPOPCORNPOPPINGPOPULARPORTERSPORTINGPORTIONPORTRAYPOSSESSPOSTAGEPOSTERSPOSTINGPOSTMANPOTHOLEPOURINGPOVERTYPOWEREDPRAYERSPRAYINGPRECEDEPRECISEPREDICTPREFACEPREMISEPREMIUMPREPAREPRESSEDPRESSESPRETENDPRETZELPREVAILPREVENTPREVIEWPRICINGPRIESTSPRINTEDPRINTERPRIVACYPRIVATEPROCEEDPROCESSPROFILEPROFITSPROLONGPROMISEPROMOTEPROMPTSPRONOUNPROPHETPROPOSEPROTEINPROTESTPROVIDEPROVINGPROVOKEPUBLISHPUDDINGPULLINGPUMPINGPUMPKINPUNCHEDPUNCHESPURPOSEPURSUEDPURSUESPURSUITPUSHINGPUZZLEDPUZZLESPYRAMIDQUALIFYQUALITYQUANTUMQUERIESQUEUINGQUIBBLEQUICKERQUICKLYQUIETERQUIETLYQUOTINGRABBITSRACCOONRADICALRAILWAYRAINBOWRAININGRAISINGRAISINSRAMPANTRANGINGRANTINGRAPIDLYRAPPORTRATTLEDRATTLESRAVIOLIREACHEDREACHESREACTEDREACTORREADERSREADILYREADINGREALITYREALIZEREASONSREBUILDREBUILTRECALLSRECIPESRECKONSRECLAIMRECORDSRECOVERRECRUITRECTIFYRECYCLEREFEREEREFINEDREFINESREFLECTREFORMSREFRAINREFRESHREFUSALREFUSEDREFUSESREGARDSREGIONSREGRETSRELATEDRELATESRELAXEDRELAXESRELEASERELIEVERELYINGREMAINSREMARKSREMINDSREMOVALREMOVEDREMOVESRENAMEDRENAMESRENDERSRENDINGRENEWEDREPAIRSREPEATSREPLACEREPLIEDREPLIESREQUIREREREADSRESERVERESIDESRESIGNSRESOLVERESORTSRESPECTRESPONDRESTARTRESTINGRESTORERESULTSRESUMEDRESUMESRETAINSRETIREDRETIRESRETRACTRETURNSREVEALSREVENGEREVENUEREVERIEREVERSEREVIEWSREVISEDREVISESREVOLTSREWARDSREWRITEREWROTERICHESTRIDDINGRIGHTLYRINGINGRIPPINGRISKINGRITUALSROLLINGROMANCEROTATEDROTATESROUGHLYROUNDEDROUTINEROUTINGRUININGRUMOREDRUNNINGRUSHINGSACKINGSADDENSSAILINGSAMPLEDSAMPLESSANDBOXSAPLINGSARCASMSARDINESAUSAGESAVINGSSCALINGSCANDALSCANNEDSCANNERSCARINGSCARLETSCATTERSCENERYSCHEMESSCHOLARSCHOOLSSCOOTERSCORINGSCREAMSSCREENSSCREWEDSCRIPTSSCROLLSSEAGULLSEALINGSEAWEEDSECONDSSECRETSSECULARSEEKINGSEEMINGSEGMENTSELFISHSELLINGSEMINARSENDINGSERIOUSSERVANTSERVERSSERVINGSESSIONSETTINGSETTLEDSETTLESSEVENTHSEVERALSHADOWSSHAKINGSHALLOWSHAMPOOSHAPINGSHARINGSHARPLYSHELTERSHELVESSHIFTEDSHININGSHIPPEDSHOCKEDSHOPPEDSHORTENSHORTERSHORTLYSHOUTEDSHOWERSSHOWINGSICKENSSIGHTEDSIGNINGSILENCESILICONSILLIERSIMILARSIMPLERSINCERESINGERSSINGINGSINGLESSINKINGSITTINGSITUATESIXTEENSIXTIESSKATINGSKILLEDSKIPPEDSLICINGSLIDINGSLIPPEDSLIPPERSLOWESTSLOWINGSMALLERSMASHEDSMASHESSMILINGSMOKERSSMOKINGSNEAKEDSNEAKERSNORKELSNOWMANSOCIETYSOCKETSSOLVINGSOMEONESORTINGSOUNDEDSOURCESSPACINGSPARROWSPATIALSPATULASPEAKERSPECIALSPECIESSPELLEDSPINACHSPIRITSSPITTEDSPOILEDSPONSORSPREADSSPRINGSSQUAREDSQUARESSQUEEZESTADIUMSTAGGERSTAMPEDSTAPLERSTARINGSTARREDSTARTEDSTARTERSTARTLESTARVEDSTARVESSTATINGSTATIONSTAYINGSTEEREDSTEPPEDSTERILESTICKERSTIRREDSTOMACHSTOPPEDSTORIESSTRAINSSTREAMSSTREETSSTRETCHSTRIKESSTRINGSSTUDENTSTUDIEDSTUDIESSTUFFEDSTUMBLESTUNNEDSUBJECTSUBMITSSUBWAYSSUCCESSSUFFERSSUFFICESUGGESTSUICIDESUITINGSUMMARYSUMMINGSUNBURNSUNDIALSUPPORTSUPREMESURFINGSURGERYSURNAMESURPLUSSURVEYSSURVIVESUSPECTSUSPENDSUSTAINSWALLOWSWAMPEDSWAPPEDSWEATERSYMPTOMSYNONYMSYSTEMSTACKINGTACKLEDTACKLESTACTICSTADPOLETAILORSTALENTSTALKINGTANGENTTARGETSTASTINGTEACHERTEACHESTEARINGTEDIOUSTEENAGETELLINGTEMPESTTEMPTEDTENDINGTENSIONTENUOUSTERMINGTERRIFYTESTINGTEXTUALTHANKEDTHEATERTHEOREMTHERAPYTHEREBYTHEREINTHEREOFTHIEVESTHIRSTYTHREATSTHROATSTHROUGHTHRUSTSTHUNDERTICKETSTIDYINGTIGHTLYTOASTERTOBACCOTODDLERTOILETSTONIGHTTOPICALTORNADOTORTURETOTALLYTOUCHEDTOUCHESTOURISTTOWARDSTRACINGTRACKEDTRACTORTRADINGTRAFFICTRAGEDYTRAILEDTRAINEDTRANSITTRAPPEDTRAVELSTREATEDTREETOPTRIGGERTRILOGYTRINITYTRIUMPHTRIVIALTROLLEYTROUBLETROUSERTRUMPETTRUSTEDTUNNELSTURNINGTWISTEDTWISTERTYPESETUKULELEUNAWAREUNDERGOUNDOINGUNHAPPYUNICORNUNIFIEDUNIFIESUNIFORMUNITINGUNLOCKSUNLUCKYUNSOUNDUNUSUALUPDATEDUPDATESUPGRADEUPRIGHTUPWARDSURGENCYUSELESSUSUALLYUTILITYUTTERLYVACANCYVAGUELYVALUINGVAMPIREVARIANTVARIETYVARYINGVECTORSVEHICLEVENDINGVENTUREVERBOSEVERDICTVERSIONVICIOUSVICTIMSVICTORYVIEWINGVILLAGEVINTAGEVIOLATEVIOLENTVIRTUALVIRTUESVIRUSESVISITEDVISITORVITAMINVOLCANOVOLTAGEVOLUMESWAFFLESWAITINGWALKINGWANDERSWANTINGWARMINGWARNINGWARPINGWARRANTWARTIMEWASHINGWATCHEDWATCHESWAYWARDWEALTHYWEAPONSWEARINGWEASELSWEDDINGWEEKDAYWEEKENDWELCOMEWELFAREWETTINGWHEREASWHEREBYWHETHERWHISKERWHISKEYWHISTLEWILLINGWINDINGWINDOWSWINNERSWINNINGWISHINGWITHOUTWITNESSWONDERSWORDINGWORKERSWORKINGWORRIESWORSHIPWRAPPEDWRAPPERWRECKEDWRECKERWRITERSWRITINGWRITTENWRONGLYYOUNGER',
+    8: 'AARDVARKABANDONSABNORMALABORTINGABSOLUTEABSORBEDABSTRACTACADEMICACCEPTEDACCESSEDACCESSESACCIDENTACCORDEDACCOUNTSACCURACYACCURATEACCUSINGACCUSTOMACHIEVEDACHIEVESACOUSTICACQUIREDACQUIRESACRONYMSACTIVATEACTIVELYACTIVITYACTUALLYADAPTINGADDICTEDADDITIONADEQUATEADHERINGADJACENTADJUSTEDADMITTEDADOPTINGADOPTIONADVANCEDADVANCESADVISERSADVISINGADVISORSADVISORYADVOCATEAFFECTEDAGREEINGAIRCRAFTALARMINGALIGNINGALLEGINGALLERGICALLIANCEALLOCATEALLOWINGALPHABETALTERINGALTHOUGHAMENDINGANALOGUEANALYSESANALYSISANALYZEDANALYZESANCESTORANECDOTEANNOUNCEANNOYINGANNUALLYANSWEREDANTIDOTEANYPLACEANYTHINGANYWHEREAPPALLEDAPPARENTAPPEALEDAPPEAREDAPPENDEDAPPENDIXAPPLAUSEAPPLYINGAPPOINTSAPPROACHAPPROVALAPPROVEDAPPROVESARCHIVEDARCHIVESARGUABLEARGUABLYARGUMENTARRANGEDARRANGESARRESTEDARRIVINGARROGANTARTICLESARTISTICASCENDEDASSEMBLEASSEMBLYASSERTEDASSESSEDASSESSESASSIGNEDASSISTEDASSORTEDASSUMINGASSURINGASTERISKATHEISTSATROCITYATTACHEDATTACKEDATTEMPTSATTENDEDATTITUDEATTORNEYATTRACTSAUDIENCEAUTOMATEAVOIDINGAWAITINGAWARDINGBACKBONEBACKWARDBACTERIABAFFLINGBALANCEDBALANCESBANKRUPTBARRIERSBASEMENTBATHROOMBEARDINGBECOMINGBEGINNERBEHAVINGBEHAVIORBELIEVEDBELIEVERBELIEVESBELONGEDBENEFITSBIBLICALBICYCLESBILLFOLDBILLIONSBIRTHDAYBISCUITSBLASTINGBLESSINGBLOCKINGBOOKSHOPBORROWEDBOTHEREDBOUNDARYBRACKETSBRANCHESBRANDINGBREAKINGBREATHEDBREATHESBREEDINGBRETHRENBRIGHTERBRIGHTLYBRINGINGBROTHERSBROWSINGBUFFEREDBUILDINGBULLETINBURSTINGBUSINESSCAFFEINECALCULUSCALENDARCAMPAIGNCANCELEDCAPACITYCAPITALSCAPTUREDCAPTURESCARELESSCARRIAGECARRYINGCARTOONSCASSETTECATALOGSCATCHINGCATEGORYCATERINGCATHOLICCELLULARCENSOREDCENTEREDCEREMONYCHAIRMANCHAMPIONCHANGINGCHANNELSCHAPTERSCHARGINGCHARMINGCHATTINGCHEAPESTCHEATINGCHECKINGCHEERFULCHEMICALCHEMISTSCHESTNUTCHICKENSCHILDISHCHILDRENCHOOSINGCHOPPINGCHUCKINGCHURCHESCIRCUITSCIRCULARCITIZENSCIVILIANCIVILIZECLAIMINGCLASSICSCLASSIFYCLASSINGCLEANERSCLEANESTCLEANINGCLEARESTCLEARINGCLEVERERCLIMBINGCLINICALCLIPPINGCLOTHINGCLUSTERSCOBBLERSCOHERENTCOINCIDECOLLAPSECOLLATEDCOLLATESCOLLECTSCOLLEGESCOLORINGCOMBINEDCOMBINESCOMMANDSCOMMENCECOMMENTSCOMMONLYCOMMUNALCOMPAREDCOMPARESCOMPETEDCOMPETESCOMPILEDCOMPILERCOMPILESCOMPLAINCOMPLETECOMPOSEDCOMPOSERCOMPOSESCOMPOUNDCOMPRESSCOMPRISECOMPUTEDCOMPUTERCOMPUTESCONCEALSCONCEIVECONCEPTSCONCERNSCONCERTOCONCERTSCONCLUDECONCRETECONDEMNSCONDENSECONDUCTSCONFINEDCONFINESCONFIRMSCONFLICTCONFRONTCONFUSEDCONFUSESCONGESTSCONNECTSCONSENTSCONSIDERCONSISTSCONSTANTCONSULTSCONSUMEDCONSUMERCONSUMESCONTACTSCONTAINSCONTEMPTCONTENTSCONTEXTSCONTINUECONTRACTCONTRARYCONTRASTCONTRIVECONTROLSCONVERSECONVERTSCONVICTSCONVINCECORRECTSCORRIDORCORRUPTSCOUNCILSCOUNSELSCOUNTINGCOUPLINGCOURTESYCOVERAGECOVERINGCRACKINGCRAMPINGCRASHINGCRAWLINGCREATINGCREATIONCREATIVECREATURECREDIBLECRIMINALCRITERIACRITICALCROSSINGCROWDINGCRUISINGCRUNCHEDCRUNCHESCRUSHINGCRYSTALSCULTURALCULTURESCUPBOARDCURRENCYCURTAINSCUSTOMERCYCLISTSCYLINDERDAMAGINGDARKNESSDATABASEDAUGHTERDAYLIGHTDEADLINEDEBATINGDEBUGGEDDEBUGGERDECIDINGDECISIONDECLAREDDECLARESDECLINEDDECLINESDECODINGDECREASEDEDICATEDEDUCINGDEFAULTSDEFEATEDDEFENDEDDEFININGDEFINITEDEGRADEDDEGRADESDELAYINGDELETINGDELETIONDELICATEDELIGHTSDELIVERSDELIVERYDELUSIONDEMANDEDDEMENTEDDEMOLISHDEPENDEDDEPRIVEDDEPRIVESDERANGEDDERANGESDERIVINGDESCENDSDESCRIBEDESERTEDDESERVEDDESERVESDESIGNEDDESIGNERDESIRINGDESTINEDDESTINESDESTROYSDETACHEDDETACHESDETAILEDDETECTEDDETECTORDEVELOPSDEVISINGDEVOTINGDIAGONALDIAGRAMSDIALECTSDIALINGSDIALOGUEDIAMETERDICTATORDIFFEREDDIRECTEDDIRECTLYDIRECTORDISABLEDDISABLESDISAGREEDISASTERDISCARDSDISCOUNTDISCOVERDISCRETEDISEASESDISGUISEDISGUSTSDISLIKEDDISLIKESDISORDERDISPLAYSDISPOSALDISPOSEDDISPOSESDISTANCEDISTINCTDISTORTSDISTRACTDISTRESSDISTRICTDISTURBSDIVERTEDDIVIDINGDIVISIONDOCTRINEDOCUMENTDOMESTICDOMINANTDOMINATEDONATINGDONATIONDOUBLINGDOUBTFULDOWNHILLDRAFTINGDRAGGINGDRAININGDRAMATICDRAWBACKDRAWINGSDREADFULDREADINGDREAMINGDRESSINGDRINKINGDRIPPINGDROPPINGDROWNINGDURATIONDYNAMICSEARLIESTECONOMICEDITIONSEDUCATEDEDUCATESEIGHTEENELECTINGELECTIONELECTRICELECTRONELEMENTSELEPHANTELEVATORELIGIBLEEMBEDDEDEMERGINGEMOTIONSEMPHASISEMPLOYEDEMPLOYEEEMPLOYEREMPTYINGEMULATORENABLINGENCLOSEDENCLOSESENCODINGENDEAVORENFORCEDENFORCESENGAGINGENGINEERENHANCEDENHANCESENJOYINGENLARGEDENLARGESENORMOUSENSURINGENTERINGENTIRELYENTIRETYENTITIESENTITLEDENTITLESENTRANCEENVELOPEENVISAGEEPISODESEQUALITYEQUATIONEQUIPPEDESCAPINGESOTERICESTIMATEETERNITYEVALUATEEVENINGSEVENTUALEVERYDAYEVERYONEEVIDENCEEVOLVINGEXAMINEDEXAMINEREXAMINESEXAMPLESEXCEEDEDEXCEPTEDEXCHANGEEXCITINGEXCLUDEDEXCLUDESEXECUTEDEXECUTESEXERCISEEXHAUSTSEXISTINGEXPANDEDEXPECTEDEXPENSESEXPIRINGEXPLAINSEXPLICITEXPLODEDEXPLODESEXPLOITSEXPLOREDEXPLORESEXPOSINGEXPOSUREEXTENDEDEXTERNALEXTRACTSEXTREMESEYESIGHTFACILITYFAILURESFAINTESTFAIRNESSFAITHFULFAMILIARFAMILIESFAREWELLFARTHESTFASHIONSFAVORINGFAVORITEFEASIBLEFEATUREDFEATURESFEEDBACKFEELINGSFEMINISTFESTIVALFIDDLINGFIGHTINGFIGURINGFILTEREDFINALIZEFINANCESFINDINGSFINISHEDFINISHESFIREWORKFLAGGINGFLASHINGFLEXIBLEFLIPPINGFLOATINGFLOODINGFLUSHINGFOLLOWEDFOLLOWERFOOTBALLFOOTNOTEFORCIBLYFORECASTFORGIVENFORGIVESFORMALLYFORMERLYFORMULAEFORWARDSFOUNDINGFOUNTAINFOURTEENFRACTIONFRAGMENTFREEWAYSFREEZINGFREQUENTFRICTIONFRIENDLYFRIGHTENFROWNINGFULFILLSFUNCTIONFUNNIESTFURTHESTGALACTICGARBLINGGASOLINEGATHEREDGENERATEGENEROUSGENETICSGENOCIDEGEOMETRYGLEANINGGLOBALLYGLORIOUSGOLDFISHGOODNESSGORGEOUSGOVERNEDGOVERNORGRABBINGGRADUATEGRAFFITIGRAFFITOGRANTINGGRAPHICSGRATEFULGREATESTGRINDINGGROUPINGGUARDINGGUESSINGGUIDANCEGULLIBLEHANDBOOKHANDICAPHANDLINGHANGOVERHAPPENEDHAPPIESTHARDBACKHARDENEDHARDSHIPHARDWAREHARMLESSHEADACHEHEADLINEHEARTILYHEAVIESTHELPLESSHERITAGEHERRINGSHESITATEHIGHWAYSHISTORICHITHERTOHOLIDAYSHONESTLYHONORARYHONORINGHOPELESSHORRIBLEHORRIBLYHORRIFICHOSPITALHUMANITYHUMOROUSHUNDREDSHYDROGENIDENTIFYIDENTITYIDEOLOGYIGNORANTIGNORINGILLUSIONIMAGINEDIMAGINESIMMATUREIMMINENTIMMORTALIMPAIREDIMPENDEDIMPERIALIMPLICITIMPLYINGIMPORTEDIMPOSINGIMPRISONIMPROVEDIMPROVESINCIDENTINCLINEDINCLINESINCLUDEDINCLUDESINCOMINGINCREASEINCURREDINDEXINGINDICATEINDIRECTINDUCINGINDULGEDINDULGESINDUSTRYINFAMOUSINFECTEDINFERIORINFINITEINFINITYINFORMALINFORMEDINHABITSINHERENTINHERITSINHIBITSINITIALSINITIATEINJURIESINJURINGINNOCENTINPUTTEDINQUIREDINQUIRESINSECUREINSERTEDINSISTEDINSPECTSINSPIREDINSPIRESINSTALLSINSTANCEINSTINCTINSTRUCTINSULTEDINTEGERSINTEGRALINTENDEDINTERACTINTERESTINTERIORINTERNALINTERVALINTIMATEINVADINGINVASIONINVENTEDINVENTORINVERTEDINVITINGINVOKINGINVOLVEDINVOLVESIRRITATEISOLATEDISOLATESJOURNALSJUDGMENTJUNCTIONJUVENILEKEYBOARDKEYWORDSKINDNESSKNOCKINGLABELINGLANDLORDLANGUAGELAUGHINGLAUGHTERLAUNCHEDLAUNCHESLAVATORYLAZINESSLEAFLETSLEARNINGLECTUREDLECTURERLECTURESLICENSEDLICENSESLIFETIMELIGHTESTLIGHTINGLIKEWISELIMITINGLISTENEDLISTENERLISTINGSLITERARYLITERATELOCATINGLOCATIONLOOPHOLELOWERINGMACHINESMAGAZINEMAGNETICMAINTAINMAJORITYMANAGERSMANAGINGMANGLINGMANPOWERMANUALLYMARGINALMARKETEDMARRIAGEMARRYINGMATCHINGMATERIALMATRICESMAXIMIZEMEANINGSMEANTIMEMEASUREDMEASURESMECHANICMEDICINEMEDIEVALMEETINGSMEGABYTEMEMORIESMENTALLYMENTIONSMESSAGESMETAPHORMIDNIGHTMIGRATEDMIGRATESMILITARYMILLIONSMINDLESSMINIMIZEMINISTERMINORITYMIRACLESMISGUIDEMISLEADSMISPLACEMISPRINTMISREADSMISSILESMISTAKENMISTAKESMNEMONICMODELINGMODERATEMODIFIEDMODIFIESMOLECULEMOMENTUMMONITORSMONOPOLYMONSTERSMORALITYMOREOVERMORNINGSMOTIVATEMOTORWAYMOUNTAINMOUNTINGMOVEMENTMUDDLINGMULTIPLEMULTIPLYMURDEREDMURDERERMUSICIANMUTTEREDMUTUALLYMYTHICALNAMELESSNARROWERNASTIESTNATIONALNEEDLESSNEGATIVENEGLECTSNEIGHBORNETWORKSNEWCOMERNICKNAMENOMINATENONSENSENORMALLYNORTHERNNOTATIONNOTICINGNOTIFIEDNOTIFIESNOWADAYSNUISANCENUMBEREDNUMERALSNUMEROUSOBJECTEDOBLIGINGOBSCUREDOBSCURESOBSERVEDOBSERVEROBSERVESOBSESSEDOBSESSESOBSOLETEOBSTRUCTOBTAINEDOCCASIONOCCUPIEDOCCUPIESOCCURREDOFFENDEDOFFENDEROFFENSESOFFERINGOFFICERSOFFICIALOMISSIONOMITTINGOPERATEDOPERATESOPERATOROPINIONSOPPONENTOPPOSINGOPPOSITEOPTIMIZEOPTIONALORDERINGORDINARYORGANIZEORIENTALORIENTEDORIGINALORTHODOXOUTCOMESOUTDATEDOUTGOINGOUTLINEDOUTLINESOUTRAGEDOUTRAGESOUTRIGHTOUTWEIGHOVERCAMEOVERCOMEOVERFLOWOVERHEADOVERLOADOVERLONGOVERLOOKOVERRIDEOVERRODEOVERSEASOVERTIMEOVERTONEOVERVIEWPACIFIERPACKAGEDPACKAGESPAINLESSPAINTINGPARADISEPARALLELPARANOIAPARANOIDPARTICLEPARTNERSPASSAGESPASSPORTPASSWORDPATCHINGPATHETICPATIENCEPATIENTSPATTERNSPAVEMENTPAYMENTSPEACEFULPEASANTSPECULIARPEDANTICPEDANTRYPERCEIVEPERCENTSPERFORMSPERIODICPERSONALPERSUADEPERVERSEPHARMACYPHRASINGPHYSICALPICTURESPINCHINGPIPELINEPITFALLSPLAGUINGPLANNINGPLANTINGPLASTERSPLATFORMPLEASANTPLEASINGPLEASUREPLOTTINGPLUGGINGPOINTERSPOINTINGPOISONEDPOLICIESPOLISHEDPOLISHESPOLITICSPOPULACEPOPULATEPORTABLEPORTIONSPORTRAYSPOSITIONPOSITIVEPOSSIBLEPOSSIBLYPOSTCARDPOSTPONEPOTATOESPOWERFULPOWERINGPRACTICEPREACHEDPREACHESPRECEDEDPRECEDESPRECIOUSPREDICTSPREFIXEDPREFIXESPREGNANTPREMISESPREPAREDPREPARESPRESENCEPRESENTSPRESERVEPRESSINGPRESSUREPRESUMEDPRESUMESPRETENDSPREVENTSPREVIOUSPRINTERSPRINTINGPRINTOUTPRIORITYPRISONERPROBABLEPROBABLYPROBLEMSPROCEEDSPROCLAIMPRODUCEDPRODUCERPRODUCESPRODUCTSPROFILESPROFOUNDPROGRAMSPROGRESSPROHIBITPROJECTSPROLONGSPROMISEDPROMISESPROMOTEDPROMOTESPROMPTEDPROMPTLYPROPERLYPROPERTYPROPOSALPROPOSEDPROPOSESPROSPECTPROTECTSPROTOCOLPROVIDEDPROVIDESPROVOKEDPROVOKESPUBLICLYPUNCHINGPUNCTUREPUNISHEDPUNISHESPURCHASEPURPOSESPURSUINGPUZZLINGQUANTITYQUARTERSQUESTIONQUICKESTQUIETESTQUITTINGRAILROADRANDOMLYRATIONALRATTLINGREACHINGREACTINGREACTIONREADABLEREADINGSREALIZEDREALIZESREASONEDREASSUREREBUILDSRECALLEDRECEIVEDRECEIVERRECEIVESRECENTLYRECKLESSRECKONEDRECORDEDRECORDERRECOVERSRECOVERYRECRUITSRECYCLEDRECYCLESREDEFINEREDIRECTREDUCINGREFERREDREFININGREFLECTSREFORMATREFORMEDREFUSINGREGARDEDREGIONALREGISTERREJECTEDRELATINGRELATIONRELATIVERELAXINGRELEASEDRELEASESRELEVANTRELIABLERELIABLYRELIEVEDRELIEVESRELIGIONREMAINEDREMARKEDREMEMBERREMINDEDREMINDERREMOTELYREMOVINGRENAMINGRENDEREDRENEWINGREPAIREDREPEATEDREPHRASEREPLACEDREPLACESREPLYINGREPORTEDREPORTERREQUESTSREQUIREDREQUIRESRESEARCHRESEMBLERESERVEDRESERVESRESIDENTRESIGNEDRESOLVEDRESOLVESRESORTEDRESOURCERESPECTSRESPONDSRESPONSERESTARTSRESTOREDRESTORESRESTRAINRESTRICTRESULTEDRESUMINGRETAINEDRETIRINGRETRIEVERETURNEDREVEALEDREVERSEDREVERSESREVIEWEDREVISINGREVISIONREVOLTEDREWRITESRIGOROUSROMANTICROTATINGROTATIONROUNDINGROUTINESRUMORINGSABOTAGESADDENEDSALARIESSALESMANSAMPLINGSANDWICHSCANNINGSCARCELYSCATTERSSCENARIOSCHEDULESCHOLARSSCIENCESSCRAPPEDSCREAMEDSCREWINGSCROLLEDSEARCHEDSEARCHESSECONDEDSECONDLYSECRETLYSECTIONSSECURITYSEGMENTSSELECTEDSEMANTICSEMINARSSENSIBLESENSIBLYSENTENCESENTIENTSEPARATESEQUENCESERVANTSSERVICESSESSIONSSETTINGSSETTLINGSEVERELYSEVERITYSEXUALLYSHEDDINGSHIFTINGSHIPPINGSHOCKINGSHOOTINGSHOPPINGSHORTAGESHORTENSSHORTESTSHOULDERSHOUTINGSHUTDOWNSHUTTINGSICKENEDSIDEWAYSSIGHTINGSIGNALEDSILLIESTSIMPLESTSIMPLIFYSIMULATESINGULARSINISTERSITUATEDSITUATESSKELETONSKETCHESSKIPPINGSLEEPINGSLIGHTERSLIGHTLYSLIPPERYSLIPPINGSMALLESTSMALLISHSMASHINGSMOOTHLYSNEAKINGSNOBBERYSOCIALLYSOFTWARESOLDIERSSOLUTIONSOMEBODYSOMETIMESOMEWHATSOUNDINGSOUTHERNSPEAKERSSPEAKINGSPECIFICSPECIMENSPECTRUMSPEECHESSPEEDINGSPELLINGSPENDINGSPITTINGSPLENDIDSPOILINGSPONSORSSPOTTINGSPURIOUSSQUARINGSQUASHEDSQUASHESSQUEEZEDSQUEEZESSTAGGERSSTAMPINGSTANDARDSTANDINGSTARRINGSTARTERSSTARTINGSTARTLEDSTARTLESSTARVINGSTATIONSSTEADILYSTEALINGSTEERINGSTEPPINGSTERLINGSTICKINGSTIRRINGSTOPPINGSTRAIGHTSTRANGERSTRATEGYSTRENGTHSTRESSEDSTRESSESSTRICTLYSTRIKINGSTRIPPEDSTRONGERSTRONGLYSTRUGGLESTUDENTSSTUDYINGSTUFFINGSTUMBLEDSTUMBLESSTUNNINGSUBJECTSSUBTLETYSUCCEEDSSUDDENLYSUFFEREDSUFFERERSUGGESTSSUICIDALSUITABLESUITABLYSUNLIGHTSUNSHINESUPERIORSUPPLIEDSUPPLIERSUPPLIESSUPPORTSSUPPOSEDSUPPOSESSUPPRESSSURFACESSURPRISESURROUNDSURVIVALSURVIVEDSURVIVESSUSPECTSSUSPENDSSUSTAINSSWALLOWSSWAMPINGSWAPPINGSWEARINGSWEATINGSWEEPINGSWIMMINGSWITCHEDSWITCHESSYMBOLICSYMMETRYSYMPATHYSYMPHONYSYMPTOMSSYNDROMESYNONYMSTACKLINGTACTICALTACTLESSTAILOREDTALENTEDTAXATIONTAXPAYERTEACHERSTEACHINGTEENAGERTEMPTINGTENDENCYTERMINALTERRIBLETERRIBLYTEXTBOOKTHANKFULTHANKINGTHEOLOGYTHEOREMSTHEORIESTHINKINGTHOROUGHTHOUGHTSTHOUSANDTHREATENTHROWINGTIRESOMETOGETHERTOLERANTTOLERATETOMATOESTOMORROWTOUCHINGTOURISTSTRACKINGTRAILINGTRAININGTRANSFERTRANSMITTRAPPINGTRAVELEDTREASURETREATINGTRIANGLETRIGGERSTROUBLESTROUSERSTRUNCATETRUSTINGTUTORIALTWISTINGTYPESETSULTIMATEUMBRELLAUNBIASEDUNCOMMONUNDERLAYUNDERLIEUNIFYINGUNIQUELYUNIVERSEUNLIKELYUNLOCKEDUNSTABLEUNUSABLEUNWANTEDUPDATINGUPGRADEDUPGRADESUPSTAIRSURGENTLYUSEFULLYVACATIONVALIDITYVALUABLEVANISHEDVANISHESVARIABLEVARIANCEVARIANTSVEHICLESVELOCITYVERBALLYVERBATIMVERIFIEDVERIFIESVERSIONSVERTICALVICINITYVILLAGESVIOLENCEVISITINGVISITORSVISUALLYWANDEREDWARNINGSWARRANTYWASTEFULWATCHINGWEAKNESSWEEKENDSWELCOMEDWELCOMESWHATEVERWHENEVERWHEREVERWHISTLESWITHDRAWWITHDREWWONDEREDWONDROUSWORKABLEWORKINGSWORKLOADWORKSHOPWORRYINGWRAPPERSWRAPPINGWRECKINGWRETCHEDWRITINGSYOUNGESTYOURSELF'
+  };
+  const WORDS = new Set(); for (const n in PACK) for (let i = 0; i < PACK[n].length; i += +n) WORDS.add(PACK[n].slice(i, i + +n));
+
+  const S = { play: 'solo', lv: 3, timer: 0, bs: 'b', lc: 'half', ld: 'auto', sHint: 'free', coins: 1250 };
+  let G = null, cur = 'lobby', msgT = 0; const last = {};
+  const L = () => LV[G.lv - 1], opp = () => OPP[G.lv - 1], first = () => opp()[0].split(' ')[0];
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const ROWPTS = 2, LOCKPTS = 2, TRIES = 3;
+
+  // ---------- a new game ----------
+  function newGame() {
+    closeModal(); $$('.plus.go').forEach(e => e.classList.remove('go'));
+    const list = PUZ.filter(p => p.lv === bandOf(S.lv)), k = bandOf(S.lv); last[k] = last[k] === undefined ? 0 : (last[k] + 1) % list.length; const P = list[last[k]], n = P.rows.length;
+    G = { P, n, duel: S.play === 'duel', lv: S.lv, T: S.timer, el: 0, paused: false, over: false, me: 0, bot: 0, hints: 0, spent: 0, botTot: 0, botLeft: 0,
+      by: Array(n).fill(null), pts: Array(n).fill(0), miss: P.rows.map(() => []), c2: Array(n).fill(false), shown: P.rows.map(() => new Set()), ty: P.rows.map(r => Array(r[0].length).fill('')), bad: Array(n).fill(false),
+      raw: P.rows.map(() => []), act: 0, cu: -1, lk: false, lraw: [], lty: Array(n).fill(''), lbad: false, ltry: [], lock: null, lockPts: 0, lockCoins: 0 };
+    G.gl = Math.max(...P.rows.map(r => r[1])); G.cols = G.gl + 1 + Math.max(...P.rows.map(r => r[0].length - 1 - r[1]));
+    const give = L()[3], rows = shuffle([...P.rows.keys()]).slice(0, Math.round(n * give)); // starter letters: never the gold one
+    rows.forEach(r => { const o = [...P.rows[r][0]].map((c, j) => j).filter(j => j !== P.rows[r][1]); if (o.length > 1) G.shown[r].add(shuffle(o)[0]); });
+    const o = opp();
+    $('#gSub').textContent = `${G.duel ? 'Duel' : 'Solo'} · ${app.clientWidth < 500 ? 'Level ' + G.lv : lvName(G.lv)}`;
+    $('#botAv').textContent = G.duel ? o[1] : '🧩'; $('#botNm').textContent = G.duel ? o[0] : 'Solo'; $('#botBox').classList.toggle('solo', !G.duel);
+    board.classList.remove('paused', 'tf-y', 'tf-r', 'tf-a', 'tf-b', 'lockopen'); $('#clock').classList.remove('y', 'r');
+    botReset(); buildBtns(); show('game'); render(); say('');
+  }
+  function botReset() { const p = L()[1]; G.botTot = Math.max(1, Math.round(p * (0.75 + 0.5 * Math.random()))); G.botLeft = G.botTot; }
+
+  // ---------- where things stand ----------
+  const W = r => G.P.rows[r][0], gi = r => G.P.rows[r][1], left = () => G.by.filter(x => !x).length, need = () => Math.ceil(G.n / 2);
+  const known = (r, j) => !!G.by[r] || G.shown[r].has(j) || (j === gi(r) && !!G.lock);
+  const openB = r => [...W(r)].map((c, j) => j).filter(j => !known(r, j));
+  const lockB = () => [...Array(G.n).keys()].filter(r => !G.by[r]); // gold boxes still empty
+  const clueOn = () => S.lc === 'start' || G.lock || (S.lc === 'half' && G.n - left() >= need());
+  const curAt = () => { if (G.act < 0) return -1; const o = openB(G.act), e = o.filter(j => !G.ty[G.act][j]); return G.cu >= 0 && o.includes(G.cu) ? G.cu : e.length ? e[0] : -1; };
+  const lcur = () => lockB().find(r => !G.lty[r]);
+  function pickRow(r, cu) { if (r < 0 || G.by[r]) return; G.lk = false; G.act = r; G.cu = cu === undefined ? -1 : cu; }
+  function step(d) { const o = [...Array(G.n).keys()].filter(r => !G.by[r]); if (!o.length) return; const next = d > 0 ? o.find(r => r > G.act) : [...o].reverse().find(r => r < G.act); pickRow(next === undefined ? (d > 0 ? o[0] : o[o.length - 1]) : next); clearMsg(); render(); }
+
+  // ---------- typing: the missing letters only, or the whole word (letters already showing are skipped) ----------
+  const live = () => G && !G.over && !G.paused;
+  // raw = the keys typed so far. Two ways to read them: a1 = only the missing letters, a2 = the whole word over the shown letters
+  function read(raw, word, isK) {
+    let k = 0; const all = [...word], a1 = all.map((c, j) => isK(j) ? '' : raw[k++] || ''), a2 = all.map((c, j) => isK(j) ? '' : raw[j] || '');
+    const fits = raw.length <= all.length && raw.every((c, j) => !isK(j) || c === all[j]) && raw.some((c, j) => isK(j)), is = a => all.every((c, j) => isK(j) || a[j] === c);
+    return { a: fits ? a2 : a1, ok: is(a1) || (fits && is(a2)), tail: fits || word.startsWith(raw.join('')) ? word.slice(raw.length) : '' };
+  }
+  function typeL(c) {
+    if (!live()) return;
+    // whole-word typing: the row may be full before the last (already showing) letters are typed; those keys must not land in the next row
+    if (G.eat) { const e = G.eat; if (Date.now() < e.t && c === e.s[0]) { e.s = e.s.slice(1); if (!e.s) G.eat = null; return; } G.eat = null; } clearMsg();
+    const eat = s => { G.eat = s ? { s, t: Date.now() + 1000 } : null; };
+    if (G.lk) {
+      if (G.lbad) { G.lbad = false; G.lraw = []; } G.lraw.push(c); const t = read(G.lraw, G.P.s, j => !!G.by[j]); G.lty = t.a;
+      if (t.ok) { eat(t.tail); openLock('me'); return; } render(); if (lcur() === undefined) { eat(t.tail); tryLock(); } return;
+    }
+    const r = G.act; if (r < 0) return; if (G.bad[r]) clearRow(r);
+    if (G.raw[r]) { G.raw[r].push(c); const t = read(G.raw[r], W(r), j => known(r, j)); G.ty[r] = t.a; if (t.ok) { eat(t.tail); solve(r, 'me', ptsOf(r)); return; } if (openB(r).every(x => G.ty[r][x])) eat(t.tail); }
+    else { const j = curAt(); if (j < 0) return; G.ty[r][j] = c; const later = openB(r).filter(x => x > j && !G.ty[r][x]); G.cu = later.length ? later[0] : -1; }
+    render(); if (openB(r).every(x => G.ty[r][x])) tryRow(r);
+  }
+  const ptsOf = r => [3, 2, 1][Math.min(G.miss[r].length, 2)];
+  function clearRow(r) { G.bad[r] = false; G.ty[r].fill(''); G.raw[r] = []; if (r === G.act) G.cu = -1; }
+  function back() {
+    if (!live()) return; clearMsg();
+    if (G.lk) { if (G.lbad) { G.lbad = false; G.lraw = []; } else G.lraw.pop(); G.lty = read(G.lraw, G.P.s, j => !!G.by[j]).a; render(); return; }
+    const r = G.act; if (r < 0) return; if (G.bad[r]) { clearRow(r); render(); return; }
+    if (G.raw[r]) { G.raw[r].pop(); G.ty[r] = read(G.raw[r], W(r), j => known(r, j)).a; render(); return; }
+    const f = openB(r).filter(x => G.ty[r][x]); if (!f.length) return; const j = G.cu >= 0 && G.ty[r][G.cu] ? G.cu : f.filter(x => G.cu < 0 || x < G.cu).pop(); if (j === undefined) return; G.ty[r][j] = ''; G.cu = j; if (f.length === 1) { G.raw[r] = []; } render();
+  }
+  function tryRow(r) {
+    const w = [...W(r)].map((c, j) => known(r, j) ? c : G.ty[r][j]).join('');
+    if (w === W(r)) { solve(r, 'me', ptsOf(r)); return; }
+
+    G.bad[r] = true; G.cu = -1; render(); shake(r);
+    if (!WORDS.has(w)) { say(`${w} isn't in our word list (no penalty)`, 'dup', 2200); return; } // a slip costs nothing; blocked words get the same answer
+    if (G.miss[r].includes(w)) { say(`${w} doesn't fit: you tried it already`, 'dup', 2200); return; }
+    G.miss[r].push(w); say(`${w} is a word, but it doesn't fit the clue`, 'bad', 2400);
+  }
+  // a solved row lends some of its letters: one each to other rows that have the same letter, the emptiest rows first,
+  // never into a gold box and never the last open box of a row
+  function lend(r) {
+    const cap = S.ld === 'auto' ? L()[4] : +S.ld, own = new Set(W(r)), got = [];
+    const rows = shuffle([...Array(G.n).keys()].filter(k => k !== r && !G.by[k])).sort((a, b) => G.shown[a].size / W(a).length - G.shown[b].size / W(b).length);
+    for (const k of rows) { if (got.length >= cap) break; const o = openB(k).filter(j => j !== gi(k)); if (o.length < 2) continue; const can = o.filter(j => own.has(W(k)[j])); if (!can.length) continue; const j = shuffle(can)[0]; G.shown[k].add(j); G.ty[k][j] = ''; if (G.bad[k]) clearRow(k); else if (G.ty[k].some(Boolean)) G.raw[k] = null; else G.raw[k] = []; got.push(k + '/' + j); }
+    return got;
+  }
+  function solve(r, who, p) {
+    const had = clueOn(); G.by[r] = who; G.pts[r] = p; if (who === 'bot') G.bot += p; else G.me += p; plus(who === 'bot' ? '#botPlus' : '#mePlus', '+' + p);
+    G.lbad = false; G.lraw = []; G.lty = Array(G.n).fill('');
+    const got = lend(r); if (G.act === r) { G.act = nextRow(r); G.cu = -1; }
+    render([...W(r)].map((c, j) => r + '/' + j).concat(got));
+    const l = got.length ? ` · lent ${plural(got.length, 'letter')}` : '', clue = !had && clueOn() && left() ? ' · 🔒 lock clue is out!' : '';
+    if (who === 'me') say(`✔ ${W(r)} · +${p}${l}${clue}`, 'good', 2300); if (who === 'hint') say(`🔑 ${W(r)} · +${p}${l}${clue}`, 'info', 2300);
+    if (who === 'bot') say(`<span class="e">${opp()[1]}</span> ${first()} took ${W(r)} · +${p}${clue}`, 'botm', 2600);
+    if (!left()) { if (!G.lock) { G.lock = 'rows'; G.lk = false; board.classList.add('lockopen'); render(); } end('done'); }
+  }
+  const nextRow = r => { const o = [...Array(G.n).keys()].filter(k => !G.by[k]); return o.length ? (o.find(k => k > r) ?? o[0]) : -1; };
+  // ---------- the lock: type the secret word into the gold column ----------
+  function lockMode(on) {
+    if (!live()) return; if (on && G.lock) { say('The lock is open already', 'dup', 1600); return; }
+    if (on && G.ltry.length >= TRIES) { say('The lock is jammed: solve the rows to open it', 'dup', 2400); return; }
+    G.lk = on; clearMsg(); G.lbad = false; G.lraw = []; G.lty = Array(G.n).fill(''); render();
+  }
+  function tryLock() {
+    const w = [...G.P.s].map((c, r) => G.by[r] ? c : G.lty[r]).join('');
+    if (w === G.P.s) { openLock('me'); return; }
+    G.lbad = true; render(); shakeAll();
+    if (!WORDS.has(w)) { say(`${w} isn't in our word list (no penalty)`, 'dup', 2200); return; }
+    if (G.ltry.includes(w)) { say(`You tried ${w} already`, 'dup', 2000); return; }
+    G.ltry.push(w); const n = TRIES - G.ltry.length;
+    if (!n) { G.lk = false; G.lbad = false; G.lraw = []; G.lty = Array(G.n).fill(''); render(); }
+    say(n ? `${w} isn't the lock word · ${n} ${n === 1 ? 'try' : 'tries'} left` : `${w} isn't it: the lock is jammed. Solve the rows!`, 'bad', 2800);
+  }
+  function openLock(who) {
+    const c = left(), p = c * LOCKPTS; G.lock = who; G.lk = false; G.lockPts = p; board.classList.add('lockopen');
+    if (who === 'me') { G.me += p; G.lockCoins = G.duel || S.sHint === 'paid' || !G.hints ? Math.min(5, c) : 0; if (G.lockCoins) { S.coins += G.lockCoins; paintCoins(true); } } else G.bot += p;
+    plus(who === 'bot' ? '#botPlus' : '#mePlus', '+' + p); lockB().forEach(clearRow); G.lraw = []; G.lty = Array(G.n).fill(''); G.cu = -1;
+    render(lockB().map(r => r + '/' + gi(r)));
+    say(who === 'me' ? `🔓 ${G.P.s}! ${plural(c, 'row')} early: +${p}${G.lockCoins ? ` · 🪙${G.lockCoins}` : ''}` : `<span class="e">${opp()[1]}</span> ${first()} opened the lock: ${G.P.s} · +${p}`, who === 'me' ? 'good' : 'botm', 3200); if (who === 'me') confetti();
+    for (const r of lockB()) if (!openB(r).length) { solve(r, who, 1); if (G.over) return; } // a row whose last box was the gold one
+  }
+  const shake = r => { const e = $(`.xl-r[data-r="${r}"]`); if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); } };
+  const shakeAll = () => lockB().forEach(shake);
+
+  // ---------- the Bot: the fullest open row first, but never the row you've started typing (unless it is the last one) ----------
+  function botMove() {
+    const o = [...Array(G.n).keys()].filter(r => !G.by[r]); if (!o.length) return;
+    if (!G.lock && L()[2] && o.length <= L()[2] && Math.random() < .5) { openLock('bot'); return; }
+    const busy = !G.lk && G.act >= 0 && G.ty[G.act].some(Boolean) ? G.act : -1, c = o.filter(r => r !== busy), from = c.length ? c : o;
+    solve(shuffle(from).sort((a, b) => openB(a).length / W(a).length - openB(b).length / W(b).length)[0], 'bot', ROWPTS);
+  }
+
+  // ---------- drawing the lock ----------
+  const clueT = t => t.replace(/_+/g, '<span class="bl">___</span>');
+  function render(pop) {
+    const P = G.P, ps = new Set(pop || []), cu = G.lk || G.over ? -1 : curAt(), lc = G.lk && !G.lbad ? lcur() : -1, on = clueOn(), done = G.n - left();
+    const tag = G.lock ? '<b>Lock open</b>' : `<b>Lock word</b><br>${G.n} letters`, info = on ? `<b>${clueT(P.sc)}</b>` : S.lc === 'end' ? 'Its clue shows<br>at the end' : `Clue after ${need() - done}<br>more row${need() - done === 1 ? '' : 's'}`;
+    let h = `<div class="xl-band"></div><div class="xl-head"><div class="side" style="text-align:right">${tag}</div><button class="xl-shk" data-lock title="The lock">${SHACKLE(!!G.lock)}</button><div class="side r">${info}</div></div>`;
+    P.rows.forEach(([w, g, c, c2], r) => {
+      const by = G.by[r]; let b = '';
+      [...w].forEach((ch, j) => {
+        const k = known(r, j), gold = j === g; let t = k ? ch : G.lk && gold ? G.lty[r] : G.ty[r][j], cls = gold ? ' g' : '';
+        if (k) cls += gold ? ' k' : by ? '' : ' sh'; else if (t) cls += (G.lk && gold ? G.lbad : G.bad[r]) ? ' bad' : ' ty';
+        if ((!G.lk && r === G.act && j === cu) || (gold && r === lc)) cls += ' cu'; if (ps.has(r + '/' + j)) cls += ' pop';
+        b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${G.gl - g + j + 1}">${t || ''}</span>`;
+      });
+      const cl = `<div class="xl-c"><span class="t">${clueT(c)}${G.c2[r] ? ` <small>or: ${clueT(c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${opp()[1]}</span> ` : by === 'hint' ? '🔑 ' : ''}+${G.pts[r]}</span>` : ''}</div>`;
+      h += `<div class="xl-r ${by || ''} ${!G.lk && r === G.act && !by && !G.over ? 'act' : ''}" data-r="${r}">${b}${cl}</div>`;
+    });
+    bd.innerHTML = `<div class="xl-grid ${G.lk ? 'lk' : ''}">${h}</div>`; coinize(bd); paintClue(); paintBar(); paintBtns();
+    fit(); const a = $('.xl-r.act'); if (a && bd.scrollHeight > bd.clientHeight + 2) bd.scrollTop = Math.max(0, a.offsetTop - bd.clientHeight / 2); placePins();
+  }
+  function paintClue() {
+    const c = $('#ct'), r = G.act; $('#cb').classList.toggle('lk', G.lk); $('#cPrev').style.visibility = $('#cNext').style.visibility = G.lk || left() < 2 ? 'hidden' : '';
+    if (G.over || (r < 0 && !G.lk)) { c.innerHTML = ''; return; }
+    if (G.lk) { const n = TRIES - G.ltry.length; c.innerHTML = `<span>🔒 ${clueOn() ? clueT(G.P.sc) : 'Guess the lock word'} <span class="ln">(${G.n})</span></span><small>+${left() * LOCKPTS} now · ${n} ${n === 1 ? 'try' : 'tries'} · tap a row: back</small>`; return; }
+    c.innerHTML = `<span>${clueT(G.P.rows[r][2])} <span class="ln">(${W(r).length})</span></span>${G.c2[r] ? `<small>or: ${clueT(G.P.rows[r][3])}</small>` : ''}`;
+  }
+  bd.addEventListener('click', e => {
+    if (!live()) return; if (e.target.closest('[data-lock]')) { lockMode(!G.lk); return; }
+    const r = e.target.closest('.xl-r'); if (!r) return; const k = +r.dataset.r; if (G.by[k]) return;
+    const b = e.target.closest('.xl-b'), same = !G.lk && k === G.act; clearMsg(); if (b && same && !known(k, +b.dataset.j)) G.raw[k] = null; pickRow(k, b && same && !known(k, +b.dataset.j) ? +b.dataset.j : -1); render();
+  });
+  $('#cPrev').addEventListener('click', () => live() && step(-1)); $('#cNext').addEventListener('click', () => live() && step(1));
+
+  // ---------- buttons and hints (coin buttons: two taps to buy) ----------
+  const CB = (h, ic, t, p, x) => `<button class="btn coinbtn ${x || ''}" data-h="${h}" data-p="${p}"><span class="ic">${ic}</span>${t}<span class="cp"></span><span class="arm-lab"></span></button>`;
+  function buildBtns() {
+    $('#btns').innerHTML = CB('c2', '💬', 'Clue 2', 1) + CB('let', '🔤', 'Letter', 1) + CB('row', '🔑', 'Row', 2) + CB('lock', '🔒', 'Lock', 0, 'lockb')
+      + '<p class="xl-tip"><kbd>↑</kbd><kbd>↓</kbd> pick the row · <kbd>←</kbd><kbd>→</kbd> pick the box · <kbd>Enter</kbd> the lock · <kbd>Esc</kbd> back · <kbd>Space</kbd> pause</p>';
+  }
+  const price = p => p && (G.duel || S.sHint === 'paid') ? p : 0;
+  function paintBtns() {
+    $$('#btns [data-p]').forEach(b => { if (b.dataset.h === 'lock') { b.querySelector('.cp').textContent = G.lock ? 'open' : G.ltry.length >= TRIES ? 'jammed' : `+${left() * LOCKPTS}`; b.classList.toggle('on', G.lk); b.classList.toggle('lit', !!G.lock || G.ltry.length >= TRIES); return; } const p = price(+b.dataset.p); b.querySelector('.cp').innerHTML = p ? COIN + p : 'free'; });
+    $('#btns [data-h=c2]').classList.toggle('lit', G.act >= 0 && G.c2[G.act]);
+  }
+  function arm(btn, p, fn) {
+    if (!p) { fn(); return; }
+    if (btn.classList.contains('armed')) { clearTimeout(btn._t); btn.classList.remove('armed'); fn(); return; }
+    $$('.btn.armed').forEach(x => x.classList.remove('armed'));
+    const lab = btn.querySelector('.arm-lab'); lab.textContent = `Tap again\nto buy 🪙${p}`; coinize(lab); btn.classList.add('armed');
+    btn._t = setTimeout(() => btn.classList.remove('armed'), 3000);
+  }
+  function pay(p) { G.hints++; if (!p) return; S.coins -= p; G.spent += p; paintCoins(true); }
+  $('#btns').addEventListener('click', e => {
+    const b = e.target.closest('[data-h]'); if (!b || !live()) return; const h = b.dataset.h, p = price(+b.dataset.p), r = G.act;
+    if (h === 'lock') { lockMode(!G.lk); return; }
+    if (G.lk) { say('Go back to a row first (tap it)', 'dup', 1800); return; }
+    if (h === 'c2' && G.c2[r]) { say('Both clues are showing', 'dup', 1600); return; }
+    const o = openB(r).filter(j => j !== gi(r)); if (h === 'let' && (!o.length || openB(r).length < 2)) { say('Only one box is left in this row', 'dup', 1800); return; }
+    if (G.duel && G.hints >= 3) { say('No hints left (3 per lock in a Duel)', 'dup', 2000); return; }
+    if (p > S.coins) { say('Not enough coins', 'dup', 1600); return; }
+    arm(b, p, () => {
+      if (G.act !== r || G.by[r]) return; pay(p);
+      if (h === 'c2') { G.c2[r] = true; render(); say(`💬 Second clue: ${clueT(G.P.rows[r][3])}`, 'info', 2400); }
+      if (h === 'let') { const j = shuffle(o)[0]; G.shown[r].add(j); clearRow(r); render([r + '/' + j]); }
+      if (h === 'row') solve(r, 'hint', 1);
+    });
+  });
+  $('#kb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫'].map(r => `<div class="xl-kr">${[...r].map(c => `<button class="xl-k ${c === '⌫' ? 'bk' : ''}" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
+  $('#kb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { if (k.dataset.k === '⌫') back(); else typeL(k.dataset.k); } });
+
+  // ---------- the bar and the messages ----------
+  function paintBar() {
+    if (!G) return;
+    $('#meSc').innerHTML = `${G.me}<small>pts</small>`;
+    $('#botSc').innerHTML = G.duel ? `${G.bot}<small>pts</small>` : `${G.n - left()}<small>/ ${G.n}${app.clientWidth < 500 ? '' : ' rows'}</small>`;
+    $('#clk').textContent = G.T ? fmtT(Math.max(0, G.T - G.el)) : fmtT(G.el); $('#pz').innerHTML = G.paused ? PLAY : PAUSE;
+    $('#botBp i').style.width = G.duel && !G.over ? Math.min(100, (1 - G.botLeft / G.botTot) * 100) + '%' : '0';
+  }
+  function clearMsg() { clearTimeout(msgT); $('#msg').innerHTML = ''; }
+  function say(html, cls, ms) { clearTimeout(msgT); const m = $('#msg'); m.innerHTML = html ? `<span class="mt ${cls}"><span>${html}</span></span>` : ''; coinize(m); if (html && ms) msgT = setTimeout(clearMsg, ms); }
+  function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+
+  // ---------- the clock, the Bot and the last-10-seconds flash ----------
+  setInterval(() => {
+    if (!G || G.over || G.paused || cur !== 'game' || modalOn()) return;
+    G.el++;
+    if (G.duel) { G.botLeft--; if (G.botLeft <= 0) { botMove(); if (G.over) return; botReset(); } }
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
+    if (G.T) {
+      const lf = G.T - G.el, ck = $('#clock'); ck.classList.toggle('y', lf <= 10 && lf > 5); ck.classList.toggle('r', lf <= 5);
+      if (lf <= 10 && lf > 0) { void board.offsetWidth; board.classList.add(lf > 5 ? 'tf-y' : 'tf-r', lf % 2 ? 'tf-a' : 'tf-b'); }
+      if (lf <= 0) { say("⏱ Time's up", 'bad'); end('time'); return; }
+    }
+    paintBar();
+  }, 1000);
+  function setPause(on) { if (!G || G.over) return; G.paused = on; board.classList.toggle('paused', on); $('#ct').style.filter = on ? 'blur(9px)' : ''; paintBar(); }
+  $('#pz').addEventListener('click', () => setPause(!G.paused)); $('#clock').addEventListener('click', () => setPause(!G.paused)); $('#pzv').addEventListener('click', () => setPause(false)); $('.pzi').innerHTML = PAUSE;
+
+  // ---------- the end of a lock ----------
+  function end(why) {
+    if (!G || G.over) return; G.over = true; G.lk = false; G.all = why === 'done'; G.win = G.me > G.bot ? 1 : G.me === G.bot ? 0 : -1;
+    board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); $('#clock').classList.remove('y', 'r');
+    G.earn = G.duel ? (G.win > 0 ? 10 : G.win === 0 ? 5 : 0) : S.sHint === 'paid' && G.all ? 10 : 0;
+    G.speed = G.T && G.all && (G.duel || S.sHint === 'paid') ? Math.min(G.T - G.el, Math.round(10 * G.T / 60)) : 0;
+    S.coins += G.earn + G.speed; paintBar(); const g = G;
+    setTimeout(() => { if (G !== g) return; paintRes(); show('res'); if (G.all && (!G.duel || G.win > 0)) confetti(); }, 1900);
+  }
+  function paintRes() {
+    const o = opp(), wr = $('#winrow'); $('#rSub').textContent = `${G.duel ? 'Duel' : 'Solo'} · ${G.lv} · results`;
+    if (G.duel) wr.innerHTML = G.win > 0 ? `<span class="e">🙂</span> YOU WIN! <span class="e">🏆</span> ${G.me}–${G.bot}` : G.win < 0 ? `<span class="e">${o[1]}</span> ${o[0]} WINS! <span class="e">🏆</span> ${G.bot}–${G.me}` : `<span class="e">⚖️</span> DRAW! ${G.me}–${G.bot}`;
+    else wr.innerHTML = G.all ? `<span class="e">🔓</span> LOCK OPENED! ${G.me} pts` : `<span class="e">🔒</span> ${G.n - left()} OF ${G.n} ROWS · ${G.me} pts`;
+    fitWin();
+    $('#rLock').innerHTML = [...G.P.s].map(c => `<i>${c}</i>`).join('');
+    $('#rClue').innerHTML = `<b>${clueT(G.P.sc)}</b> · ${G.lock === 'me' ? `you opened it ${plural(G.lockPts / LOCKPTS, 'row')} early: +${G.lockPts}` : G.lock === 'bot' ? `${o[0]} opened it ${plural(G.lockPts / LOCKPTS, 'row')} early: +${G.lockPts}` : G.all ? 'opened by the last row (no bonus)' : 'still locked'}`;
+    const coinTxt = G.duel ? (G.earn === 10 ? 'Win +10' : G.earn === 5 ? 'Draw +5' : 'No win coins') : S.sHint === 'paid' ? (G.earn ? 'New best +10' : 'No coins') : G.lockCoins ? '' : 'Solo, free hints: no coins', coin = [coinTxt, G.lockCoins ? `Lock +${G.lockCoins}` : '', G.speed ? `Speed +${G.speed}` : ''].filter(Boolean).join(' · ');
+    $('#sum').innerHTML = `<span class="pill"><span class="e">⏱</span> ${fmtT(G.el)}${G.T ? ' of ' + fmtT(G.T) : ''}</span><span class="pill"><span class="e">💡</span> ${plural(G.hints, 'hint')}${G.spent ? ' · −' + G.spent : ''}</span><span class="pill">🪙 ${coin}</span><span class="coin-pill" data-coins></span>`;
+    $('#rlist').innerHTML = G.P.rows.map(([w, g, c], r) => { const b = G.by[r], n = G.miss[r].length + 1; return `<div class="rp ${b === 'hint' ? 'me' : b || 'none'}"><span class="cl">${clueT(c)}${b === 'hint' ? ' · placed with 🔑' : n > 1 && b === 'me' ? ` · ${n} tries` : ''}</span><span class="wh"><b>${G.pts[r]}</b>${b === 'bot' ? `<span class="e">${o[1]}</span> Bot` : b ? '🙂 You' : 'Nobody'}</span><span class="an">${[...w].map((x, j) => j === g ? `<i>${x}</i>` : x).join('')}</span></div>`; }).join('');
+    coinize($('#s-res')); paintCoins(); $('#s-res').scrollTop = 0;
+  }
+  function fitWin() { const w = $('#winrow'); let f = 28; w.style.fontSize = f + 'px'; while (w.scrollWidth > w.clientWidth && f > 13) { f -= 1; w.style.fontSize = f + 'px'; } }
+  function confetti() {
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#f5b300', '#2c6bd8', '#1e9e4a', '#e0457b', '#7b4fc4'];
+    for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * .6 + 's'; c.appendChild(e); }
+    app.appendChild(c); setTimeout(() => c.remove(), 2600);
+  }
+
+  // ---------- windows ----------
+  function openModal(html) { $('#mbox').innerHTML = html; coinize($('#mbox')); $('#modal').classList.add('on'); }
+  function closeModal() { $('#modal').classList.remove('on'); }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+  const modalOn = () => $('#modal').classList.contains('on');
+  function openHelp() {
+    const sec = (t, b) => `<div class="hs"><h4>${t}</h4><p>${b}</p></div>`;
+    openModal(`<button class="icon-btn x" data-close title="Close">✕</button><h3>How To Play CrossLock</h3>
+      <label class="srch">🔎 <input type="text" id="hq" placeholder="Search How To Play"></label><div class="help" id="helpBody">
+      ${sec('The goal', 'Every row hides a word with its own clue. The gold column that runs down through the rows is a lock: it spells a secret word. Solve all the rows, and open the lock early if you can.')}
+      ${sec('Solving a row', 'Tap a row: its clue shows in the clue bar. Type the word. It is checked as soon as the last box is filled. A right answer scores 3 points, 2 after one wrong word, then 1. Letters that make no word in our list cost nothing.')}
+      ${sec('Lent letters', 'A solved row lends some of its letters to other rows that have the same letter (cream tiles). So every row you solve helps with the next. The gold boxes never get lent letters: they fill only when their row is solved or the lock opens.')}
+      ${sec('🔒 Opening the lock', 'Tap 🔒 Lock and type the secret word into the gold column. Right: 2 points for every row still open, plus 🪙1 a row (up to 5), and every gold box fills in. You have 3 tries. After that the lock jams and only the rows can open it. The secret word’s own clue shows once half the rows are solved.')}
+      ${sec('Solo and Duel', 'Solo is calm, with no Bot. In a Duel, you and the Bot work on the same rows: a row the Bot takes turns purple and scores 2 for the Bot, and its lent letters help you too. The Bot never takes a row you have started typing, unless it is the last one. From level 4 the Bot may open the lock when few rows are left. More points win. A win pays 🪙10.')}
+      ${sec('Hints', 'Two taps to buy. 💬 Clue 2 (🪙1) shows a second clue. 🔤 Letter (🪙1) opens one letter of the row. 🔑 Row (🪙2) places the word (it scores 1). A Duel allows 3. In Solo, hints are free unless Solo Hints = Paid (then a new best pays 🪙10). In Solo with free hints, the lock pays its coins only if you used no hint.')}
+      ${sec('Timer and speed coins', 'Untimed by default. Pick 2, 3 or 5 minutes for a challenge: the board flashes yellow, then red, in the last 10 seconds, and a lock finished early pays 1 coin per second left (up to 10 per minute of the clock). ⏸️ pauses.')}
+      ${sec('Keys (computer)', 'Type the letters · ↑ ↓ pick the row · ← → pick the box · Backspace deletes · Enter goes to the lock · Esc goes back to the rows · Space pauses. After a game, Enter twice = New Game.')}
+      </div><button class="btn primary" data-close>OK</button>`);
+    $('#hq').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); $$('#helpBody .hs').forEach(s => s.style.display = !q || s.textContent.toLowerCase().includes(q) ? '' : 'none'); });
+  }
+  $('#newBtn').addEventListener('click', () => {
+    if (!G || G.over || cur !== 'game') { newGame(); return; }
+    openModal(`<h3>Start new?</h3><p style="margin:0;text-align:center">This lock ends unfinished${G.duel ? ' and counts as a loss' : ''}.</p><div class="bt2"><button class="btn" data-close>Keep playing</button><button class="btn primary" id="goNew">🆕 Start new</button></div>`);
+    $('#goNew').onclick = () => newGame();
+  });
+
+  // ---------- screens, Setup and the Lobby ----------
+  const CHEV = '<button class="gchev" aria-label="Details"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  $('#games').innerHTML = `<div class="gcard new open" data-pin="1"><div class="ghead"><span class="xli" data-xli></span><div><p class="gname">CrossLock <span class="newb">NEW</span></p><p class="gpitch">Solve the rows. Open the secret word.</p></div>${CHEV}</div>
+    <div class="gbody"><div><div class="grec"><div><b>12</b><span>Games</span></div><div><b>58%</b><span>Duels won</span></div><div><b>26</b><span>Best score</span></div></div>
+    <div class="gbtns"><button class="btn primary big" data-start>🆕 New Game</button><button class="btn big set" data-go="setup">⚙ Setup</button></div><p class="glast" id="xlLast"></p></div></div></div>` +
+    [['keysteps', 'KeySteps', 'Change one letter per step. Climb to the goal.'], ['keymates', 'KeyMates', 'Words have mates. Line them up.'], ['keycode', 'KeyCode', 'Crack the secret code of clues &amp; answers.'], ['crosskeys', 'CrossKeys', 'Head-to-head crossword tiles.'], ['lockword', 'LockWord', 'Crack the hidden word in a few guesses.'], ['keyring', 'KeyRing', 'Spell words from a ring of letters.'], ['keycubes', 'KeyCubes', 'Trace words through letter cubes.'], ['hiddenkeys', 'Hidden Keys', 'Find the hidden words from their clues.']]
+      .map(([i, n, p]) => `<div class="gcard"><div class="ghead"><img class="gi" src="../icons/${i}.svg" alt=""><div><p class="gname">${n}</p><p class="gpitch">${p}</p></div>${CHEV}</div></div>`).join('');
+  $$('[data-xli]').forEach(el => el.innerHTML = XLI);
+  function show(s) {
+    cur = s; $$('.scr').forEach(x => x.classList.toggle('on', x.id === 's-' + s)); $$('#jump button[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    if (s === 'setup') paintSetup(); if (s === 'game') $('#ct').style.filter = '';
+    if (s === 'lobby') { $('#xlLast').textContent = `🆕 New Game uses your last settings: ${S.play === 'duel' ? 'Duel' : 'Solo'} · ${lvName(S.lv)} · ${S.timer ? S.timer / 60 + ' min' : 'Untimed'}`; coinize($('#xlLast')); }
+    paintCoins(); requestAnimationFrame(() => { fit(); placePins(); });
+  }
+  function paintCoins(bump) { $$('[data-coins]').forEach(p => { p.innerHTML = COIN + '<b>' + fmtN(S.coins) + '</b>'; if (bump) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }); }
+  function paintSetup() {
+    $$('#playSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.play));
+    $('#lvSel').value = S.lv; $('#tmSel').value = S.timer; $('#bsSel').value = S.bs; $('#lcSel').value = S.lc; $('#ldSel').value = S.ld; $('#shSel').value = S.sHint;
+    const l = LV[S.lv - 1], o = OPP[S.lv - 1], duel = S.play === 'duel';
+    $('#lvDesc').innerHTML = `<span class="av">${duel ? o[1] : '🧩'}</span><span>${duel ? `<b>${o[0]}</b> takes a row about every ${l[1]} s. ` : '<b>Solo:</b> no Bot, at your own pace. '}${l[0]} · ${l[5]}</span>`;
+    const more = [S.lc !== 'half' ? `lock clue ${S.lc === 'start' ? 'from the start' : 'at the end'}` : '', S.ld !== 'auto' ? `lent: ${S.ld}` : '', S.sHint === 'paid' ? 'paid hints' : ''].filter(Boolean).join(' · '); $('#moreSum').textContent = more ? `(${more})` : '';
+  }
+  $('#playSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.play = b.dataset.v; paintSetup(); placePins(); });
+  $('#lvSel').onchange = e => { S.lv = +e.target.value; paintSetup(); }; $('#tmSel').onchange = e => { S.timer = +e.target.value; paintSetup(); };
+  $('#bsSel').onchange = e => { S.bs = e.target.value; app.classList.remove('bs-a', 'bs-b', 'bs-c', 'bs-d', 'bs-e', 'bs-f'); app.classList.add('bs-' + S.bs); };
+  $('#lcSel').onchange = e => { S.lc = e.target.value; paintSetup(); }; $('#ldSel').onchange = e => { S.ld = e.target.value; paintSetup(); }; $('#shSel').onchange = e => { S.sHint = e.target.value; paintSetup(); };
+  $('details.more').addEventListener('toggle', () => { $('details.more summary').firstChild.textContent = ($('details.more').open ? '▾' : '▸') + ' More options '; placePins(); });
+
+  // ---------- layout: rows as tall and boxes as wide as the board allows ----------
+  function fit() {
+    const w = app.clientWidth, H = app.clientHeight, wide = w >= 700 && w > H;
+    app.classList.toggle('wide', wide); app.classList.toggle('tab', w >= 700 && !wide); app.classList.toggle('wide-lobby', w >= 700); app.classList.toggle('phonew', w < 500); app.classList.toggle('short', H < 660); app.classList.toggle('tiny', w < 340);
+    if (cur === 'game' && G) {
+      const big = w >= 700, hd = H < 660 ? 28 : big ? 40 : 34, bw = bd.clientWidth - 16, bh = bd.clientHeight - 14 - hd;
+      const rh = Math.max(24, Math.min(big ? 60 : 46, Math.floor(bh / G.n))), bx = Math.min(rh + 4, Math.floor((big ? bw * .56 : bw) / G.cols)), set = (k, v) => bd.style.setProperty(k, v);
+      set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', G.cols); set('--gc', G.gl); set('--hd', hd + 'px'); set('--cw', Math.min(400, bw - bx * G.cols - 6) + 'px');
+    }
+    if (cur === 'res' && G) fitWin();
+  }
+  window.addEventListener('resize', () => { fit(); placePins(); });
+  function placePins() {
+    $$('#app > .pin').forEach(p => p.remove()); if (app.classList.contains('nopins')) return; const ar = app.getBoundingClientRect();
+    $$('#app .scr.on [data-pin]').forEach(el => { const r = el.getBoundingClientRect(); if (!r.width) return; const p = document.createElement('span'); p.className = 'pin'; p.textContent = el.dataset.pin;
+      p.style.left = Math.min(ar.width - 22, Math.max(2, r.right - ar.left - 14)) + 'px'; p.style.top = Math.min(ar.height - 22, Math.max(2, r.top - ar.top - 8)) + 'px'; app.appendChild(p); });
+  }
+  $$('.scr').forEach(s => s.addEventListener('scroll', placePins));
+
+  // ---------- the real keyboard (DT) ----------
+  let enterT = 0; const AGAIN = $('#againBtn').innerHTML;
+  function resetEnter() { clearTimeout(enterT); const b = $('#againBtn'); b.classList.remove('enter2'); b.innerHTML = AGAIN; coinize(b); }
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (modalOn()) { if (e.key === 'Escape') closeModal(); if (e.key === 'Enter' && $('#goNew')) { e.preventDefault(); $('#goNew').click(); } return; }
+    if (cur === 'res' && e.key === 'Enter') { // two Enters start the New Game (the all-games standard)
+      e.preventDefault(); const b = $('#againBtn'); if (b.classList.contains('enter2')) { resetEnter(); newGame(); return; }
+      b.classList.add('enter2'); b.textContent = 'Enter again'; enterT = setTimeout(resetEnter, 3000); return;
+    }
+    if (cur !== 'game' || !G || G.over || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key;
+    if (k === ' ') { e.preventDefault(); setPause(!G.paused); return; }
+    if (G.paused) return;
+    if (k === 'Enter') { e.preventDefault(); lockMode(!G.lk); return; } if (k === 'Escape') { if (G.lk) lockMode(false); return; }
+    if (k === 'Backspace') { e.preventDefault(); back(); return; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (G.lk) { lockMode(false); return; } step(k === 'ArrowUp' ? -1 : 1); return; }
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && !G.lk && G.act >= 0) { e.preventDefault(); const o = openB(G.act), i = o.indexOf(curAt()); G.raw[G.act] = null; G.cu = o[k === 'ArrowLeft' ? (i <= 0 ? o.length - 1 : i - 1) : (i + 1) % o.length]; clearMsg(); render(); return; }
+    if (/^[a-z]$/i.test(k)) { const b = $(`.xl-k[data-k=${k.toUpperCase()}]`); b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120); typeL(k.toUpperCase()); }
+  });
+
+  // ---------- wiring ----------
+  app.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if (go) { if (cur === 'game' && G && !G.over) setPause(true); show(go.dataset.go); return; }
+    if (e.target.closest('[data-start]')) { resetEnter(); newGame(); return; }
+    if (e.target.closest('[data-help]')) { openHelp(); return; }
+    const ch = e.target.closest('.gchev'); if (ch) { ch.closest('.gcard').classList.toggle('open'); setTimeout(placePins, 320); }
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('.ctrls button, .jump button, #app button'); if (b) b.blur(); });
+  $('#cDev').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cDev button').forEach(x => x.classList.toggle('on', x === b)); dev.className = 'device ' + b.dataset.v; requestAnimationFrame(() => { fit(); placePins(); }); });
+  $('#cScr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#cScr button').forEach(x => x.classList.toggle('on', x === b)); app.dataset.screen = b.dataset.v; });
+  $('#cPins').addEventListener('change', e => { app.classList.toggle('nopins', !e.target.checked); placePins(); });
+  $('#jump').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const j = b.dataset.j;
+    if (b.dataset.s) { if (cur === 'game' && G && !G.over) setPause(true); show(b.dataset.s); return; }
+    if (j === 'solo' || j === 'duel') { S.play = j; newGame(); } if (j === 'easy' || j === 'mid' || j === 'hard') { S.lv = { easy: 1, mid: 5, hard: 10 }[j]; newGame(); } if (j === 'help') openHelp();
+  });
+  const playing = () => cur === 'game' && live();
+  $('#mRow').addEventListener('click', () => { if (playing() && G.act >= 0) solve(G.act, 'me', 3); });
+  $('#mBot').addEventListener('click', () => { if (playing() && G.duel) { botMove(); if (!G.over) botReset(); } else if (G && cur === 'game') say('Start a ⚔ Duel first', 'dup', 1600); });
+  $('#mNear').addEventListener('click', () => { if (!playing()) return; while (left() > 1) solve(G.act, 'me', 3); say('✨ Mockup: one row left', 'info', 2200); });
+  $('#mLast').addEventListener('click', () => { if (!playing()) return; if (!G.T) { say('Pick a Timer in Setup first', 'dup', 2200); return; } G.el = G.T - 12; paintBar(); });
+
+  coinize(document.querySelector('main')); paintCoins(); paintSetup(); show('lobby');
+})();
+</script>
+</body>
+</html>
