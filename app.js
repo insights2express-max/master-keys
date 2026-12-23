@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v15'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v15a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -287,7 +287,7 @@
         <li><b>${NM.cubes || 'KeyCubes'} Duel:</b> a round won 10, a draw 5, a match won 20 more. Hint: 1 per letter of the hinted word.</li>
         <li><b>${NM.hidden || 'Hidden Keys'} Duel:</b> a round won 10, a draw 5, a match won 20 more, plus speed coins when you win a round before the clock runs out. Hint: 1 per letter of the hinted word.</li>
         <li><b>${NM.code || 'KeyCode'} Duel:</b> a round won 10, a draw 5, a 3-round match won 20 more, plus speed coins when you crack the Code first before the clock runs out. Hints: 💡 Letter 2, 🔍 Check 1, 🔑 Word 1 per missing letter (free in Solo unless Solo Hints = Paid).</li>
-        <li><b>${NM.mates || 'KeyMates'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed round finished early and ahead of the Bot. Hints: 💡 Key 2, ➕ Check 2, 💡 50 : 50 1 (free in Solo unless Solo Hints = Paid).</li>
+        <li><b>${NM.mates || 'KeyMates'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed round finished early and ahead of the Bot. Hints: 💡 Key 2, ➕ Check 2, 💡 Link 2, 🧲 Mates 1, 💡 50 : 50 1 (free in Solo unless Solo Hints = Paid).</li>
         <li><b>Solve a ${NM.lock} word:</b> ${COIN.vaultLetter} per letter, ${COIN.vaultSpare} per guess to spare, plus speed coins in timed rounds (up to ${COIN.speedPerMin} per minute of the clock).</li>
       </ul>
       ${coinData.log.length ? `<h3>Latest</h3><table class="score-table coin-log">${coinData.log.map(([t, n, w]) => `<tr><td>${esc(w)}<small> · ${when(t)}</small></td><td class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? '−' + -n : '+' + n}</td></tr>`).join('')}</table>` : ''}

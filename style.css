@@ -3770,3 +3770,48 @@ html[data-screen="night"] .km-msg .kc-mt.botm { background: #4b3577; color: #ddd
 .km-rp .wh .e { font-family: var(--emoji); }
 .km-nav { margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .km-key.pop, .km-row.flash, .km-row.bflash, .km-row.shake .km-key { animation: none; } }
+
+/* ===== v15a: KeyMates 🗂️ Groups of 4 (JM CD-183; the look JM approved in the CD-179 mockup): 16 word tiles hide
+   4 groups; a found group becomes a key-metal band (Bronze, Silver, Gold, Master); mistakes are drawn keys ===== */
+#keymates { --th: 60px; } /* the Groups tile height; keymates.js sets it on the board to fit */
+.km-groups { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.km-bands { display: flex; flex-direction: column; gap: 6px; }
+.km-band { min-height: calc(var(--th) * .8); border-radius: 12px; padding: 5px 54px 6px; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 4px rgba(0, 0, 0, .45); } /* only a newly found band (.flash) animates */
+@keyframes kmBandIn { 0% { transform: scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.km-band b { display: block; font: 900 min(calc(var(--th) * .25), 17px)/1.1 system-ui, sans-serif; letter-spacing: .06em; overflow-wrap: anywhere; }
+.km-band .ws { display: block; font: 700 min(calc(var(--th) * .22), 15px)/1.2 system-ui, sans-serif; opacity: .85; margin-top: 2px; overflow-wrap: anywhere; }
+.km-band .tr { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); font: 900 9.5px/1.15 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; text-align: center; width: 42px; opacity: .85; }
+.km-band .who { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font: 900 11px/1.15 system-ui, sans-serif; text-align: center; width: 42px; }
+.km-band .who .e { font-family: var(--emoji); font-size: 16px; display: block; }
+.km-band.t-b { background: linear-gradient(#f3c897, #c98a4b 55%, #9a5f2a); color: #2e1606; }
+.km-band.t-s { background: linear-gradient(#ffffff, #cdd5dd 55%, #9aa6b2); color: #1c2630; }
+.km-band.t-g { background: linear-gradient(#fff3b0, #f5c542 55%, #c99200); color: #3a2a00; }
+.km-band.t-m { background: linear-gradient(#5d6a7a, #2b3440 55%, #151b22); color: #ffd75e; }
+.km-band.bot { box-shadow: inset 0 0 0 3px #9b6ee0, inset 0 -3px 0 rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .45); }
+.km-band.none { outline: 2px dashed rgba(255, 255, 255, .7); outline-offset: -5px; filter: saturate(.6); }
+.km-band.flash { animation: kmBandIn .45s cubic-bezier(.3, 1.4, .5, 1), kmBandGlow 1s; }
+@keyframes kmBandGlow { 30% { filter: brightness(1.35); } }
+.km-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.km-tile { height: var(--th); min-width: 0; border: 0; border-radius: 11px; padding: 0 4px; display: grid; place-items: center; cursor: pointer; position: relative; overflow: hidden;
+  font: 900 min(calc(var(--th) * .3), 19px)/1 system-ui, sans-serif; letter-spacing: .02em; color: var(--tile-ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); transition: transform .12s; }
+.km-tile > span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: 1.3; }
+.km-tile:active { transform: translateY(2px); }
+@media (min-width: 700px) { .km-tile { font-size: min(calc(var(--th) * .28), 24px); } .km-band b { font-size: min(calc(var(--th) * .26), 20px); } .km-band .ws { font-size: min(calc(var(--th) * .2), 17px); } }
+.km-tile.pk { color: #fff; background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); box-shadow: inset 0 -4px 0 #0e4f99, inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 2px var(--kc-glow), 0 0 10px rgba(79, 195, 247, .6); transform: translateY(1px); }
+.km-tile.mates::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px #ff9800; animation: kmMates .8s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes kmMates { to { box-shadow: inset 0 0 0 3px #ffcc80; } }
+.km-tile.cur { outline: 3px solid #fff; outline-offset: 1px; }
+#keymates:not(.km-kbd) .km-tile.cur { outline: none; } /* the keyboard cursor shows only once the arrow keys are used */
+.km-tile.shake { animation: kmShake .45s; }
+.km-lh { align-self: center; padding: 4px 12px; border-radius: 999px; background: #ff9800; color: #2a1600; font: 800 12.5px system-ui, sans-serif; letter-spacing: .03em; text-align: center; }
+.km-lh .e { font-family: var(--emoji); }
+.km-lives .km-gt { display: inline-flex; gap: 6px; margin-left: 6px; }
+.km-lives .km-mini { min-width: 38px; height: 28px; padding: 0 8px; font-size: 15px; border-radius: 9px; font-family: var(--emoji); }
+.km-lives .km-mini:disabled { opacity: .4; }
+.km-rlist.km-rbands, #kmRList.km-rbands { display: flex; flex-direction: column; gap: 6px; --th: 62px; }
+html[data-screen="night"] #keymates :is(.km-tile, .km-band) { filter: brightness(.78) saturate(.7); }
+html[data-screen="night"] #keymates .km-tile.pk { filter: none; }
+@media (prefers-reduced-motion: reduce) { .km-band, .km-band.flash, .km-tile.shake, .km-tile.mates::after { animation: none; } }

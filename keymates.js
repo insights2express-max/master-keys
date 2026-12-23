@@ -1,11 +1,14 @@
-/* Master Keys — KeyMates (v15, Game Plan G4; JM CD-179: "1" = the Phase A plan's recommended answers).
-   Words have mates. Two modes in v15:
+/* Master Keys — KeyMates (v15, Game Plan G4; JM CD-179: "1" = the Phase A plan's recommended answers; v15a: Groups of 4, CD-183).
+   Words have mates. Three modes:
    🔗 Pairs (JM's design): gold LOCK tiles (Lexicon answers, fixed, left) and steel KEY tiles (their mates, right, shuffled).
       Drag a key onto another row, or tap two keys, and they SWAP. ✔ Check locks every right row (3 points on the 1st Check,
       2 on the 2nd, then 1). Checks are the lives. A game is 3 rounds (Auto).
    🎯 Meaning: a word and 4 meanings; tap the right one (1 point). A game is 10 words (Auto). The wrong meanings are other
       Lexicon words' mates of a similar word level, never one of the word's own clues.
-   🗂️ Groups of 4 waits for its hand-made boards (24 reviewed Sets, KG batches): Setup shows "coming soon".
+   🗂️ Groups of 4 (v15a): 16 word tiles hide 4 groups of 4 (JM's reviewed Sets in keymates-groups.js, made by
+      tools/build-keymates-groups.ps1). Pick 4, ✔ Submit; a right group rises as a key-metal band (Bronze 1, Silver 2, Gold 3,
+      Master 4 points); a wrong four costs a mistake (Auto 5 / 4 / 3 by level; "3 of 4: so close!" when one is off).
+      Board tier by level: Easy 1–3, Medium 4–7, Hard 8–10. Recently played Sets wait their turn ('cd.km.recentSets').
    Solo (calm, no Bot; the default) or Duel (race a Bot rival on the same board). Mates come from lexicon.js (ACTIVE clue sets
    only): short, plain clues (1 word at Challenge Levels 1–4, up to 2 after), no blanks, quotes, "?" or reverse clues, never
    containing the answer, and never a mate that fits two answers of the same round. The last 60 answers don't come back soon.
@@ -23,20 +26,25 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free' };
+  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free', boards: 'auto', ms: 'auto', near: 'on' };
   const ks = Object.assign({}, DEF, store.get('cd.km.settings', {}));
-  // Groups of 4 opens once 24 reviewed Sets are live (CD-179: 2.3a); until keymates-groups.js ships, the count accepted so far
-  // (KG01: 10 Sets, CD-180) shows in Setup
-  const GROUPS_NEED = 24, GROUPS_ACCEPTED = 10, groupsReady = () => (Array.isArray(window.KM_GROUPS) ? window.KM_GROUPS.length : GROUPS_ACCEPTED);
+  // Groups of 4 opens with 24 reviewed Sets (CD-179: 2.3a): the boards are keymates-groups.js (window.KM_GROUPS)
+  const GSETS = () => (Array.isArray(window.KM_GROUPS) ? window.KM_GROUPS.filter(s => s && s.g && s.g.length === 4) : []);
+  const GROUPS_NEED = 24, groupsReady = () => GSETS().length;
   if (ks.mode === 'groups' && groupsReady() < GROUPS_NEED) ks.mode = 'pairs';
   const saveKs = () => store.set('cd.km.settings', ks);
-  const blankSt = () => ({ games: 0, matches: 0, won: 0, drawn: 0, bestPairs: 0, pairsLocked: 0, meanRight: 0, clean: 0, sb: {} });
+  const blankSt = () => ({ games: 0, matches: 0, won: 0, drawn: 0, bestPairs: 0, pairsLocked: 0, meanRight: 0, clean: 0, gFound: 0, gBoards: 0, sb: {} });
   const st = Object.assign(blankSt(), store.get('cd.km.stats', {}));
   const saveSt = () => store.set('cd.km.stats', st);
-  const SAVE_KEY = 'cd.km.save', RECENT_KEY = 'cd.km.recent', RECENT_N = 60;
+  const SAVE_KEY = 'cd.km.save', RECENT_KEY = 'cd.km.recent', RECENT_N = 60, RSETS_KEY = 'cd.km.recentSets';
   const TIMERS = [[0, 'Untimed'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
   const timerName = t => (TIMERS.find(x => x[0] === +t) || TIMERS[0])[1];
   const MODES = { pairs: ['🔗', 'Pairs'], groups: ['🗂️', 'Groups of 4'], mean: ['🎯', 'Meaning'] };
+  // Groups of 4: the group tiers are key metals (our own names), with their points; the board tier follows the Challenge Level
+  const TIERS = [['Bronze', 't-b', 1], ['Silver', 't-s', 2], ['Gold', 't-g', 3], ['Master', 't-m', 4]];
+  const LV_MISS = [5, 5, 5, 4, 4, 4, 4, 3, 3, 3]; // mistakes allowed (Auto)
+  const BOT_GROUP = [100, 90, 80, 75, 70, 62, 55, 45, 38, 30]; // the Bot finds a group about every … seconds
+  const boardTier = lv => lv <= 3 ? 'Easy' : lv <= 7 ? 'Medium' : 'Hard';
   // the Challenge Level table (Phase A plan § 5; the play test tunes it)
   const LV_PAIRS = [4, 5, 5, 6, 6, 6, 7, 7, 8, 8];
   const LV_CHECKS = [5, 5, 5, 4, 4, 4, 4, 3, 3, 3];
@@ -51,14 +59,16 @@
   const lvName = l => LV_NAMES[l] || String(l);
   const rival = lv => (UI.OPP && UI.OPP[(lv || 3) - 1]) || { n: 'The Bot', a: '🤖' };
   const botNm = () => rival(M.lv).n, botAv = () => rival(M.lv).a, botFirst = () => botNm().split(' ')[0];
-  const HINT_CAP_DUEL = 3, WIN = 10, DRAW = 5, SOLO_BEST = 10, SPEED_PER_MIN = 10, P_KEY = 2, P_CHECK = 2, P_FIFTY = 1, BOT_PTS = 2;
+  const HINT_CAP_DUEL = 3, WIN = 10, DRAW = 5, SOLO_BEST = 10, SPEED_PER_MIN = 10, P_KEY = 2, P_CHECK = 2, P_FIFTY = 1, BOT_PTS = 2, P_LINK = 2, P_MATES = 1;
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const plural = (n, w) => `${UI.fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
   const pairsOf = s => s.pairs === 'auto' ? LV_PAIRS[s.lv - 1] : +s.pairs;
   const checksOf = s => s.ck === 'auto' ? LV_CHECKS[s.lv - 1] : +s.ck;
-  const roundsOf = s => s.mode === 'mean' ? 1 : s.rounds === 'auto' ? 3 : +s.rounds;
+  const roundsOf = s => s.mode === 'mean' ? 1 : s.mode === 'groups' ? (s.boards === 'auto' ? 1 : +s.boards) : s.rounds === 'auto' ? 3 : +s.rounds;
   const wordsOf = s => s.words === 'auto' ? 10 : +s.words;
-  const lastLine = () => `${MODES[ks.mode][1]} · ${ks.play === 'solo' ? 'Solo' : 'Duel'} · Challenge Level ${ks.lv} · ${timerName(ks.timer)}${ks.mode === 'pairs' ? ' · ' + plural(roundsOf(ks), 'round') : ' · ' + wordsOf(ks) + ' words'}`;
+  const missOf = s => s.ms === 'auto' ? LV_MISS[s.lv - 1] : +s.ms;
+  const modeTail = s => s.mode === 'pairs' ? plural(roundsOf(s), 'round') : s.mode === 'groups' ? `${plural(roundsOf(s), 'board')} · ${plural(missOf(s), 'mistake')}` : wordsOf(s) + ' words';
+  const lastLine = () => `${MODES[ks.mode][1]} · ${ks.play === 'solo' ? 'Solo' : 'Duel'} · Challenge Level ${ks.lv} · ${timerName(ks.timer)} · ${modeTail(ks)}`;
 
   // ---------- mates from our Lexicon ----------
   const BLOCK = new Set(String(K.block || '').split(' ').filter(Boolean));
@@ -167,23 +177,37 @@
     }
     return out.length >= Math.min(n, 4) ? out : null;
   }
+  // a Groups of 4 board: a Set of the level's board tier, never one played in this game, and the least recently played first
+  function pickSet(lv, used) {
+    const all = GSETS(), recent = store.get(RSETS_KEY, []) || [], tier = boardTier(lv);
+    let c = all.filter(s => s.b === tier && !used.includes(s.id));
+    if (!c.length) c = all.filter(s => !used.includes(s.id));
+    if (!c.length) c = all.slice();
+    const fresh = c.filter(s => !recent.includes(s.id));
+    if (fresh.length) return pick(fresh);
+    return c.slice().sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))[0]; // all played lately: the one played longest ago
+  }
+  function rememberSet(id) { store.set(RSETS_KEY, (store.get(RSETS_KEY, []) || []).filter(x => x !== id).concat(id).slice(-40)); }
 
   // ---------- the game (M) and the round (R) ----------
   let M = null, R = null;
   (function load() {
     const s = store.get(SAVE_KEY, null);
-    if (s && s.M && s.R && (Array.isArray(s.R.P) || Array.isArray(s.R.Q))) { M = s.M; R = s.R; R.paused = false; R.wait = false; }
+    if (s && s.M && s.R && (Array.isArray(s.R.P) || Array.isArray(s.R.Q) || Array.isArray(s.R.G))) { M = s.M; R = s.R; R.paused = false; R.wait = false; }
   })();
   const unfinished = () => !!(M && !M.done);
   const pLocked = who => R.lock.filter(x => who ? (who === 'me' ? x === 'me' || x === 'hint' : x === who) : x && x !== 'miss').length;
   const meanBy = who => R.Q.filter(q => who ? q.by === who : q.by).length;
-  const progTxt = () => R.kind === 'pairs' ? `${pLocked()} of ${R.P.length} pairs locked` : `word ${Math.min(R.qi + 1, R.Q.length)} of ${R.Q.length}`;
-  const unfText = () => M.mode === 'solo' ? `Unfinished ${MODES[M.kind][1]}${M.rounds > 1 ? ` · round ${M.no} of ${M.rounds}` : ''} · ${progTxt()}`
-    : `Unfinished Duel${M.rounds > 1 ? ` · round ${M.no} of ${M.rounds}` : ''} · You ${UI.fmtN(M.me + (R.over ? 0 : R.me))} – ${esc(botFirst())} ${UI.fmtN(M.bot + (R.over ? 0 : R.bot))}`;
+  const gFound = who => R.found.filter(f => who ? f.by === who : f.by !== 'none').length;
+  const progTxt = () => R.kind === 'pairs' ? `${pLocked()} of ${R.P.length} pairs locked` : R.kind === 'groups' ? `${gFound()} of 4 groups` : `word ${Math.min(R.qi + 1, R.Q.length)} of ${R.Q.length}`;
+  const unfText = () => M.mode === 'solo' ? `Unfinished ${MODES[M.kind][1]}${M.rounds > 1 ? ` · ${rw().toLowerCase()} ${M.no} of ${M.rounds}` : ''} · ${progTxt()}`
+    : `Unfinished Duel${M.rounds > 1 ? ` · ${rw().toLowerCase()} ${M.no} of ${M.rounds}` : ''} · You ${UI.fmtN(M.me + (R.over ? 0 : R.me))} – ${esc(botFirst())} ${UI.fmtN(M.bot + (R.over ? 0 : R.bot))}`;
   function save() { if (!M || M.done) { store.set(SAVE_KEY, null); return; } store.set(SAVE_KEY, { M, R }); }
   function newMatch() {
-    M = { kind: ks.mode === 'mean' ? 'mean' : 'pairs', mode: ks.play, lv: ks.lv, timer: +ks.timer, n: pairsOf(ks), checks: checksOf(ks), words: wordsOf(ks), sHint: ks.sHint,
-      rounds: roundsOf(ks), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
+    const kind = ks.mode === 'groups' && groupsReady() >= GROUPS_NEED ? 'groups' : ks.mode === 'mean' ? 'mean' : 'pairs';
+    M = { kind, mode: ks.play, lv: ks.lv, timer: +ks.timer, n: pairsOf(ks), checks: checksOf(ks), words: wordsOf(ks), sHint: ks.sHint,
+      miss: missOf(ks), near: ks.near !== 'off', sets: [],
+      rounds: roundsOf(Object.assign({}, ks, { mode: kind })), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
   }
   const blankRound = () => ({ el: 0, over: false, paused: false, started: false, hints: 0, hintCoins: 0, me: 0, bot: 0, botNext: 0, botFrom: 0, sel: -1, cur: 0 });
   function newRound() {
@@ -194,6 +218,12 @@
       let o; do { o = shuffled([...Array(n).keys()]); } while (o.some((v, i) => v === i)); // no key starts in its own row
       R = Object.assign(blankRound(), { kind: 'pairs', P: src, order: o, lock: Array(n).fill(null), pts: Array(n).fill(0), max: M.checks, used: 0 });
       remember(src.map(p => p.a));
+    } else if (M.kind === 'groups') {
+      const S = pickSet(M.lv, M.sets || (M.sets = []));
+      M.sets.push(S.id); rememberSet(S.id);
+      const G = S.g.map((g, i) => ({ t: i, l: g.l, w: g.w.slice() })); // the groups in tier order: Bronze, Silver, Gold, Master
+      R = Object.assign(blankRound(), { kind: 'groups', sid: S.id, sb: S.b, G, tiles: shuffled(G.flatMap(g => g.w.map(w => ({ w, g: g.t })))),
+        pick: [], found: [], max: M.miss, used: 0, tried: [], link: -1, mates: [] });
     } else {
       const Q = buildMean(M.lv, M.words) || buildMean(Math.max(1, M.lv - 2), M.words);
       R = Object.assign(blankRound(), { kind: 'mean', Q, qi: 0, streak: 0, best: 0, wait: false });
@@ -206,9 +236,18 @@
   function remember(ws) { store.set(RECENT_KEY, (store.get(RECENT_KEY, []) || []).concat(ws).slice(-RECENT_N)); }
 
   // ---------- the Bot (Duel): a race on the same board ----------
-  const botPace = () => R.kind === 'pairs' ? BOT_PAIR[M.lv - 1] : BOT_MEAN[M.lv - 1];
+  const botPace = () => R.kind === 'pairs' ? BOT_PAIR[M.lv - 1] : R.kind === 'groups' ? BOT_GROUP[M.lv - 1] : BOT_MEAN[M.lv - 1];
   function botSchedule() { const s = R.el / 1000; R.botFrom = s; R.botNext = s + botPace() * (0.75 + Math.random() * 0.5); }
   function botMove() {
+    if (R.kind === 'groups') { // the Bot finds the easiest group not found yet, as a person usually does
+      const g = R.G.findIndex(x => !R.found.some(f => f.g === x.t)); if (g < 0) return;
+      foundGroup(g, 'bot'); snd('oppword');
+      renderGroups({ flash: g }); paintAll();
+      msg(`${botAv()} ${esc(botFirst())} found ${TIERS[g][0]}: ${esc(R.G[g].l)} · +${TIERS[g][2]}`, 'botm', 2600);
+      save();
+      if (R.found.length === 4) later(() => endRound('done'), 900);
+      return;
+    }
     if (R.kind === 'pairs') {
       const u = R.P.map((_, r) => r).filter(r => !R.lock[r]); if (!u.length) return;
       const p = pick(u), q = R.order.indexOf(p);
@@ -244,8 +283,10 @@
     if (!R) return;
     if (R.over) { showRes(); return; }
     if (R.kind === 'pairs' && R.lock.every(Boolean)) { endRound(R.lock.includes('miss') ? 'checks' : 'done'); return; } // saved just before the round ended
+    if (R.kind === 'groups' && R.used >= R.max && R.found.length < 4) R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); // left during the last mistake
+    if (R.kind === 'groups' && R.found.length === 4) { endRound(R.found.some(f => f.by === 'none') ? 'miss' : 'done'); return; }
     UI.showScreen('keymates'); part('kmPlay');
-    setHead(`${MODES[M.kind][1]} · ${M.mode === 'solo' ? 'Solo' : 'Duel'}${M.rounds > 1 ? ` · ${M.no} of ${M.rounds}` : ''}`);
+    setHead(`${M.kind === 'groups' ? 'Groups' : MODES[M.kind][1]} · ${M.mode === 'solo' ? 'Solo' : 'Duel'}${M.rounds > 1 ? ` · ${M.no} of ${M.rounds}` : ''}`);
     SEC.classList.toggle('km-solo', M.mode === 'solo');
     buildBtns(); paintGame(); render(); tick(0);
     fit(); requestAnimationFrame(fit);
@@ -281,35 +322,42 @@
     const gb = $('#kmMode button[data-v="groups"]');
     gb.classList.toggle('soon', !gOk); gb.querySelector('small').textContent = gOk ? 'find 4 groups' : `coming soon · ${gr} of ${GROUPS_NEED} boards`;
     seg('kmMode', ks.mode); seg('kmPlayS', ks.play);
-    const duel = ks.play === 'duel', pairs = ks.mode === 'pairs';
+    const duel = ks.play === 'duel', pairs = ks.mode === 'pairs', groups = ks.mode === 'groups';
     $('#kmTm').value = String(ks.timer); $('#kmLv').value = String(ks.lv); $('#kmBs').value = ks.bs;
     $('#kmRd').innerHTML = `<option value="auto">Auto: 3 rounds</option><option value="1">1 round</option><option value="5">5 rounds</option>`;
     $('#kmPr').innerHTML = `<option value="auto">Auto: ${LV_PAIRS[ks.lv - 1]} (by level)</option>` + [4, 5, 6, 7, 8].map(v => `<option value="${v}">${v} pairs</option>`).join('');
     $('#kmCk').innerHTML = `<option value="auto">Auto: ${LV_CHECKS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} Checks</option>`).join('');
     $('#kmWd').innerHTML = `<option value="auto">Auto: 10 words</option><option value="20">20 words</option>`;
+    $('#kmGb').innerHTML = `<option value="auto">Auto: 1 board</option><option value="2">2 boards</option><option value="3">3 boards</option>`;
+    $('#kmMs').innerHTML = `<option value="auto">Auto: ${LV_MISS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} mistakes</option>`).join('');
     $('#kmRd').value = String(ks.rounds); $('#kmPr').value = String(ks.pairs); $('#kmCk').value = String(ks.ck); $('#kmWd').value = String(ks.words); $('#kmSh').value = ks.sHint;
-    $('#kmRdF').hidden = !pairs; $('#kmPrF').hidden = !pairs; $('#kmCkF').hidden = !pairs; $('#kmWdF').hidden = pairs; $('#kmShF').hidden = duel;
+    $('#kmGb').value = String(ks.boards); $('#kmMs').value = String(ks.ms); $('#kmNr').value = ks.near === 'off' ? 'off' : 'on';
+    $('#kmRdF').hidden = !pairs; $('#kmPrF').hidden = !pairs; $('#kmCkF').hidden = !pairs; $('#kmWdF').hidden = ks.mode !== 'mean'; $('#kmShF').hidden = duel;
+    $('#kmGbF').hidden = !groups; $('#kmMsF').hidden = !groups; $('#kmNrF').hidden = !groups;
     const o = rival(ks.lv);
     const what = pairs ? `${plural(pairsOf(ks), 'pair')} a round · ${LV_KIND[ks.lv - 1]} · ${plural(checksOf(ks), 'Check')} · ${plural(roundsOf(ks), 'round')}`
+      : groups ? `${boardTier(ks.lv)} boards · ${plural(missOf(ks), 'mistake')} allowed · ${plural(roundsOf(ks), 'board')} a game`
       : `${wordsOf(ks)} words · wrong meanings from words of a similar level`;
-    const pace = pairs ? `claims a pair about every ${BOT_PAIR[ks.lv - 1]} s (+${BOT_PTS} each)` : `answers in about ${BOT_MEAN[ks.lv - 1]} s and is right ${Math.round(BOT_RIGHT[ks.lv - 1] * 100)}% of the time`;
+    const pace = pairs ? `claims a pair about every ${BOT_PAIR[ks.lv - 1]} s (+${BOT_PTS} each)` : groups ? `finds a group about every ${BOT_GROUP[ks.lv - 1]} s, easiest first`
+      : `answers in about ${BOT_MEAN[ks.lv - 1]} s and is right ${Math.round(BOT_RIGHT[ks.lv - 1] * 100)}% of the time`;
     $('#kmDesc').innerHTML = duel
       ? `<span class="km-rv">${o.a}</span> Challenge Level ${ks.lv}: <b>${esc(o.n)}</b> ${pace}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${ks.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
-    $('#kmOptsSum').textContent = (pairs ? `${plural(roundsOf(ks), 'round')} · ${plural(pairsOf(ks), 'pair')} · ${plural(checksOf(ks), 'Check')}` : `${wordsOf(ks)} words`) + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
+    $('#kmOptsSum').textContent = (pairs ? `${plural(roundsOf(ks), 'round')} · ${plural(pairsOf(ks), 'pair')} · ${plural(checksOf(ks), 'Check')}`
+      : groups ? `${plural(roundsOf(ks), 'board')} · ${plural(missOf(ks), 'mistake')}${ks.near === 'off' ? ' · "3 of 4" off' : ''}` : `${wordsOf(ks)} words`) + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
     const unf = unfinished();
     $('#kmSetUnf').hidden = !unf; if (unf) $('#kmSetUnfTxt').textContent = unfText();
     $('#kmStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.mates}`;
     $('#kmStart').classList.toggle('primary', !unf);
     const pct = st.matches ? Math.round(100 * st.won / st.matches) + '%' : '–', b = st.sb[ks.mode + ks.lv];
     $('#kmStats').innerHTML = st.games
-      ? [[UI.fmtN(st.games), 'Games'], [pct, 'Duels won'], [UI.fmtN(st.bestPairs), 'Best Pairs round'], [UI.fmtN(st.pairsLocked), 'Pairs locked'], [b ? UI.fmtN(b.pts) : '–', `Solo best, ${MODES[ks.mode === 'groups' ? 'pairs' : ks.mode][1]} ${ks.lv}`]].map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
+      ? [[UI.fmtN(st.games), 'Games'], [pct, 'Duels won'], groups ? [UI.fmtN(st.gBoards || 0), 'Groups boards solved'] : [UI.fmtN(st.bestPairs), 'Best Pairs round'], groups ? [UI.fmtN(st.gFound || 0), 'Groups found'] : [UI.fmtN(st.pairsLocked), 'Pairs locked'], [b ? UI.fmtN(b.pts) : '–', `Solo best, ${MODES[ks.mode][1]} ${ks.lv}`]].map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
   const segPick = (id, f) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; if (f(b.dataset.v) === false) return; saveKs(); paintSetup(); UI.lobby(); });
   segPick('#kmMode', v => {
-    if (v === 'groups' && groupsReady() < GROUPS_NEED) { UI.toast(`🗂️ Groups of 4 comes in a v15 update, once ${GROUPS_NEED} boards are reviewed (${groupsReady()} ready so far)`, 'info', 3600); return false; }
+    if (v === 'groups' && groupsReady() < GROUPS_NEED) { UI.toast(`🗂️ Groups of 4 needs ${GROUPS_NEED} reviewed boards (${groupsReady()} ready)`, 'info', 3600); return false; }
     ks.mode = v;
   });
   segPick('#kmPlayS', v => { ks.play = v; });
@@ -322,6 +370,9 @@
   onCh('#kmCk', v => { ks.ck = v === 'auto' ? v : +v; });
   onCh('#kmWd', v => { ks.words = v === 'auto' ? v : +v; });
   onCh('#kmSh', v => { ks.sHint = v; });
+  onCh('#kmGb', v => { ks.boards = v === 'auto' ? v : +v; });
+  onCh('#kmMs', v => { ks.ms = v === 'auto' ? v : +v; });
+  onCh('#kmNr', v => { ks.near = v; });
   $('#kmStart').addEventListener('click', newGame);
   $('#kmSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
   paintLooks();
@@ -333,7 +384,7 @@
   const LOCKED = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="3" fill="${c}"/><circle cx="12" cy="15.5" r="1.8" fill="#fff"/></svg>`;
 
   // ---------- 🔗 Pairs ----------
-  function render() { if (R.kind === 'pairs') renderPairs(); else renderMean(); paintAll(); }
+  function render() { if (R.kind === 'pairs') renderPairs(); else if (R.kind === 'groups') renderGroups(); else renderMean(); paintAll(); }
   function renderPairs(fx) {
     fx = fx || {};
     const rows = R.P.map((p, r) => {
@@ -443,7 +494,75 @@
     if (playOn()) { renderMean(); paintAll(); msg(''); }
     save();
   }
-  bd.addEventListener('click', e => { const c = e.target.closest('.km-ch'); if (c && R) answer(+c.dataset.c); });
+  bd.addEventListener('click', e => {
+    if (!R) return;
+    const c = e.target.closest('.km-ch'); if (c) { answer(+c.dataset.c); return; }
+    const t = e.target.closest('.km-tile'); if (t) tapTile(+t.dataset.i);
+  });
+
+  // ---------- 🗂️ Groups of 4 ----------
+  // a found group: a key-metal band with its link, its 4 words, and who found it (none = shown when the board ended)
+  function bandHtml(f, fl) {
+    const [tn, tc, tp] = TIERS[f.g], g = R.G[f.g];
+    const who = f.by === 'me' ? `<span class="e">${UI.meWin().av || '🙂'}</span>+${tp}` : f.by === 'bot' ? `<span class="e">${botAv()}</span>+${tp}` : '<span class="e">🔓</span>0';
+    return `<div class="km-band ${tc} ${f.by}${fl ? ' flash' : ''}"><span class="tr">${tn}<br>${tp} pt${tp > 1 ? 's' : ''}</span><b>${esc(g.l)}</b><span class="ws">${g.w.map(esc).join(' · ')}</span><span class="who">${who}</span></div>`;
+  }
+  function renderGroups(fx) {
+    fx = fx || {};
+    const lh = R.link >= 0 && !R.found.some(f => f.g === R.link) ? `<div class="km-lh"><span class="e">💡</span> One link: <b>${esc(R.G[R.link].l)}</b></div>` : '';
+    const tiles = R.tiles.map((t, i) => `<button class="km-tile${R.pick.includes(t.w) ? ' pk' : ''}${R.mates.includes(t.w) ? ' mates' : ''}${R.cur === i ? ' cur' : ''}${(fx.shake || []).includes(t.w) ? ' shake' : ''}" type="button" data-i="${i}"><span>${esc(t.w)}</span></button>`).join('');
+    bd.innerHTML = `<div class="km-groups" id="kmGroups"><div class="km-bands">${R.found.map(f => bandHtml(f, f.g === fx.flash)).join('')}</div>${lh}<div class="km-grid">${tiles}</div></div>`;
+    if (playOn()) requestAnimationFrame(fitGroups);
+  }
+  function tapTile(i) {
+    if (!canPlay() || R.kind !== 'groups') return;
+    const t = R.tiles[i]; if (!t) return; R.cur = i;
+    const k = R.pick.indexOf(t.w);
+    if (k >= 0) R.pick.splice(k, 1);
+    else if (R.pick.length >= 4) { msg('4 picked: ✔ Submit, or tap one to drop it', 'dup', 1800); renderGroups(); return; }
+    else { R.pick.push(t.w); snd('key'); }
+    renderGroups(); paintBtns();
+    msg(R.pick.length === 4 ? 'Four picked: press ✔ Submit' : '', 'info');
+  }
+  function foundGroup(g, by) {
+    R.found.push({ g, by }); R.tiles = R.tiles.filter(t => t.g !== g);
+    const left = w => R.tiles.some(t => t.w === w);
+    R.pick = R.pick.filter(left); R.mates = R.mates.filter(left);
+    const p = TIERS[g][2];
+    if (by === 'me') { R.me += p; plus('#kmMePlus', '+' + p); } else if (by === 'bot') { R.bot += p; plus('#kmBotPlus', '+' + p); }
+    R.cur = Math.min(R.cur, Math.max(0, R.tiles.length - 1));
+  }
+  function submit() {
+    if (!canPlay() || R.kind !== 'groups') return;
+    if (R.pick.length < 4) { nudge(`Pick ${4 - R.pick.length} more`, 1400); return; }
+    const key = R.pick.slice().sort().join(' ');
+    if (R.tried.includes(key)) { msg('You tried those four already (no mistake)', 'dup', 2000); shakeMsg(); return; }
+    R.tried.push(key);
+    const gs = R.pick.map(w => R.tiles.find(t => t.w === w).g), cnt = {};
+    gs.forEach(g => { cnt[g] = (cnt[g] || 0) + 1; });
+    const top = Math.max(...Object.values(cnt));
+    if (top === 4) {
+      const g = gs[0]; foundGroup(g, 'me'); snd('word');
+      renderGroups({ flash: g }); paintAll();
+      msg(`✔ ${TIERS[g][0]}: ${esc(R.G[g].l)} · +${TIERS[g][2]}`, 'good', 2400); save();
+      if (R.found.length === 4) later(() => endRound('done'), 900);
+      return;
+    }
+    R.used++; const shake = R.pick.slice(), left = R.max - R.used; snd('bounce');
+    if (left <= 0) { // out of mistakes: the groups not found are shown
+      renderGroups({ shake }); paintAll();
+      R.wait = true; msg('No mistakes left: the other groups are shown', 'bad'); save();
+      later(() => { R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); renderGroups(); paintAll(); save(); later(() => endRound('miss'), 1300); }, 600);
+      return;
+    }
+    renderGroups({ shake }); paintAll(); shakeMsg();
+    const near = top === 3 && M.near;
+    msg(near ? `3 of 4: so close! · ${plural(left, 'mistake')} left` : `Not a group · ${plural(left, 'mistake')} left`, near ? 'dup' : 'bad', 2600);
+    save();
+  }
+  function shuffleTiles() { if (!canPlay() || R.kind !== 'groups') return; const w = R.tiles[R.cur] && R.tiles[R.cur].w; R.tiles = shuffled(R.tiles); R.cur = Math.max(0, R.tiles.findIndex(t => t.w === w)); renderGroups(); save(); }
+  function clearPicks() { if (!canPlay() || R.kind !== 'groups' || !R.pick.length) return; R.pick = []; renderGroups(); paintBtns(); msg(''); save(); }
+  $('#kmLives').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; if (b.dataset.g === 'shuf') shuffleTiles(); else clearPicks(); });
 
   // ---------- the buttons under the board (coin buttons: two taps to buy, as in every game) ----------
   const CB = (id, ic, nm, w2) => `<button class="btn coinbtn${w2 ? ' w2' : ''}" type="button" data-h="${id}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="cp"></span></button>`;
@@ -452,6 +571,9 @@
     if (M.kind === 'pairs') {
       b.innerHTML = CB('key', '💡', 'Key') + CB('chk', '➕', 'Check') + '<button class="btn primary go" type="button" data-h="check">✔ Check</button>';
       $('#kmTip').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> pick a key · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> move it · <kbd>Enter</kbd> Check · <kbd>Esc</kbd> drop · <kbd>Space</kbd> pause';
+    } else if (M.kind === 'groups') {
+      b.innerHTML = CB('link', '💡', 'Link') + CB('mates', '🧲', 'Mates') + '<button class="btn primary go" type="button" data-h="submit">✔ Submit</button>';
+      $('#kmTip').innerHTML = '<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move · <kbd>Enter</kbd> pick / drop (4 picked: Submit) · <kbd>⌫</kbd> drop the last · <kbd>Esc</kbd> clear · <kbd>Space</kbd> pause';
     } else {
       b.innerHTML = CB('fifty', '💡', '50 : 50', true) + '<div class="km-stk" id="kmStk"></div>';
       $('#kmTip').innerHTML = '<kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Space</kbd> pause';
@@ -459,7 +581,7 @@
   }
   const paid = () => M.mode === 'duel' || M.sHint === 'paid';
   const capLeft = () => M.mode === 'duel' ? HINT_CAP_DUEL - R.hints : Infinity;
-  const PRICE = { key: P_KEY, chk: P_CHECK, fifty: P_FIFTY };
+  const PRICE = { key: P_KEY, chk: P_CHECK, fifty: P_FIFTY, link: P_LINK, mates: P_MATES };
   const price = id => paid() ? PRICE[id] : 0;
   function paintBtns() {
     if (!R || !M) return;
@@ -467,6 +589,7 @@
     $$('#kmBtns [data-h]').forEach(b => {
       const id = b.dataset.h;
       if (id === 'check') { b.disabled = R.over || R.used >= R.max; b.textContent = `✔ Check${R.max - R.used < R.max ? ` (${R.max - R.used} left)` : ''}`; return; }
+      if (id === 'submit') { b.disabled = R.over || R.pick.length !== 4; b.textContent = R.pick.length === 4 || R.over ? '✔ Submit' : `✔ Submit (${R.pick.length} of 4)`; return; }
       if (b.classList.contains('armed')) return;
       const p = price(id);
       b.querySelector('.cp').textContent = p ? `🪙${p}${left === Infinity ? '' : ` · ${left} left`}` : 'free';
@@ -487,16 +610,29 @@
       };
     },
     chk() { return () => { R.max++; msg('➕ One more Check this round', 'clue', 2000); }; },
+    link() { // the link of the easiest group not found yet (one link shows at a time)
+      if (R.link >= 0 && !R.found.some(f => f.g === R.link)) { msg('One link is showing: find that group first', 'dup', 1800); return false; }
+      const g = R.G.findIndex(x => !R.found.some(f => f.g === x.t)); if (g < 0) return false;
+      return () => { R.link = g; renderGroups(); msg(`💡 One link: ${esc(R.G[g].l)}`, 'clue', 2400); };
+    },
+    mates() { // two tiles of one group light up (the easiest group not found yet; two words not lit before)
+      const g = R.G.find(x => !R.found.some(f => f.g === x.t)); if (!g) return false;
+      const ws = g.w.filter(w => !R.mates.includes(w));
+      if (ws.length < 2) { msg('Those mates are lit: find the rest of their group', 'dup', 1800); return false; }
+      return () => { const two = shuffled(ws).slice(0, 2); R.mates = R.mates.concat(two); renderGroups(); msg(`🧲 ${esc(two[0])} and ${esc(two[1])} are in the same group`, 'clue', 2600); };
+    },
     fifty() {
       const q = R.Q[R.qi]; if (!q || q.done || q.out || q.cut.length) { msg(q && q.cut.length ? 'Already down to two' : 'Not now', 'dup', 1400); return false; }
       return () => { q.cut = shuffled(q.ch.filter(c => c !== q.ok && c !== q.botp)).slice(0, 2); renderMean(); msg('💡 Two wrong meanings removed', 'clue', 1800); };
     }
   };
-  const HINT_TXT = { key: '💡 Key: put one key in its right row and lock it', chk: '➕ Check: one more Check this round', fifty: '💡 50 : 50: remove two wrong meanings' };
+  const HINT_TXT = { key: '💡 Key: put one key in its right row and lock it', chk: '➕ Check: one more Check this round', fifty: '💡 50 : 50: remove two wrong meanings', link: '💡 Link: show the link of one group', mates: '🧲 Mates: light two tiles of the same group' };
+  const HINT_NM = { key: 'Key', chk: 'Check', fifty: '50 : 50', link: 'Link', mates: 'Mates' };
   $('#kmBtns').addEventListener('click', e => {
     const b = e.target.closest('[data-h]'); if (!b || !canPlay()) return;
     const id = b.dataset.h;
     if (id === 'check') { check(); return; }
+    if (id === 'submit') { submit(); return; }
     if (capLeft() <= 0) { msg(`No hints left (${HINT_CAP_DUEL} per round in a Duel)`, 'dup', 2000); return; }
     const run = doHint[id](); if (!run) { if (b.classList.contains('armed')) UI.armTap(b, 0); paintBtns(); return; }
     const p = price(id);
@@ -508,7 +644,7 @@
       return;
     }
     UI.armTap(b, 0);
-    if (p && UI.coins && !UI.coins.spend(p, `${NM.mates} ${id === 'key' ? 'Key' : id === 'chk' ? 'Check' : '50 : 50'} hint`)) return;
+    if (p && UI.coins && !UI.coins.spend(p, `${NM.mates} ${HINT_NM[id]} hint`)) return;
     R.hints++; R.hintCoins += p; M.coins -= p;
     run(); paintAll(); save();
   });
@@ -518,7 +654,7 @@
     const solo = M.mode === 'solo';
     $('#kmBot').classList.toggle('solo', solo);
     $('#kmBotAv').textContent = solo ? '🧩' : botAv();
-    $('#kmBotNm').innerHTML = solo ? `<span class="t">${M.kind === 'pairs' ? 'Pairs locked' : 'Words'}</span>` : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
+    $('#kmBotNm').innerHTML = solo ? `<span class="t">${M.kind === 'pairs' ? 'Pairs locked' : M.kind === 'groups' ? 'Groups' : 'Words'}</span>` : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#kmBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#kmMeAv').innerHTML = UI.meWin().av || '🙂';
     $('#kmMeNm').textContent = (UI.settings().name || '').trim() || 'You';
@@ -532,7 +668,7 @@
     const duel = M.mode === 'duel', multi = M.rounds > 1;
     $('#kmMeSc').innerHTML = `${UI.fmtN(multi ? M.me + R.me : R.me)}<small>pts</small>`;
     $('#kmBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + R.bot : R.bot)}<small>pts</small>`
-      : R.kind === 'pairs' ? `${pLocked()}<small>of ${R.P.length}</small>` : `${Math.min(R.qi + 1, R.Q.length)}<small>of ${R.Q.length}</small>`;
+      : R.kind === 'pairs' ? `${pLocked()}<small>of ${R.P.length}</small>` : R.kind === 'groups' ? `${gFound()}<small>of 4</small>` : `${Math.min(R.qi + 1, R.Q.length)}<small>of ${R.Q.length}</small>`;
     $('#kmMeRd').textContent = multi ? `Rd ${M.no}: ${UI.fmtN(R.me)}` : '';
     $('#kmBotRd').textContent = multi && duel ? `Rd ${M.no}: ${UI.fmtN(R.bot)}` : '';
     $('#kmBar').classList.toggle('multi', multi);
@@ -546,11 +682,13 @@
   function paintLives() {
     const keys = (n, used) => `<span class="ks">${Array.from({ length: n }, (_, i) => KEY.replace('<svg', `<svg class="${i < n - used ? '' : 'gone'}"`)).join('')}</span>`;
     $('#kmLives').innerHTML = R.kind === 'pairs' ? `Checks ${keys(R.max, R.used)}<span class="vl">✔ 1st Check 3 · 2nd 2 · then 1</span>`
+      : R.kind === 'groups' ? `Mistakes ${keys(R.max, R.used)}<span class="km-gt"><button class="btn km-mini" type="button" data-g="shuf" title="Shuffle the tiles" aria-label="Shuffle the tiles">🔀</button><button class="btn km-mini" type="button" data-g="clr" title="Clear your picks" aria-label="Clear your picks"${R.pick.length ? '' : ' disabled'}>✕</button></span>`
       : `<span class="stk"><span class="e">🔥</span> ${R.streak} in a row</span>`;
   }
   function defMsg() {
     if (!R || R.over) return '';
     if (R.kind === 'pairs') return R.sel >= 0 ? 'Now tap the key to swap it with' : '🔗 Drag a key (or tap two keys) to line it up with its lock, then ✔ Check';
+    if (R.kind === 'groups') return '🗂️ Pick 4 words that belong together, then ✔ Submit';
     return '🎯 Tap the meaning that fits the word';
   }
   function msg(html, kind, ms) {
@@ -618,17 +756,20 @@
     document.querySelectorAll('#keymates .btn.armed').forEach(b => UI.armTap(b, 0));
     if (R.kind === 'pairs' && why === 'time') { R.P.forEach((_, r) => { if (!R.lock[r]) { R.lock[r] = 'miss'; R.pts[r] = 0; } }); R.order = R.P.map((_, i) => i); }
     if (R.kind === 'mean') R.Q.forEach(q => { if (!q.done) q.done = true; });
+    if (R.kind === 'groups') { R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); R.pick = []; R.mates = []; }
     const duel = M.mode === 'duel', T = M.timer, sec = Math.floor(R.el / 1000), rem = T ? Math.max(0, T - sec) : 0;
-    R.all = R.kind === 'pairs' ? R.lock.every(x => x && x !== 'miss') : R.Q.every(q => q.by);
+    R.all = R.kind === 'pairs' ? R.lock.every(x => x && x !== 'miss') : R.kind === 'groups' ? R.found.every(f => f.by !== 'none') : R.Q.every(q => q.by);
     M.me += R.me; M.bot += R.bot; M.hints += R.hints; M.time += sec;
-    const mine = R.kind === 'pairs' ? pLocked('me') : meanBy('me');
-    M.list2.push({ me: R.me, bot: R.bot, mine, all: R.kind === 'pairs' ? R.P.length : R.Q.length });
+    const mine = R.kind === 'pairs' ? pLocked('me') : R.kind === 'groups' ? gFound('me') : meanBy('me');
+    M.list2.push({ me: R.me, bot: R.bot, mine, all: R.kind === 'pairs' ? R.P.length : R.kind === 'groups' ? 4 : R.Q.length });
     R.earn = 0; R.speed = 0; R.newBest = false; R.time = sec;
     const speedCap = Math.floor(SPEED_PER_MIN * T / 60);
     if (T && R.all && rem > 0 && (duel ? R.me > R.bot : M.sHint === 'paid')) R.speed = Math.min(rem, speedCap);
     if (M.no >= M.rounds) M.done = true;
     // stats
-    if (R.kind === 'pairs') { st.pairsLocked += mine; st.bestPairs = Math.max(st.bestPairs, R.me); } else st.meanRight += mine;
+    if (R.kind === 'pairs') { st.pairsLocked += mine; st.bestPairs = Math.max(st.bestPairs, R.me); }
+    else if (R.kind === 'groups') { st.gFound = (st.gFound || 0) + mine; if (R.all && mine) st.gBoards = (st.gBoards || 0) + 1; } // solved = all 4 groups found, at least one by you
+    else st.meanRight += mine;
     if (M.done) {
       st.games++;
       if (duel) {
@@ -660,10 +801,10 @@
   const midGame = () => !M.done && M.rounds > 1;
   function leadHtml() {
     const a = M.me, b = M.bot, duel = M.mode === 'duel';
-    if (!duel) return `<span class="kc-lead" role="status"><span class="r">Round ${M.no} of ${M.rounds}</span><b>So far: ${plural(a, 'point')}</b></span>`;
+    if (!duel) return `<span class="kc-lead" role="status"><span class="r">${rw()} ${M.no} of ${M.rounds}</span><b>So far: ${plural(a, 'point')}</b></span>`;
     const s = a >= b ? `${UI.fmtN(a)} – ${UI.fmtN(b)}` : `${UI.fmtN(b)} – ${UI.fmtN(a)}`;
     const t = a > b ? 'You lead' : a < b ? `${esc(botNm())} leads` : 'Tied';
-    return `<span class="kc-lead" role="status"><span class="r">Round ${M.no} of ${M.rounds}</span><b>${t}: ${s}</b></span>`;
+    return `<span class="kc-lead" role="status"><span class="r">${rw()} ${M.no} of ${M.rounds}</span><b>${t}: ${s}</b></span>`;
   }
   function winHtml() {
     if (midGame()) return leadHtml();
@@ -672,26 +813,28 @@
       if (a === b) return UI.winLine({ draw: true, score: `${UI.fmtN(a)}–${UI.fmtN(b)}` });
       return UI.winLine(a > b ? Object.assign(UI.meWin(), { score: `${UI.fmtN(a)}–${UI.fmtN(b)}` }) : { av: botAv(), who: esc(botNm()), score: `${UI.fmtN(b)}–${UI.fmtN(a)}` });
     }
-    const pairs = M.kind === 'pairs', allR = M.list2.every(r => r.mine === r.all);
-    const big = R.newBest ? 'NEW BEST!' : pairs ? (allR ? 'ALL PAIRS LOCKED!' : R.why === 'time' ? "TIME'S UP" : 'GAME OVER') : `${meanBy('me')} OF ${R.Q.length} RIGHT!`;
-    const sc = pairs ? `${UI.fmtN(M.me)} pts` : `🔥 ${R.best}`;
-    return `<span class="ob-h" role="status" aria-label="${big}, ${sc}"><span class="ob-line" aria-hidden="true"><span class="ob-av">${UI.meWin().av || ''}</span><b class="ob-v">${big}</b><span class="ob-sym">${R.newBest ? '🏆' : pairs ? '🔗' : '🎯'}</span><span class="ob-sc">${sc}</span></span></span>`;
+    const pairs = M.kind === 'pairs', groups = M.kind === 'groups', allR = M.list2.every(r => r.mine === r.all);
+    const big = R.newBest ? 'NEW BEST!' : pairs || groups ? (allR ? (pairs ? 'ALL PAIRS LOCKED!' : 'ALL GROUPS FOUND!') : R.why === 'time' ? "TIME'S UP" : 'GAME OVER') : `${meanBy('me')} OF ${R.Q.length} RIGHT!`;
+    const sc = pairs || groups ? `${UI.fmtN(M.me)} pts` : `🔥 ${R.best}`;
+    return `<span class="ob-h" role="status" aria-label="${big}, ${sc}"><span class="ob-line" aria-hidden="true"><span class="ob-av">${UI.meWin().av || ''}</span><b class="ob-v">${big}</b><span class="ob-sym">${R.newBest ? '🏆' : MODES[M.kind][0]}</span><span class="ob-sc">${sc}</span></span></span>`;
   }
+  const rw = () => M.kind === 'groups' ? 'Board' : 'Round'; // a Groups game is played in boards
   function history() {
     if (!UI.history) return;
-    const duel = M.mode === 'duel', pairs = M.kind === 'pairs';
-    const rows = M.list2.map((r, i) => `<tr><td>${M.rounds > 1 ? 'Round ' + (i + 1) : MODES[M.kind][1]}</td><td>${UI.fmtN(r.me)}</td>${duel ? `<td>${UI.fmtN(r.bot)}</td>` : ''}<td>${r.mine} of ${r.all}</td></tr>`).join('');
+    const duel = M.mode === 'duel', pairs = M.kind === 'pairs', groups = M.kind === 'groups';
+    const rows = M.list2.map((r, i) => `<tr><td>${M.rounds > 1 ? rw() + ' ' + (i + 1) : MODES[M.kind][1]}</td><td>${UI.fmtN(r.me)}</td>${duel ? `<td>${UI.fmtN(r.bot)}</td>` : ''}<td>${r.mine} of ${r.all}</td></tr>`).join('');
     const last = pairs ? R.P.map((p, r) => `${p.a} ⟷ <b>${R.lock[r] === 'bot' ? botAv() + ' ' : R.lock[r] === 'miss' ? '✗ ' : ''}${esc(p.m)}</b>`).join(' · ')
+      : groups ? R.found.slice().sort((a, b) => a.g - b.g).map(f => `${TIERS[f.g][0]} <b>${f.by === 'bot' ? botAv() + ' ' : f.by === 'none' ? '✗ ' : ''}${esc(R.G[f.g].l)}</b>: ${R.G[f.g].w.map(esc).join(', ')}`).join(' · ')
       : R.Q.map(q => `${q.w} = <b>${q.by === 'bot' ? botAv() + ' ' : q.by === 'me' ? '' : '✗ '}${esc(q.ok)}</b>`).join(' · ');
     const body = `<div class="${midGame() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
-      <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>${pairs ? 'Your pairs' : 'Your words'}</th></tr>${rows}
+      <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>${pairs ? 'Your pairs' : groups ? 'Your groups' : 'Your words'}</th></tr>${rows}
       ${M.rounds > 1 ? `<tr class="total"><td>Game</td><td>${UI.fmtN(M.me)}</td>${duel ? `<td>${UI.fmtN(M.bot)}</td>` : ''}<td></td></tr>` : ''}</table>
-      <p class="help-note">${pairs ? 'Last round' : 'The words'}: ${last}${M.hints ? ` · 💡 ${plural(M.hints, 'hint')}` : ''}</p>`;
+      <p class="help-note">${pairs ? 'Last round' : groups ? 'Last board' : 'The words'}: ${last}${M.hints ? ` · 💡 ${plural(M.hints, 'hint')}` : ''}</p>`;
     const res = duel ? (M.me > M.bot ? 'won' : M.me === M.bot ? 'drawn' : 'lost') : '';
     const entry = {
       g: 'mates', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : R.all,
-      title: `${NM.mates} · ${MODES[M.kind][1]} · ${duel ? (M.done ? 'Duel ' + res : `Round ${M.no} of ${M.rounds}`) : M.done ? 'Solo' : `Round ${M.no} of ${M.rounds}`}`,
-      sub: [duel ? `vs ${botNm()} · Challenge Level ${M.lv}` : `Solo · Challenge Level ${M.lv}`, pairs ? plural(M.rounds, 'round') : plural(R.Q.length, 'word'), timerName(M.timer)].join(' · '),
+      title: `${NM.mates} · ${MODES[M.kind][1]} · ${duel ? (M.done ? 'Duel ' + res : `${rw()} ${M.no} of ${M.rounds}`) : M.done ? 'Solo' : `${rw()} ${M.no} of ${M.rounds}`}`,
+      sub: [duel ? `vs ${botNm()} · Challenge Level ${M.lv}` : `Solo · Challenge Level ${M.lv}`, pairs ? plural(M.rounds, 'round') : groups ? plural(M.rounds, 'board') : plural(R.Q.length, 'word'), timerName(M.timer)].join(' · '),
       score: duel ? `${UI.fmtN(M.me)}–${UI.fmtN(M.bot)}` : `${plural(M.me, 'point')}` + (M.hints ? ` · ${plural(M.hints, 'hint')}` : ''),
       coins: M.coins, html: body, pts: M.me, res: duel && M.done && M.me === M.bot ? 'tie' : undefined
     };
@@ -703,8 +846,8 @@
   function showRes() {
     if (!R || !R.over) return;
     UI.showScreen('keymates'); part('kmRes');
-    const duel = M.mode === 'duel', pairs = R.kind === 'pairs';
-    setHead(`${MODES[M.kind][1]} · ${M.rounds > 1 ? `${M.no} of ${M.rounds} · ` : ''}results`);
+    const duel = M.mode === 'duel', pairs = R.kind === 'pairs', groups = R.kind === 'groups';
+    setHead(`${M.kind === 'groups' ? 'Groups' : MODES[M.kind][1]} · ${M.rounds > 1 ? `${M.no} of ${M.rounds} · ` : ''}results`);
     $('#kmWin').classList.toggle('overbar', !midGame());
     $('#kmWin').innerHTML = winHtml();
     $('#kmScore').hidden = !duel && M.rounds < 2; if (!$('#kmScore').hidden) $('#kmScore').innerHTML = scoreCard();
@@ -713,16 +856,18 @@
     const b = st.sb[M.kind + M.lv];
     $('#kmSum').innerHTML = `<span class="kc-pill"><span class="e">⏱</span> ${fmt(R.time)}${M.timer ? ' of ' + fmt(M.timer) : ''}</span>`
       + (pairs ? `<span class="kc-pill"><span class="e">🔗</span> ${pLocked('me')} of ${R.P.length} pairs</span><span class="kc-pill"><span class="e">✔</span> ${R.used} of ${R.max} Checks</span>`
+        : groups ? `<span class="kc-pill"><span class="e">🗂️</span> ${gFound('me')} of 4 groups</span><span class="kc-pill"><span class="e">❌</span> ${R.used} of ${R.max} mistakes</span>`
         : `<span class="kc-pill"><span class="e">🎯</span> ${meanBy('me')} of ${R.Q.length} right</span><span class="kc-pill"><span class="e">🔥</span> best streak ${R.best}</span>`)
-      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${pairs ? plural(pLocked('bot'), 'pair') : plural(meanBy('bot'), 'word')}</span>` : `<span class="kc-pill${R.newBest ? ' mk' : ''}"><span class="e">🏆</span> Best, level ${M.lv} (no hints): ${b ? plural(b.pts, 'pt') : '–'}</span>`)
+      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${pairs ? plural(pLocked('bot'), 'pair') : groups ? plural(gFound('bot'), 'group') : plural(meanBy('bot'), 'word')}</span>` : `<span class="kc-pill${R.newBest ? ' mk' : ''}"><span class="e">🏆</span> Best, level ${M.lv} (no hints): ${b ? plural(b.pts, 'pt') : '–'}</span>`)
       + `<span class="kc-pill"><span class="e">💡</span> ${plural(R.hints, 'hint')}</span>`
       + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal();
     const who = by => by === 'me' || by === 'hint' ? `<span class="e">${UI.meWin().av || '🙂'}</span> You` : by === 'bot' ? `<span class="e">${botAv()}</span> ${esc(botFirst())}` : 'Nobody';
-    $('#kmRL').textContent = pairs ? 'The pairs' : 'The words';
-    $('#kmRList').innerHTML = pairs
+    $('#kmRL').textContent = pairs ? 'The pairs' : groups ? 'The groups' : 'The words';
+    $('#kmRList').classList.toggle('km-rbands', groups);
+    $('#kmRList').innerHTML = groups ? R.found.slice().sort((a, b) => a.g - b.g).map(f => bandHtml(f)).join('') : pairs
       ? R.P.map((p, r) => { const lk = R.lock[r] || 'miss'; return `<div class="km-rp ${lk === 'hint' ? 'me' : lk === 'miss' ? 'none' : lk}"><span class="wh"><b>${R.pts[r]}</b>${who(lk)}</span><span class="an">${p.a}<span class="ar">⟷</span>${esc(p.m)}${p.ind ? '<small> · indirect mate</small>' : ''}${lk === 'hint' ? '<small> · 💡 Key</small>' : ''}</span></div>`; }).join('')
       : R.Q.map(q => `<div class="km-rp ${q.by || 'none'}"><span class="wh"><b>${q.by ? 1 : 0}</b>${who(q.by)}</span><span class="an">${q.w}<span class="ar">=</span>${esc(q.ok)}${q.mine ? `<small> · you picked ${esc(q.mine)}</small>` : ''}</span></div>`).join('');
-    $('#kmNext').textContent = M.done ? '🆕 New Game' : '▶ Next round';
+    $('#kmNext').textContent = M.done ? '🆕 New Game' : `▶ Next ${rw().toLowerCase()}`;
     requestAnimationFrame(() => UI.fitOver($('#kmWin')));
     $('#kmRMain').scrollTop = 0;
   }
@@ -733,10 +878,10 @@
     let a = 0, b = 0, rowsH = '';
     for (let k = 0; k < M.rounds; k++) {
       const r = M.list2[k], g = (x, y) => duel && x > 0 && x >= y ? ' class="rb"' : '';
-      if (r) { a += r.me; b += r.bot; rowsH += `<tr class="${k === M.list2.length - 1 ? 'now' : ''}"><td>Round ${k + 1}</td><td${g(r.me, r.bot)}>${UI.fmtN(r.me)}</td>${duel ? `<td${g(r.bot, r.me)}>${UI.fmtN(r.bot)}</td><td>${UI.fmtN(a)}–${UI.fmtN(b)}</td>` : `<td>${r.mine} of ${r.all}</td>`}</tr>`; }
-      else rowsH += `<tr class="todo"><td>Round ${k + 1}</td><td>–</td>${duel ? '<td>–</td><td></td>' : '<td></td>'}</tr>`;
+      if (r) { a += r.me; b += r.bot; rowsH += `<tr class="${k === M.list2.length - 1 ? 'now' : ''}"><td>${rw()} ${k + 1}</td><td${g(r.me, r.bot)}>${UI.fmtN(r.me)}</td>${duel ? `<td${g(r.bot, r.me)}>${UI.fmtN(r.bot)}</td><td>${UI.fmtN(a)}–${UI.fmtN(b)}</td>` : `<td>${r.mine} of ${r.all}</td>`}</tr>`; }
+      else rowsH += `<tr class="todo"><td>${rw()} ${k + 1}</td><td>–</td>${duel ? '<td>–</td><td></td>' : '<td></td>'}</tr>`;
     }
-    return big + `<table class="score-table kc-rtab"><tr><th>Round</th><th>You</th>${duel ? `<th>${esc(botFirst())}</th><th>Running</th>` : '<th>Pairs</th>'}</tr>${rowsH}
+    return big + `<table class="score-table kc-rtab"><tr><th>${rw()}</th><th>You</th>${duel ? `<th>${esc(botFirst())}</th><th>Running</th>` : `<th>${M.kind === 'groups' ? 'Groups' : 'Pairs'}</th>`}</tr>${rowsH}
       <tr class="total"><td>Game total</td><td>${UI.fmtN(M.me)}</td>${duel ? `<td>${UI.fmtN(M.bot)}</td><td></td>` : '<td></td>'}</tr></table>`;
   }
   $('#kmNext').addEventListener('click', () => { if (M && !M.done) { newRound(); save(); showPlay(); } else start(); });
@@ -769,6 +914,14 @@
       if (k === 'Escape') { R.sel = -1; renderPairs(); msg(''); }
     }
     if (R.kind === 'mean' && /^[1-4]$/.test(k)) { e.preventDefault(); answer(+k - 1); }
+    if (R.kind === 'groups') {
+      const n = R.tiles.length; if (!n) return;
+      const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[k];
+      if (mv) { e.preventDefault(); SEC.classList.add('km-kbd'); const j = R.cur + mv; if (j >= 0 && j < n) R.cur = j; renderGroups(); return; }
+      if (k === 'Enter') { e.preventDefault(); SEC.classList.add('km-kbd'); if (R.pick.length === 4) submit(); else tapTile(Math.min(R.cur, n - 1)); return; }
+      if (k === 'Backspace') { e.preventDefault(); if (R.pick.length) { R.pick.pop(); renderGroups(); paintAll(); save(); } return; }
+      if (k === 'Escape') { clearPicks(); }
+    }
   });
 
   // ---------- layout: rows as tall as the board allows; long mates shrink to fit their tile ----------
@@ -783,10 +936,21 @@
     while (rh > 40 && bd.scrollHeight > bd.clientHeight + 1) { rh--; bd.style.setProperty('--rh', rh + 'px'); } // the whole round in view when it can be
     shrink('#kmPairs .km-lock > span, #kmPairs .km-key > span');
   }
+  // Groups: tiles as tall as the board allows (4 across on every device), bands a little shorter; long words shrink
+  function fitGroups() {
+    if (!R || R.kind !== 'groups') return;
+    const g = $('#kmGroups'); if (!g) return;
+    const rows = Math.ceil(R.tiles.length / 4), nb = R.found.length, lh = $('#kmGroups .km-lh') ? 34 : 0;
+    const avail = bd.clientHeight - 16 - lh - 6 * (rows + nb);
+    let th = Math.max(40, Math.min(innerWidth >= 700 ? 96 : 86, Math.floor(avail / (rows + nb * 0.8 || 1))));
+    bd.style.setProperty('--th', th + 'px');
+    while (th > 40 && bd.scrollHeight > bd.clientHeight + 1) { th--; bd.style.setProperty('--th', th + 'px'); }
+    shrink('#kmGroups .km-tile > span');
+  }
   function fit() {
     if (!screenOn()) return;
     SEC.classList.toggle('km-wide', wide()); SEC.classList.toggle('km-phone', innerWidth < 500);
-    if (!$('#kmPlay').hidden && R) fitPairs();
+    if (!$('#kmPlay').hidden && R) { fitPairs(); fitGroups(); }
     if (!$('#kmRes').hidden && R && R.over) UI.fitOver($('#kmWin'));
   }
   window.addEventListener('resize', fit);
@@ -805,17 +969,25 @@
   function help() {
     const sec = UI.helpSec;
     openModal(`<h2 class="mk-title">How To Play ${NM.mates} <span class="chip">${UI.APP_VER}</span></h2>
-      <p>Words have mates: words that mean the same, or nearly. Line them up in <b>🔗 Pairs</b>, or pick the right one in <b>🎯 Meaning</b>. Every mate comes from our Lexicon.</p>
+      <p>Words have mates: words that mean the same, or nearly, or that belong together. Line them up in <b>🔗 Pairs</b>, find the hidden groups in <b>🗂️ Groups of 4</b>, or pick the right meaning in <b>🎯 Meaning</b>.</p>
       <p class="help-note">Tap a heading to open it.</p>
       ${sec('The Basics', `
         <li>Open ${NM.mates} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
-        <li>Pick the <b>Mode</b> in Setup: <b>🔗 Pairs</b> (the default) or <b>🎯 Meaning</b>. <b>🗂️ Groups of 4</b> (find 4 hidden groups of 4 words) comes in a later update, once its hand-made boards are ready.</li>`)}
+        <li>Pick the <b>Mode</b> in Setup: <b>🔗 Pairs</b> (the default), <b>🗂️ Groups of 4</b> or <b>🎯 Meaning</b>.</li>`)}
       ${sec('🔗 Pairs', `
         <li>Gold <b>lock</b> tiles on the left (the words) never move. Steel <b>key</b> tiles on the right (their mates) start mixed up.</li>
         <li><b>Drag</b> a key up or down onto another row, or <b>tap</b> a key and then another key: the two keys <b>swap</b>.</li>
         <li>When every key looks right, press <b>✔ Check</b>. Every right row <b>locks</b> green; wrong rows shake and stay movable.</li>
         <li><b>Checks are your lives</b>, drawn as small keys above the board (5 at the easy levels, down to 3 at Master). When they run out, the rows still wrong are shown right, in red, and score nothing.</li>
         <li>A game is <b>3 rounds</b> (Setup › More options: 1 or 5), each with fresh words.</li>`)}
+      ${sec('🗂️ Groups of 4', `
+        <li><b>16 word tiles</b> hide <b>4 groups of 4</b>. Tap 4 words that belong together, then press <b>✔ Submit</b> (tap a picked tile again to drop it).</li>
+        <li>A right group rises to the top as a <b>band</b> with its <b>link</b> (what the 4 words share) and its tier: <b>Bronze</b> (the plainest) · <b>Silver</b> · <b>Gold</b> · <b>Master</b> (the trickiest, often wordplay, such as words that come before or after the same word).</li>
+        <li>Watch for <b>red herrings</b>: words that seem to fit two groups. Every board has exactly <b>one</b> answer, so a herring always belongs to another group.</li>
+        <li>A wrong four costs a <b>mistake</b>, drawn as small keys above the board (5 at the easy levels, 4 in the middle, 3 at the top). If 3 of your 4 were right, the strip says <b>"3 of 4: so close!"</b> (Setup › More options can turn it off). The same four twice costs nothing.</li>
+        <li>Run out of mistakes, and the board ends: the groups you didn't find are shown with a dashed edge and score nothing.</li>
+        <li><b>🔀</b> shuffles the tiles and <b>✕</b> clears your picks (both free).</li>
+        <li>The boards are made by hand and reviewed: <b>Easy</b> boards at Challenge Levels 1–3, <b>Medium</b> at 4–7, <b>Hard</b> at 8–10. A game is <b>1 board</b> (More options: 2 or 3), and boards you played lately wait their turn.</li>`)}
       ${sec('🎯 Meaning', `
         <li>A word in a gold tile and <b>4 meanings</b>. Tap the one that fits (or press <b>1</b>–<b>4</b>). Right = green and 1 point; wrong = red, and the right one shows.</li>
         <li>A game is <b>10 words</b> (20 in More options). Keep a <b>🔥 streak</b> going.</li>
@@ -823,17 +995,20 @@
       ${sec('Solo and Duel', `
         <li><b>🧩 Solo</b>, the calm default: no Bot, at your own pace (Untimed unless you pick a timer). Your best: the most points in a game with no hints, at each Challenge Level.</li>
         <li><b>⚔ Duel</b>: a Bot rival races you on the <b>same</b> board. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10); the thin purple line under it fills toward its next move.</li>
-        <li>In Pairs the Bot <b>claims</b> a pair (its key slides home and locks purple, +2 for the Bot). In Meaning it answers after a few seconds and is sometimes wrong; the first right answer scores, and a wrong tap puts you out of that word.</li>
+        <li>In Pairs the Bot <b>claims</b> a pair (its key slides home and locks purple, +2 for the Bot). In Groups of 4 it <b>finds</b> a group, the easiest one left first (its band has a purple edge, and it scores the group's points). In Meaning it answers after a few seconds and is sometimes wrong; the first right answer scores, and a wrong tap puts you out of that word.</li>
         <li>More points at the end of the game wins.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). The level sets how hard the words are, the mates (1-word Literal at 1–4, up to 2 words from 5, more and more Indirect from 7), the pairs per round (4 at level 1, up to 8 at 9–10), the Checks (5, 4 or 3) and the Bot's pace (a pair about every 22 seconds at 1, every 7 seconds at 10).</li>
-        <li>Setup › More options can set the rounds, the pairs and the Checks yourself.</li>`)}
+        <li>In Groups of 4 it sets the board (Easy, Medium or Hard), the mistakes allowed (5, 4 or 3) and the Bot's pace (a group about every 100 seconds at 1, every 30 seconds at 10).</li>
+        <li>Setup › More options can set the rounds, the pairs, the Checks, the boards and the mistakes yourself.</li>`)}
       ${sec('Points', `
         <li><b>Pairs:</b> a pair locked on your <b>1st Check scores 3</b>, on the 2nd <b>2</b>, after that <b>1</b>. So knowing beats guessing. The Bot scores 2 for each pair it claims; a 💡 Key pair scores 1.</li>
+        <li><b>Groups of 4:</b> Bronze <b>1</b>, Silver <b>2</b>, Gold <b>3</b>, Master <b>4</b> (10 a board), for whoever finds the group.</li>
         <li><b>Meaning:</b> 1 point per right answer.</li>`)}
       ${sec('Hints', `
         <li>Hint buttons take <b>two taps</b>, as every coin button does: the first shows the price, the second uses it.</li>
         <li><b>Pairs:</b> <b>💡 Key</b> (🪙${P_KEY}) puts one key in its right row and locks it (the picked key, or else the first wrong one). <b>➕ Check</b> (🪙${P_CHECK}) gives one more Check this round.</li>
+        <li><b>Groups of 4:</b> <b>💡 Link</b> (🪙${P_LINK}) shows the link of one group you haven't found, the easiest first, above the tiles. <b>🧲 Mates</b> (🪙${P_MATES}) lights two tiles that belong to the same group.</li>
         <li><b>Meaning:</b> <b>💡 50 : 50</b> (🪙${P_FIFTY}) removes two wrong meanings.</li>
         <li>A Duel allows <b>3 hints per round</b>. In Solo, hints are <b>free</b> (Setup › More options › Solo Hints: Paid makes them cost coins).</li>`)}
       ${sec('Timer and Pause', `
@@ -844,14 +1019,14 @@
         <li><b>Speed coins</b>: finish a timed round early (and ahead of the Bot in a Duel), and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed round finished early pays speed coins.</li>`)}
       ${sec('Setup', `
-        <li><b>Mode</b> (Pairs or Meaning), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b> and <b>Button Colors</b>.</li>
-        <li>Under <b>▸ More options</b>: Rounds per game, Pairs per round and Checks (Pairs), Words per game (Meaning), and Solo Hints (Free / Paid).</li>
-        <li>Every round is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
+        <li><b>Mode</b> (Pairs, Groups of 4 or Meaning), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b> and <b>Button Colors</b>.</li>
+        <li>Under <b>▸ More options</b>: Rounds per game, Pairs per round and Checks (Pairs); Boards per game, Mistakes allowed and the "3 of 4" message (Groups of 4); Words per game (Meaning); and Solo Hints (Free / Paid).</li>
+        <li>Every Pairs round and Meaning game is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
       ${sec('Keys (computers)', `
-        <li><b>Pairs:</b> <b>↑</b> / <b>↓</b> pick a key · <b>Shift + ↑</b> / <b>↓</b> move it up or down · <b>Enter</b> Check · <b>Esc</b> drop the pick. <b>Meaning:</b> <b>1</b>–<b>4</b> answer. <b>Space</b> pause · on the results, <b>Enter twice</b> = the next round or a New Game.</li>`)}
+        <li><b>Pairs:</b> <b>↑</b> / <b>↓</b> pick a key · <b>Shift + ↑</b> / <b>↓</b> move it up or down · <b>Enter</b> Check · <b>Esc</b> drop the pick. <b>Groups of 4:</b> the arrows move around the tiles · <b>Enter</b> picks or drops a tile (with 4 picked, Enter submits) · <b>Backspace</b> drops the last pick · <b>Esc</b> clears. <b>Meaning:</b> <b>1</b>–<b>4</b> answer. <b>Space</b> pause · on the results, <b>Enter twice</b> = the next round or a New Game.</li>`)}
       ${sec('Results and Your Stats', `
         <li>The results show the one-row win report, the score card (a Duel, or a game of rounds), your time, hints and coins, and every pair or word in plain text with who got it.</li>
-        <li>Games, Duels won, your best Pairs round, pairs locked and your Solo bests are kept on this device. Every game also goes into <b>📜 Game History</b>.</li>`)}
+        <li>Games, Duels won, your best Pairs round, pairs locked, Groups boards solved, groups found and your Solo bests are kept on this device. Every game also goes into <b>📜 Game History</b>.</li>`)}
       <div class="row"><button class="btn primary" data-a="close">OK</button></div>`);
     $('#sheet').onclick = e => { if (UI.helpClick && UI.helpClick(e)) return; if (e.target.closest('[data-a="close"]')) closeModal(); };
   }
@@ -864,7 +1039,7 @@
       games: st.games, played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, bestPairs: st.bestPairs,
       unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.games
     }),
-    _M: () => M, _R: () => R, _pairs: buildPairs, _mean: buildMean, _bot: () => botMove(), _end: w => endRound(w) // for checks only
+    _M: () => M, _R: () => R, _pairs: buildPairs, _mean: buildMean, _set: pickSet, _submit: () => submit(), _tap: i => tapTile(i), _bot: () => botMove(), _end: w => endRound(w) // for checks only
   };
   if (UI.lobby) UI.lobby();
 })();

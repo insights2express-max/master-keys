@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v15</title>
+  <title>Master Keys · v15a</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v15</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v15a</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -153,7 +153,7 @@
         </div>
         <!-- v15: KeyMates (Game Plan G4; JM CD-179), the meaning game: Pairs and Meaning -->
         <div class="gcard" id="kmCard" data-g="mates">
-          <div class="ghead"><img class="gico" src="icons/keymates.svg" alt=""><div><p class="gname"><span data-mk="mates">KeyMates</span><span class="newb" id="kmNewB">NEW</span></p><p class="gpitch" data-pitch="Words have mates. Line them up, or pick the meaning that fits.">Words have mates. Line them up, or pick the meaning that fits.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyMates details" data-mk-aria="Show {mates} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keymates.svg" alt=""><div><p class="gname"><span data-mk="mates">KeyMates</span><span class="newb" id="kmNewB">NEW</span></p><p class="gpitch" data-pitch="Words have mates. Line them up, find the groups of 4, or pick the meaning that fits.">Words have mates. Line them up, find the groups of 4, or pick the meaning that fits.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyMates details" data-mk-aria="Show {mates} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="kmRec"></div>
             <div class="gres" id="kmUnf" hidden></div>
@@ -727,7 +727,7 @@
     <div class="home-wrap ck-wrap kc-setup" id="kmSetup">
       <div class="unfin" id="kmSetUnf" hidden><span id="kmSetUnfTxt"></span><button class="btn primary" id="kmSetResume" type="button">▶ Resume</button></div>
       <div class="field"><span class="lbl">Mode</span>
-        <div class="seg kc-seg km-mode" id="kmMode"><button type="button" data-v="pairs">🔗 Pairs<small>line up the mates</small></button><button type="button" data-v="mean">🎯 Meaning<small>pick 1 of 4</small></button><button type="button" data-v="groups">🗂️ Groups of 4<small>coming soon</small></button></div>
+        <div class="seg kc-seg km-mode" id="kmMode"><button type="button" data-v="pairs">🔗 Pairs<small>line up the mates</small></button><button type="button" data-v="groups">🗂️ Groups of 4<small>find 4 groups</small></button><button type="button" data-v="mean">🎯 Meaning<small>pick 1 of 4</small></button></div>
       </div>
       <div class="field"><span class="lbl">Play</span>
         <div class="seg kc-seg" id="kmPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
@@ -751,7 +751,12 @@
           <div class="pair">
             <label class="field" id="kmCkF"><span class="lbl">Checks per round</span><select id="kmCk"></select></label>
             <label class="field" id="kmWdF"><span class="lbl">Words per game</span><select id="kmWd"></select></label>
+            <label class="field" id="kmGbF"><span class="lbl">Boards per game</span><select id="kmGb"></select></label>
+            <label class="field" id="kmMsF"><span class="lbl">Mistakes allowed</span><select id="kmMs"></select></label>
             <label class="field" id="kmShF"><span class="lbl">Solo Hints</span><select id="kmSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
+          </div>
+          <div class="pair">
+            <label class="field" id="kmNrF"><span class="lbl">"3 of 4" message</span><select id="kmNr"><option value="on">On (default)</option><option value="off">Off</option></select></label>
           </div>
         </div>
       </details>
@@ -896,6 +901,7 @@
   <script src="keycubes.js"></script>
   <script src="hiddenkeys.js"></script><!-- v13: Hidden Keys, the clue word search (words and clues from lexicon.js) -->
   <script src="keycode.js"></script><!-- v14: KeyCode, the clue cryptogram (clues and answers from lexicon.js) -->
+  <script src="keymates-groups.js"></script><!-- v15a: the Groups of 4 boards (generated by tools/build-keymates-groups.ps1; JM CD-183) -->
   <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
 </body>
 </html>
