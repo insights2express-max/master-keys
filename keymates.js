@@ -666,8 +666,8 @@
   function paintScores() {
     if (!R || !M) return;
     const duel = M.mode === 'duel', multi = M.rounds > 1;
-    $('#kmMeSc').innerHTML = `${UI.fmtN(multi ? M.me + R.me : R.me)}<small>pts</small>`;
-    $('#kmBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + R.bot : R.bot)}<small>pts</small>`
+    $('#kmMeSc').innerHTML = `${UI.fmtN(multi ? M.me + (R.over ? 0 : R.me) : R.me)}<small>pts</small>`;
+    $('#kmBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + (R.over ? 0 : R.bot) : R.bot)}<small>pts</small>`
       : R.kind === 'pairs' ? `${pLocked()}<small>of ${R.P.length}</small>` : R.kind === 'groups' ? `${gFound()}<small>of 4</small>` : `${Math.min(R.qi + 1, R.Q.length)}<small>of ${R.Q.length}</small>`;
     $('#kmMeRd').textContent = multi ? `Rd ${M.no}: ${UI.fmtN(R.me)}` : '';
     $('#kmBotRd').textContent = multi && duel ? `Rd ${M.no}: ${UI.fmtN(R.bot)}` : '';

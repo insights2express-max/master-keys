@@ -368,8 +368,8 @@
   function paintScores() {
     if (!R || !M) return;
     const duel = M.mode === 'duel', multi = duel && M.rounds > 1;
-    $('#kdMeSc').innerHTML = `${UI.fmtN(multi ? M.me + R.me : R.me)}<small>pts</small>`;
-    $('#kdBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + R.bot : R.bot)}<small>pts</small>` : `${crackedN()}<small>of ${R.pairs.length}</small>`;
+    $('#kdMeSc').innerHTML = `${UI.fmtN(multi ? M.me + (R.over ? 0 : R.me) : R.me)}<small>pts</small>`;
+    $('#kdBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + (R.over ? 0 : R.bot) : R.bot)}<small>pts</small>` : `${crackedN()}<small>of ${R.pairs.length}</small>`;
     $('#kdMeRd').textContent = multi ? `Rd ${M.no}: ${UI.fmtN(R.me)}` : '';
     $('#kdBotRd').textContent = multi ? `Rd ${M.no}: ${UI.fmtN(R.bot)}` : '';
     $('#kdBar').classList.toggle('multi', multi);
