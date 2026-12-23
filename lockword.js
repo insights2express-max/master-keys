@@ -45,6 +45,10 @@
   const title = () => { const n = (vs.name || '').trim(); return n && n !== 'Word Vault' ? n : NM.lock; }; // v09: the old default name counts as no name
 
   let GUESS = null, ANS = null;
+  // v16b (JM CD-186: 2.3): block-list words (keyrings.js, which loads after this file, so it is read at the first guess) are not guesses; the answer always is
+  let BLOCK = null;
+  const blocked = w => { if (!BLOCK && window.KR_DATA) BLOCK = new Set(String(window.KR_DATA.block || '').split(' ').filter(Boolean)); return !!BLOCK && BLOCK.has(w); };
+  const okGuess = w => !!GUESS[R.len] && GUESS[R.len].has(w) && (w === R.a.w || !blocked(w));
   function words() {
     if (GUESS) return;
     GUESS = {}; ANS = {};
@@ -406,7 +410,7 @@
     // v12a (JM CD-113 add. 1.1): ENTER waits (yellow outline, gray text) until the row is full, then shows whether the
     // guess is a real word: a red outline and an X if not, solid bright green if it is
     const rowFull = !R.over && R.cells.every(c => c.ch), guessW = R.cells.map(c => c.ch || '').join('');
-    const entCls = R.over ? '' : !rowFull ? ' ent-wait' : GUESS[R.len] && GUESS[R.len].has(guessW) ? ' ent-ok' : ' ent-bad';
+    const entCls = R.over ? '' : !rowFull ? ' ent-wait' : okGuess(guessW) ? ' ent-ok' : ' ent-bad';
     $('#vtKb').innerHTML = rows.map(r => `<div class="vt-kr">${r.split('').map(k => k === '+' ? `<button type="button" class="vt-k wide ent${entCls}" data-k="Enter">ENTER</button>`
       : k === '-' ? '<button type="button" class="vt-k wide bksp" data-k="Backspace" aria-label="Delete">⌫</button>'
         : k === '_' ? '<button type="button" class="vt-k spc" data-k=" " aria-label="Next open square" title="Next open square">␣</button>'
@@ -533,7 +537,7 @@
     const g = R.cells.map(c => c.ch).join('');
     if (g.length < R.len) { toast(`Fill all ${R.len} squares`, 'bad'); shakeRow(); snd('bounce'); return; }
     words();
-    if (!GUESS[R.len].has(g)) { toast(`${g} isn't in the word list`, 'bad'); shakeRow(); snd('bounce'); return; }
+    if (!okGuess(g)) { toast(`${g} isn't in the word list`, 'bad'); shakeRow(); snd('bounce'); return; }
     addRow(g);
   }
   function addRow(g) {
