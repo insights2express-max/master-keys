@@ -26,7 +26,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free', boards: 'auto', ms: 'auto', near: 'on' };
+  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'cream', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free', boards: 'auto', ms: 'auto', near: 'on' };
   const ks = Object.assign({}, DEF, store.get('cd.km.settings', {}));
   // Groups of 4 opens with 24 reviewed Sets (CD-179: 2.3a): the boards are keymates-groups.js (window.KM_GROUPS)
   const GSETS = () => (Array.isArray(window.KM_GROUPS) ? window.KM_GROUPS.filter(s => s && s.g && s.g.length === 4) : []);
@@ -315,7 +315,8 @@
   $('#kmLv').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
   $('#kmTm').innerHTML = TIMERS.map(([v, l]) => `<option value="${v}">${l}${v === 0 ? ' (default)' : ' per round'}</option>`).join('');
   if (UI.btnOpts) $('#kmBs').innerHTML = UI.btnOpts();
-  function paintLooks() { if (UI.setLook) UI.setLook(SEC, ks.bs); }
+  $('#kmTs').innerHTML = UI.tileOpts('candy'); // no Candy here: a color per word would look like a clue to the groups
+  function paintLooks() { if (UI.setLook) UI.setLook(SEC, ks.bs); UI.setTiles(SEC, ks.ts); }
   function paintSetup() {
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
     const gr = groupsReady(), gOk = gr >= GROUPS_NEED;
@@ -323,7 +324,7 @@
     gb.classList.toggle('soon', !gOk); gb.querySelector('small').textContent = gOk ? 'find 4 groups' : `coming soon · ${gr} of ${GROUPS_NEED} boards`;
     seg('kmMode', ks.mode); seg('kmPlayS', ks.play);
     const duel = ks.play === 'duel', pairs = ks.mode === 'pairs', groups = ks.mode === 'groups';
-    $('#kmTm').value = String(ks.timer); $('#kmLv').value = String(ks.lv); $('#kmBs').value = ks.bs;
+    $('#kmTm').value = String(ks.timer); $('#kmLv').value = String(ks.lv); $('#kmBs').value = ks.bs; $('#kmTs').value = ks.ts;
     $('#kmRd').innerHTML = `<option value="auto">Auto: 3 rounds</option><option value="1">1 round</option><option value="5">5 rounds</option>`;
     $('#kmPr').innerHTML = `<option value="auto">Auto: ${LV_PAIRS[ks.lv - 1]} (by level)</option>` + [4, 5, 6, 7, 8].map(v => `<option value="${v}">${v} pairs</option>`).join('');
     $('#kmCk').innerHTML = `<option value="auto">Auto: ${LV_CHECKS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} Checks</option>`).join('');
@@ -365,6 +366,7 @@
   onCh('#kmTm', v => { ks.timer = +v; });
   onCh('#kmLv', v => { ks.lv = +v; });
   onCh('#kmBs', v => { ks.bs = v; });
+  onCh('#kmTs', v => { ks.ts = v; });
   onCh('#kmRd', v => { ks.rounds = v === 'auto' ? v : +v; });
   onCh('#kmPr', v => { ks.pairs = v === 'auto' ? v : +v; });
   onCh('#kmCk', v => { ks.ck = v === 'auto' ? v : +v; });
@@ -1019,7 +1021,7 @@
         <li><b>Speed coins</b>: finish a timed round early (and ahead of the Bot in a Duel), and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed round finished early pays speed coins.</li>`)}
       ${sec('Setup', `
-        <li><b>Mode</b> (Pairs, Groups of 4 or Meaning), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b> and <b>Button Colors</b>.</li>
+        <li><b>Mode</b> (Pairs, Groups of 4 or Meaning), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (eight looks for the word tiles) and <b>Button Colors</b>.</li>
         <li>Under <b>▸ More options</b>: Rounds per game, Pairs per round and Checks (Pairs); Boards per game, Mistakes allowed and the "3 of 4" message (Groups of 4); Words per game (Meaning); and Solo Hints (Free / Paid).</li>
         <li>Every Pairs round and Meaning game is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
       ${sec('Keys (computers)', `

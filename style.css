@@ -1815,7 +1815,8 @@ html[data-screen="night"] :is(.gres, .unfin) { color: var(--ink); }
 .ghead { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; }
 .ghead .gico, .ghead .gico img, .ghead #vaultBtnIco { width: 48px; height: 48px; line-height: 48px; font-size: 32px; }
 .gname { font-size: 21px; line-height: 1.15; }
-.gpitch { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gpitch { font-size: 13px; line-height: 1.3; } /* v17a (JM CD-188 add. 1.2): fuller synopses, on as many lines as they need */
+.lbl.games-lbl .gcount { font-weight: 600; color: var(--muted); }
 .gpitch .pu { display: none; color: #8a5a00; font-weight: 800; }
 .gcard:not(.open) .gpitch.unf .pt { display: none; }
 .gcard:not(.open) .gpitch.unf .pu { display: inline; }
@@ -3495,8 +3496,8 @@ html[data-screen="night"] #keycode :is(.kd-lt, .kd-cd, .ck-ico, .kd-pvb) { filte
 .kd-lt { width: 100%; height: var(--cw); border-radius: 20%; display: grid; place-items: center; font: 900 calc(var(--cw) * .64)/1 system-ui, sans-serif; color: #fff; position: relative;
   background: radial-gradient(circle at 50% 125%, rgba(79, 195, 247, .12), transparent 60%), var(--kc-well);
   box-shadow: inset 0 3px 0 rgba(0, 0, 0, .5), inset 0 -2px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .06); }
-.kd-lt.f { color: var(--tile-ink); background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
-  box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+.kd-lt.f { color: var(--tile-ink); background-image: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .55); }
 .kd-lt.f.pop { animation: kdPop .3s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes kdPop { 0% { transform: translateY(-8px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
 /* starter letters and hint letters: locked steel tiles with a lock dot (hint letters striped blue) */
@@ -3505,8 +3506,8 @@ html[data-screen="night"] #keycode :is(.kd-lt, .kd-cd, .ck-ico, .kd-pvb) { filte
 .kd-lt.hn { background-image: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 4px, rgba(44, 107, 216, 0) 4px 8px), linear-gradient(#e8f1ff, #b6cdf0); }
 .kd-lt.st::after, .kd-lt.hn::after { content: ''; position: absolute; right: 9%; top: 9%; width: 16%; height: 16%; border-radius: 50%; background: #4f5a66; }
 .kd-lt.hn::after { background: #2c6bd8; }
-.kd-lt.bad { color: #e01b1b; box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), 0 0 0 2px #ff4d4d, 0 0 8px rgba(255, 60, 60, .7); }
-.kd-lt.bad::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 16%; height: 2px; background: #e01b1b; border-radius: 1px; }
+.kd-lt.bad { color: var(--tile-bad, #e01b1b); box-shadow: inset 0 calc(var(--cw) * -.12) 0 var(--tile-edge), 0 0 0 2px #ff4d4d, 0 0 8px rgba(255, 60, 60, .7); }
+.kd-lt.bad::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 16%; height: 2px; background: var(--tile-bad, #e01b1b); border-radius: 1px; }
 .kd-pr.ok .kd-lt { color: #0c3b1c; background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 calc(var(--cw) * -.12) 0 #1e8a46, 0 2px 3px rgba(0, 0, 0, .5); }
 .kd-pr.bot .kd-lt { color: #2e1259; background-image: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%), linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 calc(var(--cw) * -.12) 0 #7b4fc4, 0 2px 3px rgba(0, 0, 0, .5); }
 .kd-pr.ok .kd-lt::after, .kd-pr.bot .kd-lt::after, .kd-pr.ok .kd-lt::before, .kd-pr.bot .kd-lt::before { display: none; }
@@ -3683,8 +3684,8 @@ html[data-screen="night"] #keymates :is(.km-lock, .km-key, .km-word, .km-ch, .ck
 @media (min-width: 700px) { .km-lock, .km-key { font-size: min(calc(var(--rh) * .34), 25px); } }
 .km-lock > span, .km-key > span { display: block; min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: clip; line-height: 1.3; margin-top: -3px; } /* room for descenders (g, y); -3px offsets the tile's bottom edge */
 .km-lock { padding: 0 8px 0 26px; font-weight: 900; letter-spacing: .05em; color: var(--tile-ink);
-  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
-  box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .55); }
 .km-lock .kh { position: absolute; left: 8px; top: 50%; width: 12px; height: 18px; margin-top: -9px; opacity: .7; }
 .km-key { padding: 0 22px 0 18px; font-weight: 800; color: #16222e; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .18s ease;
   background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf);
@@ -3724,8 +3725,8 @@ html[data-screen="night"] #keymates :is(.km-lock, .km-key, .km-word, .km-ch, .ck
 .km-dots i.now { box-shadow: 0 0 0 2px #fff; background: rgba(255, 255, 255, .55); }
 .km-ask { color: #d5e5f7; font-weight: 700; font-size: 14px; margin: 0; }
 .km-word { font: 400 clamp(26px, 8vw, 42px)/1.1 var(--tfont, 'Alfa Slab One', Georgia, serif); padding: 14px 24px 18px; border-radius: 18px; color: var(--tile-ink); letter-spacing: .05em; max-width: 100%; text-align: center; overflow-wrap: anywhere;
-  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
-  box-shadow: inset 0 -6px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 4px 8px rgba(0, 0, 0, .5); }
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -6px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 4px 8px rgba(0, 0, 0, .5); }
 .km-chs { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; max-width: 560px; }
 .km-wide .km-chs { grid-template-columns: 1fr 1fr; }
 .km-ch { min-height: 52px; font: 800 18px system-ui, sans-serif; border: 0; border-radius: 13px; cursor: pointer; color: #16222e; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 44px; touch-action: manipulation;
@@ -3795,8 +3796,8 @@ html[data-screen="night"] .km-msg .kc-mt.botm { background: #4b3577; color: #ddd
 .km-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .km-tile { height: var(--th); min-width: 0; border: 0; border-radius: 11px; padding: 0 4px; display: grid; place-items: center; cursor: pointer; position: relative; overflow: hidden;
   font: 900 min(calc(var(--th) * .3), 19px)/1 system-ui, sans-serif; letter-spacing: .02em; color: var(--tile-ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
-  box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); transition: transform .12s; }
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -4px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .55); transition: transform .12s; }
 .km-tile > span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: 1.3; }
 .km-tile:active { transform: translateY(2px); }
 @media (min-width: 700px) { .km-tile { font-size: min(calc(var(--th) * .28), 24px); } .km-band b { font-size: min(calc(var(--th) * .26), 20px); } .km-band .ws { font-size: min(calc(var(--th) * .2), 17px); } }
@@ -3877,11 +3878,12 @@ html[data-screen="night"] #keysteps :is(.ks-t, .ck-ico) { filter: brightness(.78
 .ks-r { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; align-items: center; height: var(--rh); border-radius: 10px; position: relative; }
 .ks-t { display: flex; gap: 3px; height: 100%; align-items: center; padding: 0 14px; background: linear-gradient(90deg, #8f6200, #fff0a8 3px, #e0a818 7px, transparent 7px calc(100% - 7px), #8f6200 calc(100% - 7px), #fff0a8 calc(100% - 4px), #e0a818); }
 .ks-l { width: var(--tw); height: calc(var(--rh) - 5px); border-radius: 8px; display: grid; place-items: center; border: 0; padding: 0; position: relative; font: 900 calc(min(var(--tw), var(--rh)) * .56)/1 system-ui, sans-serif; color: var(--tile-ink); touch-action: manipulation;
-  background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, .14) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
-  box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .55); }
-.ks-l.ch { color: #0b3a80; }
-.ks-l.ch::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; background: #2c6bd8; }
-.ks-r.end .ks-l { background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%), linear-gradient(#f2f5f8, #b9c4cf); color: #16222e; box-shadow: inset 0 -3px 0 #7d8995, inset 0 1px 0 #fff, 0 2px 3px rgba(0, 0, 0, .55); }
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
+  box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .55); }
+.ks-l.ch { color: var(--tile-ch, #0b3a80); }
+.ks-l.ch::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: 5px; height: 3px; border-radius: 2px; background: var(--tile-cu, #2c6bd8); }
+/* v17a: Start and Goal wear the Tile Color (every other rung has a color with a meaning); steel is the standard here */
+#keysteps.mk-ts-steel { --tile-top: #f2f5f8; --tile-bot: #b9c4cf; --tile-edge: #7d8995; --tile-ink: #16222e; }
 .ks-r.me .ks-l, .ks-r.hint .ks-l { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
 .ks-r.hint .ks-l { background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); }
 .ks-r.bot .ks-l { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
@@ -3980,7 +3982,8 @@ html[data-screen="night"] #crosslock :is(.xl-b, .xl-band, .xl-shk, .ck-ico, .xl-
 #crosslock .btn.coinbtn:disabled { opacity: .5; }
 #crosslock.km-phone .btn.coinbtn, #crosslock.xl-side .btn.coinbtn { height: 46px; padding: 3px 4px; column-gap: 3px; font-size: 13.5px; }
 #crosslock.km-phone .btn.coinbtn .ic, #crosslock.xl-side .btn.coinbtn .ic { font-size: 17px; }
-#crosslock.km-phone .btn.coinbtn .cp, #crosslock.xl-side .btn.coinbtn .cp { font-size: 10.5px; }
+#crosslock.km-phone .btn.coinbtn .cp, #crosslock.xl-side .btn.coinbtn .cp { font-size: 10px; letter-spacing: -.02em; }
+@media (max-width: 374px) { #crosslock .btn.coinbtn .cp .lf { display: none; } }
 #crosslock.xl-tiny .btn.coinbtn { font-size: 12px; column-gap: 2px; padding: 3px 2px; } #crosslock.xl-tiny .btn.coinbtn .ic { display: none; } #crosslock.xl-tiny .btn.coinbtn .cp { font-size: 10px; }
 #crosslock.xl-big .btn.coinbtn { height: 54px; font-size: 17px; } #crosslock.xl-big .btn.coinbtn .ic { font-size: 26px; } #crosslock.xl-big .btn.coinbtn .cp { font-size: 12.5px; }
 #crosslock.xl-big.xl-short .btn.coinbtn { height: 44px; }
@@ -3995,9 +3998,9 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .km-wide .xl-main { padding: 8px 18px 12px; gap: 8px; }
 .xl-main .kc-bar { grid-area: bar; }
 .xl-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--kc-glass); box-shadow: var(--kc-edge); }
-.xl-scroll { --rh: 36px; --bx: 34px; --cols: 9; --gc: 4; --hd: 34px; position: absolute; inset: 0; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; border-radius: inherit; overscroll-behavior: contain; }
+.xl-scroll { --gut: 24px; --rh: 36px; --bx: 34px; --cols: 9; --gc: 4; --hd: 34px; position: absolute; inset: 0; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; border-radius: inherit; overscroll-behavior: contain; }
 .xl-board.paused .xl-scroll { filter: blur(14px); pointer-events: none; }
-.xl-cb.paused .xl-ct, .xl-cb.paused .xl-msg { filter: blur(9px); }
+.xl-cb.paused .xl-ct, .xl-cb.paused .xl-note { filter: blur(9px); }
 #xlPz { top: 50%; }
 .xl-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
 .xl-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
@@ -4006,21 +4009,21 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 
 /* ---------- the rows, and the lock: a shackle on a gold body that runs down through every row ---------- */
 .xl-grid { margin: auto; position: relative; }
-.xl-head { height: var(--hd); display: grid; grid-template-columns: calc(var(--bx) * var(--gc)) var(--bx) minmax(0, 1fr); align-items: center; position: relative; z-index: 2; }
+.xl-head { height: var(--hd); display: grid; grid-template-columns: calc(var(--gut) + var(--bx) * var(--gc)) var(--bx) minmax(0, 1fr); align-items: center; position: relative; z-index: 2; }
 .xl-head .xl-sd { font: 700 11.5px/1.15 system-ui, sans-serif; color: rgba(232, 241, 251, .82); min-width: 0; max-width: 100%; overflow: hidden; }
 .xl-head .xsl { text-align: right; padding: 0 9px 0 2px; } .xl-head .xsr { padding: 0 2px 0 9px; } .xl-head .xl-sd b { color: #ffd75e; }
 .xl-big .xl-head .xl-sd { font-size: 14px; }
 .xl-shk { height: var(--hd); border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: end center; overflow: visible; touch-action: manipulation; }
 .xl-shk svg { width: calc(var(--bx) * .95); height: calc(var(--hd) - 1px); display: block; overflow: visible; }
-.xl-band { position: absolute; z-index: 0; top: calc(var(--hd) - 4px); bottom: -5px; left: calc(var(--bx) * var(--gc) - 3px); width: calc(var(--bx) + 6px); border-radius: 9px; background: linear-gradient(90deg, #8f6200, #ffe48c 14%, #e7b416 45%, #c08a08 85%, #7a5100); box-shadow: 0 0 14px rgba(231, 180, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.xl-band { position: absolute; z-index: 0; top: calc(var(--hd) - 4px); bottom: -5px; left: calc(var(--gut) + var(--bx) * var(--gc) - 3px); width: calc(var(--bx) + 6px); border-radius: 9px; background: linear-gradient(90deg, #8f6200, #ffe48c 14%, #e7b416 45%, #c08a08 85%, #7a5100); box-shadow: 0 0 14px rgba(231, 180, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
 .xl-grid.lk .xl-band { box-shadow: 0 0 0 3px #4fc3f7, 0 0 20px 5px rgba(79, 195, 247, .7); }
 .lockopen .xl-band { background: linear-gradient(90deg, #0f6b34, #8ff0b0 14%, #35c167 45%, #1e9e4a 85%, #0c4d25); box-shadow: 0 0 16px rgba(53, 193, 103, .5); }
-.xl-r { display: grid; grid-template-columns: repeat(var(--cols), var(--bx)) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; touch-action: manipulation; }
+.xl-r { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), var(--bx)) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; touch-action: manipulation; }
 .xl-r:is(.me, .bot, .hint) { cursor: default; }
 .xl-b { grid-row: 1; width: calc(var(--bx) - 3px); height: calc(var(--rh) - 4px); margin: 0 auto; border-radius: 7px; display: grid; place-items: center; font: 900 calc(min(var(--bx), var(--rh)) * .56)/1 system-ui, sans-serif; position: relative;
-  background: linear-gradient(#22303e, #17212b); color: #fff; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .17); }
-.xl-b.xg { background: linear-gradient(#4a3a10, #2e2307); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 225, 130, .6); }
-.xl-b.xs { color: var(--tile-ink); background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .5); }
+  background: linear-gradient(#22303e, #17212b); color: #fff; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.xl-b.xg { background: linear-gradient(#4a3a10, #2e2307); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 225, 130, .75); }
+.xl-b.xs { color: var(--tile-ink); background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .5); }
 .xl-b.xt { color: #fff; background: linear-gradient(#4b93ee, #1f63c4); box-shadow: inset 0 -3px 0 #134a99, inset 0 1px 0 rgba(255, 255, 255, .5); }
 .xl-b.xw { background: linear-gradient(#ee7070, #c43333); box-shadow: inset 0 -3px 0 #8e1c1c, inset 0 1px 0 rgba(255, 255, 255, .5); }
 .xl-b.xc { box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #4fc3f7; animation: ksSel .8s ease-in-out infinite alternate; }
@@ -4031,28 +4034,50 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-r.xa::before { content: ''; position: absolute; inset: 0 -5px; border-radius: 9px; background: rgba(79, 195, 247, .2); box-shadow: 0 0 0 2px rgba(79, 195, 247, .85); z-index: -1; }
 .xl-r.shake { animation: kmShake .45s; }
 .xl-b.xp { animation: kmPop .34s cubic-bezier(.3, 1.6, .5, 1); }
+.xl-n { grid-row: 1; justify-self: end; padding-right: 4px; font: italic 500 11.5px/1 system-ui, sans-serif; color: rgba(213, 229, 247, .62); white-space: nowrap; } /* v17a (JM CD-188: 1.4.2): the number of letters */
+.xl-big .xl-n { font-size: 14px; padding-right: 6px; }
 .xl-c { display: none; grid-row: 1; grid-column: -2 / -1; padding: 0 4px 0 16px; color: #e8f1fb; font: 700 17px/1.12 system-ui, sans-serif; align-items: center; gap: 8px; width: var(--cw, 300px); }
 .xl-big .xl-c { display: flex; }
-.xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
+.xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; } .xl-c .xl-t.lg { font-size: min(17px, calc(var(--rh) * .41)); line-height: 1.1; } .xl-c .xl-t.lg small { font-size: inherit; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
 .xl-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: var(--km-me); color: #fff; }
 .xl-r.bot .pts { background: var(--km-bot); } .xl-r.hint .pts { background: #2c6bd8; } .xl-c .pts .e { font-family: var(--emoji); }
 .xl-r:is(.me, .bot, .hint) .xl-c .xl-t { opacity: .62; }
 .xl-c .bl { color: #ffb74d; font-weight: 900; }
 
-/* ---------- the one clue bar; messages lie on top of it for a moment ---------- */
-.xl-cb { grid-area: clue; position: relative; height: 48px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+/* ---------- the clue bar: the clue on top, one small line under it for the messages, clue 2 and the lock
+   (v17a, JM CD-188: 1.4.3: nothing ever lies on top of the clue) ---------- */
+.xl-cb { --nh: 21px; grid-area: clue; position: relative; height: 62px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-rows: minmax(0, 1fr) var(--nh); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
 .xl-cb > button { border: 0; background: none; color: var(--primary); font: 900 26px/1 system-ui, sans-serif; cursor: pointer; padding: 0 0 3px; touch-action: manipulation; }
-.xl-cb .xl-ct { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; line-height: 1.15; font-weight: 800; font-size: 17px; color: var(--ink); }
-.xl-cb .xl-ct small { font-size: 12px; font-weight: 700; color: var(--muted); } .xl-cb .xl-ct .xl-ln { color: var(--muted); font-weight: 700; font-size: 14px; }
+.xl-cb .xl-ct { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; line-height: 1.12; font-weight: 800; font-size: 17px; color: var(--ink); }
+.xl-cb .xl-ct .xl-ln { color: var(--muted); font-weight: 700; font-size: 14px; }
 .xl-cb .bl { color: #ff9800; font-weight: 900; }
 .xl-cb.lk { box-shadow: var(--shadow), inset 0 0 0 2px #e7b416; }
-.xl-big .xl-cb { height: 52px; } .xl-big .xl-cb .xl-ct { font-size: 21px; } .xl-big .xl-cb .xl-ct small { font-size: 13px; }
-.xl-msg { position: absolute; inset: 0; pointer-events: none; text-align: center; font-weight: 800; } .xl-msg:empty { display: none; }
-.xl-msg .kc-mt { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: inherit; box-shadow: none; padding: 2px 10px; font-size: 15px; line-height: 1.2; }
-.xl-big .xl-msg .kc-mt { font-size: 18px; }
-.xl-msg .kc-mt .e { font-family: var(--emoji); }
-.xl-msg .kc-mt.botm { background: var(--km-bot); color: #fff; }
-html[data-screen="night"] .xl-msg .kc-mt.botm { background: #4b3577; color: #ddd; }
+.xl-note { grid-column: 1 / -1; grid-row: 2; height: var(--nh); min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 10px 3px; font: 700 12.5px/1.1 system-ui, sans-serif; color: var(--muted); white-space: nowrap; overflow: hidden; pointer-events: none; }
+.xl-note:has(.kc-mt) { padding: 0; }
+.xl-note .kc-mt { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 0; box-shadow: none; padding: 0 8px; font-weight: 800; font-size: 13px; line-height: 1.1; }
+.xl-note .kc-mt > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.xl-note .e { font-family: var(--emoji); }
+.xl-note .kc-mt.botm { background: var(--km-bot); color: #fff; }
+html[data-screen="night"] .xl-note .kc-mt.botm { background: #4b3577; color: #ddd; }
+.xl-big .xl-cb { --nh: 25px; height: 70px; } .xl-big .xl-cb .xl-ct { font-size: 21px; } .xl-big .xl-note, .xl-big .xl-note .kc-mt { font-size: 15.5px; }
+
+/* ---------- TILE COLORS (v17a; JM CD-188: 1.4.6): KeyCode, KeyMates, KeySteps and CrossLock share KeyCubes' nine looks; app.js
+   (setTiles) puts mk-ts-* on the game's section. --tile-s1/s2/hi = the glass shine, softer on dark tiles; bad/ch/cu = the wrong
+   letter, the changed letter and its line, in colors that show on that tile. ---------- */
+.mk-ts-ink { --tile-top: #ffffff; --tile-bot: #ebe8e1; --tile-edge: #b3ada0; --tile-ink: #111111; }
+.mk-ts-blue { --tile-top: #f8fbff; --tile-bot: #e1eaf8; --tile-edge: #9db2d6; --tile-ink: #1846b5; --tile-ch: #b3360a; --tile-cu: #ff7a1a; }
+.mk-ts-steel { --tile-top: #fbfcfd; --tile-bot: #b3bdc8; --tile-edge: #6d7987; --tile-ink: #0d3a8a; --tile-ch: #a32f06; --tile-cu: #ff7a1a; }
+.mk-ts-sky { --tile-top: #eaf6ff; --tile-bot: #b9dcf7; --tile-edge: #6fa3cc; --tile-ink: #0b3a6e; --tile-ch: #a32f06; --tile-cu: #ff7a1a; }
+.mk-ts-candy { --tile-ink: #111111; --tile-bad: #a30000; --tile-ch: #111111; --tile-cu: #111111; }
+.mk-ts-navy { --tile-top: #3a5788; --tile-bot: #0d1a33; --tile-edge: #2b4475; --tile-ink: #ffd75e; --tile-bad: #ff8f8f; --tile-ch: #ffffff; --tile-cu: #ffffff; }
+.mk-ts-onyx { --tile-top: #3a3d42; --tile-bot: #0d0e10; --tile-edge: #2a2d33; --tile-ink: #ffffff; --tile-bad: #ff8f8f; --tile-ch: #8fc1ff; --tile-cu: #8fc1ff; }
+.mk-ts-ruby { --tile-top: #e2474a; --tile-bot: #8e0f17; --tile-edge: #5f0a10; --tile-ink: #ffffff; --tile-bad: #ffe45e; --tile-ch: #ffe45e; --tile-cu: #ffe45e; }
+.mk-ts-navy, .mk-ts-onyx, .mk-ts-ruby { --tile-s1: rgba(255, 255, 255, .3); --tile-s2: rgba(255, 255, 255, .06); --tile-hi: rgba(255, 255, 255, .4); }
+.mk-ts-ruby .xl-b.xw { background: linear-gradient(#ffb25c, #e06a00); box-shadow: inset 0 -3px 0 #9a4700, inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 0 2px #fff; } /* a wrong letter must not look like a Ruby tile */
+.mk-tsmp { display: inline-flex; gap: 2px; margin-left: 7px; vertical-align: middle; }
+.mk-tsmp i { width: 19px; height: 19px; border-radius: 5px; display: grid; place-items: center; font: 900 11.5px/1 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--tile-ink);
+  background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -2px 0 var(--tile-edge), 0 1px 2px rgba(0, 0, 0, .35); }
+html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 
 /* ---------- the buttons, the keyboard, and the smaller screens ---------- */
 .xl-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
@@ -4062,7 +4087,7 @@ html[data-screen="night"] .xl-msg .kc-mt.botm { background: #4b3577; color: #ddd
 #crosslock.km-wide { --kh: 38px; }
 @media (min-width: 700px) and (min-height: 1000px) { #crosslock:not(.km-wide) { --kh: 54px; } }
 #crosslock.xl-short { --kh: 36px; }
-#crosslock.xl-short .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-short .xl-kb { gap: 4px; } #crosslock.xl-short .xl-cb { height: 42px; } #crosslock.xl-short.km-phone .btn.coinbtn { height: 40px; }
+#crosslock.xl-short .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-short .xl-kb { gap: 4px; } #crosslock.xl-short .xl-cb { --nh: 19px; height: 52px; } #crosslock.xl-short .xl-cb .xl-ct { font-size: 15px; line-height: 1.08; } #crosslock.xl-short.km-phone .btn.coinbtn { height: 40px; }
 #crosslock.xl-side { --kh: 38px; }
 #crosslock.xl-side .xl-main { max-width: 1000px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board clue" "board btns" "board kb"; }
 #crosslock.xl-side .kc-side { padding: 3px 6px; } #crosslock.xl-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #crosslock.xl-side .kc-side .nm, #crosslock.xl-side .kc-side .rd { display: none; } #crosslock.xl-side .kc-side .av, #crosslock.xl-side .kc-side .sc { grid-row: 1; } #crosslock.xl-side .kc-side .sc { font-size: 19px; } #crosslock.xl-side .kc-clock { font-size: 17px; padding: 3px 9px; }

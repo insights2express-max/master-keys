@@ -24,7 +24,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'clue', play: 'solo', lv: 3, timer: 0, bs: 'b', len: 'auto', steps: 'auto', lads: 'auto', mark: 'auto', togo: 'auto', sHint: 'free' };
+  const DEF = { mode: 'clue', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'steel', len: 'auto', steps: 'auto', lads: 'auto', mark: 'auto', togo: 'auto', sHint: 'free' };
   const ks = Object.assign({}, DEF, store.get('cd.ks.settings', {}));
   const saveKs = () => store.set('cd.ks.settings', ks);
   const blankSt = () => ({ games: 0, matches: 0, won: 0, drawn: 0, bestClue: 0, rungs: 0, openDone: 0, onPar: 0, clean: 0, sb: {} });
@@ -405,7 +405,8 @@
   $('#ksLv').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
   $('#ksTm').innerHTML = TIMERS.map(([v, l]) => `<option value="${v}">${l}${v === 0 ? ' (default)' : ' per ladder'}</option>`).join('');
   if (UI.btnOpts) $('#ksBs').innerHTML = UI.btnOpts();
-  function paintLooks() { if (UI.setLook) UI.setLook(SEC, ks.bs); }
+  $('#ksTs').innerHTML = UI.tileOpts('', 'steel');
+  function paintLooks() { if (UI.setLook) UI.setLook(SEC, ks.bs); UI.setTiles(SEC, ks.ts); }
   const bestKey = s => s.len === 'auto' && s.steps === 'auto' ? `${s.kind || s.mode}${s.lv}x${s.rounds || ladsOf(s)}` : ''; // Solo bests: the level's own ladders only
   const bestTxt = b => !b ? '–' : b.over === undefined ? plural(b.pts, 'pt') : overTxt(b.over);
   const overTxt = d => d < 0 ? `${-d} under par` : d === 0 ? 'on par' : `${d} over par`;
@@ -413,7 +414,7 @@
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
     seg('ksMode', ks.mode); seg('ksPlayS', ks.play);
     const duel = ks.play === 'duel', clue = ks.mode === 'clue', auto = f => f(Object.assign({}, ks, { len: 'auto', steps: 'auto', lads: 'auto' }));
-    $('#ksTm').value = String(ks.timer); $('#ksLv').value = String(ks.lv); $('#ksBs').value = ks.bs;
+    $('#ksTm').value = String(ks.timer); $('#ksLv').value = String(ks.lv); $('#ksBs').value = ks.bs; $('#ksTs').value = ks.ts;
     $('#ksLen').innerHTML = `<option value="auto">Auto: ${range(auto(lensOf))} letters</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} letters</option>`).join('');
     $('#ksStp').innerHTML = `<option value="auto">Auto: ${range(auto(stepsOf))} steps</option>` + [4, 5, 6, 7].map(v => `<option value="${v}">${v} steps</option>`).join('');
     $('#ksLad').innerHTML = `<option value="auto">Auto: ${plural(auto(ladsOf), 'ladder')}</option>` + [1, 3, 5].map(v => `<option value="${v}">${plural(v, 'ladder')}</option>`).join('');
@@ -447,6 +448,7 @@
   onCh('#ksTm', v => { ks.timer = +v; });
   onCh('#ksLv', v => { ks.lv = +v; });
   onCh('#ksBs', v => { ks.bs = v; });
+  onCh('#ksTs', v => { ks.ts = v; });
   onCh('#ksLen', v => { ks.len = numOr(v); });
   onCh('#ksStp', v => { ks.steps = numOr(v); });
   onCh('#ksLad', v => { ks.lads = numOr(v); });
@@ -461,7 +463,7 @@
   const clueT = t => esc(t).replace(/_+/g, '<span class="bl">___</span>');
   function tiles(w, o) {
     const tag = o.act ? 'button' : 'span';
-    return [...w].map((c, i) => `<${tag}${o.act ? ` type="button" tabindex="-1" aria-label="Letter ${i + 1}, ${c}"` : ''} class="ks-l${o.ch === i ? ' ch' : ''}${o.act && R.sel === i ? ' sel' : ''}${o.act && R.mark === i ? ' mark' : ''}${o.hit && w[i] === R.g[i] ? ' hit' : ''}" data-i="${i}">${c === ' ' ? '&nbsp;' : c}</${tag}>`).join('');
+    return [...w].map((c, i) => `<${tag}${o.act ? ` type="button" tabindex="-1" aria-label="Letter ${i + 1}, ${c}"` : ''} class="ks-l${o.ch === i ? ' ch' : ''}${o.act && R.sel === i ? ' sel' : ''}${o.act && R.mark === i ? ' mark' : ''}${o.hit && w[i] === R.g[i] ? ' hit' : ''}" data-i="${i}" style="${UI.tileSt(ks.ts, c)}">${c === ' ' ? '&nbsp;' : c}</${tag}>`).join('');
   }
   function render(pop) {
     const row = (cls, w, o, c) => `<div class="ks-r ${cls}${o.r === pop && pop !== undefined ? ' pop' : ''}" data-r="${o.r}"><div class="ks-t">${tiles(w, o)}</div><div class="ks-c">${c}</div></div>`;
@@ -910,7 +912,7 @@
         <li><b>Speed coins</b>: finish a timed ladder early (and ahead of the Bot in a Duel), and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed ladder finished early pays speed coins.</li>`)}
       ${sec('Setup', `
-        <li><b>Mode</b> (Clue Ladder or Open Ladder), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b> and <b>Button Colors</b>.</li>
+        <li><b>Mode</b> (Clue Ladder or Open Ladder), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (nine looks for the Start and Goal words; your own rungs stay green, the Bot's purple) and <b>Button Colors</b>.</li>
         <li>Under <b>▸ More options</b>: Word length, Steps, Ladders per game, Mark the letter (Clue Ladder: the ring on the letter to change), "Steps to go" (Open Ladder), and Solo Hints (Free / Paid).</li>
         <li>Every ladder is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
       ${sec('Keys (computers)', `

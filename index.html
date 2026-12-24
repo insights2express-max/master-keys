@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v17</title>
+  <title>Master Keys · v17a</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17a</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -66,12 +66,12 @@
       </div>
 
       <!-- v13b (JM CD-134: 3.1.2): the game cards sort A–Z (the standard) or Z–A -->
-      <div class="games-head"><span class="lbl games-lbl">Games</span><div class="seg lobby-sort" id="lobbySort" role="group" aria-label="Sort the games"><button type="button" data-v="az" title="Sort the games A to Z">A–Z</button><button type="button" data-v="za" title="Sort the games Z to A">Z–A</button></div></div>
+      <div class="games-head"><span class="lbl games-lbl">Games <span class="gcount" id="gCount">(9)</span></span><div class="seg lobby-sort" id="lobbySort" role="group" aria-label="Sort the games"><button type="button" data-v="az" title="Sort the games A to Z">A–Z</button><button type="button" data-v="za" title="Sort the games Z to A">Z–A</button></div></div>
       <div class="games">
         <!-- v10a (JM CD-83: 3.1.1): each card starts collapsed. Tap the name (or the card) for the game's Setup screen;
              the chevron at the far right shows the details: record, ▶ Resume, 🆕 New Game (your last settings), ⚙ Setup -->
         <div class="gcard" id="ckCard" data-g="cross">
-          <div class="ghead"><img class="gico" src="icons/crosskeys.svg" alt=""><div><p class="gname" data-mk="cross">CrossKeys</p><p class="gpitch" data-pitch="Head-to-head crossword tiles. Finish the words, beat the Bot.">Head-to-head crossword tiles. Finish the words, beat the Bot.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show CrossKeys details" data-mk-aria="Show {cross} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/crosskeys.svg" alt=""><div><p class="gname" data-mk="cross">CrossKeys</p><p class="gpitch" data-pitch="Build a crossword with letter tiles: read the clues, finish the words, land on bonus squares and outscore the Bot.">Build a crossword with letter tiles: read the clues, finish the words, land on bonus squares and outscore the Bot.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show CrossKeys details" data-mk-aria="Show {cross} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="ckRec"></div>
             <div class="gres" id="ckUnf" hidden></div>
@@ -84,7 +84,7 @@
           </div></div>
         </div>
         <div class="gcard" id="lwCard" data-g="lock">
-          <div class="ghead"><span class="gico" id="vaultBtnIco"><img src="icons/lockword.svg" alt=""></span><div><p class="gname" id="vaultBtnName">LockWord</p><p class="gpitch" data-pitch="Crack the hidden word in a few guesses.">Crack the hidden word in a few guesses.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show LockWord details" data-mk-aria="Show {lock} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><span class="gico" id="vaultBtnIco"><img src="icons/lockword.svg" alt=""></span><div><p class="gname" id="vaultBtnName">LockWord</p><p class="gpitch" data-pitch="One hidden word, a few guesses. After each guess, colors show which letters are right, misplaced or not in the word.">One hidden word, a few guesses. After each guess, colors show which letters are right, misplaced or not in the word.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show LockWord details" data-mk-aria="Show {lock} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="lwRec"></div>
             <div class="gres" id="lwUnf" hidden></div>
@@ -97,7 +97,7 @@
           </div></div>
         </div>
         <div class="gcard" id="krCard" data-g="ring">
-          <div class="ghead"><img class="gico" src="icons/keyring.svg" alt=""><div><p class="gname"><span data-mk="ring">KeyRing</span><span class="newb" id="krNewB">NEW</span></p><p class="gpitch" data-pitch="Spell words from a ring of letters. Fill every slot.">Spell words from a ring of letters. Fill every slot.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyRing details" data-mk-aria="Show {ring} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keyring.svg" alt=""><div><p class="gname"><span data-mk="ring">KeyRing</span><span class="newb" id="krNewB">NEW</span></p><p class="gpitch" data-pitch="Swipe the letters on a ring to spell words. Each Key word drops into its slot; fill every slot to clear the ring.">Swipe the letters on a ring to spell words. Each Key word drops into its slot; fill every slot to clear the ring.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyRing details" data-mk-aria="Show {ring} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="krRec"></div>
             <div class="gres" id="krUnf" hidden></div>
@@ -111,7 +111,7 @@
         </div>
         <!-- v12: KeyCubes (JM CD-103, CD-109), the letter-cube word hunt -->
         <div class="gcard" id="kcCard" data-g="cubes">
-          <div class="ghead"><img class="gico" src="icons/keycubes.svg" alt=""><div><p class="gname"><span data-mk="cubes">KeyCubes</span><span class="newb" id="kcNewB">NEW</span></p><p class="gpitch" data-pitch="Trace words through a grid of letter cubes. Out-hunt the Bot.">Trace words through a grid of letter cubes. Out-hunt the Bot.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyCubes details" data-mk-aria="Show {cubes} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keycubes.svg" alt=""><div><p class="gname"><span data-mk="cubes">KeyCubes</span><span class="newb" id="kcNewB">NEW</span></p><p class="gpitch" data-pitch="Trace touching letter cubes to spell as many words as you can in time. Longer words and bonus cubes score more.">Trace touching letter cubes to spell as many words as you can in time. Longer words and bonus cubes score more.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyCubes details" data-mk-aria="Show {cubes} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="kcRec"></div>
             <div class="gres" id="kcUnf" hidden></div>
@@ -125,7 +125,7 @@
         </div>
         <!-- v13: Hidden Keys (JM CD-130: 1.1.1), the clue word search -->
         <div class="gcard" id="hkCard" data-g="hidden">
-          <div class="ghead"><img class="gico" src="icons/hiddenkeys.svg" alt=""><div><p class="gname"><span data-mk="hidden">Hidden Keys</span><span class="newb" id="hkNewB">NEW</span></p><p class="gpitch" data-pitch="Find the hidden words from their clues. Race the Bot to every one.">Find the hidden words from their clues. Race the Bot to every one.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show Hidden Keys details" data-mk-aria="Show {hidden} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/hiddenkeys.svg" alt=""><div><p class="gname"><span data-mk="hidden">Hidden Keys</span><span class="newb" id="hkNewB">NEW</span></p><p class="gpitch" data-pitch="Words hide in a grid of letters, but you see only their clues. Work out each word, then swipe it in the grid.">Words hide in a grid of letters, but you see only their clues. Work out each word, then swipe it in the grid.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show Hidden Keys details" data-mk-aria="Show {hidden} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="hkRec"></div>
             <div class="gres" id="hkUnf" hidden></div>
@@ -139,7 +139,7 @@
         </div>
         <!-- v14: KeyCode (JM CD-167: 1.1a, CD-172), the clue cryptogram -->
         <div class="gcard" id="kdCard" data-g="code">
-          <div class="ghead"><img class="gico" src="icons/keycode.svg" alt=""><div><p class="gname"><span data-mk="code">KeyCode</span><span class="newb" id="kdNewB">NEW</span></p><p class="gpitch" data-pitch="Crack the secret code of clues and answers. Every answer helps.">Crack the secret code of clues and answers. Every answer helps.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyCode details" data-mk-aria="Show {code} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keycode.svg" alt=""><div><p class="gname"><span data-mk="code">KeyCode</span><span class="newb" id="kdNewB">NEW</span></p><p class="gpitch" data-pitch="Clues and answers in a secret code: each code stands for one letter. Crack one, and it fills in everywhere.">Clues and answers in a secret code: each code stands for one letter. Crack one, and it fills in everywhere.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyCode details" data-mk-aria="Show {code} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="kdRec"></div>
             <div class="gres" id="kdUnf" hidden></div>
@@ -153,7 +153,7 @@
         </div>
         <!-- v15: KeyMates (Game Plan G4; JM CD-179), the meaning game: Pairs and Meaning -->
         <div class="gcard" id="kmCard" data-g="mates">
-          <div class="ghead"><img class="gico" src="icons/keymates.svg" alt=""><div><p class="gname"><span data-mk="mates">KeyMates</span><span class="newb" id="kmNewB">NEW</span></p><p class="gpitch" data-pitch="Words have mates. Line them up, find the groups of 4, or pick the meaning that fits.">Words have mates. Line them up, find the groups of 4, or pick the meaning that fits.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyMates details" data-mk-aria="Show {mates} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keymates.svg" alt=""><div><p class="gname"><span data-mk="mates">KeyMates</span><span class="newb" id="kmNewB">NEW</span></p><p class="gpitch" data-pitch="Three word games in one: pair up words, sort 16 words into 4 groups, or pick the right meaning.">Three word games in one: pair up words, sort 16 words into 4 groups, or pick the right meaning.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyMates details" data-mk-aria="Show {mates} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="kmRec"></div>
             <div class="gres" id="kmUnf" hidden></div>
@@ -167,7 +167,7 @@
         </div>
         <!-- v16: KeySteps (Game Plan C01; JM CD-184), the word ladder: Clue Ladder and Open Ladder -->
         <div class="gcard" id="ksCard" data-g="steps">
-          <div class="ghead"><img class="gico" src="icons/keysteps.svg" alt=""><div><p class="gname"><span data-mk="steps">KeySteps</span><span class="newb" id="ksNewB">NEW</span></p><p class="gpitch" data-pitch="Change one letter per step. Climb to the goal.">Change one letter per step. Climb to the goal.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeySteps details" data-mk-aria="Show {steps} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keysteps.svg" alt=""><div><p class="gname"><span data-mk="steps">KeySteps</span><span class="newb" id="ksNewB">NEW</span></p><p class="gpitch" data-pitch="Climb a ladder of words, changing one letter per step. Follow a clue on every rung, or find your own shortest way up.">Climb a ladder of words, changing one letter per step. Follow a clue on every rung, or find your own shortest way up.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeySteps details" data-mk-aria="Show {steps} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="ksRec"></div>
             <div class="gres" id="ksUnf" hidden></div>
@@ -181,7 +181,7 @@
         </div>
         <!-- v17: CrossLock (Game Plan J2; JM CD-187): clued rows that open a lock with a secret word -->
         <div class="gcard" id="xlCard" data-g="xl">
-          <div class="ghead"><img class="gico" src="icons/crosslock.svg" alt=""><div><p class="gname"><span data-mk="xl">CrossLock</span><span class="newb" id="xlNewB">NEW</span></p><p class="gpitch" data-pitch="Solve the rows. Open the secret word.">Solve the rows. Open the secret word.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show CrossLock details" data-mk-aria="Show {xl} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/crosslock.svg" alt=""><div><p class="gname"><span data-mk="xl">CrossLock</span><span class="newb" id="xlNewB">NEW</span></p><p class="gpitch" data-pitch="Solve each row from its clue; solved rows lend letters to the rest. Open the gold lock word early for a bonus.">Solve each row from its clue; solved rows lend letters to the rest. Open the gold lock word early for a bonus.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show CrossLock details" data-mk-aria="Show {xl} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="xlRec"></div>
             <div class="gres" id="xlUnf" hidden></div>
@@ -675,11 +675,12 @@
         <div class="seg kc-seg kd-style" id="kdStyle"><button type="button" data-v="n"><span class="sw" id="kdStyleSw"></span>Numbers<small>1–26</small></button><button type="button" data-v="l"><span class="sw" id="kdStyleL"></span>Letters<small>classic</small></button><button type="button" data-v="k"><span class="sw" id="kdStyleK"></span>Key cuts<small>our own</small></button></div>
       </div>
       <div class="kd-prevw" aria-hidden="true"><div id="kdPrev"></div><span class="btn coinbtn kd-prevb" title="Your Button Color"><span class="ic">💡</span><span class="nm">Letter</span><span class="cp">Button Color</span></span></div>
-      <div class="pair mk-looks">
+      <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kdTs"></select></label>
         <label class="field"><span class="lbl">Button Colors</span><select id="kdBs"></select></label>
-        <label class="field"><span class="lbl">Timer</span><select id="kdTm"></select></label>
       </div>
       <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="kdTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="kdLv"></select></label>
       </div>
       <p class="opt-desc" id="kdDesc"></p>
@@ -760,11 +761,12 @@
       <div class="field"><span class="lbl">Play</span>
         <div class="seg kc-seg" id="kmPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
       </div>
-      <div class="pair mk-looks">
+      <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kmTs"></select></label>
         <label class="field"><span class="lbl">Button Colors</span><select id="kmBs"></select></label>
-        <label class="field"><span class="lbl">Timer</span><select id="kmTm"></select></label>
       </div>
       <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="kmTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="kmLv"></select></label>
       </div>
       <p class="opt-desc" id="kmDesc"></p>
@@ -839,11 +841,12 @@
       <div class="field"><span class="lbl">Play</span>
         <div class="seg kc-seg" id="ksPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
       </div>
-      <div class="pair mk-looks">
+      <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="ksTs"></select></label>
         <label class="field"><span class="lbl">Button Colors</span><select id="ksBs"></select></label>
-        <label class="field"><span class="lbl">Timer</span><select id="ksTm"></select></label>
       </div>
       <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="ksTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="ksLv"></select></label>
       </div>
       <p class="opt-desc" id="ksDesc"></p>
@@ -913,11 +916,12 @@
       <div class="field"><span class="lbl">Play</span>
         <div class="seg kc-seg" id="xlPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot for the rows</small></button></div>
       </div>
-      <div class="pair mk-looks">
+      <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="xlTs"></select></label>
         <label class="field"><span class="lbl">Button Colors</span><select id="xlBs"></select></label>
-        <label class="field"><span class="lbl">Timer</span><select id="xlTm"></select></label>
       </div>
       <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="xlTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="xlLv"></select></label>
       </div>
       <p class="opt-desc" id="xlDesc"></p>
@@ -933,6 +937,7 @@
             <label class="field"><span class="lbl">Locks per game</span><select id="xlLk"></select></label>
             <label class="field" id="xlShF"><span class="lbl">Solo Hints</span><select id="xlSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
           </div>
+          <label class="field"><span class="lbl">After a wrong word</span><select id="xlWr"></select></label>
         </div>
       </details>
       <div class="vt-stats" id="xlStats"></div>
@@ -948,7 +953,7 @@
           <div class="xl-scroll" id="xlBd"></div>
           <button class="kc-pz" id="xlPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
         </div>
-        <div class="xl-cb" id="xlCb"><button id="xlPrev" type="button" tabindex="-1" aria-label="Row above" title="Row above">‹</button><div class="xl-ct" id="xlCt"></div><button id="xlNextR" type="button" tabindex="-1" aria-label="Row below" title="Row below">›</button><div class="xl-msg" id="xlMsg" aria-live="polite"></div></div>
+        <div class="xl-cb" id="xlCb"><button id="xlPrev" type="button" tabindex="-1" aria-label="Row above" title="Row above">‹</button><div class="xl-ct" id="xlCt"></div><button id="xlNextR" type="button" tabindex="-1" aria-label="Row below" title="Row below">›</button><div class="xl-note" id="xlMsg" aria-live="polite"></div></div>
         <div class="xl-btns" id="xlBtns"></div>
         <div class="kd-kb xl-kb" id="xlKb"></div>
         <p class="kc-tip xl-tip" id="xlTip"></p>

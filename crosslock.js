@@ -23,7 +23,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { play: 'solo', lv: 3, timer: 0, bs: 'b', clue: 'half', lent: 'auto', locks: 'auto', sHint: 'free' };
+  const DEF = { play: 'solo', lv: 3, timer: 0, bs: 'b', clue: 'half', lent: 'auto', locks: 'auto', wrong: 'keep', ts: 'cream', sHint: 'free' };
   const xs = Object.assign({}, DEF, store.get('cd.xl.settings', {}));
   const saveXs = () => store.set('cd.xl.settings', xs);
   const blankSt = () => ({ games: 0, matches: 0, won: 0, drawn: 0, best: 0, rows: 0, early: 0, clean: 0, sb: {} });
@@ -34,13 +34,13 @@
   const timerName = t => (TIMERS.find(x => x[0] === +t) || TIMERS[0])[1];
   // the Challenge Level table (Phase A plan § 4; the play test tunes it): rows = the length of the secret word, word lengths,
   // the hardest word level, the share of Indirect clues, letters given at the start (per row), letters lent per solved row,
-  // the Bot takes a row about every … seconds, and may open the lock with this many rows left (0 = never early)
+  // the Bot takes a row every … to … seconds (v17a: at random inside the range, JM CD-188: 1.3.1), and may open the lock with this many rows left (0 = never early)
   const LV = [null,
-    { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: 50, bl: 0 }, { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: 45, bl: 0 },
-    { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 1, lent: 3, bot: 40, bl: 0 }, { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: 36, bl: 1 },
-    { rows: 7, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: 32, bl: 1 }, { rows: 7, len: [4, 7], cap: 3, ind: 0.3, give: 0, lent: 2, bot: 28, bl: 2 },
-    { rows: 7, len: [4, 7], cap: 3, ind: 0.4, give: 0, lent: 2, bot: 25, bl: 2 }, { rows: 8, len: [5, 8], cap: 4, ind: 0.75, give: 0, lent: 2, bot: 22, bl: 3 },
-    { rows: 8, len: [5, 8], cap: 4, ind: 0.85, give: 0, lent: 2, bot: 19, bl: 3 }, { rows: 8, len: [5, 8], cap: 5, ind: 0.95, give: 0, lent: 1, bot: 16, bl: 4 }];
+    { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [30, 50], bl: 0 }, { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [28, 45], bl: 0 },
+    { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 1, lent: 3, bot: [25, 40], bl: 0 }, { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [23, 36], bl: 1 },
+    { rows: 7, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [20, 33], bl: 1 }, { rows: 7, len: [4, 7], cap: 3, ind: 0.3, give: 0, lent: 2, bot: [18, 29], bl: 2 },
+    { rows: 7, len: [4, 7], cap: 3, ind: 0.4, give: 0, lent: 2, bot: [15, 25], bl: 2 }, { rows: 8, len: [5, 8], cap: 4, ind: 0.75, give: 0, lent: 2, bot: [12, 22], bl: 3 },
+    { rows: 8, len: [5, 8], cap: 4, ind: 0.85, give: 0, lent: 2, bot: [8, 19], bl: 3 }, { rows: 8, len: [5, 8], cap: 5, ind: 0.95, give: 0, lent: 1, bot: [5, 16], bl: 4 }];
   const KIND = ['Literal clues', 'Literal clues', 'Literal clues', 'Literal clues', 'Literal clues', 'some Indirect clues', 'some Indirect clues', 'mostly Indirect clues', 'mostly Indirect clues', 'Indirect clues'];
   const LV_NAMES = { 1: '1 · Apprentice', 10: '10 · Master' };
   const lvName = l => LV_NAMES[l] || String(l);
@@ -141,7 +141,7 @@
   let M = null, R = null;
   (function load() {
     const s = store.get(SAVE_KEY, null);
-    if (s && s.M && s.R && s.R.P && Array.isArray(s.R.P.rows) && Array.isArray(s.R.by) && s.R.by.length === s.R.P.rows.length) { M = s.M; R = s.R; R.paused = false; }
+    if (s && s.M && s.R && s.R.P && Array.isArray(s.R.P.rows) && Array.isArray(s.R.by) && s.R.by.length === s.R.P.rows.length) { M = s.M; R = s.R; R.paused = false; R.keep = R.keep || R.P.rows.map(() => []); R.lkeep = R.lkeep || []; }
   })();
   const unfinished = () => !!(M && !M.done);
   function save() { if (!M || M.done) { store.set(SAVE_KEY, null); return; } store.set(SAVE_KEY, { M, R }); }
@@ -164,7 +164,7 @@
   const unfText = () => M.mode === 'solo' ? `Unfinished game${lockTxt()} · ${doneN()} of ${plural(nR(), 'row')}`
     : `Unfinished Duel${lockTxt()} · You ${UI.fmtN(M.me + (R.over ? 0 : R.me))} – ${botFirst()} ${UI.fmtN(M.bot + (R.over ? 0 : R.bot))}`;
   function newMatch() {
-    M = { mode: xs.play, lv: xs.lv, timer: +xs.timer, clue: xs.clue, lent: xs.lent, sHint: xs.sHint, rounds: locksOf(xs), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
+    M = { mode: xs.play, lv: xs.lv, timer: +xs.timer, clue: xs.clue, lent: xs.lent, wrong: xs.wrong, sHint: xs.sHint, rounds: locksOf(xs), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
   }
   function newRound() {
     const rec = Object.assign({ w: [], s: [] }, store.get(RECENT_KEY, null) || {});
@@ -172,7 +172,7 @@
     if (!P) P = builder().build(3, { w: [], s: [] });
     store.set(RECENT_KEY, { w: rec.w.concat(P.rows.map(r => r.w)).slice(-RECENT_W), s: rec.s.concat(P.s).slice(-RECENT_S) });
     M.no++; const n = P.rows.length, each = f => P.rows.map(f);
-    R = { P, by: Array(n).fill(null), pts: Array(n).fill(0), miss: each(() => []), c2: Array(n).fill(false), shown: each(() => []), ty: each(r => Array(r.w.length).fill('')), raw: each(() => []), bad: Array(n).fill(false),
+    R = { P, by: Array(n).fill(null), pts: Array(n).fill(0), miss: each(() => []), c2: Array(n).fill(false), shown: each(() => []), ty: each(r => Array(r.w.length).fill('')), raw: each(() => []), bad: Array(n).fill(false), keep: each(() => []), lkeep: [],
       act: 0, cu: -1, lk: false, lraw: [], lty: Array(n).fill(''), lbad: false, ltry: [], lock: null, lockN: 0, lockCoins: 0,
       el: 0, over: false, paused: false, hints: 0, hintCoins: 0, me: 0, bot: 0, botNext: 0, botFrom: 0, holds: 0 };
     // starter letters, never a gold one
@@ -182,59 +182,84 @@
   function later(fn, ms) { const r = R; setTimeout(() => { if (R === r) fn(); }, ms); } // a step that waits a moment belongs to this lock only
 
   // ---------- typing: only the missing letters, or the whole word (letters already showing are skipped) ----------
+  // v17a (JM CD-188: 1.4.4, 1.4.5): every key shows at once and Backspace always takes back the last letter you see; after a
+  // wrong word only the wrong letters go, the right ones stay (kept) and count as filled in
   const canPlay = () => !!(R && !R.over && !R.paused);
+  const kept = (r, j) => (R.keep[r] || []).includes(j), filled = (r, j) => known(r, j) || kept(r, j);
+  const fillB = r => openB(r).filter(j => !kept(r, j)), typedB = r => fillB(r).filter(j => R.ty[r][j]); // the boxes still to solve; the ones with a typed letter
+  const lkOf = r => !!R.by[r] || R.lkeep.includes(r), lkTyped = () => openRows().filter(r => R.lty[r] && !R.lkeep.includes(r));
   let eatS = null; // the last letters of a whole word typed over shown letters: the row may be solved before they arrive
-  // the keys typed so far can be read two ways: a1 = only the missing letters, a2 = the whole word over the shown letters
-  function read(raw, word, isK) {
-    let k = 0; const all = [...word], a1 = all.map((c, j) => isK(j) ? '' : raw[k++] || ''), a2 = all.map((c, j) => isK(j) ? '' : raw[j] || '');
-    const fits = raw.length <= all.length && raw.every((c, j) => !isK(j) || c === all[j]) && raw.some((c, j) => isK(j)), is = a => all.every((c, j) => isK(j) || a[j] === c);
-    return { a: fits ? a2 : a1, ok: is(a1) || (fits && is(a2)), tail: fits || word.startsWith(raw.join('')) ? word.slice(raw.length) : '' };
+  let style = '', lastKey = 0, gapMs = 300; // how this Player types ('whole' / 'miss', learned from solved rows), and how fast
+  // the keys typed so far can be read two ways: a1 = only the missing letters, a2 = the whole word over the shown letters. The
+  // reading that fits the word better wins; when both are as good, the visible one (a1), unless the whole word is clearly meant
+  function read(raw, word, isK) { let t; for (let n = 1, two = false; n <= Math.max(1, raw.length); n++) { t = read1(raw.slice(0, n), word, isK, two); two = t.two; } return t; } // letter by letter: a whole word, once seen, stays one while it fits
+  function read1(raw, word, isK, was) {
+    const all = [...word], open = all.map((c, j) => j).filter(j => !isK(j)); let k = 0;
+    const a1 = all.map((c, j) => isK(j) ? '' : raw[k++] || ''), a2 = all.map((c, j) => isK(j) ? '' : raw[j] || '');
+    const over = raw.filter((c, j) => j < all.length && isK(j)).length, fits = over > 0 && raw.length <= all.length && raw.every((c, j) => !isK(j) || c === all[j]);
+    const hit = a => open.filter(j => a[j] === all[j]).length, h = hit(a2) - hit(a1), full = raw.length === open.length, ok1 = hit(a1) === open.length, ok2 = fits && hit(a2) === open.length;
+    let two = fits && !ok1 && (ok2 || raw.length > open.length || (was && style !== 'miss') || (full && word.startsWith(raw.join(''))) || h > 0 || (!h && (over > 1 || style === 'whole')));
+    if (fits && !two && !ok1 && !h && full && !isWord(all.map((c, j) => isK(j) ? c : a1[j]).join(''))) two = true; // a full row of nonsense: more likely a whole word on its way
+    return { a: two ? a2 : a1, two, ok: ok1 || ok2, whole: ok2 && !ok1, miss: ok1 && !ok2 && open.some(j => j > all.findIndex((c, x) => isK(x)) && all.some((c, x) => isK(x))), tail: fits || word.startsWith(raw.join('')) ? word.slice(raw.length) : '' };
   }
-  const eat = s => { eatS = s ? { s, t: Date.now() + 2000 } : null; };
+  const eat = s => { eatS = s ? { s, t: Date.now() + (style === 'miss' ? Math.max(300, Math.min(900, gapMs * 1.5)) : Math.max(500, Math.min(2500, gapMs * 2.5))) } : null; };
+  const rowTy = (r, a) => a.map((c, j) => kept(r, j) ? W(r)[j] : c), lockTy = a => a.map((c, r) => R.lkeep.includes(r) && !R.by[r] ? R.P.s[r] : c);
   function typeL(c) {
     if (!canPlay()) return;
-    if (eatS) { const e = eatS; if (Date.now() < e.t && c === e.s[0]) { e.s = e.s.slice(1); if (!e.s) eatS = null; return; } eatS = null; }
+    const now = Date.now(); if (now - lastKey < 3000) gapMs = Math.max(120, now - lastKey); lastKey = now;
+    if (eatS) { const e = eatS; eatS = null; if (now < e.t) { if (c === e.s[0]) { style = 'whole'; eat(e.s.slice(1)); return; } style = 'miss'; } }
     msg('');
-    if (R.lk) {
-      if (R.lbad) { R.lbad = false; R.lraw = []; }
-      R.lraw.push(c); const t = read(R.lraw, R.P.s, j => !!R.by[j]); R.lty = t.a; snd('key');
-      if (t.ok) { eat(t.tail); openLock('me'); return; }
-      render(); if (lockCur() < 0) { eat(t.tail); tryLock(); } return;
-    }
+    if (R.lk) { typeLock(c); return; }
     const r = R.act; if (r < 0) return;
-    if (R.bad[r]) clearRow(r);
-    snd('key');
+    if (R.bad[r]) settle(r);
+    snd('key'); let pop = null;
     if (R.raw[r]) {
-      R.raw[r].push(c); const t = read(R.raw[r], W(r), j => known(r, j)); R.ty[r] = t.a;
-      if (t.ok) { eat(t.tail); solve(r, 'me', ptsOf(r)); return; }
-      if (openB(r).every(j => R.ty[r][j])) eat(t.tail);
-    } else { // a box was picked by hand: letters go in one box at a time
-      const j = curAt(); if (j < 0) return;
-      R.ty[r][j] = c; const o = openB(r).filter(x => x > j && !R.ty[r][x]); R.cu = o.length ? o[0] : -1;
-    }
-    render(); if (openB(r).every(j => R.ty[r][j])) tryRow(r);
+      const isK = j => filled(r, j), was = read(R.raw[r], W(r), isK), raw = R.raw[r].concat(c), t = read(raw, W(r), isK);
+      if (t.ok) { if (t.whole) style = 'whole'; else if (t.miss) style = 'miss'; eat(t.tail); solve(r, 'me', ptsOf(r)); return; }
+      if (was.two && !t.two) { putAt(r, c, R.raw[r].length); } // it was a whole word, and this letter doesn't match the letter showing there: on to the next box
+      else { R.raw[r] = raw; R.ty[r] = rowTy(r, t.a); if (t.two && isK(raw.length - 1)) pop = [r + '/' + (raw.length - 1)]; if (openB(r).every(j => R.ty[r][j])) eat(t.tail); }
+    } else putAt(r, c, -1); // a box was picked by hand (or a letter taken back): letters go in one box at a time
+    render(pop); if (openB(r).every(j => R.ty[r][j])) tryRow(r);
+  }
+  function putAt(r, c, from) {
+    const e = fillB(r).filter(j => !R.ty[r][j]), j = from >= 0 ? e.find(x => x > from) ?? e[0] : curAt(); if (j === undefined || j < 0) return;
+    R.raw[r] = null; R.ty[r][j] = c; R.keep[r] = R.keep[r].filter(x => x !== j);
+    const n = openB(r).filter(x => !R.ty[r][x]); R.cu = n.find(x => x > j) ?? -1;
   }
   const ptsOf = r => [3, 2, 1][Math.min(R.miss[r].length, 2)];
-  function clearRow(r) { R.bad[r] = false; R.ty[r] = Array(W(r).length).fill(''); R.raw[r] = []; if (r === R.act) R.cu = -1; }
-  function clearLock() { R.lbad = false; R.lraw = []; R.lty = Array(nR()).fill(''); }
+  function clearRow(r) { R.bad[r] = false; R.keep[r] = R.keep[r].filter(j => !known(r, j)); R.ty[r] = rowTy(r, [...W(r)].map(() => '')); R.raw[r] = []; if (r === R.act) R.cu = -1; }
+  function clearLock() { R.lbad = false; R.lkeep = R.lkeep.filter(r => !R.by[r]); R.lraw = []; R.lty = lockTy(R.by.map(() => '')); }
+  const keepRight = () => M.wrong !== 'all'; // Setup › More options › After a wrong word
+  function settle(r) { if (keepRight()) R.keep[r] = openB(r).filter(j => R.ty[r][j] === W(r)[j]); clearRow(r); } // the wrong letters go
+  function settleLock() { if (keepRight()) R.lkeep = openRows().filter(r => R.lty[r] === R.P.s[r]); clearLock(); }
+  let badN = 0;
+  function settleSoon(f) { const n = ++badN; later(() => { if (n === badN && !R.over) { f(); render(); } }, 1000); } // the wrong letters show red for a second (or until the next key)
   function back() {
     if (!canPlay()) return;
     msg(''); eatS = null;
-    if (R.lk) { if (R.lbad) clearLock(); else { R.lraw.pop(); R.lty = read(R.lraw, R.P.s, j => !!R.by[j]).a; } render(); return; }
+    if (R.lk) {
+      if (R.lbad) { settleLock(); render(); return; }
+      const t = lkTyped(), last = t.length ? t.pop() : openRows().filter(r => R.lkeep.includes(r)).pop();
+      if (last === undefined) { clearLock(); render(); return; }
+      R.lkeep = R.lkeep.filter(r => r !== last); R.lty[last] = ''; R.lraw = null; if (!lkTyped().length) clearLock(); render(); return;
+    }
     const r = R.act; if (r < 0) return;
-    if (R.bad[r]) { clearRow(r); render(); return; }
-    if (R.raw[r]) { R.raw[r].pop(); R.ty[r] = read(R.raw[r], W(r), j => known(r, j)).a; render(); return; }
-    const f = openB(r).filter(j => R.ty[r][j]); if (!f.length) { clearRow(r); render(); return; }
-    const j = R.cu >= 0 && R.ty[r][R.cu] ? R.cu : f.filter(x => R.cu < 0 || x < R.cu).pop(); if (j === undefined) return;
-    R.ty[r][j] = ''; R.cu = j; if (f.length === 1) clearRow(r); render();
+    if (R.bad[r]) { settle(r); render(); return; }
+    const f = typedB(r), at = R.cu >= 0 && R.ty[r][R.cu] && !known(r, R.cu) ? R.cu : undefined;
+    const j = at ?? f.filter(x => R.raw[r] || R.cu < 0 || x < R.cu).pop() ?? f.pop() ?? openB(r).filter(x => kept(r, x)).pop();
+    if (j === undefined) { clearRow(r); render(); return; }
+    R.keep[r] = R.keep[r].filter(x => x !== j); R.ty[r][j] = ''; R.raw[r] = null; R.cu = j; if (!typedB(r).length && at === undefined) clearRow(r); render();
   }
+  // a slip (letters that make no word) is free while at least half of the letters just typed are right; a blocked word gets the same answer
+  const slip = (w, right, n) => !isWord(w) && !(keepRight() && right * 2 < n);
   function tryRow(r) {
     const w = [...W(r)].map((c, j) => known(r, j) ? c : R.ty[r][j]).join('');
     if (w === W(r)) { solve(r, 'me', ptsOf(r)); return; }
-    R.bad[r] = true; R.cu = -1; render(); shake(r);
-    if (!isWord(w)) { nudge(`${w} isn't in our word list (no penalty)`, 2200, 'dup'); return; } // a slip costs nothing; a blocked word gets the same answer
-    if (R.miss[r].includes(w)) { nudge(`${w} doesn't fit: you tried it already (no penalty)`, 2200, 'dup'); return; }
-    R.miss[r].push(w); nudge(`${w} is a word, but it doesn't fit the clue`, 2400); save();
+    const n = fillB(r), ok = n.filter(j => R.ty[r][j] === W(r)[j]).length;
+    R.bad[r] = true; R.cu = -1; render(); shake(r); settleSoon(() => { if (R.bad[r] && !R.by[r]) settle(r); });
+    if (slip(w, ok, n.length)) { nudge(`${w} isn't in our word list (no penalty)`, 2400, 'dup'); return; }
+    if (R.miss[r].includes(w)) { nudge(`You tried ${w} already (no penalty)`, 2400, 'dup'); return; }
+    R.miss[r].push(w); nudge(isWord(w) ? `${w} doesn't fit the clue` : `${w} is no word, and too far off: it counts`, 2600); save();
   }
   // a solved row lends some of its letters, one each to other rows that have the same letter, the emptiest rows first: never into
   // a gold box, never the last open box of a row, and (when the Bot solved it) never into the row the Player is typing
@@ -243,10 +268,10 @@
     const rows = shuffled(openRows().filter(k => k !== r && k !== skip)).sort((a, b) => R.shown[a].length / W(a).length - R.shown[b].length / W(b).length);
     for (const k of rows) {
       if (got.length >= cap) break;
-      const o = openB(k).filter(j => j !== gi(k)); if (openB(k).length < 2) continue;
+      const o = fillB(k).filter(j => j !== gi(k)); if (fillB(k).length < 2) continue;
       const can = o.filter(j => own.has(W(k)[j])); if (!can.length) continue;
       const j = can[rnd(can.length)]; R.shown[k].push(j); R.ty[k][j] = '';
-      if (R.bad[k] || !R.ty[k].some(Boolean) || openB(k).every(x => R.ty[k][x])) clearRow(k); else R.raw[k] = null;
+      if (R.bad[k]) settle(k); else if (!typedB(k).length || openB(k).every(x => R.ty[k][x])) clearRow(k); else R.raw[k] = null;
       got.push(k + '/' + j);
     }
     return got;
@@ -260,10 +285,10 @@
     if (R.act === r) { R.act = nextRow(r); R.cu = -1; }
     const last = !left(); if (last && !R.lock) { R.lock = 'rows'; R.lk = false; }
     render([...W(r)].map((c, j) => r + '/' + j).concat(got));
-    const l = got.length ? ` · lent ${plural(got.length, 'letter')}` : '', cl = !had && clueOn() && !last ? ' · 🔒 the lock clue is out!' : '';
-    if (who === 'me') msg(`✔ ${W(r)} · +${p}${l}${cl}`, 'good', 2300);
-    else if (who === 'hint') msg(`🔑 ${W(r)} · +${p}${l}${cl}`, 'clue', 2300);
-    else msg(`<span class="e">${botAv()}</span> ${esc(botFirst())} took ${W(r)} · +${p}${cl}`, 'botm', 2600);
+    const l = got.length ? ` · lent ${plural(got.length, 'letter')}` : '', cl = !had && clueOn() && !last ? ' · 🔒 clue is out!' : '';
+    if (who === 'me') msg(`✔ ${W(r)} +${p}${l}${cl}`, 'good', 3000);
+    else if (who === 'hint') msg(`🔑 ${W(r)} +${p}${l}${cl}`, 'clue', 3000);
+    else msg(`<span class="e">${botAv()}</span> ${esc(botFirst())} took ${W(r)} +${p}${cl}`, 'botm', 3000);
     save(); if (last) endRound('done');
   }
 
@@ -275,15 +300,28 @@
     if (on && jammed()) { nudge('The lock is jammed: solve the rows to open it', 2400, 'dup'); return; }
     R.lk = !!on; clearLock(); msg(''); render(); save();
   }
+  function typeLock(c) {
+    if (R.lbad) settleLock();
+    snd('key'); let pop = null;
+    if (R.lraw) {
+      const was = read(R.lraw, R.P.s, lkOf), raw = R.lraw.concat(c), t = read(raw, R.P.s, lkOf);
+      if (t.ok) { if (t.whole) style = 'whole'; else if (t.miss) style = 'miss'; eat(t.tail); openLock('me'); return; }
+      if (was.two && !t.two) putLock(c, R.lraw.length);
+      else { R.lraw = raw; R.lty = lockTy(t.a); if (t.two && lkOf(raw.length - 1)) pop = [(raw.length - 1) + '/' + gi(raw.length - 1)]; if (lockCur() < 0) eat(t.tail); }
+    } else putLock(c, -1);
+    render(pop); if (lockCur() < 0) tryLock();
+  }
+  function putLock(c, from) { const e = openRows().filter(r => !R.lty[r]), r = e.find(x => x > from) ?? e[0]; if (r === undefined) return; R.lraw = null; R.lty[r] = c; }
   function tryLock() {
     const w = [...R.P.s].map((c, r) => R.by[r] ? c : R.lty[r]).join('');
     if (w === R.P.s) { openLock('me'); return; }
-    R.lbad = true; render(); openRows().forEach(shake);
-    if (!isWord(w)) { nudge(`${w} isn't in our word list (no penalty)`, 2200, 'dup'); return; }
-    if (R.ltry.includes(w)) { nudge(`You tried ${w} already (no penalty)`, 2200, 'dup'); return; }
+    const n0 = lkTyped(), ok = n0.filter(r => R.lty[r] === R.P.s[r]).length;
+    R.lbad = true; render(); openRows().forEach(shake); settleSoon(() => { if (R.lk && R.lbad) settleLock(); });
+    if (slip(w, ok, n0.length)) { nudge(`${w} isn't in our word list (no penalty)`, 2400, 'dup'); return; }
+    if (R.ltry.includes(w)) { nudge(`You tried ${w} already (no penalty)`, 2400, 'dup'); return; }
     R.ltry.push(w); const n = TRIES - R.ltry.length;
     if (!n) { R.lk = false; clearLock(); render(); }
-    nudge(n ? `${w} isn't the lock word · ${tries(n)} left` : `${w} isn't it: the lock is jammed. Solve the rows!`, 2800); save();
+    nudge(n ? `${w} isn't the lock word · ${tries(n)} left` : `${w} isn't it · lock jammed: solve the rows`, 2800); save();
   }
   function openLock(who) {
     const o = openRows(), c = o.length, p = c * LOCK_PTS; R.lock = who; R.lk = false; R.lockN = c; clearLock(); o.forEach(clearRow);
@@ -296,7 +334,7 @@
     if (who === 'me') { msg(`🔓 ${R.P.s}! ${plural(c, 'row')} early: +${p}${R.lockCoins ? ` · 🪙${R.lockCoins}` : ''}`, 'good', 3200); if (!night() && !reduceMotion()) confetti(); }
     else msg(`<span class="e">${botAv()}</span> ${esc(botFirst())} opened the lock: ${R.P.s} · +${p}`, 'botm', 3200);
     save();
-    for (const r of o) if (!R.by[r] && !openB(r).length) { solve(r, who, 1); if (R.over) return; } // a row whose last open box was the gold one
+    for (const r of o) if (!R.by[r] && !fillB(r).length) { if (openB(r).length) solve(r, 'me', ptsOf(r)); else solve(r, who, 1); if (R.over) return; } // a row whose last open box was the gold one
   }
 
   // ---------- picking a row ----------
@@ -308,12 +346,12 @@
   }
 
   // ---------- the Bot (Duel) ----------
-  const typing = () => !R.lk && R.act >= 0 && !R.bad[R.act] && R.ty[R.act].some(Boolean) ? R.act : -1; // the row the Player has started
-  function botSchedule() { const s = R.el / 1000; R.botFrom = s; R.botNext = s + LV[M.lv].bot * (0.75 + Math.random() * 0.5); R.holds = 0; }
+  const typing = () => !R.lk && R.act >= 0 && !R.bad[R.act] && openB(R.act).some(j => R.ty[R.act][j]) ? R.act : -1; // the row the Player has started
+  function botSchedule() { const s = R.el / 1000; R.botFrom = s; const [a, b] = LV[M.lv].bot; R.botNext = s + a + Math.random() * (b - a); R.holds = 0; }
   // returns false when it waits a moment (the Player is in the middle of a lock guess: 8 seconds at most)
   function botMove() {
     const o = openRows(), busy = typing(), bl = LV[M.lv].bl; if (!o.length) return true;
-    if (R.lk && R.lraw.length && !R.lbad && R.holds < 4) { R.holds++; R.botNext = R.el / 1000 + 2; return false; }
+    if (R.lk && lkTyped().length && !R.lbad && R.holds < 4) { R.holds++; R.botNext = R.el / 1000 + 2; return false; }
     if (!R.lock && bl && o.length <= bl && busy < 0 && !R.lk && Math.random() < 0.5) { openLock('bot'); return true; }
     const c = o.filter(r => r !== busy), from = c.length ? c : o;
     solve(shuffled(from).sort((a, b) => openB(a).length / W(a).length - openB(b).length / W(b).length)[0], 'bot', BOT_PTS); // the fullest row first
@@ -325,7 +363,7 @@
   const playOn = () => screenOn() && !$('#xlPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
   const wide = () => innerWidth >= 700 && innerWidth > innerHeight;
-  const side = () => innerHeight < 560 && innerWidth > innerHeight && innerWidth >= 540; // a phone on its side: the board left, the keys right
+  const side = () => innerHeight < (innerWidth >= 900 ? 700 : 560) && innerWidth > innerHeight && innerWidth >= 540; // a phone on its side: the board left, the keys right (v17a: also a low computer window, so 8 rows fit without scrolling)
   function setHead(sub) { $('#xlSub').textContent = sub; document.title = `${NM.xl} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['xlSetup', 'xlPlay', 'xlRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('crosslock'); part('xlSetup'); setHead('Setup'); paintSetup(); $('#xlSetup').scrollTop = 0; }
@@ -334,7 +372,7 @@
     if (R.over) { showRes(); return; }
     UI.showScreen('crosslock'); part('xlPlay');
     setHead(`${M.mode === 'solo' ? 'Solo' : 'Duel'} · ${innerWidth < 500 ? 'Level ' + M.lv : lvName(M.lv)}${M.rounds > 1 ? ` · ${M.no} of ${M.rounds}` : ''}`);
-    eatS = null; paintGame(); render(); tick(0);
+    eatS = null; for (const r of openRows()) if (R.bad[r]) settle(r); if (R.lbad) settleLock(); paintGame(); render(); tick(0);
     fit(); requestAnimationFrame(fit); msg('');
   }
   function goLobby() { save(); document.title = `${NM.suite} · ${UI.APP_VER}`; UI.goHome(); }
@@ -364,18 +402,20 @@
   $('#xlCl').innerHTML = '<option value="half">Halfway (default)</option><option value="start">From the start</option><option value="end">Only at the end</option>';
   $('#xlLk').innerHTML = '<option value="auto">Auto: 1 lock</option><option value="1">1 lock</option><option value="3">3 locks</option>';
   if (UI.btnOpts) $('#xlBs').innerHTML = UI.btnOpts();
-  function paintLooks() { if (UI.setLook) UI.setLook(SEC, xs.bs); }
+  $('#xlTs').innerHTML = UI.tileOpts();
+  $('#xlWr').innerHTML = '<option value="keep">Take out the wrong letters (default)</option><option value="all">Clear the whole word</option>';
+  function paintLooks() { if (UI.setLook) UI.setLook(SEC, xs.bs); UI.setTiles(SEC, xs.ts); }
   const bestKey = s => s.lent === 'auto' && s.clue !== 'start' ? `${s.lv}x${s.rounds || locksOf(s)}` : ''; // Solo bests: the level's own lent letters, and no lock clue from the start
   const bestTxt = b => b ? plural(b.pts, 'pt') : '–';
   function paintSetup() {
     for (const b of $$('#xlPlayS button')) { const on = b.dataset.v === xs.play; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     const duel = xs.play === 'duel', t = LV[xs.lv], o = rival(xs.lv), lent = xs.lent === 'auto' ? t.lent : +xs.lent;
     $('#xlLd').innerHTML = `<option value="auto">Auto: ${t.lent > 1 ? 'up to ' : ''}${t.lent}</option><option value="3">Up to 3</option><option value="2">Up to 2</option><option value="1">1</option>`;
-    $('#xlTm').value = String(xs.timer); $('#xlLv').value = String(xs.lv); $('#xlBs').value = xs.bs; $('#xlCl').value = xs.clue; $('#xlLd').value = String(xs.lent); $('#xlLk').value = String(xs.locks); $('#xlSh').value = xs.sHint;
+    $('#xlTm').value = String(xs.timer); $('#xlLv').value = String(xs.lv); $('#xlBs').value = xs.bs; $('#xlTs').value = xs.ts; $('#xlWr').value = xs.wrong; $('#xlCl').value = xs.clue; $('#xlLd').value = String(xs.lent); $('#xlLk').value = String(xs.locks); $('#xlSh').value = xs.sHint;
     $('#xlShF').hidden = duel;
     const what = `${t.rows} rows · ${t.len[0]}–${t.len[1]} letters · ${KIND[xs.lv - 1]} · ${plural(locksOf(xs), 'lock')}`;
     $('#xlDesc').innerHTML = duel
-      ? `<span class="km-rv">${o.a}</span> Challenge Level ${xs.lv}: <b>${esc(o.n)}</b> takes a row about every ${t.bot} s (+${BOT_PTS} each)${t.bl ? ' and may open the lock near the end' : ''}. ${what}.`
+      ? `<span class="km-rv">${o.a}</span> Challenge Level ${xs.lv}: <b>${esc(o.n)}</b> takes a row every ${t.bot[0]} to ${t.bot[1]} s (+${BOT_PTS} each)${t.bl ? ' and may open the lock near the end' : ''}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${xs.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
     $('#xlOptsSum').textContent = `Lock clue: ${{ half: 'halfway', start: 'from the start', end: 'at the end' }[xs.clue]} · Lent: ${lent}` + (duel ? '' : ' · Hints: ' + (xs.sHint === 'free' ? 'Free' : 'Paid'));
     const unf = unfinished();
@@ -394,6 +434,8 @@
   onCh('#xlTm', v => { xs.timer = +v; });
   onCh('#xlLv', v => { xs.lv = +v; });
   onCh('#xlBs', v => { xs.bs = v; });
+  onCh('#xlTs', v => { xs.ts = v; });
+  onCh('#xlWr', v => { xs.wrong = v; if (M && !M.done) M.wrong = v; }); // also for the game under way
   onCh('#xlCl', v => { xs.clue = v; });
   onCh('#xlLd', v => { xs.lent = numOr(v); });
   onCh('#xlLk', v => { xs.locks = numOr(v); });
@@ -415,13 +457,13 @@
       const by = R.by[r]; let b = '';
       [...x.w].forEach((ch, j) => {
         const k = known(r, j), gold = j === x.i, t = k ? ch : R.lk ? (gold ? R.lty[r] : '') : R.ty[r][j]; let cls = gold ? ' xg' : '';
-        if (k) cls += gold ? ' xk' : by ? '' : ' xs'; else if (t) cls += (R.lk ? R.lbad : R.bad[r]) ? ' xw' : ' xt';
+        if (k) cls += gold ? ' xk' : by ? '' : ' xs'; else if (t) cls += (R.lk ? R.lbad : R.bad[r]) && (!keepRight() || t !== ch) ? ' xw' : ' xt';
         if ((!R.lk && r === R.act && j === cu) || (gold && r === lc)) cls += ' xc';
         if (ps.has(r + '/' + j)) cls += ' xp';
-        b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${gl - x.i + j + 1}">${t || ''}</span>`;
+        b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${gl - x.i + j + 2}${k && !by && !gold ? ';' + UI.tileSt(xs.ts, ch) : ''}">${t || ''}</span>`;
       });
-      const cl = `<div class="xl-c"><span class="xl-t">${clueT(x.c)}${R.c2[r] ? ` <small>or: ${clueT(x.c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${botAv()}</span> ` : by === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>` : ''}</div>`;
-      h += `<div class="xl-r ${by || ''}${!R.lk && r === R.act && !by && !R.over ? ' xa' : ''}" data-r="${r}"${by ? '' : ` role="button" aria-label="Row ${r + 1}, ${x.w.length} letters: ${esc(x.c)}"`}>${b}${cl}</div>`;
+      const cl = `<div class="xl-c"><span class="xl-t${x.c.length + (R.c2[r] ? x.c2.length + 5 : 0) > 34 ? ' lg' : ''}">${clueT(x.c)}${R.c2[r] ? ` <small>or: ${clueT(x.c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${botAv()}</span> ` : by === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>` : ''}</div>`;
+      h += `<div class="xl-r ${by || ''}${!R.lk && r === R.act && !by && !R.over ? ' xa' : ''}" data-r="${r}"${by ? '' : ` role="button" aria-label="Row ${r + 1}, ${x.w.length} letters: ${esc(x.c)}"`}><span class="xl-n" style="grid-column:${gl - x.i + 1}" aria-hidden="true">[${x.w.length}]</span>${b}${cl}</div>`;
     });
     boardEl.classList.toggle('lockopen', !!R.lock);
     bd.innerHTML = `<div class="xl-grid${R.lk ? ' lk' : ''}">${h}</div>`;
@@ -430,12 +472,20 @@
   }
   function keepInView() { const a = bd.querySelector('.xl-r.xa'); if (a && bd.scrollHeight > bd.clientHeight + 2) bd.scrollTop = Math.max(0, a.offsetTop - bd.clientHeight / 2); }
   function shake(r) { const e = bd.querySelector(`.xl-r[data-r="${r}"]`); if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); } }
+  let idleT = ''; // what the small line under the clue shows when there is no message
+  function paintNote() { if (!msg.on) $('#xlMsg').innerHTML = idleT; }
   function paintClue() {
-    const c = $('#xlCt'), r = R.act, cb = $('#xlCb'); cb.classList.toggle('lk', R.lk);
+    const c = $('#xlCt'), r = R.act, cb = $('#xlCb'); cb.classList.toggle('lk', R.lk); idleT = '';
     $('#xlPrev').style.visibility = $('#xlNextR').style.visibility = R.over || R.lk || left() < 2 ? 'hidden' : '';
-    if (R.over || (r < 0 && !R.lk)) { c.innerHTML = ''; return; }
-    if (R.lk) { c.innerHTML = `<span>🔒 ${clueOn() ? clueT(R.P.sc) : 'Guess the lock word'} <span class="xl-ln">(${nR()})</span></span><small>+${left() * LOCK_PTS} now · ${tries(TRIES - R.ltry.length)} · tap a row: back</small>`; return; }
-    c.innerHTML = `<span>${clueT(R.P.rows[r].c)} <span class="xl-ln">(${W(r).length})</span></span>${R.c2[r] ? `<small>or: ${clueT(R.P.rows[r].c2)}</small>` : ''}`;
+    if (R.over || (r < 0 && !R.lk)) c.innerHTML = '';
+    else if (R.lk) {
+      c.innerHTML = `<span>🔒 ${clueOn() ? clueT(R.P.sc) : 'Guess the lock word'} <span class="xl-ln">(${nR()})</span></span>`;
+      idleT = `+${left() * LOCK_PTS} now · ${tries(TRIES - R.ltry.length)} · tap a row: back`;
+    } else {
+      c.innerHTML = `<span>${clueT(R.P.rows[r].c)} <span class="xl-ln">(${W(r).length})</span></span>`;
+      if (R.c2[r]) idleT = `or: ${clueT(R.P.rows[r].c2)}`;
+    }
+    paintNote();
   }
   bd.addEventListener('click', e => {
     if (!canPlay()) return;
@@ -443,7 +493,7 @@
     const row = e.target.closest('.xl-r'); if (!row) return;
     const r = +row.dataset.r; if (R.by[r]) return;
     const b = e.target.closest('.xl-b'), j = b ? +b.dataset.j : -1, hand = j >= 0 && !R.lk && r === R.act && !known(r, j); // a second tap picks one box
-    msg(''); if (hand) { if (R.bad[r]) clearRow(r); R.raw[r] = null; } pickRow(r, hand ? j : -1); render();
+    msg(''); if (r === R.act && R.bad[r]) settle(r); if (hand) R.raw[r] = null; pickRow(r, hand ? j : -1); render();
   });
   $('#xlPrev').addEventListener('click', () => step(-1));
   $('#xlNextR').addEventListener('click', () => step(1));
@@ -465,16 +515,16 @@
       if (id === 'lock') { cp.textContent = R.lock ? 'open' : jammed() ? 'jammed' : `+${left() * LOCK_PTS}`; b.classList.toggle('on', R.lk); b.classList.toggle('lit', !!R.lock || jammed()); b.disabled = R.over; return; }
       if (b.classList.contains('armed')) return;
       const p = price(id);
-      cp.textContent = p ? `🪙${p}${cl === Infinity ? '' : ` · ${cl} left`}` : 'free';
+      cp.innerHTML = p ? `🪙${p}${cl === Infinity ? '' : ` · ${cl}<span class="lf"> left</span>`}` : 'free';
       b.disabled = R.over || cl <= 0 || (id === 'c2' && R.act >= 0 && R.c2[R.act]);
     });
   }
-  const HINT_TXT = { c2: '💬 Clue 2: a second clue for this row', let: '🔤 Letter: open one letter of this row', row: '🔑 Row: place this word (scores 1)' };
+  const HINT_TXT = { c2: '💬 A second clue', let: '🔤 One letter of this row', row: '🔑 Places this word (scores 1)' };
   const doHint = { // each returns what to run on the second tap, or null when the hint can't help here
-    c2: r => () => { R.c2[r] = true; render(); msg(`💬 Second clue: ${clueT(R.P.rows[r].c2)}`, 'clue', 2600); },
+    c2: r => () => { R.c2[r] = true; msg(''); render(); },
     let: r => {
-      const o = openB(r).filter(j => j !== gi(r)); if (!o.length || openB(r).length < 2) { nudge('Only one box is left in this row', 1800, 'dup'); return null; }
-      return () => { const j = o[rnd(o.length)]; R.shown[r].push(j); clearRow(r); render([r + '/' + j]); msg(`🔤 ${W(r)[j]} is in place`, 'clue', 1800); };
+      const o = fillB(r).filter(j => j !== gi(r)); if (!o.length || fillB(r).length < 2) { nudge('Only one box is left in this row', 1800, 'dup'); return null; }
+      return () => { const j = o[rnd(o.length)]; R.shown[r].push(j); if (R.bad[r]) settle(r); else clearRow(r); render([r + '/' + j]); msg(`🔤 ${W(r)[j]} is in place`, 'clue', 1800); };
     },
     row: r => () => solve(r, 'hint', 1)
   };
@@ -493,7 +543,7 @@
       if (p && UI.coins && UI.coins.bal < p) { UI.coins.spend(p, `${NM.xl} hint`); return; }
       armRow = r; UI.armTap(b, p);
       if (!p) { const lab = b.querySelector('.arm-lab .al'); if (lab) lab.textContent = 'Tap again\nfree'; }
-      msg(`${HINT_TXT[id]}: tap again${p ? ` to buy (🪙${p})` : ' (free)'}`, 'clue', 2600); return;
+      msg(`${HINT_TXT[id]} · tap again${p ? ` (🪙${p})` : ' (free)'}`, 'clue', 2600); return;
     }
     UI.armTap(b, 0);
     if (p && UI.coins && !UI.coins.spend(p, `${NM.xl} ${{ c2: 'Clue 2', let: 'Letter', row: 'Row' }[id]} hint`)) return;
@@ -501,7 +551,7 @@
     run(); paintBtns(); if (!R.over) save();
   });
 
-  // ---------- the bar and the messages (they lie on top of the clue bar for a moment) ----------
+  // ---------- the bar and the messages (one small line under the clue) ----------
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#xlBot').classList.toggle('solo', solo);
@@ -529,10 +579,10 @@
     const s = R.el / 1000, f = R.botNext > R.botFrom ? Math.max(0, Math.min(1, (s - R.botFrom) / (R.botNext - R.botFrom))) : 0;
     i.style.width = (R.over ? 0 : f * 100).toFixed(1) + '%';
   }
-  function msg(html, kind, ms) {
-    const m = $('#xlMsg'); clearTimeout(msg.t);
-    m.innerHTML = html ? `<span class="kc-mt ${kind || ''}"><span>${html}</span></span>` : '';
-    if (html && ms) msg.t = setTimeout(() => { m.innerHTML = ''; }, ms);
+  function msg(html, kind, ms) { // v17a (JM CD-188: 1.4.3): under the clue, never on top of it
+    const m = $('#xlMsg'); clearTimeout(msg.t); msg.on = !!html;
+    if (html) m.innerHTML = `<span class="kc-mt ${kind || ''}"><span>${html}</span></span>`; else paintNote();
+    if (html && ms) msg.t = setTimeout(() => { msg.on = false; paintNote(); }, ms);
   }
   function nudge(t, ms, kind) { msg(t, kind || 'bad', ms || 1600); snd('bounce'); }
   function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
@@ -718,7 +768,7 @@
     if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (R.lk) lockMode(false); else step(k === 'ArrowUp' ? -1 : 1); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
       e.preventDefault(); const r = R.act; if (R.lk || r < 0) return;
-      if (R.bad[r]) clearRow(r); const o = openB(r), i = o.indexOf(curAt()), n = o.length; R.raw[r] = null;
+      if (R.bad[r]) settle(r); const o = openB(r), i = o.indexOf(curAt()), n = o.length; R.raw[r] = null;
       R.cu = o[k === 'ArrowLeft' ? (i <= 0 ? n - 1 : i - 1) : (i + 1) % n]; msg(''); render(); return;
     }
     if (/^[a-z]$/i.test(k) && !e.repeat) {
@@ -731,9 +781,9 @@
   // ---------- layout: rows as tall and boxes as wide as the board allows ----------
   function fitGrid() {
     if (!R) return;
-    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, bw = bd.clientWidth - 16, bh = bd.clientHeight - 14 - hd, C = cols();
+    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 34 : 24, bw = bd.clientWidth - 16 - gut, bh = bd.clientHeight - 14 - hd, C = cols();
     const rh = Math.max(24, Math.min(big ? 60 : 46, Math.floor(bh / nR()))), bx = Math.min(rh + 4, Math.floor((big ? bw * 0.56 : bw) / C)), set = (k, v) => bd.style.setProperty(k, v);
-    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', Math.max(0, Math.min(400, bw - bx * C - 6)) + 'px');
+    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', Math.max(0, Math.min(400, bw - bx * C - 6)) + 'px');
   }
   function fit() {
     if (!screenOn()) return;
@@ -762,8 +812,8 @@
       ${sec('The Basics', `
         <li>Open ${NM.xl} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li><b>Solving a row:</b> tap a row, and its clue shows in the clue bar (on a tablet or a computer, every clue also sits beside its row). <b>‹</b> and <b>›</b> step through the open rows.</li>
-        <li><b>Typing:</b> type only the missing letters, or simply the whole word. It is checked as soon as the last box is filled. Tap a box of the row you are on to fill just that box.</li>
-        <li><b>Colors:</b> cream = given or lent, blue = you are typing, green = your row, purple = the Bot's row, gold = the lock.</li>`)}
+        <li><b>Typing:</b> type only the missing letters, or simply the whole word. It is checked as soon as the last box is filled. If a word is wrong, only the <b>wrong letters</b> come out and the right ones stay (Setup › More options can clear the whole word instead). Tap a box of the row you are on to fill just that box.</li>
+        <li><b>[5]</b> beside a row is its number of letters. <b>Colors:</b> your Tile Color (cream by default) = given or lent, blue = you are typing, green = your row, purple = the Bot's row, gold = the lock.</li>`)}
       ${sec('Lent letters', `
         <li>A solved row <b>lends</b> some of its letters to other rows that have the same letter, the emptiest rows first. So every row you solve helps with the next.</li>
         <li>Up to 3 letters at Challenge Levels 1–3, up to 2 at levels 4–9, and 1 at level 10 (Setup › More options changes it).</li>
@@ -771,19 +821,19 @@
       ${sec('🔒 Opening the lock', `
         <li>Tap <b>🔒 Lock</b> (or the lock itself) at any time and type the secret word straight into the gold column. It is free.</li>
         <li><b>Right:</b> <b>${LOCK_PTS} points</b> for every row still open, plus <b>🪙1</b> a row (${LOCK_COINS} at most), and every gold box fills in. Then you go on with the rows.</li>
-        <li><b>Wrong:</b> you have <b>${TRIES} tries</b>. After that the lock jams, and only the rows can open it. Letters that make no word cost no try.</li>
+        <li><b>Wrong:</b> you have <b>${TRIES} tries</b>. The right letters stay in place. After the last try the lock jams, and only the rows can open it. Letters that make no word cost no try, as long as at least half of the ones you just typed are right.</li>
         <li>The secret word's <b>own clue</b> shows once half the rows are solved (Setup › More options: from the start, or only at the end).</li>
         <li>When the last row opens the lock, there is no bonus.</li>`)}
       ${sec('Solo and Duel', `
         <li><b>🧩 Solo</b>, the calm default: no Bot, at your own pace (Untimed unless you pick a timer). Your best at each Challenge Level is kept, for games with no hints.</li>
         <li><b>⚔ Duel:</b> you and the Bot work on the <b>same rows</b>. A row the Bot takes turns purple and scores ${BOT_PTS} for the Bot; its lent letters help you too. More points win.</li>
         <li>The Bot never takes the row you have started typing, unless it is the last one. From level 4 it may open the lock when few rows are left.</li>
-        <li>Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10); the thin purple line under it fills toward its next move.</li>`)}
+        <li>Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10); the thin purple line under it fills toward its next move. How long it waits changes every time: ${LV[1].bot.join(' to ')} seconds at level 1, ${LV[3].bot.join(' to ')} at level 3, ${LV[7].bot.join(' to ')} at level 7 and ${LV[10].bot.join(' to ')} at level 10. While you type a guess at the lock, it waits up to 8 seconds.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). The level sets the number of rows (6 to 8), the word lengths (3–5 letters at first, 5–8 at the top), how hard the words and clues are, the letters given at the start (none from level 6), the letters lent, and the Bot's pace.</li>
         <li>Solo bests count only with Auto lent letters and without the lock clue from the start.</li>`)}
       ${sec('Points', `
-        <li>A row solved on the first try scores <b>3</b>, after one wrong word <b>2</b>, then <b>1</b>. Letters that make no word cost nothing, and neither does the same wrong word twice.</li>
+        <li>A row solved on the first try scores <b>3</b>, after one wrong word <b>2</b>, then <b>1</b>. Letters that make no word cost nothing, as long as at least half of the ones you just typed are right; neither does the same wrong word twice.</li>
         <li>A row placed with 🔑 scores 1. The Bot scores ${BOT_PTS} a row. The lock scores ${LOCK_PTS} for every row still open.</li>`)}
       ${sec('Hints', `
         <li>Hint buttons take <b>two taps</b>, as every coin button does: the first shows the price, the second uses it. They work on the row you are on.</li>
@@ -798,8 +848,8 @@
         <li><b>Speed coins</b>: finish a timed lock early (and ahead of the Bot in a Duel), and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock). In Solo, only with Paid hints.</li>
         <li>Solo with <b>Paid</b> hints: a new best pays <b>🪙${SOLO_BEST}</b>.</li>`)}
       ${sec('Setup', `
-        <li><b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b> and <b>Button Colors</b>.</li>
-        <li>Under <b>▸ More options</b>: Lock word's clue, Letters lent per row, Locks per game (1 or 3) and Solo Hints (Free / Paid).</li>
+        <li><b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (nine looks for the given and lent letters) and <b>Button Colors</b>.</li>
+        <li>Under <b>▸ More options</b>: Lock word's clue, Letters lent per row, Locks per game (1 or 3), After a wrong word and Solo Hints (Free / Paid).</li>
         <li>Every lock is made fresh from our Lexicon, and a secret word doesn't come back for at least ${RECENT_S} locks.</li>`)}
       ${sec('Keys (computers)', `
         <li>Type the letters · <b>↑</b> / <b>↓</b> pick the row · <b>←</b> / <b>→</b> pick the box · <b>Backspace</b> deletes · <b>Enter</b> goes to the lock · <b>Esc</b> goes back to the rows · <b>Space</b> pause · on the results, <b>Enter twice</b> = the next lock or a New Game.</li>`)}

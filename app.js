@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v17'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v17a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -537,6 +537,7 @@
     const cards = [...box.querySelectorAll('.gcard[data-g]')].sort((a, b) => dir * nm(a).localeCompare(nm(b), undefined, { sensitivity: 'base' }));
     const soon = box.querySelector('.gcard.soon');
     for (const c of cards) box.insertBefore(c, soon);
+    $('#gCount').textContent = `(${document.querySelectorAll('.gcard[data-g]').length})`; // v17a (JM CD-188 add. 1.1): how many games there are
     for (const b of document.querySelectorAll('#lobbySort button')) { const on = (b.dataset.v === 'za') === (dir < 0); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   }
   if ($('#lobbySort')) $('#lobbySort').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; store.set('cd.lobbySort', b.dataset.v); sortGames(); });
@@ -579,6 +580,18 @@
   const BTN_LOOKS = [['b', 'Steel'], ['a', 'Sapphire'], ['c', 'Navy & gold'], ['d', 'Ruby'], ['e', 'Emerald'], ['f', 'Onyx']]; // v12d (JM CD-119 add. 2.1): + Ruby, Emerald, Onyx in every game
   const btnOpts = () => BTN_LOOKS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   function setLook(el, v) { if (!el) return; if (!BTN_LOOKS.some(x => x[0] === v)) v = 'b'; for (const [k] of BTN_LOOKS) el.classList.toggle('mk-bs-' + k, k === v); }
+  // v17a (JM CD-188: 1.4.6): TILE COLORS, the same nine looks as KeyCubes' cubes, for KeyCode, KeyMates, KeySteps and CrossLock
+  // (CrossKeys, KeyCubes, Hidden Keys and KeyRing have their own color choices). A look sets the --tile-* colors on the game's section
+  const TILE_LOOKS = [['cream', 'Cream'], ['ink', 'Inked'], ['blue', 'Inked Blue'], ['steel', 'Steel'], ['sky', 'Sky'], ['candy', 'Candy (a color per letter)'], ['navy', 'Navy & gold'], ['onyx', 'Onyx (black & white)'], ['ruby', 'Ruby (red & white)']];
+  const TILE_CANDY = [['#ff8a8a', '#f0545c', '#b9333b'], ['#ffc078', '#ff922b', '#c4620e'], ['#ffe36e', '#fcc419', '#c29200'], ['#8ce99a', '#40c057', '#2b8a3e'],
+    ['#7ae6da', '#20c4b4', '#0f8a7e'], ['#a5c8ff', '#5c95f5', '#2f62c4'], ['#d0b8ff', '#9775fa', '#6741d9'], ['#ffa8cf', '#f06595', '#c2255c']];
+  const tileOpts = (not, first = 'cream') => TILE_LOOKS.filter(x => x[0] !== not).map(([v, n]) => `<option value="${v}">${esc(n)}${v === first ? ' (default)' : ''}</option>`).join('');
+  const tileSt = (v, ch) => { if (v !== 'candy' || !/^[A-Z]/.test(ch || '')) return ''; const [a, b, e] = TILE_CANDY[(ch.charCodeAt(0) - 65) % TILE_CANDY.length]; return `--tile-top:${a};--tile-bot:${b};--tile-edge:${e}`; }; // Candy: the colors of one letter
+  function setTiles(el, v) {
+    if (!el) return; if (!TILE_LOOKS.some(x => x[0] === v)) v = 'cream';
+    for (const [k] of TILE_LOOKS) el.classList.toggle('mk-ts-' + k, k === v);
+    for (const i of el.querySelectorAll('.mk-tsmp i')) i.style.cssText = tileSt(v, i.textContent); // the little sample beside the setting's name
+  }
   $('#btnSel').innerHTML = btnOpts();
   $('#btnSel').value = settings.btn || 'b';
   $('#btnSel').addEventListener('change', e => { settings.btn = e.target.value; saveSettings(); setLook($('#game'), settings.btn); });
@@ -2286,13 +2299,13 @@
         <li>The Lobby is the first screen: the ${NM.suite} title, ${go('You')}, your ${go('Coins', 'coins')}, and one card per game.</li>
         <li>The small buttons in the top corner: the speaker ${go('Sound')}, 📜 ${go('Game History')}, ⚙ ${go(NM.suite + ' Settings')} and ? (this window).</li>
         <li><b>🔎 Search</b>: the box at the top of every How To Play window searches <b>every game's</b> How To Play at once. Type a word or two (in any order; put "quotes" around a phrase). Results come grouped by window, this one first; tap one to open its window at that line, which flashes with your words marked. <b>◂ Results</b> takes you back to the list, and ✕ clears the search.</li>
-        <li><b>A–Z</b> / <b>Z–A</b> beside "Games" sorts the game cards by name (A–Z is the standard; your choice is remembered).</li>
+        <li><b>A–Z</b> / <b>Z–A</b> beside "Games" (with the number of games in parentheses) sorts the game cards by name (A–Z is the standard; your choice is remembered).</li>
         <li><b>☰</b> in every game takes you back to the Lobby. An unfinished game is kept, ready to resume.</li>`)}
       ${sec('You', `
         <li>Tap the face to choose your avatar from the icon list, or to upload your own picture (kept on this device).</li>
         <li>Type your name in the box beside it. It shows in the games and on the Scoreboard. Left empty, you're "You".</li>`)}
       ${sec('The Game Cards', `
-        <li>Each game has its own card. It starts <b>closed</b>: just the game's icon, its name and a line about it, so many games fit on one screen. When a game is unfinished, that line says <b>⏸ Unfinished</b> and where you left off.</li>
+        <li>Each game has its own card. It starts <b>closed</b>: just the game's icon, its name and a few words on how it plays. When a game is unfinished, that line says <b>⏸ Unfinished</b> and where you left off.</li>
         <li><b>Tap the game's name</b> (or anywhere on the closed card) to open its <b>Setup screen</b>, where you choose its settings before you start.</li>
         <li><b>Tap the round chevron</b> at the card's top right to open the details; tap it again to close them. Each card remembers whether you left it open. The details hold:
           <ul><li>your record (games played, the share you won or solved, and a top score or streak);</li>
@@ -4011,6 +4024,7 @@
     winLine, meWin, fitOver, // v11a (CD-93): the one-row win report shared by every game
     clueIcons, // v13d (CD-144: 3.1): the drawn ⏪ reverse-word icon in clue text
     fmtN, BTN_LOOKS, btnOpts, setLook, // v11e: thousands commas; the Button Colors looks shared by every game
+    tileOpts, setTiles, tileSt, // v17a: Tile Colors
     coinHead, coinTotal, // v11b (CD-90: 4.2.4): the result windows' Coins heading and bottom line
     sound, // v08h: sound effects (and the 🔇 / 🔊 buttons) shared with LockWord
     _render: () => render(), _G: () => G // v08k: for timing checks only

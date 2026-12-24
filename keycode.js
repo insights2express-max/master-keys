@@ -32,7 +32,7 @@
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'solo', lv: 3, timer: 0, style: 'n', bs: 'b', pairs: 'auto', st: 'auto', mk: 'auto', jump: 'next', sHint: 'free', rounds: 1 };
+  const DEF = { mode: 'solo', lv: 3, timer: 0, style: 'n', bs: 'b', ts: 'cream', pairs: 'auto', st: 'auto', mk: 'auto', jump: 'next', sHint: 'free', rounds: 1 };
   const ks = Object.assign({}, DEF, store.get('cd.kd.settings', {}));
   const saveKs = () => store.set('cd.kd.settings', ks);
   const blankSt = () => ({ codes: 0, cracked: 0, pairs: 0, clean: 0, soloN: 0, matches: 0, won: 0, drawn: 0, sb: {} });
@@ -265,23 +265,25 @@
   $('#kdLv').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${lvName(i + 1)}</option>`).join('');
   $('#kdTm').innerHTML = TIMERS.map(([v, l]) => `<option value="${v}">${l}${v === 0 ? ' (default)' : ''}</option>`).join('');
   if (UI.btnOpts) $('#kdBs').innerHTML = UI.btnOpts();
+  $('#kdTs').innerHTML = UI.tileOpts();
   $('#kdStyleSw').innerHTML = `<i>12</i><i>7</i>`;
   $('#kdStyleL').innerHTML = `<i class="l">Q</i><i class="l">M</i>`;
   $('#kdStyleK').innerHTML = `<i>${cutSvg(5)}</i><i>${cutSvg(19)}</i>`;
   function paintLooks() {
     if (UI.setLook) UI.setLook(SEC, ks.bs);
+    UI.setTiles(SEC, ks.ts);
     SEC.classList.remove('st-n', 'st-l', 'st-k'); SEC.classList.add('st-' + styleNow());
   }
   // the Setup preview: K E Y in your Code style, cracked, and one coin button in your Button Color
   function paintPreview() {
-    const s = ks.style, cell = (k, L, cls) => `<span class="kd-c"><span class="kd-cd">${code(k, s)}</span><span class="kd-lt ${cls}">${L}</span></span>`;
+    const s = ks.style, cell = (k, L, cls) => `<span class="kd-c"><span class="kd-cd">${code(k, s)}</span><span class="kd-lt ${cls}" style="${cls === 'f' ? UI.tileSt(ks.ts, L) : ''}">${L}</span></span>`;
     $('#kdPrev').innerHTML = `<div class="kd-pvb ${'st-' + s}"><span class="kd-w">${cell(6, 'K', 'f')}${cell(18, 'E', 'f')}${cell(2, 'Y', 'f')}</span><span class="kd-w">${cell(11, '', '')}${cell(18, 'E', 'f')}</span></div>`;
   }
   function paintSetup() {
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
     seg('kdMode', ks.mode); seg('kdStyle', ks.style);
     const duel = ks.mode === 'duel';
-    $('#kdTm').value = String(ks.timer); $('#kdLv').value = String(ks.lv); $('#kdBs').value = ks.bs;
+    $('#kdTm').value = String(ks.timer); $('#kdLv').value = String(ks.lv); $('#kdBs').value = ks.bs; $('#kdTs').value = ks.ts;
     $('#kdPr').innerHTML = `<option value="auto">Auto: ${LV_PAIRS[ks.lv - 1]} (by level)</option>` + [4, 5, 6].map(v => `<option value="${v}">${v} pairs</option>`).join('');
     $('#kdSt').innerHTML = `<option value="auto">Auto: ${LV_ST[ks.lv - 1]} (by level)</option>` + [0, 1, 2, 3, 4, 5].map(v => `<option value="${v}">${v} letter${v === 1 ? '' : 's'}</option>`).join('');
     $('#kdMk').innerHTML = `<option value="auto">Auto: ${LV_MK[ks.lv - 1] ? 'On' : 'Off'} (on at levels 1–3)</option><option value="on">Always</option><option value="off">Never</option>`;
@@ -312,6 +314,7 @@
   onCh('#kdTm', v => { ks.timer = +v; });
   onCh('#kdLv', v => { ks.lv = +v; });
   onCh('#kdBs', v => { ks.bs = v; });
+  onCh('#kdTs', v => { ks.ts = v; });
   onCh('#kdPr', v => { ks.pairs = v === 'auto' ? v : +v; });
   onCh('#kdSt', v => { ks.st = v === 'auto' ? v : +v; });
   onCh('#kdMk', v => { ks.mk = v; });
@@ -342,6 +345,7 @@
     els.forEach((el, i) => {
       const c = R.cells[i], v = R.g[c.k], lk = R.lock[c.k], lt = el.lastChild;
       if (lt.textContent !== v) lt.textContent = v;
+      lt.style.cssText = v ? UI.tileSt(ks.ts, v) : '';
       lt.className = 'kd-lt' + (v ? ' f' : '') + (lk === 'st' ? ' st' : lk === 'hn' ? ' hn' : '') + (v && R.bad[c.k] ? ' bad' : '') + (popK === c.k && v ? ' pop' : '');
       el.classList.toggle('sel', c.k === R.sel); el.classList.toggle('cur', i === R.curI);
     });
@@ -881,7 +885,7 @@
         <li><b>Speed coins</b>: crack the Code first in a timed game, and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed Code cracked early pays speed coins.</li>`)}
       ${sec('Setup', `
-        <li><b>Play</b>: Solo or Duel. <b>Code style</b>: <b>Numbers</b> 1–26 (the standard: never mixed up with your letters), <b>Letters</b> (the classic cryptogram look) or <b>Key cuts</b> (our own key blades, 3 notches each). <b>Button Colors</b>, <b>Timer</b> and <b>Challenge Level</b>.</li>
+        <li><b>Play</b>: Solo or Duel. <b>Code style</b>: <b>Numbers</b> 1–26 (the standard: never mixed up with your letters), <b>Letters</b> (the classic cryptogram look) or <b>Key cuts</b> (our own key blades, 3 notches each). <b>Tile Colors</b>: nine looks for your letters. <b>Button Colors</b>, <b>Timer</b> and <b>Challenge Level</b>.</li>
         <li>Under <b>▸ More options</b>: Pairs per Code, Starter letters, Mistake marks, After a letter (Jump to the next empty code, or Stay), Solo Hints (Free / Paid) and, for a Duel, Rounds per match (1 or 3).</li>
         <li>Every Code is made fresh from our Lexicon, and the answers of your last 20 Codes don't come back.</li>`)}
       ${sec('Keys (computers)', `
