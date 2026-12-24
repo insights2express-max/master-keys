@@ -14,13 +14,14 @@ window.MK_NAMES = {
   code: 'KeyCode',      // v14: the clue cryptogram (JM CD-167: 1.1a, CD-172)
   mates: 'KeyMates',    // v15: the meaning game, Pairs and Meaning (Game Plan G4; JM CD-179)
   steps: 'KeySteps',    // v16: the word ladder, Clue Ladder and Open Ladder (Game Plan C01; JM CD-184)
+  rekey: 'ReKey',       // v18: KeyRing's fast mode, Ten Rounds and Survival (JM CD-191: 5.1–5.5)
   xl: 'CrossLock'       // v17: clued rows that open a lock with a secret word (Game Plan J2; JM CD-187)
 };
 // Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" with its name (the static HTML holds the same text),
 // plus aria-label / title text marked data-mk-aria="…{cross}…". This file loads first, at the end of <body>, so the
 // page is already there; app.js and lockword.js then add the player's own LockWord name, if one was set.
 (function () {
-  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl)\}/g, (m, k) => N[k]);
+  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl|rekey)\}/g, (m, k) => N[k]);
   document.querySelectorAll('[data-mk]').forEach(el => { const n = N[el.dataset.mk]; if (n) el.textContent = n; });
   document.querySelectorAll('[data-mk-aria]').forEach(el => { const s = put(el.dataset.mkAria); el.setAttribute('aria-label', s); });
   document.title = document.title.replace(/^[^·]*·/, N.suite + ' ·');

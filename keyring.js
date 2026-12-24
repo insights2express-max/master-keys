@@ -44,7 +44,7 @@
   // ---------- settings and stats ----------
   // v11b: kw = Key words (auto / few / some / many), colors = Key word colors (word / letter), layout (auto / stack / side),
   // timePay = a timed-out Ring pays for the letters you filled (CD-95: 2.1–2.2, off at first)
-  const DEF = { n: 6, lv: 3, timer: 0, kw: 'auto', bw: 'fewest', colors: 'word', layout: 'auto', timePay: false, bs: 'b', ts: 'cream' }; // v11d: bs = Ring Button Colors (v11e, CD-105: 1.2: Steel first) // v11c: bw = Bonus Words Quantity
+  const DEF = { n: 6, lv: 3, timer: 0, kw: 'auto', bw: 'fewest', colors: 'word', layout: 'auto', timePay: false, bs: 'b', ts: 'cream', mode: 'rings' }; // v18: mode = 'rings' or 'rekey' (rekey.js; JM CD-191: 5.5) // v11d: bs = Ring Button Colors (v11e, CD-105: 1.2: Steel first) // v11c: bw = Bonus Words Quantity
   const ks = Object.assign({}, DEF, store.get('cd.kr.settings', {}));
   if (ks.bw === 'plenty') ks.bw = 'many'; // v11d: renamed
   if (!ks.bsPicked) ks.bs = 'b'; // v11e: Steel is the default until the Player picks a look
@@ -285,20 +285,23 @@
   // ---------- screens ----------
   const screenOn = () => !$('#keyring').hidden;
   const playOn = () => screenOn() && !$('#krPlay').hidden;
+  const inRk = () => ks.mode === 'rekey' && !!window.ReKey; // v18: Setup, New Game and Resume follow the ⭕ Rings | 🔄 ReKey switch
+  const setMode = m => { if (ks.mode !== m) { ks.mode = m; saveKs(); } };
   function setHead(sub) {
     $('#krSub').textContent = sub;
     document.title = `${NM.ring} · ${NM.suite} ${UI.APP_VER}`;
   }
   function showSetup() {
     UI.showScreen('keyring');
-    $('#krSetup').hidden = false; $('#krPlay').hidden = true;
+    $('#krSetup').hidden = false; $('#krPlay').hidden = true; $('#rkPlay').hidden = true;
     setHead('Setup');
     paintSetup();
     $('#krSetup').scrollTop = 0;
   }
   function showPlay() {
     UI.showScreen('keyring');
-    $('#krSetup').hidden = true; $('#krPlay').hidden = false;
+    setMode('rings');
+    $('#krSetup').hidden = true; $('#krPlay').hidden = false; $('#rkPlay').hidden = true;
     setHead(`Ring ${R.no} · ${R.n} letters`);
     buildRing();
     setKf(-1); paintPause();
@@ -357,7 +360,10 @@
     $('#krStats').innerHTML = st.played
       ? [[st.played, 'Rings'], [pct, 'Cleared'], [st.streak, 'Streak'], [st.best, 'Best streak'], [st.bonus, 'Bonus words']].map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="vt-none">No Rings played yet. Pick your settings and start.</p>';
+    const rk = inRk(); $('#krSetup').classList.toggle('rk-on', rk); seg('krMode', rk ? 'rekey' : 'rings');
+    if (rk) window.ReKey.paintSetup(); // its own fields, and the Resume box for its own unfinished game
   }
+  $('#krMode').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; setMode(b.dataset.v); paintSetup(); UI.lobby(); });
   const unfText = () => `Unfinished Ring · ${R.found.size} of ${R.words.length} words`;
   $('#krLv').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${LV_NAMES[i + 1] || i + 1}</option>`).join('');
   $('#krTm').innerHTML = TIMERS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
@@ -376,16 +382,16 @@
   // Ring its own color (eight colors, eight tiles at most), in this Ring's color order
   const ringSt = i => { if (ks.ts !== 'candy') return ''; const [a, b, e] = PAL[(R && R.pal ? R.pal[i % PAL.length] : i % PAL.length)]; return `--tile-top:${a};--tile-bot:${b};--tile-edge:${e}`; };
   function paintTs() {
-    for (const id of ['#krRing', '#krPrev']) { const el = $(id); UI.setTiles(el, ks.ts); el.classList.toggle('kr-tl', ks.ts !== 'cream'); }
+    for (const id of ['#krRing', '#krPrev', '#rkRing']) { const el = $(id); UI.setTiles(el, ks.ts); el.classList.toggle('kr-tl', ks.ts !== 'cream'); }
     UI.setSample($('#krSmp'), ks.ts);
-    document.querySelectorAll('#krRing .kr-t').forEach((el, i) => { for (const p of ['--tile-top', '--tile-bot', '--tile-edge']) el.style.removeProperty(p); for (const s of ringSt(i).split(';').filter(Boolean)) { const [k, v] = s.split(':'); el.style.setProperty(k, v); } });
+    for (const box of ['#krRing', '#rkRing']) document.querySelectorAll(box + ' .kr-t').forEach((el, i) => { for (const p of ['--tile-top', '--tile-bot', '--tile-edge']) el.style.removeProperty(p); for (const s of ringSt(i).split(';').filter(Boolean)) { const [k, v] = s.split(':'); el.style.setProperty(k, v); } });
   }
   $('#krTs').innerHTML = UI.tileOpts().replace('Candy (a color per letter)', 'Candy (every tile its own color)');
   $('#krTs').addEventListener('change', e => { ks.ts = e.target.value; saveKs(); paintTs(); paintSetup(); });
   function paintBs() { if (UI.setLook) UI.setLook($('#keyring'), ks.bs); paintTs(); }
   paintBs();
   $('#krStart').addEventListener('click', () => newRing());
-  $('#krSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
+  $('#krSetResume').addEventListener('click', () => { if (inRk()) window.ReKey.resume(); else if (unfinished()) showPlay(); });
 
   // a New Ring while one is unfinished asks first; with progress made, the old Ring counts as not cleared
   function newRing(confirmed) {
@@ -1170,6 +1176,7 @@
       ${sec('Your Stats', `
         <li>Rings played, the share cleared, your streak (Rings cleared in a row), your best streak, bonus words and your fastest untimed Ring for each size (without extra time) are kept on this device. Every Ring also goes into <b>📜 Game History</b> in the Lobby.</li>
         <li>Starting a new Ring after you've found a word (or used a coin button) in an unfinished one counts that Ring as not cleared.</li>`)}
+      ${window.ReKey ? sec(NM.rekey || 'ReKey', window.ReKey.helpLis()) : ''}
       ${sec('Sound', `
         <li>Sound effects are <b>off</b> until you tap the speaker in the header (red with a ✕ while muted). You'll hear a click for each letter, a chime for each Key word, a thunk for a word that isn't in the list, a clink for coins, ticks in the last 10 seconds, and a fanfare when the Ring is cleared.</li>`)}
       <div class="row"><button class="btn primary" data-a="ok">Close</button></div>`);
@@ -1178,24 +1185,36 @@
 
   // ---------- wiring ----------
   { const cp = document.querySelector('[data-kr-coins]'); if (cp && UI.coinPill) cp.outerHTML = UI.coinPill(); } // the shared coin balance (tap for details)
-  $('#krMenu').addEventListener('click', goLobby);
-  $('#krHelp').addEventListener('click', help);
-  $('#krSet').addEventListener('click', () => { clearTrace(); save(); showSetup(); });
-  $('#krNewG').addEventListener('click', () => { clearTrace(); newRing(!!(R && R.over)); }); // v11b (CD-90 add. 1; CD-95: 3.1)
+  const onRk = () => !!window.ReKey && window.ReKey.on(); // v18: a ReKey game is on the screen
+  $('#krMenu').addEventListener('click', () => { if (onRk()) window.ReKey.menu(); else goLobby(); });
+  $('#krHelp').addEventListener('click', () => { // v18: the ? of a ReKey game opens at ReKey's own section
+    help(); if (!onRk()) return;
+    const s = [...document.querySelectorAll('#sheet .help-sec')].find(x => x.querySelector('.help-h').textContent.startsWith(NM.rekey || 'ReKey'));
+    if (s) { s.querySelector('.help-h').click(); setTimeout(() => s.scrollIntoView({ block: 'start' }), 350); }
+  });
+  $('#krSet').addEventListener('click', () => { if (onRk()) window.ReKey.leave(); clearTrace(); save(); showSetup(); });
+  $('#krNewG').addEventListener('click', () => { if (inRk()) { window.ReKey.newGame(); return; } clearTrace(); newRing(!!(R && R.over)); }); // v11b (CD-90 add. 1; CD-95: 3.1)
   // the Lobby card: tap the name for Setup; the chevron (app.js) shows the details
-  const goOpen = () => { if (unfinished()) showPlay(); else showSetup(); };
+  // v18: Resume opens the unfinished game of the way you played last; if that one is finished, the other one
+  const rkUnf = () => !!window.ReKey && window.ReKey.unfinished();
+  const resume = () => { if (rkUnf() && (inRk() || !unfinished())) window.ReKey.resume(); else if (unfinished()) showPlay(); };
+  const goOpen = () => { if (unfinished() || rkUnf()) resume(); else showSetup(); };
   $('#krCard').addEventListener('click', e => { if (!e.target.closest('button')) showSetup(); });
-  $('#krResumeBtn').addEventListener('click', () => { if (unfinished()) showPlay(); });
-  $('#krNewBtn').addEventListener('click', () => newRing());
+  $('#krResumeBtn').addEventListener('click', resume);
+  const newAny = () => { if (inRk()) window.ReKey.newGame(); else newRing(); };
+  $('#krNewBtn').addEventListener('click', newAny);
   $('#krSetupBtn').addEventListener('click', showSetup);
   window.KeyRing = {
     open: goOpen,
     setup: showSetup,
-    newGame: () => newRing(),
+    newGame: newAny,
+    // v18: what ReKey borrows
+    _x: { lex, inSk, counts, maskOf, fits, isWord, shuffled, cornerPath, paintTs, setMode, pool: () => { lex(); return POOL; } },
     help: () => help(),
     lobby: () => ({
       played: st.played, pct: st.played ? Math.round(100 * st.cleared / st.played) : 0, bonus: st.bonus, streak: st.streak,
-      unf: unfinished() ? unfText() : '', last: lastLine()
+      unf: (a => (inRk() ? a.reverse() : a).filter(Boolean).join(' + '))([unfinished() ? unfText() : '', rkUnf() ? window.ReKey.unfText() : '']), // the one Resume opens comes first
+      last: inRk() ? window.ReKey.last() : lastLine()
     }),
     _R: () => R, // for checks only
     _deal: (n, lv, kw, bw) => dealRing(n, lv, kw, bw) // for checks only (it does mark the seed as recently played)

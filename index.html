@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v17c</title>
+  <title>Master Keys · v18</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17c</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v18</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -398,33 +398,52 @@
       <button class="icon-btn" id="krHelp" type="button" aria-label="How To Play KeyRing" data-mk-aria="How To Play {ring}">?</button>
     </header>
     <div class="home-wrap ck-wrap kr-setup" id="krSetup">
+      <!-- v18 (JM CD-191: 5.5): KeyRing's two games. .kr-only = Rings fields, .rk-only = ReKey fields (rekey.js) -->
+      <div class="seg rk-mode" id="krMode" role="group" aria-label="Rings or ReKey"><button type="button" data-v="rings">⭕ Rings</button><button type="button" data-v="rekey">🔄 <span data-mk="rekey">ReKey</span></button></div>
       <div class="unfin" id="krSetUnf" hidden><span id="krSetUnfTxt"></span><button class="btn primary" id="krSetResume" type="button">▶ Resume</button></div>
-      <div class="field"><span class="lbl">Letters on the Ring</span>
+      <div class="field rk-only"><span class="lbl">Way to play</span>
+        <div class="seg" id="rkWay"><button type="button" data-v="ten">🔟 Ten Rounds</button><button type="button" data-v="surv">⏳ Survival</button></div>
+        <p class="opt-desc" id="rkDesc"></p>
+      </div>
+      <div class="field kr-only"><span class="lbl">Letters on the Ring</span>
         <div class="seg kr-nseg" id="krNSeg"><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button></div>
       </div>
       <!-- v13f (JM 2026-11-27 1.2.1.1): the Key Tiles preview and, beside it, the Ring Button colors preview (keyring.js fills #krBsPrev) -->
       <div class="kr-prevw" aria-hidden="true"><div class="kr-prev" id="krPrev"></div><div class="kr-bprev" id="krBsPrev"></div></div>
-      <p class="opt-desc kr-desc" id="krNDesc"></p>
+      <p class="opt-desc kr-desc kr-only" id="krNDesc"></p>
       <!-- v13f (JM 2026-11-27 S.1, every game): the color schemes sit up here, not under More options, so they're easy to change mid-game -->
       <div class="mk-looks kr-looks">
-        <div class="field"><span class="lbl">Key word colors</span>
+        <div class="field kr-only"><span class="lbl">Key word colors</span>
           <div class="seg" id="krCol"><button type="button" data-v="word">By word</button><button type="button" data-v="letter">By letter</button><button type="button" data-v="none">No colors</button></div>
         </div>
         <label class="field"><span class="lbl">Ring Tile Colors<span class="mk-tsmp" id="krSmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="krTs"></select></label><!-- v17b (JM CD-189 add. 1.1) -->
         <label class="field"><span class="lbl">Ring Button Colors</span><select id="krBs"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
       </div>
-      <div class="pair">
+      <div class="pair rk-only">
+        <label class="field"><span class="lbl">Challenge Level</span><select id="rkLv"></select></label>
+        <label class="field" id="rkTmF"><span class="lbl">Timer</span><select id="rkTm"></select></label>
+      </div>
+      <button class="btn primary big rk-only" id="rkStart" type="button">▶ Start ReKey</button>
+      <details class="opts rk-only" id="rkOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="rkOptsSum"></span></summary>
+        <div class="opts-body"><div class="pair">
+          <label class="field"><span class="lbl">Clue</span><select id="rkCl"><option value="auto">Auto (default): hidden at levels 7–10</option><option value="always">Always shown</option><option value="hint">Always hidden (💡 shows it)</option></select></label>
+          <label class="field"><span class="lbl">🚩 False flags</span><select id="rkFf"><option value="auto">Auto (default): from level 4</option><option value="off">Off</option></select></label>
+        </div></div>
+      </details>
+      <div class="vt-stats rk-only" id="rkStats"></div>
+      <div class="pair kr-only">
         <label class="field"><span class="lbl">Challenge Level</span><select id="krLv"></select></label>
         <label class="field"><span class="lbl">Timer</span><select id="krTm"></select></label>
       </div>
       <!-- v11c (JM CD-97: 1.1.1, 1.2.1.1.3): the two quantities side by side, each half as wide as before -->
-      <div class="pair">
+      <div class="pair kr-only">
         <label class="field"><span class="lbl">Key Words Quantity</span><select id="krKw"></select></label>
         <label class="field"><span class="lbl">Bonus Words Quantity</span><select id="krBw"><option value="none">None</option><option value="fewest">Fewest</option><option value="some">Some</option><option value="many">Many</option><option value="any">- Any -</option></select></label>
       </div>
-      <button class="btn primary big" id="krStart" type="button">▶ Start KeyRing</button>
+      <button class="btn primary big kr-only" id="krStart" type="button">▶ Start KeyRing</button>
       <!-- v11c (CD-97 add. 1): the options you rarely change fold into one row with a one-line summary (▸ / ▾), as in CrossKeys -->
-      <details class="opts" id="krOpts">
+      <details class="opts kr-only" id="krOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="krOptsSum"></span></summary>
         <div class="opts-body">
           <p class="opt-desc kr-desc">Challenge Level picks the Key words: everyday words at 1–3, rarer ones as it rises. Key Words Quantity: how many words the Key grid holds (Auto follows the Challenge Level). Bonus Words Quantity: how many other real words the Ring's letters spell, outside the Key grid.</p>
@@ -437,7 +456,42 @@
           </div>
           <p class="opt-desc kr-desc">Auto picks the bigger Ring. Side by side needs a tablet or computer screen. During play, the layout pill (tablets and computers) and the Word / Letter switch (top corner of the Key grid) change them too.</p>
         </div>
-      </details>      <div class="vt-stats" id="krStats"></div>
+      </details>      <div class="vt-stats kr-only" id="krStats"></div>
+    </div>
+    <!-- v18: ReKey's game screen (rekey.js); it uses the Ring's own styles -->
+    <div class="kr-main" id="rkPlay" hidden>
+      <div class="kr-grid rk-grid" id="rkMain">
+        <div class="kr-info" id="rkInfo">
+          <span data-rk-coins></span>
+          <button class="kr-pill" id="rkProg" type="button" title="Your score"></button>
+          <button class="kr-pill kr-clock" id="rkClock" type="button" title="The clock: tap to pause"><span class="e">⏱</span> <span id="rkClk">0:00</span></button>
+          <button class="kr-pill kr-pz-btn" id="rkPause" type="button" title="Pause" aria-label="Pause">⏸</button>
+        </div>
+        <div class="kr-slots rk-slots" id="rkSlots"><p class="rk-clue" id="rkClue" aria-live="polite"></p><div class="rk-boxes" id="rkBoxes" role="img"></div><p class="rk-sub" id="rkSub2"></p></div>
+        <div class="kr-msg" id="rkMsg" aria-live="polite"></div>
+        <div class="kr-play">
+          <div class="kr-stage">
+            <div class="kr-ring" id="rkRing">
+              <div class="kr-plat"></div>
+              <svg class="kr-steel" viewBox="0 0 100 100" aria-hidden="true">
+                <defs><linearGradient id="rkStl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--kr-st1)"/><stop offset=".5" stop-color="var(--kr-st2)"/><stop offset="1" stop-color="var(--kr-st3)"/></linearGradient></defs>
+                <circle cx="50" cy="51.2" r="38" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3.6"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="url(#rkStl)" stroke-width="3.2"/>
+                <circle cx="50" cy="49.2" r="38" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".5" stroke-dasharray="40 200" stroke-dashoffset="150"/>
+              </svg>
+              <svg class="kr-line" id="rkLine" aria-hidden="true"><polyline points=""/></svg>
+              <button class="kr-hub" id="rkHub" type="button" title="Shuffle: spin the letters (Space)" aria-label="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2 1 4.3 2.7l2.4 4.6C14.3 16 15.5 17 17.5 17H21M18 14l3 3-3 3M3 17h3.5c1.4 0 2.4-.5 3.2-1.4M14.3 8.4C15.1 7.5 16.1 7 17.5 7H21M18 4l3 3-3 3"/></svg></button>
+            </div>
+            <button class="btn kr-cp kr-bonus" id="rkSkip" type="button" title="Skip: show the answer and go on" aria-label="Skip this word"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc tl"><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l8 7-8 7zM10 5l8 7-8 7zM18.6 5H22v14h-3.4z"/></svg>Skip</span><span class="cost">free</span></span></button>
+            <button class="btn coinbtn kr-cp kr-time" id="rkFlag" type="button" title="Flag: take one false flag off the Ring" aria-label="Take one false flag off the Ring"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc tr"><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h2.4V22H5zM8.4 3.6h11l-3 4.4 3 4.4h-11z"/></svg>Flag</span><span class="cost">🪙<b>1</b></span></span></button>
+            <button class="btn coinbtn kr-cp kr-hint" id="rkClueB" type="button" title="Clue: show the clue" aria-label="Show the clue"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc bl"><span class="cost">🪙<b>1</b></span><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6a7.3 7.3 0 0 0-4.4 13.1c.7.5 1.1 1.3 1.1 2.2v.7h6.6v-.7c0-.9.4-1.7 1.1-2.2A7.3 7.3 0 0 0 12 1.6z"/><path d="M8.7 19.1h6.6v1.1a2.2 2.2 0 0 1-2.2 2.2h-2.2a2.2 2.2 0 0 1-2.2-2.2z"/></svg>Clue</span></span></button>
+            <button class="btn coinbtn kr-cp kr-drop" id="rkLet" type="button" title="Letter: put the next right letter in its box" aria-label="Put the next right letter in its box"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc br"><span class="cost">🪙<b>1</b></span><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.4 6.3a5.7 5.7 0 1 1-5.3 7.8 5.7 5.7 0 0 1 5.3-7.8zm0 3.3a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"/><path d="M12.4 10.6h10.2v3.4h-1.4v3h-2.6v-3h-1.2v2.2h-2.6V14h-2.4z"/></svg>Letter</span></span></button>
+          </div>
+        </div>
+        <button class="kr-pz" id="rkPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        <div class="overbar kr-over" id="rkOver" hidden></div>
+        <p class="kr-tip"><kbd>A–Z</kbd> type · <kbd>⌫</kbd> back · <kbd>Esc</kbd> clear · <kbd>Space</kbd> shuffle · <kbd>Tab</kbd> next button (<kbd>Enter</kbd> presses it)</p>
+      </div>
     </div>
     <div class="kr-main" id="krPlay" hidden>
       <div class="kr-grid" id="krMain">
@@ -1082,6 +1136,7 @@
   <script src="lockword.js"></script>
   <script src="keyrings.js"></script><!-- v11: KeyRing word data (tools/build-keyring-levels.ps1) -->
   <script src="keyring.js"></script>
+  <script src="rekey.js"></script><!-- v18: ReKey, KeyRing's fast mode (clued words from lexicon.js) -->
   <script src="keycubes-words.js"></script><!-- v12: KeyCubes cubes, letter points, 9–16-letter words (tools/build-keycubes-words.ps1) -->
   <script src="keycubes.js"></script>
   <script src="hiddenkeys.js"></script><!-- v13: Hidden Keys, the clue word search (words and clues from lexicon.js) -->

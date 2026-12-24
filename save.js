@@ -13,7 +13,7 @@
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const CORE = ['cd.coins', 'cd.settings', 'cd.stats', 'cd.history', 'cd.vault.settings', 'cd.vault.stats', 'cd.kr.settings', 'cd.kr.stats',
     'cd.kc.settings', 'cd.kc.stats', 'cd.hk.settings', 'cd.hk.stats', 'cd.kd.settings', 'cd.kd.stats', 'cd.km.settings', 'cd.km.stats',
-    'cd.ks.settings', 'cd.ks.stats', 'cd.xl.settings', 'cd.xl.stats']; // no game ever deletes these (v14: + KeyCode; v15: + KeyMates; v16: + KeySteps; v17: + CrossLock)
+    'cd.ks.settings', 'cd.ks.stats', 'cd.xl.settings', 'cd.xl.stats', 'cd.rk.settings', 'cd.rk.stats']; // no game ever deletes these (v18: + ReKey; v14: + KeyCode; v15: + KeyMates; v16: + KeySteps; v17: + CrossLock)
   const bad = k => { const v = ls(k); if (v === null) return true; try { JSON.parse(v); return false; } catch (e) { return true; } };
   // both read before any game writes anything
   const at0 = Number(ls('cd.at')) || 0, miss = CORE.filter(bad);

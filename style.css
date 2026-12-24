@@ -4172,3 +4172,45 @@ html[data-screen="night"] .km-fin button { filter: brightness(.78) saturate(.7);
 .gbtns .btn.primary { flex: 1 1 100%; }
 .gbtns .btn:nth-of-type(2) { flex: 2 1 0; }
 .gbtns .btn:nth-of-type(3) { flex: 1 1 0; }
+
+/* =====================================================================
+   v18 (JM CD-191: 5.1–5.5): REKEY, KeyRing's fast mode (rekey.js). It borrows the Ring, its corner pieces, pills and message strip;
+   this block adds the ⭕ Rings | 🔄 ReKey switch, the clue panel with its answer boxes, the false-flag look and the results list.
+   ===================================================================== */
+.rk-mode { margin-bottom: 4px; }
+.rk-mode button { font-size: 18px; font-weight: 800; padding: 10px 4px; }
+.kr-setup:not(.rk-on) .rk-only, .kr-setup.rk-on .kr-only { display: none !important; }
+#keyring .rk-slots { padding: 10px 12px; gap: 10px; justify-content: center; overflow: hidden; }
+.rk-clue { margin: 0; max-width: 100%; text-align: center; font-weight: 800; line-height: 1.2; color: #fff; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+.rk-clue.hid { opacity: .72; font-style: italic; }
+.rk-boxes { display: flex; justify-content: center; gap: calc(var(--cs) * .1); flex: none; }
+.rk-boxes.shake { animation: krShake .4s; }
+.rk-boxes .kr-c.ok { --edge: #0f6a30; color: #fff; background-image: linear-gradient(#35c76a, #1e9e4a); }
+.rk-sub { margin: 0; font-size: 13px; font-weight: 700; color: #dfe8f2; opacity: .85; }
+.rk-big .rk-sub { font-size: 16px; }
+#rkRing .kr-t.used { opacity: .22; }
+#rkRing .kr-t.gone { opacity: .3; color: #fff; background-image: linear-gradient(#8a2b2b, #6d1f1f); box-shadow: none; text-decoration: line-through; }
+#rkMain.paused .kr-slots, #rkMain.paused .kr-ring { filter: blur(13px) saturate(.6); pointer-events: none; }
+#rkMain.paused .kr-t, #rkMain.paused .kr-c, #rkMain.paused .rk-clue { color: transparent !important; text-shadow: none; }
+#rkMain.paused .kr-cp { filter: blur(13px) saturate(.6); }
+#rkMain.paused .kr-cpc { visibility: hidden; }
+#rkMain.is-over .kr-tip { display: none; }
+/* a phone on its side: the clue on the left, the Ring on the right */
+#keyring #rkMain.rk-short { grid-template-columns: minmax(0, 1fr) var(--krcol, 290px); column-gap: 14px; row-gap: 6px; padding: 6px 14px 8px;
+  grid-template-rows: var(--mh, 44px) minmax(0, 1fr) auto; grid-template-areas: "info msg" "slots play" "tip play"; }
+#rkMain.rk-short .kr-info { align-self: center; }
+#rkMain.rk-short:not(.rk-big) .kr-tip { display: none; }
+#rkMain.rk-short.rk-big .kr-play { align-items: center; }
+.rk-best { margin: 4px 0 8px; text-align: center; font-weight: 900; font-size: 18px; }
+.rk-list { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 4px; }
+.rk-list li { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 10px; background: var(--surface); color: var(--ink); border-left: 6px solid #cf3f3f; }
+.rk-list li.me { border-left-color: #1e9e4a; }
+.rk-list .n { flex: none; min-width: 1.4em; text-align: right; color: var(--muted); font-weight: 700; }
+.rk-list .w { flex: 1; min-width: 0; font-weight: 900; letter-spacing: .04em; }
+.rk-list .w small { display: block; font-weight: 600; letter-spacing: 0; line-height: 1.25; color: var(--muted); }
+.rk-list i { font-style: normal; font-size: .8em; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.rk-list .p { flex: none; font-weight: 800; }
+#rkRing.rk-in .kr-t { animation: rkDrop .34s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes rkDrop { from { transform: translate(-50%, -110%) scale(.7); } }
+@media (prefers-reduced-motion: reduce) { #rkRing.rk-in .kr-t, .rk-boxes.shake { animation: none; } }
+.seg.rk-mode button { flex-direction: row; justify-content: center; gap: .35em; }
