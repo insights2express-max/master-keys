@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v16b</title>
+  <title>Master Keys · v17</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v16b</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -177,6 +177,20 @@
               <button class="btn big" id="ksSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="ksLast"></p>
+          </div></div>
+        </div>
+        <!-- v17: CrossLock (Game Plan J2; JM CD-187): clued rows that open a lock with a secret word -->
+        <div class="gcard" id="xlCard" data-g="xl">
+          <div class="ghead"><img class="gico" src="icons/crosslock.svg" alt=""><div><p class="gname"><span data-mk="xl">CrossLock</span><span class="newb" id="xlNewB">NEW</span></p><p class="gpitch" data-pitch="Solve the rows. Open the secret word.">Solve the rows. Open the secret word.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show CrossLock details" data-mk-aria="Show {xl} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="xlRec"></div>
+            <div class="gres" id="xlUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="xlResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="xlNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="xlSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="xlLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -882,6 +896,78 @@
     </div>
   </section>
 
+  <!-- ===== v17: CrossLock (crosslock.js): Setup, a lock, the results. It borrows KeyCubes' glass bar, clock and results,
+       KeyMates' results list and KeyCode's drawn keyboard ===== -->
+  <section id="crosslock" class="screen" hidden>
+    <header class="vt-top kc-top xl-top">
+      <button class="icon-btn" id="xlMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/crosslock.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="xl">CrossLock</span><small id="xlSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="xlNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="xlSet" type="button" aria-label="CrossLock Setup" data-mk-aria="{xl} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="xlHelp" type="button" aria-label="How To Play CrossLock" data-mk-aria="How To Play {xl}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="xlSetup">
+      <div class="unfin" id="xlSetUnf" hidden><span id="xlSetUnfTxt"></span><button class="btn primary" id="xlSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="xlPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot for the rows</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Button Colors</span><select id="xlBs"></select></label>
+        <label class="field"><span class="lbl">Timer</span><select id="xlTm"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Challenge Level</span><select id="xlLv"></select></label>
+      </div>
+      <p class="opt-desc" id="xlDesc"></p>
+      <button class="btn primary big" id="xlStart" type="button">▶ Start CrossLock</button>
+      <details class="opts" id="xlOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="xlOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field"><span class="lbl">Lock word's clue</span><select id="xlCl"></select></label>
+            <label class="field"><span class="lbl">Letters lent per row</span><select id="xlLd"></select></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span class="lbl">Locks per game</span><select id="xlLk"></select></label>
+            <label class="field" id="xlShF"><span class="lbl">Solo Hints</span><select id="xlSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
+          </div>
+        </div>
+      </details>
+      <div class="vt-stats" id="xlStats"></div>
+    </div>
+    <div class="kc-play" id="xlPlay" hidden>
+      <div class="xl-main" id="xlMain">
+        <div class="kc-bar" id="xlBar">
+          <div class="kc-side me"><span class="av" id="xlMeAv">🙂</span><span class="nm" id="xlMeNm">You</span><span class="sc" id="xlMeSc">0</span><span class="rd" id="xlMeRd"></span><span class="plus" id="xlMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="xlClock" type="button" title="Pause"><span class="e" id="xlClkIco">⏸️</span><span id="xlClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="xlBot"><span class="av" id="xlBotAv">🤖</span><span class="nm" id="xlBotNm">Bot</span><span class="sc" id="xlBotSc">0</span><span class="rd" id="xlBotRd"></span><span class="plus" id="xlBotPlus"></span><span class="km-bp" id="xlBotBp" title="The Bot's next move"><i></i></span></div>
+        </div>
+        <div class="xl-board" id="xlBoard">
+          <div class="xl-scroll" id="xlBd"></div>
+          <button class="kc-pz" id="xlPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="xl-cb" id="xlCb"><button id="xlPrev" type="button" tabindex="-1" aria-label="Row above" title="Row above">‹</button><div class="xl-ct" id="xlCt"></div><button id="xlNextR" type="button" tabindex="-1" aria-label="Row below" title="Row below">›</button><div class="xl-msg" id="xlMsg" aria-live="polite"></div></div>
+        <div class="xl-btns" id="xlBtns"></div>
+        <div class="kd-kb xl-kb" id="xlKb"></div>
+        <p class="kc-tip xl-tip" id="xlTip"></p>
+      </div>
+    </div>
+    <div class="kc-res" id="xlRes" hidden>
+      <div class="km-rmain" id="xlRMain">
+        <div class="overbar kc-win" id="xlWin"></div>
+        <div class="xl-rlock" id="xlRLock"></div>
+        <p class="xl-rclue" id="xlRClue"></p>
+        <div class="kc-score km-score" id="xlScore" hidden></div>
+        <div class="kc-sum km-sum" id="xlSum"></div>
+        <span class="lbl km-rl">The rows</span>
+        <div class="km-rlist" id="xlRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="xlResLobby" type="button">☰ Lobby</button><button class="btn" id="xlResSetup" type="button">⚙ Setup</button><button class="btn primary" id="xlNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -995,5 +1081,6 @@
   <script src="keymates-groups.js"></script><!-- v15a: the Groups of 4 boards (generated by tools/build-keymates-groups.ps1; JM CD-183) -->
   <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
   <script src="keysteps.js"></script><!-- v16: KeySteps, the word ladder (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
+  <script src="crosslock.js"></script><!-- v17: CrossLock, clued rows and a secret lock word (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
 </body>
 </html>

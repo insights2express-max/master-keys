@@ -3939,3 +3939,140 @@ html[data-screen="night"] .ks-msg .kc-mt.botm { background: #4b3577; color: #ddd
 .ks-path small .e { font-family: var(--emoji); }
 .ks-path .ar { color: #e7a500; margin: 0 5px; }
 @media (prefers-reduced-motion: reduce) { .ks-r.shake .ks-t, .ks-r.pop .ks-l, .ks-r.ks-on .ks-l.sel { animation: none !important; } }
+
+/* =====================================================================
+   v17 (Game Plan J2; JM CD-187): CROSSLOCK, clued rows that open a lock with a secret word (crosslock.js). Like KeySteps it
+   borrows KeyCubes' glass bar, clock, Paused panel and results (kc-*), KeyMates' Bot line and results list (km-*, ks-rp) and
+   KeyCode's drawn keyboard (kd-*); this block adds the rows, the gold lock column and the clue bar. Classes set by the game:
+   km-wide, km-phone, xl-big (clues beside the rows), xl-side (a phone on its side), xl-short, xl-tiny.
+   ===================================================================== */
+#crosslock {
+  --kc-fx: radial-gradient(60% 45% at 10% 6%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 92% 94%, rgba(245, 179, 0, .22), transparent 70%);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+  --kc-well: #0b1016; --kc-glow: #4fc3f7; --km-me: #1e9e4a; --km-bot: #7b4fc4;
+  --ts: 320px; --kh: 42px;
+  background: var(--kc-fx), var(--bg); overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  #crosslock { --kc-fx: radial-gradient(60% 45% at 10% 6%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 92% 94%, rgba(245, 179, 0, .10), transparent 70%);
+    --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78); }
+}
+html[data-screen="night"] #crosslock {
+  --kc-fx: linear-gradient(transparent, transparent);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+  --kc-well: #0e0e0e; --kc-glow: #6f8fb0;
+}
+html[data-screen="night"] #crosslock :is(.xl-b, .xl-band, .xl-shk, .ck-ico, .xl-rlock) { filter: brightness(.78) saturate(.7); }
+#crosslock .kc-top { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto; }
+#crosslock .ck-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#xlShF[hidden], #xlBotBp[hidden] { display: none; }
+#crosslock.km-phone .kc-top { gap: 5px; padding-left: 7px; padding-right: 7px; }
+#crosslock.km-phone .ck-title { font-size: 19px; }
+#crosslock.xl-tiny .kc-top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; } #crosslock.xl-tiny .ck-ico { display: none; }
+
+/* ---------- coin buttons (Button Colors as in every game) and the gold 🔒 Lock button ---------- */
+#crosslock .btn.coinbtn { min-width: 0; height: 48px; padding: 4px 8px; border-radius: 14px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 15px; line-height: 1.1; }
+#crosslock .btn.coinbtn .ic { grid-row: span 2; font-size: 22px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+#crosslock .btn.coinbtn .nm { font-weight: 900; white-space: nowrap; }
+#crosslock .btn.coinbtn .cp { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+#crosslock .btn.coinbtn:disabled { opacity: .5; }
+#crosslock.km-phone .btn.coinbtn, #crosslock.xl-side .btn.coinbtn { height: 46px; padding: 3px 4px; column-gap: 3px; font-size: 13.5px; }
+#crosslock.km-phone .btn.coinbtn .ic, #crosslock.xl-side .btn.coinbtn .ic { font-size: 17px; }
+#crosslock.km-phone .btn.coinbtn .cp, #crosslock.xl-side .btn.coinbtn .cp { font-size: 10.5px; }
+#crosslock.xl-tiny .btn.coinbtn { font-size: 12px; column-gap: 2px; padding: 3px 2px; } #crosslock.xl-tiny .btn.coinbtn .ic { display: none; } #crosslock.xl-tiny .btn.coinbtn .cp { font-size: 10px; }
+#crosslock.xl-big .btn.coinbtn { height: 54px; font-size: 17px; } #crosslock.xl-big .btn.coinbtn .ic { font-size: 26px; } #crosslock.xl-big .btn.coinbtn .cp { font-size: 12.5px; }
+#crosslock.xl-big.xl-short .btn.coinbtn { height: 44px; }
+#crosslock .btn.coinbtn.lockb { background: linear-gradient(180deg, #ffe998, #f0b81c 52%, #c98f08); color: #3a2a00; box-shadow: inset 0 0 0 1.5px #8f6200, inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -4px 0 #a87400, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+#crosslock .btn.coinbtn.lockb.on { box-shadow: 0 0 0 3px #4fc3f7, 0 0 14px rgba(79, 195, 247, .9); }
+#crosslock .btn.coinbtn.lockb.lit { opacity: .55; }
+html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7) saturate(.6); }
+
+/* ---------- the game screen ---------- */
+.xl-main { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "bar" "board" "clue" "btns" "kb" "tip"; }
+.km-wide .xl-main { padding: 8px 18px 12px; gap: 8px; }
+.xl-main .kc-bar { grid-area: bar; }
+.xl-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--kc-glass); box-shadow: var(--kc-edge); }
+.xl-scroll { --rh: 36px; --bx: 34px; --cols: 9; --gc: 4; --hd: 34px; position: absolute; inset: 0; overflow: auto; padding: 6px 8px; display: flex; flex-direction: column; border-radius: inherit; overscroll-behavior: contain; }
+.xl-board.paused .xl-scroll { filter: blur(14px); pointer-events: none; }
+.xl-cb.paused .xl-ct, .xl-cb.paused .xl-msg { filter: blur(9px); }
+#xlPz { top: 50%; }
+.xl-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+.xl-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+.xl-board.tf-y.tf-a { animation: tfYa 1s ease-out; } .xl-board.tf-y.tf-b { animation: tfYb 1s ease-out; }
+.xl-board.tf-r.tf-a { animation: tfRa 1s ease-out; } .xl-board.tf-r.tf-b { animation: tfRb 1s ease-out; }
+
+/* ---------- the rows, and the lock: a shackle on a gold body that runs down through every row ---------- */
+.xl-grid { margin: auto; position: relative; }
+.xl-head { height: var(--hd); display: grid; grid-template-columns: calc(var(--bx) * var(--gc)) var(--bx) minmax(0, 1fr); align-items: center; position: relative; z-index: 2; }
+.xl-head .xl-sd { font: 700 11.5px/1.15 system-ui, sans-serif; color: rgba(232, 241, 251, .82); min-width: 0; max-width: 100%; overflow: hidden; }
+.xl-head .xsl { text-align: right; padding: 0 9px 0 2px; } .xl-head .xsr { padding: 0 2px 0 9px; } .xl-head .xl-sd b { color: #ffd75e; }
+.xl-big .xl-head .xl-sd { font-size: 14px; }
+.xl-shk { height: var(--hd); border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: end center; overflow: visible; touch-action: manipulation; }
+.xl-shk svg { width: calc(var(--bx) * .95); height: calc(var(--hd) - 1px); display: block; overflow: visible; }
+.xl-band { position: absolute; z-index: 0; top: calc(var(--hd) - 4px); bottom: -5px; left: calc(var(--bx) * var(--gc) - 3px); width: calc(var(--bx) + 6px); border-radius: 9px; background: linear-gradient(90deg, #8f6200, #ffe48c 14%, #e7b416 45%, #c08a08 85%, #7a5100); box-shadow: 0 0 14px rgba(231, 180, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.xl-grid.lk .xl-band { box-shadow: 0 0 0 3px #4fc3f7, 0 0 20px 5px rgba(79, 195, 247, .7); }
+.lockopen .xl-band { background: linear-gradient(90deg, #0f6b34, #8ff0b0 14%, #35c167 45%, #1e9e4a 85%, #0c4d25); box-shadow: 0 0 16px rgba(53, 193, 103, .5); }
+.xl-r { display: grid; grid-template-columns: repeat(var(--cols), var(--bx)) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; touch-action: manipulation; }
+.xl-r:is(.me, .bot, .hint) { cursor: default; }
+.xl-b { grid-row: 1; width: calc(var(--bx) - 3px); height: calc(var(--rh) - 4px); margin: 0 auto; border-radius: 7px; display: grid; place-items: center; font: 900 calc(min(var(--bx), var(--rh)) * .56)/1 system-ui, sans-serif; position: relative;
+  background: linear-gradient(#22303e, #17212b); color: #fff; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .17); }
+.xl-b.xg { background: linear-gradient(#4a3a10, #2e2307); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 225, 130, .6); }
+.xl-b.xs { color: var(--tile-ink); background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .62), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .5); }
+.xl-b.xt { color: #fff; background: linear-gradient(#4b93ee, #1f63c4); box-shadow: inset 0 -3px 0 #134a99, inset 0 1px 0 rgba(255, 255, 255, .5); }
+.xl-b.xw { background: linear-gradient(#ee7070, #c43333); box-shadow: inset 0 -3px 0 #8e1c1c, inset 0 1px 0 rgba(255, 255, 255, .5); }
+.xl-b.xc { box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #4fc3f7; animation: ksSel .8s ease-in-out infinite alternate; }
+.xl-r.me .xl-b { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.xl-r.hint .xl-b { color: #0c3b1c; background: repeating-linear-gradient(45deg, rgba(44, 107, 216, .22) 0 5px, rgba(44, 107, 216, 0) 5px 10px), linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46; }
+.xl-r.bot .xl-b { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.xl-r .xl-b.xg.xk { color: #3b2a0b; background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 70%), linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 3px rgba(0, 0, 0, .5); }
+.xl-r.xa::before { content: ''; position: absolute; inset: 0 -5px; border-radius: 9px; background: rgba(79, 195, 247, .2); box-shadow: 0 0 0 2px rgba(79, 195, 247, .85); z-index: -1; }
+.xl-r.shake { animation: kmShake .45s; }
+.xl-b.xp { animation: kmPop .34s cubic-bezier(.3, 1.6, .5, 1); }
+.xl-c { display: none; grid-row: 1; grid-column: -2 / -1; padding: 0 4px 0 16px; color: #e8f1fb; font: 700 17px/1.12 system-ui, sans-serif; align-items: center; gap: 8px; width: var(--cw, 300px); }
+.xl-big .xl-c { display: flex; }
+.xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
+.xl-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: var(--km-me); color: #fff; }
+.xl-r.bot .pts { background: var(--km-bot); } .xl-r.hint .pts { background: #2c6bd8; } .xl-c .pts .e { font-family: var(--emoji); }
+.xl-r:is(.me, .bot, .hint) .xl-c .xl-t { opacity: .62; }
+.xl-c .bl { color: #ffb74d; font-weight: 900; }
+
+/* ---------- the one clue bar; messages lie on top of it for a moment ---------- */
+.xl-cb { grid-area: clue; position: relative; height: 48px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; border-radius: 13px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.xl-cb > button { border: 0; background: none; color: var(--primary); font: 900 26px/1 system-ui, sans-serif; cursor: pointer; padding: 0 0 3px; touch-action: manipulation; }
+.xl-cb .xl-ct { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; text-align: center; line-height: 1.15; font-weight: 800; font-size: 17px; color: var(--ink); }
+.xl-cb .xl-ct small { font-size: 12px; font-weight: 700; color: var(--muted); } .xl-cb .xl-ct .xl-ln { color: var(--muted); font-weight: 700; font-size: 14px; }
+.xl-cb .bl { color: #ff9800; font-weight: 900; }
+.xl-cb.lk { box-shadow: var(--shadow), inset 0 0 0 2px #e7b416; }
+.xl-big .xl-cb { height: 52px; } .xl-big .xl-cb .xl-ct { font-size: 21px; } .xl-big .xl-cb .xl-ct small { font-size: 13px; }
+.xl-msg { position: absolute; inset: 0; pointer-events: none; text-align: center; font-weight: 800; } .xl-msg:empty { display: none; }
+.xl-msg .kc-mt { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: inherit; box-shadow: none; padding: 2px 10px; font-size: 15px; line-height: 1.2; }
+.xl-big .xl-msg .kc-mt { font-size: 18px; }
+.xl-msg .kc-mt .e { font-family: var(--emoji); }
+.xl-msg .kc-mt.botm { background: var(--km-bot); color: #fff; }
+html[data-screen="night"] .xl-msg .kc-mt.botm { background: #4b3577; color: #ddd; }
+
+/* ---------- the buttons, the keyboard, and the smaller screens ---------- */
+.xl-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.xl-main .xl-kb { width: 100%; max-width: 620px; justify-self: center; }
+.xl-main .xl-tip { grid-area: tip; display: none; }
+@media (pointer: fine) { .km-wide:not(.xl-short) .xl-main .xl-tip { display: block; } }
+#crosslock.km-wide { --kh: 38px; }
+@media (min-width: 700px) and (min-height: 1000px) { #crosslock:not(.km-wide) { --kh: 54px; } }
+#crosslock.xl-short { --kh: 36px; }
+#crosslock.xl-short .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-short .xl-kb { gap: 4px; } #crosslock.xl-short .xl-cb { height: 42px; } #crosslock.xl-short.km-phone .btn.coinbtn { height: 40px; }
+#crosslock.xl-side { --kh: 38px; }
+#crosslock.xl-side .xl-main { max-width: 1000px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board clue" "board btns" "board kb"; }
+#crosslock.xl-side .kc-side { padding: 3px 6px; } #crosslock.xl-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #crosslock.xl-side .kc-side .nm, #crosslock.xl-side .kc-side .rd { display: none; } #crosslock.xl-side .kc-side .av, #crosslock.xl-side .kc-side .sc { grid-row: 1; } #crosslock.xl-side .kc-side .sc { font-size: 19px; } #crosslock.xl-side .kc-clock { font-size: 17px; padding: 3px 9px; }
+#crosslock.xl-side .kc-pz { padding: 12px 22px; } #crosslock.xl-side .kc-pz .mk-pzi { display: none; }
+
+/* ---------- results ---------- */
+.xl-rlock { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin: 4px 0 0; }
+.xl-rlock i { width: 34px; height: 38px; border-radius: 7px; display: grid; place-items: center; font: 900 21px system-ui, sans-serif; color: #3b2a0b; background: linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 3px rgba(0, 0, 0, .35); }
+.xl-rclue { text-align: center; font-size: 14px; color: var(--muted); margin: 0; } .xl-rclue b { color: var(--ink); } .xl-rclue .bl { color: #ff9800; }
+#crosslock .km-rp .an i { font-style: normal; color: #b27a00; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (prefers-color-scheme: dark) { #crosslock .km-rp .an i { color: #ffcf4d; } }
+html[data-screen="night"] #crosslock .km-rp .an i { color: #c9a646; }
+@media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.xp, .xl-b.xc { animation: none !important; } }
