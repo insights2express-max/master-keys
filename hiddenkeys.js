@@ -428,7 +428,7 @@
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#hkBot').classList.toggle('solo', solo);
-    $('#hkBotAv').textContent = solo ? '🎯' : botAv();
+    $('#hkBotAv').innerHTML = UI.avC(solo ? '🎯' : botAv());
     $('#hkBotNm').innerHTML = solo ? `<span class="t">${sbLab(M.n, bestList(), M.timer)}</span>` : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#hkBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#hkMeAv').innerHTML = UI.meWin().av || '🙂';

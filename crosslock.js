@@ -563,7 +563,7 @@
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#xlBot').classList.toggle('solo', solo);
-    $('#xlBotAv').textContent = solo ? '🔒' : botAv();
+    $('#xlBotAv').innerHTML = UI.avC(solo ? '🔒' : botAv());
     $('#xlBotNm').innerHTML = solo ? '<span class="t">Rows</span>' : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#xlBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#xlMeAv').innerHTML = UI.meWin().av || '🙂';

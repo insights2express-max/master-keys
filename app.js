@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v17b'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v17c'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -536,10 +536,21 @@
     const nm = c => (c.querySelector('.gname [data-mk], #vaultBtnName') || c.querySelector('.gname') || c).textContent.trim();
     const cards = [...box.querySelectorAll('.gcard[data-g]')].sort((a, b) => dir * nm(a).localeCompare(nm(b), undefined, { sensitivity: 'base' }));
     if (mode === 'manual') { const o = store.get('cd.lobbyOrder', []) || [], at = c => { const i = o.indexOf(c.dataset.g); return i < 0 ? 99 : i; }; cards.sort((a, b) => at(a) - at(b)); } // a game added later goes last
-    const soon = box.querySelector('.gcard.soon'), now = [...box.querySelectorAll('.gcard[data-g]')];
-    if (cards.some((c, i) => c !== now[i])) for (const c of cards) box.insertBefore(c, soon);
+    // v17c (JM CD-190 add. 1): the starred games sit in their own Favorites section above the others; the sort works inside each section
+    const fv = favs(), isF = c => fv.includes(c.dataset.g), top = cards.filter(isF), rest = cards.filter(c => !isF(c)), soon = box.querySelector('.gcard.soon');
+    const hF = favHead('gFavHead', '★ Favorites', top.length), hR = favHead('gRestHead', 'Other games', rest.length);
+    hF.hidden = !top.length; hR.hidden = !top.length || !rest.length;
+    const want = [hF, ...top, hR, ...rest], now = [...box.children].filter(x => x !== soon);
+    if (want.some((c, i) => c !== now[i])) for (const c of want) box.insertBefore(c, soon);
+    for (const c of cards) { const b = c.querySelector('.gstar'); if (!b) continue; const on = isF(c), n = nm(c); b.setAttribute('aria-pressed', on); b.title = on ? 'A favorite: tap to take the star off' : 'Make this game a favorite'; b.setAttribute('aria-label', `Favorite: ${n}`); }
     $('#gCount').textContent = `(${document.querySelectorAll('.gcard[data-g]').length})`; // v17a (JM CD-188 add. 1.1): how many games there are
     paintSort(mode);
+  }
+  const favs = () => { const f = store.get('cd.lobbyFav', []); return Array.isArray(f) ? f : []; }; // the starred games ('cd.lobbyFav')
+  function setFav(k, on) { const f = favs().filter(x => x !== k); if (on) f.push(k); store.set('cd.lobbyFav', f); }
+  function favHead(id, txt, n) {
+    let h = document.getElementById(id); if (!h) { h = document.createElement('div'); h.id = id; h.className = 'gsec'; $('.games').prepend(h); }
+    h.textContent = `${txt} (${n})`; return h;
   }
   const sortMode = () => { const v = store.get('cd.lobbySort', 'az'); return v === 'za' || v === 'manual' ? v : 'az'; };
   function paintSort(mode) { for (const b of document.querySelectorAll('#lobbySort button')) { const on = b.dataset.v === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
@@ -555,10 +566,14 @@
   function dragCards() {
     const box = $('.games'); if (!box) return;
     for (const c of box.querySelectorAll('.gcard[data-g]')) {
+      const sd = document.createElement('div'), st = document.createElement('button'), cv = c.querySelector('.gchev'); // the star sits right below the blue chevron
+      sd.className = 'gside'; cv.replaceWith(sd); st.type = 'button'; st.className = 'gstar';
+      st.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>'; sd.append(cv, st);
+      st.addEventListener('click', () => { setFav(c.dataset.g, !favs().includes(c.dataset.g)); sortGames(); st.focus({ preventScroll: true }); });
       const h = document.createElement('button'); h.type = 'button'; h.className = 'ggrip'; h.textContent = '⠿'; h.title = 'Drag to move this game (or press ↑ / ↓)'; h.setAttribute('aria-label', 'Move this game'); c.prepend(h);
       h.addEventListener('keydown', e => {
         const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault();
-        const o = cardOrder(), i = o.indexOf(c.dataset.g), j = i + d; if (j < 0 || j >= o.length) return;
+        const o = cardOrder(), i = o.indexOf(c.dataset.g), j = i + d, f = favs(); if (j < 0 || j >= o.length || f.includes(o[i]) !== f.includes(o[j])) return; // within its own section
         [o[i], o[j]] = [o[j], o[i]]; store.set('cd.lobbyOrder', o); store.set('cd.lobbySort', 'manual'); sortGames(); h.focus();
       });
     }
@@ -577,11 +592,11 @@
       requestAnimationFrame(edge);
     }
     function place() {
-      const d = GD, over = [...box.querySelectorAll('.gcard[data-g]')].find(c => { const r = c.getBoundingClientRect(); return d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom; });
+      const d = GD, over = [...box.querySelectorAll('.gcard[data-g], .gsec:not([hidden])')].find(c => { const r = c.getBoundingClientRect(); return d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom; });
       if (!over || over === d.c) { if (over) d.last = null; return; }
       if (over === d.last) return; // no back-and-forth over the same card
       d.last = over; const a = [...box.children], fwd = a.indexOf(d.c) < a.indexOf(over);
-      box.insertBefore(d.c, fwd ? over.nextSibling : over);
+      box.insertBefore(d.c, fwd || over.id === 'gFavHead' ? over.nextSibling : over); // over a section's heading: into that section
     }
     function edge() { // near the top or bottom edge the Lobby scrolls by itself, faster the closer to the edge
       if (!GD) return; const s = GD.sc, page = s === document.scrollingElement, r = page ? { top: 0, bottom: innerHeight } : s.getBoundingClientRect(), Z = 80;
@@ -592,7 +607,10 @@
     function end(ok) {
       drop(); if (!GD) return; const d = GD; GD = null; gdEnd = Date.now();
       d.g.remove(); d.c.classList.remove('glift'); document.documentElement.classList.remove('gdragging');
-      if (ok) { store.set('cd.lobbyOrder', cardOrder()); store.set('cd.lobbySort', 'manual'); }
+      if (ok) {
+        store.set('cd.lobbyOrder', cardOrder()); store.set('cd.lobbySort', 'manual');
+        if (!$('#gFavHead').hidden) setFav(d.c.dataset.g, $('#gRestHead').hidden || !!(d.c.compareDocumentPosition($('#gRestHead')) & 4)); // dropped above "Other games" = a favorite
+      }
       else for (const k of d.was) box.insertBefore(box.querySelector(`.gcard[data-g="${k}"]`), box.querySelector('.gcard.soon'));
       sortGames();
     }
@@ -811,7 +829,26 @@
   const AV_MORE = ['🛡️', '🏆', '🥇', '🎖️', '🔮', '🧭', '🗺️', '🏰', '⚔️', '🕵️', '🐺', '🦅', '🐧', '🧠', '✨', '⚡', '🌟', '🎓', '✏️', '🖋️',
     '🔍', '🧪', '🎹', '🎮', '🕹️', '🏝️', '🌋', '⛰️', '🍩', '🍓', '🍉', '🎃', '🔑', '🗝️', '🧩', '🎁'];
   const AV_LIB = [...new Set(AVATARS.concat(AV_MORE))].filter(a => !OPP.some(o => o.a === a));
-  function myAv() { return settings.avatar === 'custom' && settings.avPic ? `<img class="av-img" src="${settings.avPic}" alt="">` : esc(settings.avatar); }
+  function myAv() { return settings.avatar === 'custom' && settings.avPic ? `<img class="av-img" src="${settings.avPic}" alt="">` : avC(settings.avatar); }
+  // v17c (JM CD-190 add. 3): many icons aren't drawn in the middle of their letter box (🐢 🚲 👑 🎃 ⛰️ 🌋 🎮 sit low), and it differs
+  // from device to device. So each icon is drawn once out of sight, its real edges are measured, and it is moved to the exact center
+  const AV_OFF = {}, EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", sans-serif'; // = --emoji
+  let avCtx = null;
+  function avOff(a) {
+    if (AV_OFF[a]) return AV_OFF[a];
+    let o = [0, 0];
+    try {
+      const Z = 64, W = 160, X = 40, Y = 104; // Z = the icon's size, (X, Y) = where its baseline starts
+      if (!avCtx) { const c = document.createElement('canvas'); c.width = c.height = W; avCtx = c.getContext('2d', { willReadFrequently: true }); }
+      const g = avCtx; g.clearRect(0, 0, W, W); g.font = `${Z}px ${EMOJI_FONT}`; g.fillStyle = '#000'; g.fillText(a, X, Y);
+      const m = g.measureText(a), px = g.getImageData(0, 0, W, W).data; let l = W, r = -1, t = W, b = -1;
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 60) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y; }
+      const cy = Y + (m.fontBoundingBoxDescent - m.fontBoundingBoxAscent) / 2, dx = (X + m.width / 2 - (l + r + 1) / 2) / Z, dy = (cy - (t + b + 1) / 2) / Z;
+      if (r >= l && Math.abs(dx) < .4 && Math.abs(dy) < .4) o = [dx, dy];
+    } catch (e) { /* drawing blocked: the icon stays where the font puts it */ }
+    return (AV_OFF[a] = o);
+  }
+  function avC(a) { a = String(a || ''); if (!a || a[0] === '<') return a; const [x, y] = avOff(a); return `<span class="av-c" style="transform:translate(${x.toFixed(3)}em,${y.toFixed(3)}em)">${esc(a)}</span>`; }
 
   // ---------- v11a (JM CD-93): one win report for every game ----------
   // One row in the gold frame: "<icon> Name WINS! 🏆 score" (no "Game over", no 🏁), as large as the row allows.
@@ -821,7 +858,7 @@
   function meWin() { return { av: myAv(), who: 'You', you: true }; } // v12c (JM CD-112 add. 1.1): a Player win reads "You WIN!" in every game, name set or not
   function winLine(o) {
     const verb = o.draw ? 'DRAW!' : o.you ? 'WIN!' : 'WINS!';
-    const who = o.draw ? '' : `<span class="ob-av">${o.av || ''}</span><span class="ob-who">${o.who}</span>`;
+    const who = o.draw ? '' : `<span class="ob-av">${avC(o.av)}</span><span class="ob-who">${o.who}</span>`;
     const label = o.draw ? `Draw, ${o.score}` : `${o.you ? 'You win' : String(o.who).replace(/<[^>]*>/g, '') + ' wins'}, ${o.score}`;
     return `<span class="ob-h" role="status" aria-label="${esc(label)}"><span class="ob-line" aria-hidden="true">${who}<b class="ob-v">${verb}</b><span class="ob-sym">${o.draw ? DRAW_ICO : (o.sym || '🏆')}</span><span class="ob-sc">${o.score}</span></span></span>`;
   }
@@ -863,7 +900,7 @@
       <div class="vt-upl"><button type="button" class="btn" data-a="upload">📷 Upload your own picture</button>
         ${settings.avPic ? `<button type="button" data-av="custom" class="vt-mine ${settings.avatar === 'custom' ? 'on' : ''}" title="Your picture"><img src="${settings.avPic}" alt="Your picture"></button>` : ''}
         <input type="file" id="avFile" accept="image/*" hidden></div>
-      <div class="av-grid">${AV_LIB.map(a => `<button type="button" data-av="${a}" class="${a === settings.avatar ? 'on' : ''}">${a}</button>`).join('')}</div>
+      <div class="av-grid">${AV_LIB.map(a => `<button type="button" data-av="${a}" class="${a === settings.avatar ? 'on' : ''}">${avC(a)}</button>`).join('')}</div>
       <div class="row"><button class="btn" data-a="close">Cancel</button></div>`);
     $('#avFile').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -980,7 +1017,7 @@
     showScreen('game');
     clearReports();
     $('#oppNm').innerHTML = `${esc(opp().n)} <span class="lvl-pill" title="Challenge Level">${G.settings.skill}</span>`; // v12a (CD-111 add. 3.1): the rival's Challenge Level in a red 3D pill
-    $('#oppAv').textContent = opp().a;
+    $('#oppAv').innerHTML = avC(opp().a);
     $('#myNm').textContent = myName();
     $('#myAvTop').innerHTML = myAv();
     setSheetOpen(false);
@@ -2378,6 +2415,7 @@
         <li>The small buttons in the top corner: the speaker ${go('Sound')}, 📜 ${go('Game History')}, ⚙ ${go(NM.suite + ' Settings')} and ? (this window).</li>
         <li><b>🔎 Search</b>: the box at the top of every How To Play window searches <b>every game's</b> How To Play at once. Type a word or two (in any order; put "quotes" around a phrase). Results come grouped by window, this one first; tap one to open its window at that line, which flashes with your words marked. <b>◂ Results</b> takes you back to the list, and ✕ clears the search.</li>
         <li><b>A–Z</b> / <b>Z–A</b> beside "Games" (with the number of games in parentheses) sorts the game cards by name (A–Z is the standard; your choice is remembered). <b>Manual</b> is your own order: drag a card by its <b>⠿</b> handle (on a touch screen you can also hold the card for a moment, then drag). Dragging a card switches to Manual by itself.</li>
+        <li><b>☆ Favorites:</b> tap the star below a card's blue chevron. Starred games move to their own <b>★ Favorites</b> section above the others; tap the star again to take one out. The sort buttons work in both sections, and you can drag a card from one section to the other.</li>
         <li><b>☰</b> in every game takes you back to the Lobby. An unfinished game is kept, ready to resume.</li>`)}
       ${sec('You', `
         <li>Tap the face to choose your avatar from the icon list, or to upload your own picture (kept on this device).</li>
@@ -4092,6 +4130,7 @@
     }
   }, true);
   window.CDUI = {
+    avC, // v17c: an avatar icon, moved to the exact center of its frame
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
     armTap, armEnter, scrollList, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord

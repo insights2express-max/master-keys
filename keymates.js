@@ -670,6 +670,7 @@
     msg(R.pick.length === 4 ? 'Four picked: press ✔ Submit' : '', 'info');
   }
   function foundGroup(g, by) {
+    if (by === 'me' && M.mode === 'duel' && g === R.G.findIndex(x => !R.found.some(f => f.g === x.t))) botSchedule(); // the Player took the group the Bot was working on: it starts over on the next one
     R.found.push({ g, by }); R.tiles = R.tiles.filter(t => t.g !== g);
     const left = w => R.tiles.some(t => t.w === w);
     R.pick = R.pick.filter(left); R.mates = R.mates.filter(left);
@@ -803,7 +804,7 @@
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#kmBot').classList.toggle('solo', solo);
-    $('#kmBotAv').textContent = solo ? '🧩' : botAv();
+    $('#kmBotAv').innerHTML = UI.avC(solo ? '🧩' : botAv());
     $('#kmBotNm').innerHTML = solo ? `<span class="t">${M.kind === 'pairs' ? 'Pairs locked' : M.kind === 'groups' ? 'Groups' : 'Words'}</span>` : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#kmBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#kmMeAv').innerHTML = UI.meWin().av || '🙂';
@@ -879,7 +880,7 @@
     const c = $('#kmClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
     if (M.mode === 'duel' && !R.over && !R.paused && !R.wait && R.botNext && R.el / 1000 >= R.botNext) {
       botMove();
-      if (!R.over && R.kind === 'pairs') botSchedule();
+      if (!R.over && R.kind !== 'mean') botSchedule(); // v17c (JM CD-190 add. 2): every pair and every group takes the Bot its own full time (the clock used to stop after the first group, so the rest came all at once)
       if (!R.over && R.kind === 'mean') R.botNext = 0; // one try per word; the next word sets its own
     }
     if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt && !R.paused) snd(rem <= 5 ? 'tock' : 'tick');

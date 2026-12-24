@@ -361,7 +361,7 @@
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#kdBot').classList.toggle('solo', solo);
-    $('#kdBotAv').textContent = solo ? '🧩' : botAv();
+    $('#kdBotAv').innerHTML = UI.avC(solo ? '🧩' : botAv());
     $('#kdBotNm').innerHTML = solo ? '<span class="t">Pairs cracked</span>' : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#kdBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#kdMeAv').innerHTML = UI.meWin().av || '🙂';

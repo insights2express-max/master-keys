@@ -50,7 +50,7 @@
   const BOT_OVER = [3, 3, 3, 2, 2, 2, 1, 1, 1, 0]; // the most steps over par the Bot needs (Open)
   const MARK_TO = 3, TOGO_TO = 5; // Auto: the letter to change is marked up to level 3; "steps to go" shows up to level 5
   const fadeMs = lv => lv <= 3 ? 0 : lv <= 7 ? 1000 : 250; // Fading marks: how long the mark shows (0 = it stays)
-  const FIRE = [40, 36, 32, 30, 28, 26, 24, 22, 20, 18], FIRE_BONUS = 3; // the burning ladder: seconds per rung (half as much again for the first one); Solo points for an unburned ladder
+  const FIRE = [27, 24, 21, 20, 19, 17, 16, 15, 13, 12], FIRE_BONUS = 3; // the burning ladder: seconds per rung (half as much again for the first one); Solo points for an unburned ladder
   const LV_NAMES = { 1: '1 · Apprentice', 10: '10 · Master' };
   const lvName = l => LV_NAMES[l] || String(l);
   const rival = lv => (UI.OPP && UI.OPP[(lv || 3) - 1]) || { n: 'The Bot', a: '🤖' };
@@ -640,7 +640,7 @@
   function paintGame() {
     const solo = M.mode === 'solo';
     $('#ksBot').classList.toggle('solo', solo);
-    $('#ksBotAv').textContent = solo ? MODES[R.kind][0] : botAv();
+    $('#ksBotAv').innerHTML = UI.avC(solo ? MODES[R.kind][0] : botAv());
     $('#ksBotNm').innerHTML = solo ? `<span class="t">${R.kind === 'clue' ? 'Rungs' : 'Par'}</span>` : `<span class="t">${esc(botNm())}</span><span class="lvl-pill" title="Challenge Level">${M.lv}</span>`;
     $('#ksBotNm').title = solo ? '' : `${botNm()}, Challenge Level ${M.lv}`;
     $('#ksMeAv').innerHTML = UI.meWin().av || '🙂';
