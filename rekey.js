@@ -1,7 +1,7 @@
 /* Master Keys — ReKey (v18; JM CD-191: 5.1–5.5 Y, "Go, build ReKey"; plan: planning/rekey-plan.md): KeyRing's "Rapid Rounds"
    mode. One clue, one scrambled word on the Ring; solve it and the next round starts at once. Solo.
    - Two ways to play: Ten Rounds (10 words, 3 / 2 / 1 points each; untimed, or one clock for the game) and Survival (60 s to
-     start, every solved word adds time).
+     start, every solved word adds time: 1 s less after every 5 words, never under 2 s; Skip takes 5 s; v18a, JM CD-192: AP2–AP3).
    - False flags: from Challenge Level 4 the Ring also holds 1–2 letters that are not in the answer.
    - The clue shows from the start at levels 1–6; at 7–10 it is hidden and 💡 Clue buys it (Auto; or Always / As a hint).
    - It lives inside KeyRing's screen (#keyring): the same header, corner buttons and looks. keyring.js owns the Setup window and
@@ -25,14 +25,17 @@
   const ks = Object.assign({}, DEF, store.get('cd.rk.settings', {}));
   const saveKs = () => store.set('cd.rk.settings', ks);
   // best results per Challenge Level: ten[lv] = { p: points, t: seconds }, surv[lv] = words
-  const st = Object.assign({ ten: {}, surv: {}, nTen: 0, nSurv: 0, words: 0 }, store.get('cd.rk.stats', {}));
+  // v18a: sv2[lv] = the best Survival played wholly under v18a's harder rules, kept beside surv (which may hold a v18 record)
+  const st = Object.assign({ ten: {}, surv: {}, sv2: {}, nTen: 0, nSurv: 0, words: 0 }, store.get('cd.rk.stats', {}));
   const saveSt = () => store.set('cd.rk.stats', st);
   const SAVE_KEY = 'cd.rk.save', RECENT_KEY = 'cd.rk.recent';
   const WAYS = { ten: ['🔟', 'Ten Rounds'], surv: ['⏳', 'Survival'] };
   const TIMERS = [[0, 'Untimed'], [60, '1 min per game'], [120, '2 min per game'], [180, '3 min per game'], [300, '5 min per game']];
   const timerName = t => (TIMERS.find(x => x[0] === +t) || TIMERS[0])[1];
   const ROUNDS = 10, SPEED_PER_MIN = 10, SURV_MAX = 10, SURV_START = 60;
-  const ADD = [12, 11, 10, 10, 9, 8, 7, 6, 6, 5]; // Survival: seconds a solved word adds, by Challenge Level
+  const ADD = [12, 11, 10, 10, 9, 8, 7, 6, 6, 5]; // Survival: seconds a solved word adds, by Challenge Level …
+  const STEP = 5, ADD_MIN = 2, SKIP_S = 5; // … 1 s less after every 5 words solved, never under 2 s; a Skip takes 5 s off the clock
+  const addFor = (lv, n) => Math.max(ADD_MIN, ADD[lv - 1] - Math.floor(n / STEP)); // n = words solved before this one
   const CAP = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]; // the hardest word level allowed (the same steps as KeyRing)
   // letters in the answer, and false-flag letters, by Challenge Level (plan section 3); never more than 8 tiles
   const LENS = [[4], [4, 5], [5], [5], [5], [6], [6], [6], [6, 7], [6, 7]];
@@ -105,7 +108,7 @@
   }
   function save() {
     if (!R || R.over) { store.set(SAVE_KEY, null); return; }
-    const o = {}; for (const k of ['way', 'lv', 'timer', 'clue', 'ff', 'done', 'q', 'lim', 'hintCoins']) o[k] = R[k];
+    const o = {}; for (const k of ['way', 'lv', 'timer', 'clue', 'ff', 'done', 'q', 'lim', 'r2', 'hintCoins']) o[k] = R[k];
     o.el = Math.round(R.el); store.set(SAVE_KEY, o);
   }
   function load() {
@@ -126,7 +129,13 @@
   // ---------- screens ----------
   const playOn = () => !$('#keyring').hidden && !$('#rkPlay').hidden;
   const main = $('#rkMain'), ring = $('#rkRing');
-  function headSub() { if (innerWidth < 370 && !R.over) return R.way === 'surv' ? 'Survival' : `${NM.rekey} ${Math.min(ROUNDS, R.done.length + (R.q && !R.q.end ? 1 : 0))}/${ROUNDS}`; return R.over ? `${NM.rekey} · ${WAYS[R.way][1]}` : R.way === 'surv' ? `${NM.rekey} · Survival` : `${NM.rekey} · Round ${Math.min(ROUNDS, R.done.length + (R.q && !R.q.end ? 1 : 0))} of ${ROUNDS}`; }
+  // the header line; where the long one doesn't fit, a short one (measured with the widest text, so it never flips mid-game)
+  function paintSub() {
+    const el = $('#krSub'), rg = document.createRange();
+    el.textContent = R.way === 'surv' ? `${NM.rekey} · Survival` : `${NM.rekey} · Round ${ROUNDS} of ${ROUNDS}`; rg.selectNodeContents(el);
+    el.textContent = headSub(rg.getBoundingClientRect().width > el.getBoundingClientRect().width);
+  }
+  function headSub(short) { if (short && R.over) return WAYS[R.way][1]; if (short) return R.way === 'surv' ? 'Survival' : `${NM.rekey} ${Math.min(ROUNDS, R.done.length + (R.q && !R.q.end ? 1 : 0))}/${ROUNDS}`; return R.over ? `${NM.rekey} · ${WAYS[R.way][1]}` : R.way === 'surv' ? `${NM.rekey} · Survival` : `${NM.rekey} · Round ${Math.min(ROUNDS, R.done.length + (R.q && !R.q.end ? 1 : 0))} of ${ROUNDS}`; }
   function showPlay() {
     UI.showScreen('keyring'); X.setMode('rekey');
     $('#krSetup').hidden = true; $('#krPlay').hidden = true; $('#rkPlay').hidden = false;
@@ -144,7 +153,7 @@
       $('#sheet').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; closeModal(); if (b.dataset.a === 'new') newGame(true); };
       return;
     }
-    R = { way: WAYS[ks.way] ? ks.way : 'ten', lv: ks.lv, timer: ks.way === 'surv' ? 0 : +ks.timer, clue: ks.clue, ff: ks.ff, done: [], q: null, el: 0, lim: SURV_START, hintCoins: 0, over: false, paused: false, wait: false };
+    R = { way: WAYS[ks.way] ? ks.way : 'ten', lv: ks.lv, timer: ks.way === 'surv' ? 0 : +ks.timer, clue: ks.clue, ff: ks.ff, done: [], q: null, el: 0, lim: SURV_START, r2: 1, hintCoins: 0, over: false, paused: false, wait: false };
     R.q = newQ();
     if (!R.q) { R = null; toast('Could not pick a word. Please try again.', 'bad'); return; }
     save(); showPlay();
@@ -157,9 +166,10 @@
     seg('rkWay', ks.way); $('#rkLv').value = ks.lv; $('#rkTm').value = ks.timer; $('#rkCl').value = ks.clue; $('#rkFf').value = ks.ff;
     const surv = ks.way === 'surv', L = LENS[ks.lv - 1], len = L.length > 1 ? `${L[0]}–${L[1]}` : L[0], fl = ks.ff === 'off' ? 0 : flagsAt(ks.lv, L[0]), fl2 = ks.ff === 'off' ? 0 : flagsAt(ks.lv, L[L.length - 1]);
     $('#rkTmF').hidden = surv;
-    $('#rkDesc').textContent = (surv ? `${SURV_START} seconds to start; each solved word adds ${ADD[ks.lv - 1]} s. How many words can you last?` : `${ROUNDS} words, up to 3 points each: 3 with no help, 2 after one hint, 1 after more.`)
+    $('#rkDesc').textContent = (surv ? `${SURV_START} seconds to start; each solved word adds ${ADD[ks.lv - 1]} s, 1 s less after every ${STEP} words (never under ${ADD_MIN} s). A skip takes ${SKIP_S} s. How many words can you last?` : `${ROUNDS} words, up to 3 points each: 3 with no help, 2 after one hint, 1 after more.`)
       + ` Level ${ks.lv}: answers of ${len} letters${fl ? `, plus ${fl === fl2 ? fl : `${Math.min(fl, fl2)}–${Math.max(fl, fl2)}`} false-flag letter${Math.max(fl, fl2) > 1 ? 's' : ''}` : ''}, ${hiddenClue(ks.clue, ks.lv) ? 'the clue hidden (💡 Clue shows it)' : 'the clue shown'}.`;
     $('#rkOptsSum').textContent = `Clue: ${{ auto: 'Auto', always: 'Always shown', hint: 'As a hint' }[ks.clue] || 'Auto'} · False flags: ${ks.ff === 'off' ? 'Off' : 'Auto'}`;
+    X.paintBsPrev();
     const u = unfinished(); $('#krSetUnf').hidden = !u; if (u) $('#krSetUnfTxt').textContent = unfText();
     $('#rkStart').textContent = u ? '🆕 New Game' : `▶ Start ${NM.rekey}`; $('#rkStart').classList.toggle('primary', !u);
     const b = st.ten[ks.lv], s = st.surv[ks.lv];
@@ -204,7 +214,7 @@
       svg.innerHTML = `<path class="e" d="${d}" transform="translate(0 ${depth})"/><path class="b" d="${d}"/><path class="g" d="${d}"/><path class="r" d="${d}"/>`;
     }
     $('#rkLine').setAttribute('viewBox', `0 0 ${rs} ${rs}`);
-    place(); fitCorners(); fitClue(); fitMsg(); $('#krSub').textContent = headSub();
+    place(); fitCorners(); fitClue(); fitMsg(); paintSub();
   }
   function fitCorners() {
     if (!geo) return; const g = ring.parentNode.getBoundingClientRect();
@@ -250,7 +260,7 @@
     c.classList.toggle('hid', !show);
     c.innerHTML = show ? UI.clueIcons(esc(q.c)) : '💡 Clue hidden';
     $('#rkSub2').textContent = `${w.length} letters${q.f.length > q.gone.length && !end ? ` · 🚩 ${plural(q.f.length - q.gone.length, 'false flag')} on the Ring` : ''}`;
-    $('#krSub').textContent = headSub(); document.title = `${NM.rekey} · ${NM.suite} ${UI.APP_VER}`;
+    paintSub(); document.title = `${NM.rekey} · ${NM.suite} ${UI.APP_VER}`;
     $('#rkProg').innerHTML = R.way === 'surv' ? `<span class="e">🔑</span> ${plural(solved(), 'word')}` : `<span class="e">🔑</span> ${points()} pts`;
     paintBtns(); drawLine(); fitClue();
   }
@@ -261,8 +271,11 @@
     $('#rkFlag').hidden = !live || !q.f || q.gone.length >= q.f.length;
     $('#rkClueB').hidden = !live || q.shown || !!q.end;
     $('#rkLet').hidden = !live; $('#rkSkip').hidden = !live;
+    const surv = R.way === 'surv', sk = $('#rkSkip'); sk.querySelector('.cost').textContent = skipCost(surv);
+    sk.title = `Skip: show the answer and go on (${surv ? `takes ${SKIP_S} seconds off the clock` : 'free'})`; sk.setAttribute('aria-label', surv ? `Skip this word: ${SKIP_S} seconds off the clock` : 'Skip this word');
     if (kf >= 0 && $(CYC[kf]).hidden) setKf(-1);
   }
+  const skipCost = surv => surv ? `−${SKIP_S} s` : 'free';
   function drawLine() {
     const pl = document.querySelector('#rkLine polyline'); if (!pl) return;
     const p = trace.map(i => pos(T[i])); if (dragging && ptr && trace.length) p.push(ptr);
@@ -377,9 +390,10 @@
     R.wait = true;
     if (by === 'me') {
       st.words++; saveSt(); snd('word');
-      if (R.way === 'surv') { const a = ADD[R.lv - 1]; R.lim += a; msg(`✓ ${q.w} · +${a} s`, 'key'); } else msg(`✓ ${q.w} · +${p}`, 'key');
+      if (R.way === 'surv') { const a = addFor(R.lv, solved() - 1); R.lim += a; msg(`✓ ${q.w} · +${a} s`, 'key'); } else msg(`✓ ${q.w} · +${p}`, 'key');
     } else {
-      snd('draw'); msg(`The answer was ${q.w}`, 'clue');
+      snd('draw'); if (R.way === 'surv') R.lim = Math.max(R.el / 1000, R.lim - SKIP_S); // at 0 the game ends once the answer has shown
+      msg(`The answer was ${q.w}${R.way === 'surv' ? ` · −${SKIP_S} s` : ''}`, 'clue');
     }
     paintQ(); tick(0); save();
     later(() => { if (!R.over) nextRound(); }, by === 'me' ? 950 : 1900);
@@ -414,7 +428,7 @@
   $('#rkSkip').addEventListener('click', () => {
     if (!canPlay()) return; const b = $('#rkSkip');
     if (UI.armTap(b, 0)) { endRound('skip'); return; }
-    const l = b.querySelector('.arm-lab .al'); if (l) l.textContent = 'Tap again\nto skip';
+    const l = b.querySelector('.arm-lab .al'); if (l) l.textContent = R.way === 'surv' ? `Tap again\n−${SKIP_S} s` : 'Tap again\nto skip';
   });
 
   // ---------- pause and the clock ----------
@@ -453,7 +467,7 @@
     if (UI.coins && pay) UI.coins.add(pay, `${NM.rekey}: ${surv ? plural(n, 'word') : `${pts} of 30 points`}`);
     if (UI.coins && speed) UI.coins.add(speed, `${NM.rekey}: speed (${speed} s)`);
     let best = false; const old = surv ? st.surv[R.lv] : st.ten[R.lv];
-    if (surv) { st.nSurv++; if (ok && n && (old == null || n > old)) { st.surv[R.lv] = n; best = true; } }
+    if (surv) { st.nSurv++; if (ok && R.r2 && n > (st.sv2[R.lv] || 0)) st.sv2[R.lv] = n; if (ok && n && (old == null || n > old)) { st.surv[R.lv] = n; best = true; } }
     else { st.nTen++; if (ok && how === 'done' && pts && (!old || pts > old.p || (pts === old.p && sec < old.t))) { st.ten[R.lv] = { p: pts, t: sec }; best = true; } }
     saveSt(); store.set(SAVE_KEY, null);
     const net = pay + speed - R.hintCoins, row = (l, v) => `<tr><td>${l}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' + UI.fmtN(-v) : '+' + UI.fmtN(v)}</td></tr>`;
@@ -490,10 +504,10 @@
         <li><b>${NM.rekey}</b> is ${NM.ring}'s fast mode: one clue, one scrambled word on the Ring. Put the letters in order and the next round starts at once. Switch between <b>⭕ Rings</b> and <b>🔄 ${NM.rekey}</b> at the top of ⚙ Setup. Each keeps its own unfinished game, so starting one never erases the other.</li>
         <li><b>Answer:</b> swipe the letters in order and let go; or tap them one by one (tap the last one again to take it back); or type them (<b>⌫</b> takes one back, <b>Esc</b> clears, <b>Space</b> shuffles). The boxes show how long the answer is. It is checked at its last letter. Wrong tries cost nothing.</li>
         <li><b>🔟 Ten Rounds:</b> ${ROUNDS} words, up to 30 points: <b>3</b> for a word with no help, <b>2</b> after one hint, <b>1</b> after more, 0 if you skip it. Untimed as standard, or one clock for the whole game.</li>
-        <li><b>⏳ Survival:</b> ${SURV_START} seconds to start. A solved word adds time: ${ADD[0]} s at level 1, down to ${ADD[9]} s at level 10. The game ends when the clock runs out.</li>
+        <li><b>⏳ Survival:</b> ${SURV_START} seconds to start. A solved word adds time: ${ADD[0]} s at level 1, down to ${ADD[9]} s at level 10. After every ${STEP} words you solve, a word adds 1 s less, but never under ${ADD_MIN} s. The game ends when the clock runs out.</li>
         <li><b>🚩 False flags:</b> from level 4 the Ring also holds letters that are <b>not</b> in the answer: one at levels 4–7, two at level 8, one or two at 9–10. False flags can be switched off under ▸ More options.</li>
         <li><b>The clue</b> shows from the start at levels 1–6. At levels 7–10 it is hidden, and <b>💡 Clue</b> shows it. ▸ More options can keep it always shown, or always as a hint.</li>
-        <li><b>The corner buttons</b> take two taps. <b>💡 Clue</b>, <b>🔑 Letter</b> (puts the next right letter in its box; never the last one) and <b>🚩 Flag</b> (takes one false flag off the Ring) cost 🪙1 each and count as hints. <b>⏭ Skip</b> is free, shows the answer and pays 0.</li>
+        <li><b>The corner buttons</b> take two taps. <b>💡 Clue</b>, <b>🔑 Letter</b> (puts the next right letter in its box; never the last one) and <b>🚩 Flag</b> (takes one false flag off the Ring) cost 🪙1 each and count as hints. <b>⏭ Skip</b> shows the answer and pays 0. It is free in Ten Rounds and takes ${SKIP_S} seconds off the clock in Survival.</li>
         <li><b>Coins:</b> Ten Rounds pays 🪙1 for every 3 points (🪙10 for a perfect 30), plus up to 🪙${SPEED_PER_MIN} per minute on the clock for the seconds left when you solve all ${ROUNDS}. Survival pays 🪙1 a word, up to 🪙${SURV_MAX} a game.</li>
         <li><b>Records:</b> your best Ten Rounds and Survival are kept for each Challenge Level, apart from your Rings. They count with False flags on Auto, and at levels 7–10 only if the clue isn't set to Always.</li>`;
 
@@ -501,7 +515,8 @@
     unfinished, unfText, paintSetup, newGame: () => newGame(), resume: () => { if (unfinished()) showPlay(); }, on: () => !$('#rkPlay').hidden, over: () => !!(R && R.over), menu: goLobby, helpLis,
     leave: () => { clearTrace(); save(); },
     last: () => `${NM.rekey} · ${WAYS[ks.way] ? WAYS[ks.way][1] : 'Ten Rounds'} · Level ${ks.lv}${ks.way === 'surv' ? '' : ` · ${timerName(ks.timer)}`}`,
-    _R: () => R, _deal: deal, _pool: pool, _lens: LENS, _flagsAt: flagsAt, _cap: CAP // for checks only
+    sample: () => [$('#rkSkip .lab').outerHTML + `<span class="cost">${skipCost(ks.way === 'surv')}</span>`, $('#rkFlag .lab').outerHTML + '<span class="cost">🪙<b>1</b></span>'], // Setup's Ring Button Colors sample
+    _add: addFor, _R: () => R, _deal: deal, _pool: pool, _lens: LENS, _flagsAt: flagsAt, _cap: CAP // for checks only
   };
   if (UI.lobby) UI.lobby();
 })();

@@ -330,8 +330,9 @@
       const d = cornerPath(s, c, c, rho, rad, fx, 0);
       return `<span class="kr-cp ${cls}"><svg class="kr-cps" viewBox="0 0 ${s} ${s}"><path class="e" d="${d}" transform="translate(0 ${depth})"/><path class="b" d="${d}"/><path class="g" d="${d}"/><path class="r" d="${d}"/></svg>${inner}</span>`;
     };
-    box.innerHTML = piece('kr-bonus', 0, '<span class="kr-cpc tl"><span class="lab">★ BONUS</span><span class="num">7</span></span>')
-      + piece('kr-time', 1, '<span class="kr-cpc tr"><span class="lab">+30s</span><span class="cost">🪙<b>10</b></span></span>');
+    // v18a (JM CD-192: 5.3): with 🔄 ReKey on, the sample shows ReKey's own buttons
+    const [l, r] = inRk() ? window.ReKey.sample() : ['<span class="lab">★ BONUS</span><span class="num">7</span>', '<span class="lab">+30s</span><span class="cost">🪙<b>10</b></span>'];
+    box.innerHTML = piece('kr-bonus', 0, `<span class="kr-cpc tl">${l}</span>`) + piece('kr-time', 1, `<span class="kr-cpc tr">${r}</span>`);
   }
   function paintSetup() {
     for (const b of document.querySelectorAll('#krNSeg button')) { const on = +b.dataset.n === ks.n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -1209,7 +1210,7 @@
     setup: showSetup,
     newGame: newAny,
     // v18: what ReKey borrows
-    _x: { lex, inSk, counts, maskOf, fits, isWord, shuffled, cornerPath, paintTs, setMode, pool: () => { lex(); return POOL; } },
+    _x: { lex, inSk, counts, maskOf, fits, isWord, shuffled, cornerPath, paintTs, paintBsPrev, setMode, pool: () => { lex(); return POOL; } },
     help: () => help(),
     lobby: () => ({
       played: st.played, pct: st.played ? Math.round(100 * st.cleared / st.played) : 0, bonus: st.bonus, streak: st.streak,
