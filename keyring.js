@@ -44,7 +44,7 @@
   // ---------- settings and stats ----------
   // v11b: kw = Key words (auto / few / some / many), colors = Key word colors (word / letter), layout (auto / stack / side),
   // timePay = a timed-out Ring pays for the letters you filled (CD-95: 2.1–2.2, off at first)
-  const DEF = { n: 6, lv: 3, timer: 0, kw: 'auto', bw: 'fewest', colors: 'word', layout: 'auto', timePay: false, bs: 'b' }; // v11d: bs = Ring Button Colors (v11e, CD-105: 1.2: Steel first) // v11c: bw = Bonus Words Quantity
+  const DEF = { n: 6, lv: 3, timer: 0, kw: 'auto', bw: 'fewest', colors: 'word', layout: 'auto', timePay: false, bs: 'b', ts: 'cream' }; // v11d: bs = Ring Button Colors (v11e, CD-105: 1.2: Steel first) // v11c: bw = Bonus Words Quantity
   const ks = Object.assign({}, DEF, store.get('cd.kr.settings', {}));
   if (ks.bw === 'plenty') ks.bw = 'many'; // v11d: renamed
   if (!ks.bsPicked) ks.bs = 'b'; // v11e: Steel is the default until the Player picks a look
@@ -332,7 +332,7 @@
   }
   function paintSetup() {
     for (const b of document.querySelectorAll('#krNSeg button')) { const on = +b.dataset.n === ks.n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-    $('#krPrev').innerHTML = [...N_DEMO[ks.n]].sort().map(c => `<span>${c}</span>`).join('');
+    $('#krPrev').innerHTML = [...N_DEMO[ks.n]].sort().map((c, i) => `<span style="${ringSt(i)}">${c}</span>`).join('');
     paintBsPrev();
     $('#krNDesc').textContent = N_DESC[ks.n];
     $('#krLv').value = String(ks.lv);
@@ -345,7 +345,7 @@
     $('#krKw').value = ks.kw;
     $('#krBw').value = BW_NAMES[ks.bw] ? ks.bw : 'fewest';
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
-    seg('krCol', ks.colors); seg('krLay', ks.layout); seg('krTp', ks.timePay ? 'on' : 'off'); $('#krBs').value = ks.bs;
+    seg('krCol', ks.colors); seg('krLay', ks.layout); seg('krTp', ks.timePay ? 'on' : 'off'); $('#krBs').value = ks.bs; $('#krTs').value = ks.ts;
     paintBs();
     $('#krOptsSum').textContent = `Time's up pays: ${ks.timePay ? 'On' : 'Off'} · Colors: by ${ks.colors === 'letter' ? 'letter' : 'word'} · Layout: ${ks.layout === 'stack' ? 'Stacked' : ks.layout === 'side' ? 'Side by side' : 'Auto'} · Ring buttons: ${{ a: 'Sapphire', b: 'Steel', c: 'Navy & gold' }[ks.bs] || 'Steel'}`;
     const unf = unfinished();
@@ -372,7 +372,17 @@
   segPick('#krTp', v => { ks.timePay = v === 'on'; });
   $('#krBs').addEventListener('change', e => { ks.bs = e.target.value; ks.bsPicked = true; saveKs(); paintBs(); paintSetup(); });
   // v11d (CD-98 add. 2.4; CD-100: 2.1.1): the coin-button redesign in three looks to try in play: A Sapphire, B Steel, C Navy & gold
-  function paintBs() { if (UI.setLook) UI.setLook($('#keyring'), ks.bs); }
+  // v17b (JM CD-189 add. 1.1): Ring Tile Colors, the suite's nine looks for the letters on the Ring. Candy gives every tile on the
+  // Ring its own color (eight colors, eight tiles at most), in this Ring's color order
+  const ringSt = i => { if (ks.ts !== 'candy') return ''; const [a, b, e] = PAL[(R && R.pal ? R.pal[i % PAL.length] : i % PAL.length)]; return `--tile-top:${a};--tile-bot:${b};--tile-edge:${e}`; };
+  function paintTs() {
+    for (const id of ['#krRing', '#krPrev']) { const el = $(id); UI.setTiles(el, ks.ts); el.classList.toggle('kr-tl', ks.ts !== 'cream'); }
+    UI.setSample($('#krSmp'), ks.ts);
+    document.querySelectorAll('#krRing .kr-t').forEach((el, i) => { for (const p of ['--tile-top', '--tile-bot', '--tile-edge']) el.style.removeProperty(p); for (const s of ringSt(i).split(';').filter(Boolean)) { const [k, v] = s.split(':'); el.style.setProperty(k, v); } });
+  }
+  $('#krTs').innerHTML = UI.tileOpts().replace('Candy (a color per letter)', 'Candy (every tile its own color)');
+  $('#krTs').addEventListener('change', e => { ks.ts = e.target.value; saveKs(); paintTs(); paintSetup(); });
+  function paintBs() { if (UI.setLook) UI.setLook($('#keyring'), ks.bs); paintTs(); }
   paintBs();
   $('#krStart').addEventListener('click', () => newRing());
   $('#krSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
@@ -620,7 +630,7 @@
       el.className = 'kr-t'; el.textContent = t.ch; el.dataset.i = i;
       t.el = el; $('#krRing').appendChild(el);
     });
-    trace = []; tapMode = false; drawLine();
+    trace = []; tapMode = false; drawLine(); paintTs();
   }
   const pos = t => { const a = t.ang * Math.PI / 180, r = rs * 0.38; return [rs / 2 + r * Math.cos(a), rs / 2 + r * Math.sin(a)]; };
   function placeTiles() { if (!R) return; R.tiles.forEach(t => { if (!t.el) return; const [x, y] = pos(t); t.el.style.left = x + 'px'; t.el.style.top = y + 'px'; }); }
@@ -1152,6 +1162,7 @@
         <li><b>Key Words Quantity</b>: how many words the Key grid holds: <b>Few</b>, <b>Some</b>, <b>Many</b> or <b>Most</b> (the counts depend on the letters: with 7 letters, Few 6–8, Some 9–11, Many 12–14, Most 15–18), or <b>Auto</b>, which follows the Challenge Level (1–3 Few, 4–6 Some, 7–8 Many, 9–10 Most). <b>Bonus Words Quantity</b>: how many other real words the Ring spells: None (bonus words switched off: other words don't count, and the BONUS piece hides), Fewest, Some, Many or - Any -.</li>
         <li>The Challenge Level also sets how long the Key words run: at levels 1–3 only the Ring's own word uses every letter, at 4–7 at most two words do, and at 8–10 three or more do when the letters allow. Higher levels also bring rarer words.</li>
         <li><b>Timer</b>: Untimed (the clock counts up), or 1, 2, 3 or 5 minutes per Ring (it counts down, and turns red in the last 10 seconds). <b>Time's up pays for your letters</b>: Off (as standard) or On.</li>
+        <li><b>Ring Tile Colors</b>: nine looks for the letters on the Ring, with a small A B C sample. <b>Candy</b> gives every tile on the Ring its own color.</li>
         <li><b>Key word colors</b>: <b>By word</b> (each word one color), <b>By letter</b> (every tile its own color) or <b>No colors</b>. No two neighbors match. The small button in the Key grid's top-right corner cycles them during play.</li>
         <li><b>Layout</b>: <b>Auto</b> picks whichever gives the bigger Ring, <b>Stacked</b> puts the Key grid above the Ring, <b>Side by side</b> puts them next to each other (tablets and computers). On those screens the layout pill beside the clock switches it during play, and the <b>Word / Letter</b> switch in the Key grid's top-right corner (every screen) changes the Key word colors.</li>
         <li>Time's up pays, Key word colors and Layout sit under <b>▸ More options</b>.</li>

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v17a</title>
+  <title>Master Keys · v17b</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v17b</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -66,7 +66,7 @@
       </div>
 
       <!-- v13b (JM CD-134: 3.1.2): the game cards sort A–Z (the standard) or Z–A -->
-      <div class="games-head"><span class="lbl games-lbl">Games <span class="gcount" id="gCount">(9)</span></span><div class="seg lobby-sort" id="lobbySort" role="group" aria-label="Sort the games"><button type="button" data-v="az" title="Sort the games A to Z">A–Z</button><button type="button" data-v="za" title="Sort the games Z to A">Z–A</button></div></div>
+      <div class="games-head"><span class="lbl games-lbl">Games <span class="gcount" id="gCount">(9)</span></span><div class="seg lobby-sort" id="lobbySort" role="group" aria-label="Sort the games"><button type="button" data-v="az" title="Sort the games A to Z">A–Z</button><button type="button" data-v="za" title="Sort the games Z to A">Z–A</button><button type="button" data-v="manual" title="Your own order: drag the game cards">Manual</button></div></div>
       <div class="games">
         <!-- v10a (JM CD-83: 3.1.1): each card starts collapsed. Tap the name (or the card) for the game's Setup screen;
              the chevron at the far right shows the details: record, ▶ Resume, 🆕 New Game (your last settings), ⚙ Setup -->
@@ -255,7 +255,7 @@
           <span class="lbl">Grid Colors</span>
           <span class="gs-pick"><select id="gridSel"></select><span id="gridSample"></span></span>
         </label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="btnSel"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="btnSel"></select></label>
       </div>
 
       <!-- v08h (JM CD-41: 1.1): the five options you rarely change fold into one row with a one-line summary (▸ / ▾) -->
@@ -354,7 +354,7 @@
       <div class="vt-setup" id="vtSetup">
         <div class="vt-grid">
           <label class="field"><span class="lbl">Scoring</span><select id="vtScoring"><option value="classic">Classic</option><option value="flat">Flat</option></select></label><!-- v12a (CD-111 add. 4.2.1): Scoring and Button Colors first, side by side -->
-          <label class="field"><span class="lbl">Button Colors</span><select id="vtBtn"></select></label><!-- v11e (CD-105: 1.1a) -->
+          <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="vtBtn"></select></label><!-- v11e (CD-105: 1.1a) -->
           <label class="field"><span class="lbl">Challenge Level</span><select id="vtLevel"></select></label>
           <label class="field"><span class="lbl">Letters</span><select id="vtLen"></select></label>
           <label class="field"><span class="lbl">Guesses</span><select id="vtTries"></select></label>
@@ -410,6 +410,7 @@
         <div class="field"><span class="lbl">Key word colors</span>
           <div class="seg" id="krCol"><button type="button" data-v="word">By word</button><button type="button" data-v="letter">By letter</button><button type="button" data-v="none">No colors</button></div>
         </div>
+        <label class="field"><span class="lbl">Ring Tile Colors<span class="mk-tsmp" id="krSmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="krTs"></select></label><!-- v17b (JM CD-189 add. 1.1) -->
         <label class="field"><span class="lbl">Ring Button Colors</span><select id="krBs"><option value="b">Steel</option><option value="a">Sapphire</option><option value="c">Navy &amp; gold</option><option value="d">Ruby</option><option value="e">Emerald</option><option value="f">Onyx</option></select></label>
       </div>
       <div class="pair">
@@ -501,8 +502,8 @@
       <div class="kc-prevw" aria-hidden="true"><div class="kc-prev" id="kcPrev"></div><span class="btn coinbtn kc-prevb" id="kcPrevB" title="Your Button Color"><span class="ic">💡</span><span class="nm">Hint</span><span class="cp">Button Color</span></span></div>
       <!-- v13f (JM 2026-11-27 S.1, every game): the color schemes sit right under the preview, not under More options -->
       <div class="pair mk-looks">
-        <label class="field"><span class="lbl">Cube Colors</span><select id="kcCs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="kcBs"></select></label>
+        <label class="field"><span class="lbl">Cube Colors<span class="mk-tsmp" id="kcSmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kcCs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="kcBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="kcTm"></select></label>
@@ -586,8 +587,8 @@
       <div class="kc-prevw hk-prevw" aria-hidden="true"><div id="hkPrev"></div><span class="btn coinbtn kc-prevb" title="Your Button Color"><span class="ic">💡</span><span class="nm">Hint</span><span class="cp">Button Color</span></span></div>
       <!-- v13f (JM 2026-11-27 S.1, every game): the color schemes sit right under the preview, not under More options -->
       <div class="pair mk-looks">
-        <label class="field"><span class="lbl">Grid Colors</span><select id="hkGs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="hkBs"></select></label>
+        <label class="field"><span class="lbl">Grid Colors<span class="mk-tsmp" id="hkSmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="hkGs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="hkBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="hkTm"></select></label>
@@ -677,7 +678,7 @@
       <div class="kd-prevw" aria-hidden="true"><div id="kdPrev"></div><span class="btn coinbtn kd-prevb" title="Your Button Color"><span class="ic">💡</span><span class="nm">Letter</span><span class="cp">Button Color</span></span></div>
       <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kdTs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="kdBs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="kdBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="kdTm"></select></label>
@@ -763,7 +764,7 @@
       </div>
       <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kmTs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="kmBs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="kmBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="kmTm"></select></label>
@@ -786,6 +787,7 @@
             <label class="field" id="kmShF"><span class="lbl">Solo Hints</span><select id="kmSh"><option value="free">Free (default)</option><option value="paid">Paid (coins)</option></select></label>
           </div>
           <div class="pair">
+            <label class="field" id="kmFfF"><span class="lbl">🚩 False flags</span><select id="kmFf"></select></label><!-- v17b (JM CD-189 add. 2.1) -->
             <label class="field" id="kmNrF"><span class="lbl">"3 of 4" message</span><select id="kmNr"><option value="on">On (default)</option><option value="off">Off</option></select></label>
           </div>
         </div>
@@ -843,12 +845,13 @@
       </div>
       <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="ksTs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="ksBs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="ksBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="ksTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="ksLv"></select></label>
       </div>
+      <label class="field" id="ksFrF"><span class="lbl">🔥 Burning ladder</span><select id="ksFr"></select></label><!-- v17b (JM CD-189 add. 3.3) -->
       <p class="opt-desc" id="ksDesc"></p>
       <button class="btn primary big" id="ksStart" type="button">▶ Start KeySteps</button>
       <details class="opts" id="ksOpts">
@@ -918,7 +921,7 @@
       </div>
       <div class="pair mk-looks"><!-- v17a (JM CD-188: 1.4.6): Tile Colors -->
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="xlTs"></select></label>
-        <label class="field"><span class="lbl">Button Colors</span><select id="xlBs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="xlBs"></select></label>
       </div>
       <div class="pair">
         <label class="field"><span class="lbl">Timer</span><select id="xlTm"></select></label>

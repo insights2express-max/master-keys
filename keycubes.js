@@ -358,6 +358,7 @@
   function paintLooks() {
     if (UI.setLook) UI.setLook(SEC, ks.bs);
     for (const [v] of CUBE_LOOKS) SEC.classList.toggle('kc-cs-' + v, v === ks.cs);
+    if (UI.setSample) UI.setSample($('#kcSmp'), ks.cs); // v17b (JM CD-189: 2.1.1)
   }
   function paintSetup() {
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };

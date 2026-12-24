@@ -320,6 +320,7 @@
   function paintLooks() {
     if (UI.setLook) UI.setLook(SEC, hs.bs);
     for (const [v] of GRID_LOOKS) SEC.classList.toggle('hk-gs-' + v, v === hs.gs);
+    if (UI.setSample) UI.setSample($('#hkSmp'), hs.gs); // v17b (JM CD-189: 2.1.1)
   }
   // the Setup preview: a small grid in your Grid Colors with one of your bands, one of the Bot's and the gold Master Key
   function paintPreview() {

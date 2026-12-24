@@ -5,6 +5,9 @@
       A game is 3 ladders (Auto). Letters that make no word cost nothing.
    🪜 Open Ladder: no clues, any real word (ENABLE). Reach the goal in as few steps as you can. Par = the shortest ladder of
       everyday words. ↩ Undo and ⟲ Restart are free. A game is 1 ladder (Auto).
+   ⌨️ Typing (v17b, JM CD-189 add. 3.1): type the whole next word, or pick the letter and type only the new one.
+   Fading marks (v17b, add. 3.2): the mark stays at levels 1–3, shows for 1 s at 4–7 and for 0.25 s at 8–10.
+   🔥 Burning ladder (v17b, add. 3.3; off at first, Clue Ladder): a fire climbs from the start; a rung it reaches unsolved burns.
    Solo (calm, no Bot; the default) or Duel. Clue Duel: the Bot climbs DOWN from the goal on the same ladder (+2 a rung), more
    points win. Open Duel: both sides build their own ladder; fewest steps win, a tie goes to the first to finish.
    Data: clues from lexicon.js (ACTIVE clue sets; no codes, no reverse clues, never a clue that gives the word away, and never
@@ -24,7 +27,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'clue', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'steel', len: 'auto', steps: 'auto', lads: 'auto', mark: 'auto', togo: 'auto', sHint: 'free' };
+  const DEF = { mode: 'clue', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'steel', len: 'auto', steps: 'auto', lads: 'auto', mark: 'auto', togo: 'auto', sHint: 'free', fire: 'off' };
   const ks = Object.assign({}, DEF, store.get('cd.ks.settings', {}));
   const saveKs = () => store.set('cd.ks.settings', ks);
   const blankSt = () => ({ games: 0, matches: 0, won: 0, drawn: 0, bestClue: 0, rungs: 0, openDone: 0, onPar: 0, clean: 0, sb: {} });
@@ -46,6 +49,8 @@
   const BOT_OPEN = [30, 27, 24, 22, 20, 18, 16, 14, 12, 10]; // the Bot makes a step about every … seconds
   const BOT_OVER = [3, 3, 3, 2, 2, 2, 1, 1, 1, 0]; // the most steps over par the Bot needs (Open)
   const MARK_TO = 3, TOGO_TO = 5; // Auto: the letter to change is marked up to level 3; "steps to go" shows up to level 5
+  const fadeMs = lv => lv <= 3 ? 0 : lv <= 7 ? 1000 : 250; // Fading marks: how long the mark shows (0 = it stays)
+  const FIRE = [40, 36, 32, 30, 28, 26, 24, 22, 20, 18], FIRE_BONUS = 3; // the burning ladder: seconds per rung (half as much again for the first one); Solo points for an unburned ladder
   const LV_NAMES = { 1: '1 · Apprentice', 10: '10 · Master' };
   const lvName = l => LV_NAMES[l] || String(l);
   const rival = lv => (UI.OPP && UI.OPP[(lv || 3) - 1]) || { n: 'The Bot', a: '🤖' };
@@ -59,7 +64,8 @@
   const range = a => a.length > 1 ? `${a[0]}–${a[a.length - 1]}` : String(a[0]);
   const lensOf = s => s.len !== 'auto' ? [+s.len] : s.mode === 'open' ? (s.lv >= 8 ? [4, 5] : [4]) : LV_LEN[s.lv - 1];
   const stepsOf = s => s.steps !== 'auto' ? [+s.steps] : s.mode === 'open' ? [LV_PAR[s.lv - 1]] : LV_STEPS[s.lv - 1];
-  const lastLine = () => `${MODES[ks.mode][1]} · ${ks.play === 'solo' ? 'Solo' : 'Duel'} · Challenge Level ${ks.lv} · ${timerName(ks.timer)} · ${plural(ladsOf(ks), 'ladder')}`;
+  const fireOn = s => s.fire === 'on' && (s.kind || s.mode) === 'clue';
+  const lastLine = () => `${fireOn(ks) ? '🔥 ' : ''}${MODES[ks.mode][1]} · ${ks.play === 'solo' ? 'Solo' : 'Duel'} · Challenge Level ${ks.lv} · ${timerName(ks.timer)} · ${plural(ladsOf(ks), 'ladder')}`;
 
   // ---------- small tools ----------
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -252,7 +258,8 @@
   const topW = () => R.path[R.path.length - 1];
   const baseWord = () => R.kind === 'clue' ? baseOf(R.act) : topW();
   const stepsN = () => R.path.length - 1;
-  const markOn = () => M.mark === 'on' || (M.mark === 'auto' && M.lv <= MARK_TO);
+  const markOn = () => M.mark === 'on' || (M.mark === 'auto' && M.lv <= MARK_TO) || (M.mark === 'fade' && !fadeMs(M.lv));
+  const burned = () => R.kind === 'clue' ? R.by.filter(x => x === 'burn').length : 0;
   const togoOn = () => M.togo === 'on' || (M.togo === 'auto' && M.lv <= TOGO_TO);
   // the rung to climb next; its letter is marked when the level, the setting or a 🔦 Spot says so
   function aim() {
@@ -270,7 +277,7 @@
     : M.kind === 'clue' ? `Unfinished Duel${ladTxt()} · You ${UI.fmtN(M.me + (R.over ? 0 : R.me))} – ${botFirst()} ${UI.fmtN(M.bot + (R.over ? 0 : R.bot))}`
       : `Unfinished Duel${ladTxt()} · ${progTxt()}`;
   function newMatch() {
-    M = { kind: ks.mode, mode: ks.play, lv: ks.lv, timer: +ks.timer, len: ks.len, steps: ks.steps, lens: lensOf(ks), stepsR: stepsOf(ks), mark: ks.mark, togo: ks.togo, sHint: ks.sHint,
+    M = { kind: ks.mode, mode: ks.play, lv: ks.lv, timer: +ks.timer, len: ks.len, steps: ks.steps, lens: lensOf(ks), stepsR: stepsOf(ks), mark: ks.mark, togo: ks.togo, sHint: ks.sHint, fire: ks.fire,
       rounds: ladsOf(ks), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
   }
   const blankRound = () => ({ el: 0, over: false, paused: false, started: false, hints: 0, hintCoins: 0, me: 0, bot: 0, botNext: 0, botFrom: 0, sel: -1, mark: -1 });
@@ -280,6 +287,7 @@
     if (M.kind === 'clue') {
       const src = buildClue(M.lv, n, k) || buildClue(M.lv, 4, k) || buildClue(3, 4, 4), m = src.W.length;
       R = Object.assign(blankRound(), { kind: 'clue', W: src.W, C: src.C, by: src.W.map((_, i) => i === 0 || i === m - 1 ? 'end' : null), pts: Array(m).fill(0), bad: src.W.map(() => []), c2: Array(m).fill(false), spot: Array(m).fill(false), dir: 'up', act: 1, link: linked(src.W[0], src.W[m - 1]) });
+      if (fireOn(M)) { R.fire = 0; R.fireFrom = 0; R.fireAt = FIRE[M.lv - 1] * 1.5; }
       aim(); remember(R.W);
     } else {
       const src = buildOpen(M.lv, n, k) || buildOpen(M.lv, 4, k) || buildOpen(3, 4, 4);
@@ -299,14 +307,71 @@
 
   // ---------- typing a letter: the whole move ----------
   const canPlay = () => !!(R && !R.over && !R.paused);
-  function pickAt(i, quiet) { if (!canPlay()) return; R.sel = i; render(); if (!quiet) msg(''); }
-  function typeL(c) {
-    if (!canPlay()) return;
+  function pickAt(i, quiet) { if (!canPlay()) return; clearBuf(); eat = null; R.sel = i; render(); if (!quiet) msg(''); }
+  // v17b (JM CD-189 add. 3.1): the whole word can be typed. BUF holds the letters typed so far; with a letter picked, one letter is
+  // still enough. With an automatic mark, a word's own first letter starts the whole word (alone, it counts as the marked letter
+  // after a moment), and when the marked letter comes first, the rest of the word typed after it is let go (EAT)
+  let buf = '', bufFor = '', bufT = 0, eat = null;
+  const EAT_MS = 900, ALONE_MS = 900;
+  const spotKey = () => R.kind === 'clue' ? `${M.no}/${R.act}/${R.dir}` : `${M.no}/${R.path.length}`;
+  function clearBuf() { clearTimeout(bufT); buf = ''; }
+  const typing = () => { if (buf && bufFor !== spotKey()) clearBuf(); return buf; }; // a new rung (or the Bot's move) starts afresh
+  const tryW = w => { if (R.kind === 'clue') tryClue(w); else tryOpen(w); };
+  function oneLetter(c) {
     const b = baseWord();
-    if (R.sel < 0) { nudge(`First tap the letter of ${b} that changes`, 1800, 'dup'); return; }
     if (b[R.sel] === c) { nudge(`It is already ${c}: pick a new letter`, 1500, 'dup'); return; }
     const w = b.slice(0, R.sel) + c + b.slice(R.sel + 1);
-    if (R.kind === 'clue') tryClue(w); else tryOpen(w);
+    if (R.sel === 0 && R.sel === R.mark) eat = { w, i: 1, t: Date.now() };
+    tryW(w);
+  }
+  function typeL(c) {
+    if (!canPlay()) return;
+    if (eat) { const on = Date.now() - eat.t < EAT_MS && eat.w[eat.i] === c; if (on) { eat.t = Date.now(); if (++eat.i >= eat.w.length) eat = null; return; } eat = null; }
+    const b = baseWord(), auto = R.sel >= 0 && R.sel === R.mark;
+    if (!typing()) {
+      if (R.sel >= 0 && !(auto && R.sel > 0 && c === b[0])) { oneLetter(c); return; }
+      bufFor = spotKey();
+    }
+    clearTimeout(bufT); buf += c;
+    if (buf.length < b.length) {
+      render(); if (R.sel < 0) msg('');
+      if (auto && buf.length === 1) bufT = setTimeout(() => { if (canPlay() && typing() === c && R.sel >= 0) { clearBuf(); oneLetter(c); } }, ALONE_MS);
+      return;
+    }
+    const w = buf, n = [...w].filter((x, i) => x !== b[i]).length; clearBuf();
+    if (n === 1) { tryW(w); if (R && !R.over) render(); return; }
+    render(); shakeRow();
+    nudge(n ? `${w} changes ${n} letters of ${b}: only one may change (no penalty)` : `${w} is the same word: change one letter`, 2400, 'dup');
+  }
+  function backspace() {
+    if (!canPlay()) return;
+    if (typing()) { clearTimeout(bufT); buf = buf.slice(0, -1); render(); msg(''); return; }
+    if (R.kind === 'open') undo();
+  }
+  // Fading marks: the letter lights up once per rung and direction, a moment after the rung shows, for 1 s or 0.25 s
+  let flashI = -1, flashFor = '', flashSince = 0;
+  function fadeTick() {
+    if (!R || !M || R.kind !== 'clue' || M.mark !== 'fade' || markOn() || !left() || R.over || R.paused || modalOpen() || document.hidden || R.spot[R.act]) { flashFor = ''; return; }
+    const k = spotKey(); if ((R.lit || (R.lit = [])).includes(k)) return;
+    if (flashFor !== k) { flashFor = k; flashSince = Date.now(); return; }
+    if (Date.now() - flashSince < 400) return;
+    R.lit.push(k); flashFor = ''; flashI = diffAt(baseOf(R.act), R.W[R.act]);
+    const el = () => bd.querySelector('.ks-r.ks-on .ks-l.fade'), t = bd.querySelectorAll('.ks-r.ks-on .ks-l')[flashI]; if (t) t.classList.add('fade');
+    setTimeout(() => { flashI = -1; const x = el(); if (x) x.classList.remove('fade'); }, fadeMs(M.lv));
+  }
+  // the burning ladder: the fire reaches the next rung; solved rungs hold, an empty one burns (its word shows, no points)
+  function fireStep() {
+    const r = R.fire + 1, T = FIRE[M.lv - 1]; R.fire = r; R.fireFrom = R.fireAt; R.fireAt = r < rungs() ? R.fireAt + T : 0;
+    if (R.by[r]) { render(); return; }
+    const a = R.act, d = baseWord(), s = R.sel; R.by[r] = 'burn'; R.pts[r] = 0; snd('bounce');
+    if (left()) { aim(); if (R.act === a && baseWord() === d) R.sel = s; } else aim();
+    render(r); msg(`🔥 ${R.W[r]} burned`, 'bad', 2400); save();
+    if (!left()) endRound('done');
+  }
+  function paintFire() {
+    const i = bd.querySelector('.ks-fire i'); if (!i || !R.fireAt) return;
+    const s = R.el / 1000, f = Math.max(0, Math.min(1, (s - R.fireFrom) / (R.fireAt - R.fireFrom)));
+    i.style.width = (f * 100).toFixed(1) + '%'; i.parentNode.classList.toggle('near', R.fireAt - s <= 5);
   }
   function tryClue(w) {
     const r = R.act;
@@ -343,7 +408,7 @@
     R.back = R.path; R.path = [R.s]; R.sel = R.mark = -1; snd('key'); render(); msg('⟲ Back to the start (↩ Undo brings your ladder back)', 'info', 2600); save();
   }
   function flip(dir) { // Clue Ladder: work from the bottom ('up') or from the goal ('down')
-    if (!canPlay() || R.kind !== 'clue' || !left()) return;
+    if (!canPlay() || R.kind !== 'clue' || !left()) return; eat = null;
     R.dir = dir; aim(); render(); msg(dir === 'up' ? 'Climbing up from the start' : 'Climbing down from the goal', 'info', 1600); save();
   }
 
@@ -407,7 +472,7 @@
   if (UI.btnOpts) $('#ksBs').innerHTML = UI.btnOpts();
   $('#ksTs').innerHTML = UI.tileOpts('', 'steel');
   function paintLooks() { if (UI.setLook) UI.setLook(SEC, ks.bs); UI.setTiles(SEC, ks.ts); }
-  const bestKey = s => s.len === 'auto' && s.steps === 'auto' ? `${s.kind || s.mode}${s.lv}x${s.rounds || ladsOf(s)}` : ''; // Solo bests: the level's own ladders only
+  const bestKey = s => s.len === 'auto' && s.steps === 'auto' ? `${s.kind || s.mode}${fireOn(s) ? 'F' : ''}${s.lv}x${s.rounds || ladsOf(s)}` : ''; // Solo bests: the level's own ladders only
   const bestTxt = b => !b ? '–' : b.over === undefined ? plural(b.pts, 'pt') : overTxt(b.over);
   const overTxt = d => d < 0 ? `${-d} under par` : d === 0 ? 'on par' : `${d} over par`;
   function paintSetup() {
@@ -418,18 +483,20 @@
     $('#ksLen').innerHTML = `<option value="auto">Auto: ${range(auto(lensOf))} letters</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} letters</option>`).join('');
     $('#ksStp').innerHTML = `<option value="auto">Auto: ${range(auto(stepsOf))} steps</option>` + [4, 5, 6, 7].map(v => `<option value="${v}">${v} steps</option>`).join('');
     $('#ksLad').innerHTML = `<option value="auto">Auto: ${plural(auto(ladsOf), 'ladder')}</option>` + [1, 3, 5].map(v => `<option value="${v}">${plural(v, 'ladder')}</option>`).join('');
-    $('#ksMk').innerHTML = `<option value="auto">Auto: ${ks.lv <= MARK_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="off">Off</option>`;
+    const fm = fadeMs(ks.lv);
+    $('#ksMk').innerHTML = `<option value="auto">Auto: ${ks.lv <= MARK_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="fade">Fading marks: ${fm ? (fm === 1000 ? '1 s' : '0.25 s') : 'stay on'} at level ${ks.lv}</option><option value="off">Off</option>`;
+    $('#ksFr').innerHTML = `<option value="off">Off (default)</option><option value="on">On: a rung every ${FIRE[ks.lv - 1]} s</option>`; $('#ksFr').value = ks.fire; $('#ksFrF').hidden = !clue;
     $('#ksTg').innerHTML = `<option value="auto">Auto: ${ks.lv <= TOGO_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="off">Off</option>`;
     $('#ksLen').value = String(ks.len); $('#ksStp').value = String(ks.steps); $('#ksLad').value = String(ks.lads); $('#ksMk').value = ks.mark; $('#ksTg').value = ks.togo; $('#ksSh').value = ks.sHint;
     $('#ksMkF').hidden = !clue; $('#ksTgF').hidden = clue; $('#ksShF').hidden = duel;
     $('#ksStpL').textContent = clue ? 'Steps per ladder' : 'Par (steps)';
     const o = rival(ks.lv), size = `${range(lensOf(ks))} letters · ${clue ? '' : 'par '}${range(stepsOf(ks))}${clue ? ' steps' : ''}`;
-    const what = `${size}${clue ? ` · ${LV_KIND[ks.lv - 1]}` : ''} · ${plural(ladsOf(ks), 'ladder')}`;
+    const what = `${size}${clue ? ` · ${LV_KIND[ks.lv - 1]}` : ''} · ${plural(ladsOf(ks), 'ladder')}${fireOn(ks) ? ` · 🔥 the fire climbs a rung every ${FIRE[ks.lv - 1]} s` : ''}`;
     const pace = clue ? `climbs down from the goal, a rung about every ${BOT_CLUE[ks.lv - 1]} s (+${BOT_PTS} each)` : `makes a step about every ${BOT_OPEN[ks.lv - 1]} s and ${BOT_OVER[ks.lv - 1] ? `needs up to ${BOT_OVER[ks.lv - 1]} over par` : 'always makes par'}`;
     $('#ksDesc').innerHTML = duel
       ? `<span class="km-rv">${o.a}</span> Challenge Level ${ks.lv}: <b>${esc(o.n)}</b> ${pace}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${ks.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
-    $('#ksOptsSum').textContent = `${size} · ${plural(ladsOf(ks), 'ladder')}` + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
+    $('#ksOptsSum').textContent = `${size} · ${plural(ladsOf(ks), 'ladder')}` + (clue && ks.mark === 'fade' ? ' · Fading marks' : '') + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
     const unf = unfinished();
     $('#ksSetUnf').hidden = !unf; if (unf) $('#ksSetUnfTxt').textContent = unfText();
     $('#ksStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.steps}`;
@@ -454,6 +521,7 @@
   onCh('#ksLad', v => { ks.lads = numOr(v); });
   onCh('#ksMk', v => { ks.mark = v; });
   onCh('#ksTg', v => { ks.togo = v; });
+  onCh('#ksFr', v => { ks.fire = v; });
   onCh('#ksSh', v => { ks.sHint = v; });
   $('#ksStart').addEventListener('click', newGame);
   $('#ksSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
@@ -462,8 +530,8 @@
   // ---------- drawing the ladder ----------
   const clueT = t => esc(t).replace(/_+/g, '<span class="bl">___</span>');
   function tiles(w, o) {
-    const tag = o.act ? 'button' : 'span';
-    return [...w].map((c, i) => `<${tag}${o.act ? ` type="button" tabindex="-1" aria-label="Letter ${i + 1}, ${c}"` : ''} class="ks-l${o.ch === i ? ' ch' : ''}${o.act && R.sel === i ? ' sel' : ''}${o.act && R.mark === i ? ' mark' : ''}${o.hit && w[i] === R.g[i] ? ' hit' : ''}" data-i="${i}" style="${UI.tileSt(ks.ts, c)}">${c === ' ' ? '&nbsp;' : c}</${tag}>`).join('');
+    const tag = o.act ? 'button' : 'span', b = o.act && !R.over ? typing() : '';
+    return [...w].map((c0, i) => [i < b.length ? b[i] : c0, i, i < b.length]).map(([c, i, ty]) => `<${tag}${o.act ? ` type="button" tabindex="-1" aria-label="Letter ${i + 1}, ${c}"` : ''} class="ks-l${o.ch === i ? ' ch' : ''}${b ? (ty ? (c === w[i] ? ' ty' : ' ty new') : i === b.length ? ' car' : ' dim') : ''}${o.act && flashI === i ? ' fade' : ''}${o.act && R.sel === i && !b ? ' sel' : ''}${o.act && R.mark === i ? ' mark' : ''}${o.hit && w[i] === R.g[i] ? ' hit' : ''}" data-i="${i}" style="${UI.tileSt(ks.ts, c)}">${c === ' ' ? '&nbsp;' : c}</${tag}>`).join('');
   }
   function render(pop) {
     const row = (cls, w, o, c) => `<div class="ks-r ${cls}${o.r === pop && pop !== undefined ? ' pop' : ''}" data-r="${o.r}"><div class="ks-t">${tiles(w, o)}</div><div class="ks-c">${c}</div></div>`;
@@ -471,11 +539,12 @@
     if (R.kind === 'clue') {
       for (let r = nR() - 1; r >= 0; r--) {
         const w = R.W[r], b = R.by[r];
-        if (b === 'end') { h += row('end', w, { r }, `<span class="t">${r ? 'Goal' : 'Start'}</span>`); continue; }
+        const heat = R.fire !== undefined ? (r <= R.fire ? ' hot' : r === R.fire + 1 && R.fireAt ? ' heat' : '') : '', fl = heat === ' heat' && !R.over ? '<span class="ks-fire" aria-hidden="true"><i></i><b>🔥</b></span>' : '';
+        if (b === 'end') { h += row('end' + (R.fire !== undefined && !r ? ' hot' : ''), w, { r }, `<span class="t">${r ? 'Goal' : 'Start'}</span>`); continue; }
         const t = `<span class="t">${clueT(R.C[r][0])}${R.c2[r] ? `<small>or: ${clueT(R.C[r][1])}</small>` : ''}</span>`;
-        if (b) h += row(b, w, { r, ch: diffAt(R.W[r - 1], w) }, `${t}<span class="pts">${b === 'bot' ? `<span class="e">${botAv()}</span> ` : b === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>`);
-        else if (r === R.act && !R.over) h += row('ks-on', baseOf(r), { r, act: 1 }, t);
-        else h += row('shut' + (r === lo() || r === hi() ? ' next' : ''), ' '.repeat(w.length), { r }, t);
+        if (b) h += row(b + heat, w, { r, ch: diffAt(R.W[r - 1], w) }, `${t}<span class="pts">${b === 'burn' ? '<span class="e">🔥</span> burned' : `${b === 'bot' ? `<span class="e">${botAv()}</span> ` : b === 'hint' ? '🔑 ' : ''}+${R.pts[r]}`}</span>${fl}`);
+        else if (r === R.act && !R.over) h += row('ks-on' + heat, baseOf(r), { r, act: 1 }, t + fl);
+        else h += row('shut' + (r === lo() || r === hi() ? ' next' : '') + heat, ' '.repeat(w.length), { r }, t + fl);
       }
     } else {
       const n = stepsN(), done = topW() === R.g, t = toGo(topW());
@@ -487,7 +556,7 @@
       for (let r = n; r >= 0; r--) h += row(r === 0 || (r === n && done) ? 'end' : 'me', R.path[r], { r, ch: r ? diffAt(R.path[r - 1], R.path[r]) : -1, hit: r && r !== n }, `<span class="t">${r === 0 ? 'Start' : done && r === n ? `Goal · step ${r}` : `Step ${r}`}</span>`);
     }
     bd.innerHTML = `<div class="ks-lad">${h}</div>`;
-    paintScores(); paintBtns();
+    paintScores(); paintBtns(); paintFire();
     if (playOn()) { fitLad(); keepInView(); requestAnimationFrame(() => { if (playOn() && R) { fitLad(); keepInView(); } }); }
   }
   function keepInView() { const a = bd.querySelector('.ks-r.ks-on'); if (a && bd.scrollHeight > bd.clientHeight + 2) bd.scrollTop = Math.max(0, a.offsetTop - bd.clientHeight / 2); }
@@ -504,11 +573,12 @@
     $('#ksBtns').classList.toggle('three', R.kind === 'clue');
     $('#ksBtns').innerHTML = R.kind === 'clue' ? CB('spot', '🔦', 'Spot') + CB('c2', '💬', 'Clue 2') + CB('rung', '🔑', 'Rung')
       : CB('spot', '🔦', 'Spot') + CB('step', '🔑', 'Step') + CB('undo', '↩', 'Undo') + CB('again', '⟲', 'Restart');
-    $('#ksTip').innerHTML = R.kind === 'clue' ? '<kbd>←</kbd><kbd>→</kbd> pick the letter · type the new one · <kbd>↑</kbd><kbd>↓</kbd> top or bottom rung · <kbd>Space</kbd> pause'
-      : '<kbd>←</kbd><kbd>→</kbd> pick the letter · type the new one · <kbd>Backspace</kbd> undo · <kbd>Space</kbd> pause';
+    $('#ksTip').innerHTML = R.kind === 'clue' ? '<kbd>←</kbd><kbd>→</kbd> pick the letter · <kbd>↑</kbd><kbd>↓</kbd> top or bottom rung · <kbd>Space</kbd> pause'
+      : '<kbd>←</kbd><kbd>→</kbd> pick the letter · <kbd>Backspace</kbd> undo · <kbd>Space</kbd> pause';
+    $('#ksTip').innerHTML = 'Type the <b>whole word</b>, or ' + $('#ksTip').innerHTML;
   }
-  $('#ksKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].map(r => `<div class="kd-kr">${[...r].map(c => `<button class="kd-k" type="button" tabindex="-1" data-k="${c}">${c}</button>`).join('')}</div>`).join('');
-  $('#ksKb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) typeL(k.dataset.k); });
+  $('#ksKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫'].map(r => `<div class="kd-kr">${[...r].map(c => `<button class="kd-k${c === '⌫' ? ' wide' : ''}" type="button" tabindex="-1" data-k="${c}"${c === '⌫' ? ' aria-label="Backspace"' : ''}>${c}</button>`).join('')}</div>`).join('');
+  $('#ksKb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { if (k.dataset.k === '⌫') backspace(); else typeL(k.dataset.k); } });
   const paid = () => M.mode === 'duel' || M.sHint === 'paid';
   const capLeft = () => M.mode === 'duel' ? HINT_CAP_DUEL - R.hints : Infinity;
   const price = id => paid() ? PRICE[id] : 0;
@@ -584,7 +654,7 @@
     const duel = M.mode === 'duel', multi = M.rounds > 1, stp = n => `${n}<small>step${n === 1 ? '' : 's'}</small>`;
     if (R.kind === 'clue') {
       $('#ksMeSc').innerHTML = `${UI.fmtN(multi ? M.me + (R.over ? 0 : R.me) : R.me)}<small>pts</small>`;
-      $('#ksBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + (R.over ? 0 : R.bot) : R.bot)}<small>pts</small>` : `${rungs() - left()}<small>of ${rungs()}</small>`;
+      $('#ksBotSc').innerHTML = duel ? `${UI.fmtN(multi ? M.bot + (R.over ? 0 : R.bot) : R.bot)}<small>pts</small>` : `${byMe()}<small>of ${rungs()}</small>`;
       $('#ksMeRd').textContent = multi ? `Ladder ${M.no}: ${UI.fmtN(R.me)}` : '';
       $('#ksBotRd').textContent = multi && duel ? `Ladder ${M.no}: ${UI.fmtN(R.bot)}` : '';
     } else {
@@ -604,8 +674,9 @@
   function defMsg() {
     if (!R || R.over) return '';
     const b = baseWord();
+    if (typing()) return `${b.length - buf.length === 1 ? 'One letter' : `${b.length - buf.length} letters`} to go · ⌫ takes one back`;
     if (R.sel >= 0) return `Now type the new letter for ${b[R.sel]}`;
-    return R.kind === 'clue' ? `Tap the letter of ${b} that changes` : `Tap a letter of ${b} to change it`;
+    return `Type the next word, or tap the letter of ${b} that changes`;
   }
   function msg(html, kind, ms) {
     const m = $('#ksMsg'), h = html || defMsg();
@@ -639,6 +710,7 @@
     if (dt && playOn() && !R.over && !R.paused && !modalOpen() && !document.hidden) R.el += dt;
     const sec = Math.floor(R.el / 1000), T = M.timer, rem = T ? Math.max(0, T - sec) : sec;
     if (!playOn()) return;
+    if (R.fireAt && !R.over && !R.paused) { if (R.el / 1000 >= R.fireAt) { fireStep(); if (R.over) return; } paintFire(); }
     $('#ksClk').textContent = fmt(rem);
     const c = $('#ksClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
     if (M.mode === 'duel' && !R.over && !R.paused && !R.botEnd && R.botNext && R.el / 1000 >= R.botNext) { botMove(); if (!R.over && !R.botEnd) botSchedule(); }
@@ -654,7 +726,7 @@
     boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
     if (s >= 1 && s <= 10) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
-  setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
+  setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; if (playOn()) fadeTick(); }, 250);
   let saveT = 0;
   setInterval(() => { if (R && !R.over && playOn() && Date.now() - saveT > 4000) { saveT = Date.now(); save(); } }, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden && unfinished()) save(); });
@@ -662,17 +734,21 @@
   // ---------- the end of a ladder (and of the game) ----------
   function endRound(why) {
     if (!R || R.over) return;
-    R.over = true; R.why = why; R.paused = false; R.sel = R.mark = -1; setFlash(0);
+    R.over = true; R.why = why; R.paused = false; R.sel = R.mark = -1; setFlash(0); clearBuf(); eat = null;
     document.querySelectorAll('#keysteps .btn.armed').forEach(b => UI.armTap(b, 0));
     const duel = M.mode === 'duel', clue = R.kind === 'clue', T = M.timer, sec = Math.floor(R.el / 1000), rem = T ? Math.max(0, T - sec) : 0;
-    if (clue) { R.all = !left(); R.win = Math.sign(R.me - R.bot); }
+    if (clue) {
+      R.burnN = burned(); R.all = !left() && !R.burnN; R.bonus = fireOn(M) && !duel && R.all ? FIRE_BONUS : 0;
+      if (R.bonus) { R.me += R.bonus; plus('#ksMePlus', '+' + R.bonus); msg(`🔥 Fire beaten! +${R.bonus}`, 'good'); }
+      R.win = Math.sign(R.me - R.bot);
+    }
     else { // fewest steps win; with the same number, the first to get there; time out with nobody there = a draw
       R.steps = stepsN(); R.all = why === 'done';
       R.win = !duel ? 0 : R.all ? (R.steps < R.botGoal ? 1 : R.steps > R.botGoal ? -1 : R.botEnd ? -1 : 1) : R.botEnd ? -1 : 0;
       if (duel) { R.me = R.win > 0 ? 1 : 0; R.bot = R.win < 0 ? 1 : 0; } // an Open game counts ladders won
     }
     M.me += R.me; M.bot += R.bot; M.hints += R.hints; M.time += sec;
-    M.list2.push(clue ? { me: R.me, bot: R.bot, mine: byMe(), all: rungs(), ok: R.all, nm: `${R.W[0]} → ${R.W[nR() - 1]}` }
+    M.list2.push(clue ? { me: R.me, bot: R.bot, mine: byMe(), all: rungs(), ok: R.all, burn: R.burnN, nm: `${R.W[0]} → ${R.W[nR() - 1]}` }
       : { me: R.me, bot: R.bot, st: R.all ? R.steps : null, par: R.par, bs: duel ? R.botGoal : null, ok: R.all, nm: `${R.s} → ${R.g}` });
     R.earn = 0; R.speed = 0; R.newBest = false; R.time = sec;
     if (T && R.all && rem > 0 && (duel ? R.win > 0 : M.sHint === 'paid')) R.speed = Math.min(rem, Math.floor(SPEED_PER_MIN * T / 60));
@@ -681,7 +757,7 @@
     if (clue) st.rungs += byMe(); else if (R.all) { st.openDone++; if (R.steps <= R.par && !R.hints) st.onPar++; }
     if (M.done) {
       st.games++;
-      if (clue && !M.hints) st.bestClue = Math.max(st.bestClue, M.me);
+      if (clue && !M.hints && !fireOn(M)) st.bestClue = Math.max(st.bestClue, M.me);
       if (duel) {
         st.matches++; if (M.me > M.bot) st.won++; else if (M.me === M.bot) st.drawn++;
         R.earn = M.me > M.bot ? WIN : M.me === M.bot ? DRAW : 0;
@@ -730,7 +806,8 @@
     }
     const whole = M.list2.every(r => r.ok), n = M.list2.length;
     let big, sc;
-    if (clue) { big = R.newBest ? 'NEW BEST!' : whole ? (n > 1 ? 'ALL LADDERS CLIMBED!' : 'LADDER CLIMBED!') : "TIME'S UP"; sc = `${UI.fmtN(M.me)} pts`; }
+    const bn = M.list2.reduce((a, r) => a + (r.burn || 0), 0);
+    if (clue) { big = R.newBest ? 'NEW BEST!' : whole ? (fireOn(M) ? 'FIRE BEATEN!' : n > 1 ? 'ALL LADDERS CLIMBED!' : 'LADDER CLIMBED!') : R.why === 'time' || !bn ? "TIME'S UP" : `${plural(bn, 'RUNG')} BURNED`.toUpperCase(); sc = `${UI.fmtN(M.me)} pts`; }
     else {
       const d = overAll();
       big = !whole ? 'GOAL NOT REACHED' : d < 0 ? `${-d} UNDER PAR!` : d === 0 ? 'ON PAR!' : `${d} OVER PAR`;
@@ -744,7 +821,7 @@
     const duel = M.mode === 'duel', clue = M.kind === 'clue';
     const cells = r => clue ? `<td>${UI.fmtN(r.me)}</td>${duel ? `<td>${UI.fmtN(r.bot)}</td>` : ''}<td>${r.mine} of ${r.all}</td>` : `<td>${r.st === null ? '–' : r.st}</td>${duel ? `<td>${r.bs}</td>` : ''}<td>${r.par}</td>`;
     const rows = M.list2.map(r => `<tr><td>${r.nm}</td>${cells(r)}</tr>`).join('');
-    const lastL = clue ? R.W.map((w, r) => r === 0 || r === nR() - 1 ? `<b>${w}</b>` : `${w} (${clueT(R.C[r][0])}${R.by[r] === 'bot' ? ' ' + botAv() : R.by[r] === 'hint' ? ' 🔑' : R.by[r] ? '' : ' ✗'})`).join(' → ') : `${R.path.join(' → ')}${R.all ? '' : ' …'} · par: ${R.parP.join(' → ')}`;
+    const lastL = clue ? R.W.map((w, r) => r === 0 || r === nR() - 1 ? `<b>${w}</b>` : `${w} (${clueT(R.C[r][0])}${R.by[r] === 'bot' ? ' ' + botAv() : R.by[r] === 'hint' ? ' 🔑' : R.by[r] === 'burn' ? ' 🔥' : R.by[r] ? '' : ' ✗'})`).join(' → ') : `${R.path.join(' → ')}${R.all ? '' : ' …'} · par: ${R.parP.join(' → ')}`;
     const body = `<div class="${midGame() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
       <table class="score-table kc-hist-t"><tr><th>Ladder</th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>${clue ? 'Your rungs' : 'Par'}</th></tr>${rows}
       ${M.rounds > 1 && (clue || duel) ? `<tr class="total"><td>${clue ? 'Game' : 'Ladders won'}</td><td>${UI.fmtN(M.me)}</td>${duel ? `<td>${UI.fmtN(M.bot)}</td>` : ''}<td></td></tr>` : ''}</table>
@@ -753,7 +830,7 @@
     const entry = {
       g: 'steps', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : M.list2.every(r => r.ok),
       title: `${NM.steps} · ${MODES[M.kind][1]} · ${duel ? (M.done ? 'Duel ' + res : no) : M.done ? 'Solo' : no}`,
-      sub: [duel ? `vs ${botNm()} · Challenge Level ${M.lv}` : `Solo · Challenge Level ${M.lv}`, plural(M.rounds, 'ladder'), timerName(M.timer)].join(' · '),
+      sub: [duel ? `vs ${botNm()} · Challenge Level ${M.lv}` : `Solo · Challenge Level ${M.lv}`, plural(M.rounds, 'ladder'), timerName(M.timer), fireOn(M) ? '🔥 Burning' : ''].filter(Boolean).join(' · '),
       score: (clue ? (duel ? `${UI.fmtN(M.me)}–${UI.fmtN(M.bot)}` : plural(M.me, 'point')) : duel ? (M.rounds > 1 ? `${M.me}–${M.bot} ladders` : `${R.all ? R.steps : '–'} v ${R.botGoal} steps`) : okN === M.list2.length ? overTxt(overAll()) : `${okN} of ${M.list2.length} finished`) + (!duel && M.hints ? ` · ${plural(M.hints, 'hint')}` : ''),
       coins: M.coins, html: body, pts: clue ? M.me : 0, res: duel && M.done && M.me === M.bot ? 'tie' : undefined
     };
@@ -776,11 +853,12 @@
     $('#ksSum').innerHTML = pill('⏱', fmt(R.time) + (M.timer ? ' of ' + fmt(M.timer) : ''))
       + (clue ? pill('🗝️', `${byMe()} of ${plural(rungs(), 'rung')}`) + pill('✔', `${R.pts.filter((p, r) => p === 3 && R.by[r] === 'me').length} on the first try`) : pill('🪜', `${R.all ? plural(R.steps, 'step') : 'not finished'} · par ${R.par}`))
       + (duel ? pill(botAv(), clue ? plural(R.by.filter(x => x === 'bot').length, 'rung') : `${plural(R.botGoal, 'step')}${R.botEnd ? '' : ' (not there yet)'}`) : bk ? pill('🏆', `Best, level ${M.lv} (no hints): ${bestTxt(st.sb[bk])}`, R.newBest) : '')
+      + (clue && fireOn(M) ? pill('🔥', R.burnN ? `${plural(R.burnN, 'rung')} burned` : R.bonus ? `Fire beaten +${R.bonus}` : R.all ? 'Nothing burned' : 'Not climbed') : '')
       + pill('💡', plural(R.hints, 'hint')) + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal();
     const a = clue ? R.W[0] : R.s, z = clue ? R.W[nR() - 1] : R.g;
     $('#ksRL').innerHTML = `${clue ? 'The ladder' : 'The ladders'}: ${a} → ${z}${R.link ? ' <small>· 🔗 one is a clue for the other</small>' : ''}`;
     if (clue) {
-      const who = b => b === 'bot' ? `<span class="e">${botAv()}</span> ${esc(botFirst())}` : b ? `<span class="e">${UI.meWin().av || '🙂'}</span> You` : 'Nobody';
+      const who = b => b === 'burn' ? '<span class="e">🔥</span> Burned' : b === 'bot' ? `<span class="e">${botAv()}</span> ${esc(botFirst())}` : b ? `<span class="e">${UI.meWin().av || '🙂'}</span> You` : 'Nobody';
       $('#ksRList').innerHTML = R.W.map((w, r) => {
         const b = R.by[r]; if (b === 'end') return '';
         const nt = b === 'hint' ? ' · 🔑 Rung' : R.bad[r].length ? ` · ${b === 'me' ? tries(R.bad[r].length + 1) : 'tried'}: ${R.bad[r].join(', ')}` : '';
@@ -831,7 +909,8 @@
     if (R.paused) return;
     if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); const n = baseWord().length, d = k === 'ArrowLeft' ? -1 : 1; pickAt(R.sel < 0 ? (d > 0 ? 0 : n - 1) : (R.sel + d + n) % n); return; }
     if (R.kind === 'clue' && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); flip(k === 'ArrowUp' ? 'down' : 'up'); return; }
-    if (R.kind === 'open' && k === 'Backspace') { e.preventDefault(); undo(); return; }
+    if (k === 'Backspace') { e.preventDefault(); backspace(); return; }
+    if (k === 'Escape' && typing()) { e.preventDefault(); clearBuf(); render(); msg(''); return; }
     if (/^[a-z]$/i.test(k) && !e.repeat) {
       e.preventDefault(); const c = k.toUpperCase(), b = $(`#ksKb [data-k="${c}"]`);
       if (b) { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120); }
@@ -874,11 +953,17 @@
       ${sec('The Basics', `
         <li>Open ${NM.steps} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li>Pick the <b>Mode</b> in Setup: <b>🗝️ Clue Ladder</b> (the default) or <b>🪜 Open Ladder</b>.</li>
-        <li><b>Making a step:</b> tap the letter that changes, then type the new letter. The word is checked at once. The other letters never move.</li>`)}
+        <li><b>Making a step:</b> type the <b>whole next word</b>, or tap the letter that changes and type only the new one. The word is checked at once.</li>
+        <li>A word that changes no letter, or more than one, costs nothing. <b>⌫</b> takes back a letter you typed.</li>`)}
       ${sec('🗝️ Clue Ladder', `
         <li>Every rung has a <b>clue</b>. Its answer is one letter away from the word next to it.</li>
         <li><b>Work from both ends:</b> climb up from the start, or tap the top empty rung and climb down from the goal. Stuck at one end? Try the other.</li>
         <li>A game is <b>3 ladders</b> (Setup › More options: 1 or 5), each with fresh words. In some, the start and the goal are linked: one is a clue for the other, like BOAT and SHIP.</li>`)}
+      ${sec('🔥 Burning ladder', `
+        <li>An extra challenge for the Clue Ladder (Setup, Off by default): a <b>fire climbs from the start</b>, one rung at a time. The orange line under a rung fills as the fire comes closer.</li>
+        <li>A solved rung is <b>fireproof</b>: the fire just passes it. An empty rung it reaches <b>burns</b>: its word shows, and it scores nothing.</li>
+        <li>The first rung gets half as much time again. The higher the Challenge Level, the faster the fire: a rung every ${FIRE[0]} s at level 1, ${FIRE[4]} s at level 5, ${FIRE[9]} s at level 10. Pause stops it.</li>
+        <li>Solo: a ladder with nothing burned pays <b>+${FIRE_BONUS} points</b> (Fire beaten!), and burning games have their own Solo bests. In a Duel, the Bot's rungs hold the fire too.</li>`)}
       ${sec('🪜 Open Ladder', `
         <li>No clues: <b>any real word</b> is a step, but no word twice on one ladder. Reach the goal in as few steps as you can (${MAX_STEPS} at most).</li>
         <li><b>Par</b> is the shortest ladder of everyday words. A rare word may get you <b>under par</b>.</li>
@@ -893,6 +978,7 @@
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). The level sets the word length (3 letters at 1–2, 4 letters from 3, some 5-letter ladders at 8–10), the number of steps (4 at first, up to 7), how hard the words and clues are, and the Bot's pace.</li>
         <li>At levels 1–${MARK_TO} an <b>orange ring</b> marks the letter that changes in a Clue Ladder, so you only find the new letter.</li>
+        <li><b>Fading marks</b> (Setup › More options › Mark the letter): the ring stays at levels 1–3, shows for <b>1 second</b> at 4–7 and for <b>a quarter of a second</b> at 8–10, once for each rung.</li>
         <li>Setup › More options can set the word length, the steps, the ladders per game and the marks yourself. Solo bests count only with Auto length and steps.</li>`)}
       ${sec('Points', `
         <li><b>Clue Ladder:</b> a rung solved on the first try scores <b>3</b>, after one wrong word <b>2</b>, then <b>1</b>. Letters that make no word cost nothing, and neither does the same wrong word twice.</li>
@@ -912,11 +998,11 @@
         <li><b>Speed coins</b>: finish a timed ladder early (and ahead of the Bot in a Duel), and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed ladder finished early pays speed coins.</li>`)}
       ${sec('Setup', `
-        <li><b>Mode</b> (Clue Ladder or Open Ladder), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (nine looks for the Start and Goal words; your own rungs stay green, the Bot's purple) and <b>Button Colors</b>.</li>
+        <li><b>Mode</b> (Clue Ladder or Open Ladder), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (nine looks for the Start and Goal words; your own rungs stay green, the Bot's purple), <b>Button Colors</b> and <b>🔥 Burning ladder</b> (Clue Ladder).</li>
         <li>Under <b>▸ More options</b>: Word length, Steps, Ladders per game, Mark the letter (Clue Ladder: the ring on the letter to change), "Steps to go" (Open Ladder), and Solo Hints (Free / Paid).</li>
         <li>Every ladder is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
       ${sec('Keys (computers)', `
-        <li><b>←</b> / <b>→</b> pick the letter · type the new one · <b>↑</b> / <b>↓</b> switch between the top and the bottom rung (Clue Ladder) · <b>Backspace</b> = Undo (Open Ladder) · <b>Space</b> pause · on the results, <b>Enter twice</b> = the next ladder or a New Game.</li>`)}
+        <li><b>Type the whole word</b>; it is checked at its last letter. Or <b>←</b> / <b>→</b> pick a letter and type the new one · <b>↑</b> / <b>↓</b> switch between the top and the bottom rung (Clue Ladder) · <b>Backspace</b> takes back a typed letter, then Undo (Open Ladder) · <b>Esc</b> clears what you typed · <b>Space</b> pause · on the results, <b>Enter twice</b> = the next ladder or a New Game.</li>`)}
       ${sec('Results and Your Stats', `
         <li>The results show the one-row win report, the score card (a Clue Duel, or a game of ladders), your time, hints and coins, and the whole ladder: each rung with its clue and who got it, or your ladder beside a par ladder (and the Bot's).</li>
         <li>Games, Duels won, your best Clue score, ladders on par (without hints) and your Solo bests are kept on this device. Every game also goes into <b>📜 Game History</b>.</li>`)}

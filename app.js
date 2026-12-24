@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v17a'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v17b'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -531,16 +531,92 @@
   // v13b (JM CD-134: 3.1.2): the Lobby's game cards sort A–Z (the standard) or Z–A by the name on each card (LockWord's
   // own name too, if the Player gave it one); "More games on the way" stays last. Remembered on this device ('cd.lobbySort').
   function sortGames() {
-    const box = $('.games'), dir = store.get('cd.lobbySort', 'az') === 'za' ? -1 : 1;
-    if (!box) return;
+    const box = $('.games'), mode = sortMode(), dir = mode === 'za' ? -1 : 1;
+    if (!box || GD) return; // not while a card is being dragged
     const nm = c => (c.querySelector('.gname [data-mk], #vaultBtnName') || c.querySelector('.gname') || c).textContent.trim();
     const cards = [...box.querySelectorAll('.gcard[data-g]')].sort((a, b) => dir * nm(a).localeCompare(nm(b), undefined, { sensitivity: 'base' }));
-    const soon = box.querySelector('.gcard.soon');
-    for (const c of cards) box.insertBefore(c, soon);
+    if (mode === 'manual') { const o = store.get('cd.lobbyOrder', []) || [], at = c => { const i = o.indexOf(c.dataset.g); return i < 0 ? 99 : i; }; cards.sort((a, b) => at(a) - at(b)); } // a game added later goes last
+    const soon = box.querySelector('.gcard.soon'), now = [...box.querySelectorAll('.gcard[data-g]')];
+    if (cards.some((c, i) => c !== now[i])) for (const c of cards) box.insertBefore(c, soon);
     $('#gCount').textContent = `(${document.querySelectorAll('.gcard[data-g]').length})`; // v17a (JM CD-188 add. 1.1): how many games there are
-    for (const b of document.querySelectorAll('#lobbySort button')) { const on = (b.dataset.v === 'za') === (dir < 0); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    paintSort(mode);
   }
-  if ($('#lobbySort')) $('#lobbySort').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; store.set('cd.lobbySort', b.dataset.v); sortGames(); });
+  const sortMode = () => { const v = store.get('cd.lobbySort', 'az'); return v === 'za' || v === 'manual' ? v : 'az'; };
+  function paintSort(mode) { for (const b of document.querySelectorAll('#lobbySort button')) { const on = b.dataset.v === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+  const cardOrder = () => [...document.querySelectorAll('.games .gcard[data-g]')].map(c => c.dataset.g);
+  if ($('#lobbySort')) $('#lobbySort').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    if (b.dataset.v === 'manual' && !(store.get('cd.lobbyOrder', []) || []).length) store.set('cd.lobbyOrder', cardOrder()); // the first time: the order now on the screen
+    store.set('cd.lobbySort', b.dataset.v); sortGames();
+  });
+  // v17b (JM CD-189 add. 4.1): drag and drop. Drag a card by its ⠿ handle (or anywhere with a mouse; on a touch screen, hold the
+  // card for a moment first). Starting a drag switches the sort to Manual. The order is remembered ('cd.lobbyOrder'); Esc cancels
+  let GD = null, gdPend = null, gdEnd = 0;
+  function dragCards() {
+    const box = $('.games'); if (!box) return;
+    for (const c of box.querySelectorAll('.gcard[data-g]')) {
+      const h = document.createElement('button'); h.type = 'button'; h.className = 'ggrip'; h.textContent = '⠿'; h.title = 'Drag to move this game (or press ↑ / ↓)'; h.setAttribute('aria-label', 'Move this game'); c.prepend(h);
+      h.addEventListener('keydown', e => {
+        const d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault();
+        const o = cardOrder(), i = o.indexOf(c.dataset.g), j = i + d; if (j < 0 || j >= o.length) return;
+        [o[i], o[j]] = [o[j], o[i]]; store.set('cd.lobbyOrder', o); store.set('cd.lobbySort', 'manual'); sortGames(); h.focus();
+      });
+    }
+    const drop = () => { if (gdPend) { clearTimeout(gdPend.t); gdPend = null; } };
+    function lift() {
+      const p = gdPend; drop(); if (!p) return;
+      const r = p.c.getBoundingClientRect(), g = p.c.cloneNode(true);
+      g.removeAttribute('id'); g.removeAttribute('data-g'); g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+      g.classList.add('gghost'); g.style.cssText = `width:${r.width}px;height:${r.height}px;left:${r.left}px;top:${r.top}px`;
+      document.body.appendChild(g);
+      GD = { c: p.c, g, dx: p.x - r.left, dy: p.y - r.top, x: p.x, y: p.y, id: p.id, last: null, was: cardOrder(), mode: sortMode() };
+      let s = box; while (s && s !== document.body && !(s.scrollHeight > s.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+      GD.sc = s && s !== document.body ? s : document.scrollingElement;
+      p.c.classList.add('glift'); document.documentElement.classList.add('gdragging'); paintSort('manual');
+      try { box.setPointerCapture(p.id); } catch (e) { /* the pointer is gone */ }
+      requestAnimationFrame(edge);
+    }
+    function place() {
+      const d = GD, over = [...box.querySelectorAll('.gcard[data-g]')].find(c => { const r = c.getBoundingClientRect(); return d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom; });
+      if (!over || over === d.c) { if (over) d.last = null; return; }
+      if (over === d.last) return; // no back-and-forth over the same card
+      d.last = over; const a = [...box.children], fwd = a.indexOf(d.c) < a.indexOf(over);
+      box.insertBefore(d.c, fwd ? over.nextSibling : over);
+    }
+    function edge() { // near the top or bottom edge the Lobby scrolls by itself, faster the closer to the edge
+      if (!GD) return; const s = GD.sc, page = s === document.scrollingElement, r = page ? { top: 0, bottom: innerHeight } : s.getBoundingClientRect(), Z = 80;
+      const up = GD.y - r.top, dn = r.bottom - GD.y, v = up < Z ? -(Z - Math.max(0, up)) / 5 : dn < Z ? (Z - Math.max(0, dn)) / 5 : 0;
+      if (v) { s.scrollTop += v; place(); }
+      requestAnimationFrame(edge);
+    }
+    function end(ok) {
+      drop(); if (!GD) return; const d = GD; GD = null; gdEnd = Date.now();
+      d.g.remove(); d.c.classList.remove('glift'); document.documentElement.classList.remove('gdragging');
+      if (ok) { store.set('cd.lobbyOrder', cardOrder()); store.set('cd.lobbySort', 'manual'); }
+      else for (const k of d.was) box.insertBefore(box.querySelector(`.gcard[data-g="${k}"]`), box.querySelector('.gcard.soon'));
+      sortGames();
+    }
+    box.addEventListener('pointerdown', e => {
+      if (GD || gdPend || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const c = e.target.closest('.gcard[data-g]'), grip = e.target.closest('.ggrip'); if (!c || (!grip && e.target.closest('button, input, select, a'))) return;
+      const mouse = e.pointerType === 'mouse';
+      gdPend = { c, x: e.clientX, y: e.clientY, id: e.pointerId, now: !!grip || mouse, t: 0 };
+      if (!gdPend.now) gdPend.t = setTimeout(lift, 380);
+    });
+    window.addEventListener('pointermove', e => {
+      if (GD && e.pointerId === GD.id) { GD.x = e.clientX; GD.y = e.clientY; GD.g.style.left = e.clientX - GD.dx + 'px'; GD.g.style.top = e.clientY - GD.dy + 'px'; place(); return; }
+      if (!gdPend || e.pointerId !== gdPend.id) return;
+      if (Math.hypot(e.clientX - gdPend.x, e.clientY - gdPend.y) > (gdPend.now ? 5 : 9)) { if (gdPend.now) lift(); else drop(); }
+    });
+    window.addEventListener('pointerup', () => end(true));
+    window.addEventListener('pointercancel', () => end(false));
+    window.addEventListener('keydown', e => { if (GD && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } }, true);
+    box.addEventListener('touchmove', e => { if (GD) e.preventDefault(); }, { passive: false }); // a held card moves; the page doesn't
+    box.addEventListener('contextmenu', e => { if (GD || gdPend) e.preventDefault(); });
+    box.addEventListener('dragstart', e => e.preventDefault()); // the icons are pictures: no picture drag
+    box.addEventListener('click', e => { if (Date.now() - gdEnd < 350 || e.target.closest('.ggrip')) { e.preventDefault(); e.stopPropagation(); } }, true); // a drop is not a tap
+  }
+  dragCards();
   // v10a (JM CD-83: 3.1.1): game cards start collapsed; the chevron shows the details. Each card's state is remembered.
   function lobbyPitch(sel, unfTxt) {
     const p = $(sel + ' .gpitch');
@@ -592,10 +668,12 @@
     for (const [k] of TILE_LOOKS) el.classList.toggle('mk-ts-' + k, k === v);
     for (const i of el.querySelectorAll('.mk-tsmp i')) i.style.cssText = tileSt(v, i.textContent); // the little sample beside the setting's name
   }
+  // v17b (JM CD-189: 2.1.1): the A B C sample for the games with their own color lists (KeyCubes, Hidden Keys, KeyRing): v = a look above
+  function setSample(el, v) { if (el) { setTiles(el, v); [...el.children].forEach(i => { i.style.cssText = tileSt(v, i.textContent); }); } }
   $('#btnSel').innerHTML = btnOpts();
   $('#btnSel').value = settings.btn || 'b';
-  $('#btnSel').addEventListener('change', e => { settings.btn = e.target.value; saveSettings(); setLook($('#game'), settings.btn); });
-  setLook($('#game'), settings.btn);
+  $('#btnSel').addEventListener('change', e => { settings.btn = e.target.value; saveSettings(); setLook($('#game'), settings.btn); setLook($('#ckSetup .mk-looks'), settings.btn); });
+  setLook($('#game'), settings.btn); setLook($('#ckSetup .mk-looks'), settings.btn);
   // v10 (JM CD-79: 1.3): Screen lives in ⚙ Master Keys settings in the Lobby (it changes every game); ⚙ in CrossKeys keeps a copy
   const SCREEN_OPTS = '<option value="auto">Auto (follows your device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="night">Night (dimmest)</option>';
   function suiteSettings() {
@@ -2299,7 +2377,7 @@
         <li>The Lobby is the first screen: the ${NM.suite} title, ${go('You')}, your ${go('Coins', 'coins')}, and one card per game.</li>
         <li>The small buttons in the top corner: the speaker ${go('Sound')}, 📜 ${go('Game History')}, ⚙ ${go(NM.suite + ' Settings')} and ? (this window).</li>
         <li><b>🔎 Search</b>: the box at the top of every How To Play window searches <b>every game's</b> How To Play at once. Type a word or two (in any order; put "quotes" around a phrase). Results come grouped by window, this one first; tap one to open its window at that line, which flashes with your words marked. <b>◂ Results</b> takes you back to the list, and ✕ clears the search.</li>
-        <li><b>A–Z</b> / <b>Z–A</b> beside "Games" (with the number of games in parentheses) sorts the game cards by name (A–Z is the standard; your choice is remembered).</li>
+        <li><b>A–Z</b> / <b>Z–A</b> beside "Games" (with the number of games in parentheses) sorts the game cards by name (A–Z is the standard; your choice is remembered). <b>Manual</b> is your own order: drag a card by its <b>⠿</b> handle (on a touch screen you can also hold the card for a moment, then drag). Dragging a card switches to Manual by itself.</li>
         <li><b>☰</b> in every game takes you back to the Lobby. An unfinished game is kept, ready to resume.</li>`)}
       ${sec('You', `
         <li>Tap the face to choose your avatar from the icon list, or to upload your own picture (kept on this device).</li>
@@ -2715,7 +2793,7 @@
       if (live) { E.setHandNext(G, settings.hand); save(); }
       if (G && !$('#game').hidden) { renderBoard(); render(); }
       const smp = $('#cdGridSample'); if (smp) smp.innerHTML = gridSample(settings.grid);
-      setLook($('#game'), settings.btn); const bs = $('#btnSel'); if (bs) bs.value = settings.btn;
+      setLook($('#game'), settings.btn); setLook($('#ckSetup .mk-looks'), settings.btn); const bs = $('#btnSel'); if (bs) bs.value = settings.btn;
       handNote();
     };
     desc(); handNote();
@@ -4024,7 +4102,7 @@
     winLine, meWin, fitOver, // v11a (CD-93): the one-row win report shared by every game
     clueIcons, // v13d (CD-144: 3.1): the drawn ⏪ reverse-word icon in clue text
     fmtN, BTN_LOOKS, btnOpts, setLook, // v11e: thousands commas; the Button Colors looks shared by every game
-    tileOpts, setTiles, tileSt, // v17a: Tile Colors
+    tileOpts, setTiles, tileSt, setSample, TILE_CANDY, // v17a: Tile Colors; v17b: the sample for every game
     coinHead, coinTotal, // v11b (CD-90: 4.2.4): the result windows' Coins heading and bottom line
     sound, // v08h: sound effects (and the 🔇 / 🔊 buttons) shared with LockWord
     _render: () => render(), _G: () => G // v08k: for timing checks only

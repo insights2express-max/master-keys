@@ -9,6 +9,9 @@
       tools/build-keymates-groups.ps1). Pick 4, ✔ Submit; a right group rises as a key-metal band (Bronze 1, Silver 2, Gold 3,
       Master 4 points); a wrong four costs a mistake (Auto 5 / 4 / 3 by level; "3 of 4: so close!" when one is off).
       Board tier by level: Easy 1–3, Medium 4–7, Hard 8–10. Recently played Sets wait their turn ('cd.km.recentSets').
+   🚩 False flags (v17b, JM CD-189 add. 2; on by default, Setup › More options): extra words that belong to no pair and no group: 2 at
+      Challenge Levels 1–2 … 6 at level 10. From level 7 each one would fit just as well as the game's own choice, but it isn't it.
+   🗝️ Final Key (v17b): with no false flags, the last four words of a Groups board are obvious, so you name their link instead.
    Solo (calm, no Bot; the default) or Duel (race a Bot rival on the same board). Mates come from lexicon.js (ACTIVE clue sets
    only): short, plain clues (1 word at Challenge Levels 1–4, up to 2 after), no blanks, quotes, "?" or reverse clues, never
    containing the answer, and never a mate that fits two answers of the same round. The last 60 answers don't come back soon.
@@ -26,7 +29,7 @@
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- settings and stats ----------
-  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'cream', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free', boards: 'auto', ms: 'auto', near: 'on' };
+  const DEF = { mode: 'pairs', play: 'solo', lv: 3, timer: 0, bs: 'b', ts: 'cream', rounds: 'auto', pairs: 'auto', ck: 'auto', words: 'auto', sHint: 'free', boards: 'auto', ms: 'auto', near: 'on', ff: 'auto' };
   const ks = Object.assign({}, DEF, store.get('cd.km.settings', {}));
   // Groups of 4 opens with 24 reviewed Sets (CD-179: 2.3a): the boards are keymates-groups.js (window.KM_GROUPS)
   const GSETS = () => (Array.isArray(window.KM_GROUPS) ? window.KM_GROUPS.filter(s => s && s.g && s.g.length === 4) : []);
@@ -66,7 +69,11 @@
   const checksOf = s => s.ck === 'auto' ? LV_CHECKS[s.lv - 1] : +s.ck;
   const roundsOf = s => s.mode === 'mean' ? 1 : s.mode === 'groups' ? (s.boards === 'auto' ? 1 : +s.boards) : s.rounds === 'auto' ? 3 : +s.rounds;
   const wordsOf = s => s.words === 'auto' ? 10 : +s.words;
-  const missOf = s => s.ms === 'auto' ? LV_MISS[s.lv - 1] : +s.ms;
+  // false flags: Auto = 2 at levels 1–2, then half a word more per level, up to 6 at level 10; from level FIT_FROM they fit
+  const FIT_FROM = 7, lvFlags = lv => Math.round(2 + Math.max(0, lv - 2) / 2);
+  const flagsOf = s => s.mode === 'mean' || s.ff === 'off' ? 0 : s.ff === 'auto' || s.ff === undefined ? lvFlags(s.lv) : +s.ff;
+  const autoMiss = s => LV_MISS[s.lv - 1] + (s.mode === 'groups' && s.lv >= FIT_FROM && flagsOf(s) ? 1 : 0); // one more mistake when the flags really fit
+  const missOf = s => s.ms === 'auto' ? autoMiss(s) : +s.ms;
   const modeTail = s => s.mode === 'pairs' ? plural(roundsOf(s), 'round') : s.mode === 'groups' ? `${plural(roundsOf(s), 'board')} · ${plural(missOf(s), 'mistake')}` : wordsOf(s) + ' words';
   const lastLine = () => `${MODES[ks.mode][1]} · ${ks.play === 'solo' ? 'Solo' : 'Duel'} · Challenge Level ${ks.lv} · ${timerName(ks.timer)} · ${modeTail(ks)}`;
 
@@ -137,8 +144,30 @@
     if (c.length < need * 6) c = P.filter(ok);
     return c;
   }
+  // v17b: nf extra keys for a round. Levels 1–6: mates of other words, which fit no lock of the round. From level 7: other mates of
+  // the round's own words (one per lock), just as good as the game's choice; any still missing are filled with the plain kind
+  let BYW = null;
+  function flagKeys(out, C, lv, nf) {
+    if (!BYW) BYW = new Map(pool().map(e => [e.w, e]));
+    const fl = [], mx = LV_MAXW[lv - 1], taken = U => out.some(o => o.MU === U || o.a === U) || fl.some(f => f.m.toUpperCase() === U);
+    const fits = (U, not) => out.some((o, i) => i !== not && (o.all.has(U) || gives(U, o.a)));
+    if (lv >= FIT_FROM) for (const i of shuffled([...out.keys()])) {
+      if (fl.length >= nf) break;
+      const e = BYW.get(out[i].a), c = e && shuffled(e.L.concat(e.I).filter(m => m.n <= mx)).find(m => { const U = m.c.toUpperCase(); return !taken(U) && !fits(U, i) && !toks(U).some(x => toks(out[i].MU).includes(x)); });
+      if (c) fl.push({ m: c.c, v: i });
+    }
+    for (const e of shuffled(C)) {
+      if (fl.length >= nf) break;
+      if (out.some(o => o.a === e.w || o.all.has(e.w) || e.all.has(o.a) || e.all.has(o.MU))) continue;
+      const m = mateFor(e, lv); if (!m) continue;
+      const U = m.c.toUpperCase(), x = BYW.get(U);
+      if (taken(U) || fits(U, -1) || (x && out.some(o => x.all.has(o.a) || x.all.has(o.MU)))) continue; // nothing a lock of this round could fairly claim
+      fl.push({ m: m.c, v: -1 });
+    }
+    return fl;
+  }
   // a Pairs round of n pairs: different answers, and no mate that also fits another answer of the round
-  function buildPairs(lv, n) {
+  function buildPairs(lv, n, nf) {
     const C = cands(lv, n);
     for (let attempt = 0; attempt < 40; attempt++) {
       const out = [];
@@ -150,7 +179,7 @@
         if (out.some(o => o.MU === MU || o.all.has(MU) || e.all.has(o.MU) || gives(MU, o.a) || gives(o.MU, e.w))) continue;
         out.push({ a: e.w, m: m.c, MU, ind: m.ind, all: e.all });
       }
-      if (out.length >= n) return out.map(o => ({ a: o.a, m: o.m, ind: o.ind }));
+      if (out.length >= n) { const P = out.map(o => ({ a: o.a, m: o.m, ind: o.ind })); P.flags = nf ? flagKeys(out, C, lv, nf) : []; return P; }
     }
     return null;
   }
@@ -187,6 +216,79 @@
     if (fresh.length) return pick(fresh);
     return c.slice().sort((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))[0]; // all played lately: the one played longest ago
   }
+  // v17b: the false flags of each board: x = fit none of its groups (levels 1–6), v = "WORD:group" that fit one of them (0 Bronze …
+  // 3 Master) just as well as the game's own words (from level 7). Words by Claude for JM CD-189 add. 2.1; a Set not listed gets none
+  const GF = {
+    S001: ['CABBAGE CHESS BISCUIT PENCIL', 'LEMON:0 BANANA:0 CRIMSON:1 VIOLET:1 HEARTS:2 SPONGE:3'],
+    S002: ['PILLOW SPOON LADDER CANDLE', 'DUCK:0 HORSE:0 FINCH:1 EAGLE:1 JACKET:2 FISH:3'],
+    S003: ['CARPET LAMP RIVER PUZZLE', 'SOCCER:0 BOXING:0 BEETLE:1 HORNET:1 PENCIL:2 BASKET:3'],
+    S004: ['PIZZA SUNSET LADDER GLOVE', 'OATMEAL:0 SAUSAGE:0 AZURE:1 COBALT:1 EYELET:2 BULLDOG:3'],
+    S005: ['WIZARD CHECKERS COTTAGE FOREST', 'DUCHESS:1 SULTAN:1 DUNGEON:2 GATE:2 CAT:3 GOLD:3'],
+    S006: ['ELBOW SINGER RAKE PEARL', 'VIOLIN:0 CELLO:0 SPLEEN:1 BRAIN:1 BROOM:3 YARD:3'],
+    S007: ['SINGER WINTER NOODLE SPOON', 'RYE:0 FOCACCIA:0 FOXTROT:1 MAMBO:1 KETCHUP:2 CLEANING:3'],
+    S008: ['VELVET SILVER TICKET MIRROR', 'DEALER:0 EMERALD:1 SAPPHIRE:1 MAROON:2 BURGUNDY:2 CHARM:3'],
+    S009: ['LITER JAW SOON INCH', 'CARAT:0 KILOGRAM:0 PREMOLAR:1 MONTHLY:2 NIGHTLY:2 PHONE:3'],
+    S010: ['SPOON BAT TOWEL MITTEN', 'ROBIN:0 STORK:0 COFFEE:1 LEMONADE:1 LAGOON:2 EYE:3'],
+    S011: ['NAPKIN HAMMER ORCHARD PILLOW', 'CABBAGE:0 BROCCOLI:0 TOFFEE:1 LOLLIPOP:1 PRINTER:2 TORTILLA:3'],
+    S012: ['TIGER PENCIL HAMMER GUITAR', 'PARROT:0 RABBIT:0 TOWEL:1 SHAMPOO:1 LURE:2 CHOCOLATE:3'],
+    S013: ['RABBIT HELMET DOCTOR PUDDLE', 'THORN:0 BUD:0 BIFOCALS:1 FRACTURE:2 SCRAPE:2 SET:3'],
+    S014: ['VIOLET NOODLE SPOON GARAGE', 'SAUSAGE:0 BACON:0 FOREST:1 PARSLEY:2 ROSEMARY:2 POT:3'],
+    S015: ['SADDLE GARDEN SOFA CEREAL', 'TIARA:0 PENDANT:0 UPPERCUT:1 KNOCKOUT:1 TEXT:2 OVER:3'],
+    S016: ['OUNCE NEEDLE PUZZLE TEACHER', 'FURLONG:0 VELVET:1 FLANNEL:1 MEMOIR:2 GLOW:3 TAPE:3'],
+    S017: ['OUNCE COMMA CIRCLE CANDLE', 'MANGO:0 GRAPE:0 INCH:1 ADVERB:2 ARTICLE:2 TABLE:3'],
+    S018: ['PENCIL HAPPY NEVER QUICKLY', 'FLEW:0 SPOKE:0 BETWEEN:1 BEHIND:1 MOREOVER:2 FORE:3'],
+    S019: ['SINGER SALAD HAMMER TROUSERS', 'WALTZ:0 BASIL:1 TARRAGON:1 PAINTER:2 GLAZIER:2 MARIGOLD:3'],
+    S020: ['RAZOR SPOON GATHER MIRROR', 'BRISTLES:0 BARREL:1 BUCKET:1 DIFFUSE:2 EDUCATE:3 PLANT:3'],
+    S021: ['PIANO STAPLER WINDOW PILLOW', 'ELEPHANT:0 LLAMA:0 TROWEL:1 SPADE:1 BUCKET:2 LION:3'],
+    S022: ['SPOON PENGUIN VIOLIN HONEY', 'CHIMNEY:0 ATTIC:0 CAMEL:1 SCORPION:1 DRAMA:2 TOILET:3'],
+    S023: ['VELVET OCEAN SERVANT CLOUD', 'METEOR:0 NEBULA:0 TARTAN:1 GINGHAM:1 MANAGER:2 CANDLE:3'],
+    S024: ['PENCIL CHESS POTATO WINDOW', 'OTTOMAN:0 WARDROBE:0 HEARTS:1 CRIBBAGE:1 LOGIC:2 PLANE:3']
+  };
+  const GF_ANY = ['ELEVATOR', 'ALPHABET', 'TUESDAY']; // fit no group of any board: only for "6 false flags" at levels 1–6
+  function flagWords(S, lv, nf) {
+    const f = GF[S.id], on = new Set(S.g.flatMap(g => g.w)); if (!f || !nf) return [];
+    const plain = shuffled(f[0].split(' ')).concat(shuffled(GF_ANY)).map(w => ({ w, v: -1 })), fit = shuffled(f[1].split(' ')).map(x => { const [w, v] = x.split(':'); return { w, v: +v }; });
+    return (lv >= FIT_FROM ? fit.concat(plain) : plain).filter((x, i, a) => !on.has(x.w) && a.findIndex(y => y.w === x.w) === i).slice(0, nf);
+  }
+  // the Final Key: the last group's link among links of other boards. Links of the same kind (___ ones, hidden words) come first,
+  // and never a link that would be true for the four words too
+  const FIN_NOT = [['UNITS OF LENGTH', 'DISTANCES'], ['COLORS', 'SHADES OF'], ['ROYALTY', 'IN CHARGE'], ['ROYALTY', 'CHESS PIECES'], ['BODY ORGANS', 'HIDDEN BODY'], ['BREADS', 'BREAKFAST'], ['EYEWEAR', 'CLOTHING'], ['JEWELRY', 'CLOTHING'], ['JEWELRY', 'GEMSTONES'], ['JEWELRY', 'EYEWEAR'],
+    ['PARTS OF A HOUSE', 'PARTS OF A CASTLE'], ['DRINKS', 'BREAKFAST'], ['HERBS', 'PIZZA'], ['HERBS', 'IN THE GARDEN'], ['VEGETABLES', 'IN THE GARDEN'], ['VEGETABLES', 'PIZZA'], ['PARTS OF A PLANT', 'IN THE GARDEN'], ['FRUITS', 'PARTS OF A PLANT'], ['CARD GAMES', 'IN A CASINO'], ['CARD SUITS', 'IN A CASINO'],
+    ['SPORTS', 'ON TV'], ['INJURIES', 'BOXING'], ['WATER', 'AT THE BEACH'], ['FARM ANIMALS', 'ANIMALS YOU'], ['PETS', 'FARM ANIMALS'], ['BIRDS', 'FARM ANIMALS'], ['BIRDS', 'PETS'], ['IN THE GARDEN', 'INSECTS'], ['PENCIL CASE', 'READING'], ['FRUITS', 'BREAKFAST'], ['FURNITURE', 'PARTS OF A HOUSE'], ['CANDY', 'BREAKFAST']];
+  // the near misses for the Final Key, three per group (Bronze / Silver / Gold / Master): each fits some of its four words, never all
+  // four. Written by Claude for JM CD-189 add. 2.2
+  const NEAR = {
+    S001: 'BERRIES|TROPICAL FRUITS|FRUITS WITH A BIG PIT/SHADES OF GREEN|PALE COLORS|FRUITS/BETTING GAMES|PLAYED IN TWO TEAMS|THINGS TO CROSS/___ BREAD|KITCHEN ITEMS|___ HOLDER',
+    S002: 'ANIMALS WITH HORNS|MILK GIVERS|FOUR-LEGGED ANIMALS/SONGBIRDS|NIGHT BIRDS|BLACK BIRDS/COME IN PAIRS|WORN ON THE FEET|UNDERWEAR/FARM ANIMALS|HAIRSTYLES|CLOTHING',
+    S003: 'TEAM SPORTS|PLAYED WITH A RACKET|INDOOR SPORTS/INSECTS THAT STING|NIGHT INSECTS|SPORTS/MADE OF WAX|MEASURING TOOLS|COLORING TOOLS/BODY PARTS|TEAM SPORTS|WINTER THINGS',
+    S004: 'MADE FROM BATTER|SERVED WITH SYRUP|MEATS/DARK COLORS|SHADES OF PINK|MILITARY WORDS/PARTS OF THE FOOT|PARTS OF THE MOUTH|FABRICS/BREAKFAST FOODS|BRASS INSTRUMENTS|AIR ___',
+    S005: 'ROYALTY|CHURCH RANKS|BIRDS/WOMEN WHO RULE|CHESS PIECES|RUSSIAN RULERS/TALL BUILDINGS|CHESS PIECES|FILLED WITH WATER/WEAPONS|THINGS IN THE SKY|SHELLFISH',
+    S006: 'WIND INSTRUMENTS|STRING INSTRUMENTS|BODY PARTS/COME IN PAIRS|KINDS OF BEAN|USED FOR BREATHING/GARDEN TOOLS|GEMSTONES|BODY ORGANS/PARTS OF THE FACE|INSTRUMENTS|FEELINGS',
+    S007: 'FLATBREADS|FRENCH PASTRIES|HAVE A HOLE/LATIN DANCES|BALLROOM DANCES|DANCES FROM CUBA/MADE WITH TOMATOES|ITALIAN SAUCES|DANCES/LUNCH ___|KINDS OF BREAD|___ GAME',
+    S008: 'HAVE SPOTS|USE A WHEEL|PLAYED WITH COINS/GREEN STONES|SHADES OF YELLOW|FOSSILS/GEMSTONES|FRUITS|SHADES OF PINK/HIDDEN METALS|HIDDEN ANIMALS|HIDDEN FOODS',
+    S009: 'METRIC UNITS|UNITS OF MONEY|UNITS OF LENGTH/ELEPHANT PARTS|HUMAN TEETH|MADE OF IVORY/NEWSPAPERS|ONCE A MONTH|SHORTER THAN A DAY/HIDDEN METALS|UNITS OF WEIGHT|HIDDEN TOOLS',
+    S010: 'BIRDS OF PREY|NIGHT BIRDS|SONGBIRDS/HOT DRINKS|FIZZY DRINKS|MADE FROM APPLES/SALT WATER|HORSE COLORS|PARTS OF THE SEA/HOT DRINKS|SOUND LIKE NUMBERS|BLUE THINGS',
+    S011: 'ROOT VEGETABLES|LEAFY GREENS|ORANGE FOODS/MADE WITH CHOCOLATE|SHADES OF BROWN|BLACK CANDY/SMALL ANIMALS|INSTRUMENTS|THINGS YOU TYPE ON/VEGETABLES|___ CAKE|COLORS',
+    S012: 'RODENTS|LIVE IN A TANK|HAVE FUR/MADE OF GLASS|IN THE KITCHEN|CLEANING PRODUCTS/PUNCHES|MOVIE WORDS|PARTS OF A ROD/FISHING GEAR|PETS|BATH___',
+    S013: 'PARTS OF A TOOTH|GROW UNDERGROUND|PARTS OF A BOOK/SWIMMING GEAR|HAVE TWO LENSES|WORN ON ONE EYE/BROKEN BONES|SKIN INJURIES|MAKE YOU BLEED/PARTS OF A PLANT|INJURIES|MOON___',
+    S014: 'MEATS|FRUITS|VEGETABLES/GEMSTONES|FRUITS|PIZZA TOPPINGS/KINDS OF PICKLE|MINT FAMILY PLANTS|WISE PEOPLE/HERBS|VEGETABLES|WIND___',
+    S015: 'WORN ON THE WRIST|COME IN PAIRS|HAVE A PIN/PUNCHES|FISHING GEAR|CLOTHING/DANCES|WAYS TO PAY|OLD PAPERS/JEWELRY|PHONE PARTS|SUN___',
+    S016: 'METRIC UNITS|BODY PARTS|RUNNING RACES/FROM SHEEP|FROM PLANTS|USED FOR JEANS/COME OUT DAILY|ALWAYS FICTION|HAVE CHAPTERS/UNITS OF LENGTH|FABRICS|PLANETS',
+    S017: 'MADE INTO PRUNES|SHADES OF PURPLE|FRUITS WITH A PIT/METRIC UNITS|USED AT SEA|LONGER THAN A MILE/ACTION WORDS|NAMING WORDS|PUNCTUATION/FRUITS|UNITS OF LENGTH|LOSE THE 1ST LETTER',
+    S018: 'PRESENT TENSE VERBS|DONE IN WATER|DONE WITH THE VOICE/HIGHER THAN|PRONOUNS|SOUND LIKE NUMBERS/MATH SIGNS|NEXT TO|INSTEAD/PAST TENSE VERBS|PREPOSITIONS|SOUND LIKE LETTERS',
+    S019: 'BRAZILIAN DANCES|DANCED ON TIPTOE|PATTERNS/SMELL OF ONION|DANCES|SPICES/WORK WITH WOOD|WORK WITH METAL|WORK WITH STONE/DANCES|HIDDEN ANIMALS|HERBS',
+    S020: 'ON THE CHIN|CAT PARTS|ABOVE THE LIP/KEEP DRINKS HOT|SCIENCE LAB GEAR|MADE OF CLAY/RAIN WORDS|BED COVERS|GATHER TOGETHER/FACIAL HAIR|HIDDEN NUMBERS|CONTAINERS',
+    S021: 'DESERT ANIMALS|SMALL HORSES|HAVE A HUMP/TOOLS WITH A HANDLE|USED FOR WATERING|CLOTHING/IN THE BATHROOM|KEEP YOU DRY|HAIRSTYLES/ANIMALS YOU CAN RIDE|BIRDS|EGG___',
+    S022: 'MADE OF GLASS|THINGS YOU OPEN|COVERED IN TILES/DESERT PLANTS|MADE OF SAND|PLACES TO DRINK/FUNNY SHOWS|DRAWN BY HAND|DAILY NEWS/PARTS OF A HOUSE|ON TV|___STONE',
+    S023: 'ORBIT THE SUN|HAVE A TAIL|MADE OF STARS/MADE OF LINES|SCOTTISH PATTERNS|WAYS TO PAY/ON A SHIP|MILITARY RANKS|ROYALTY/IN SPACE|BODY PARTS|SUN___',
+    S024: 'THINGS TO SIT ON|HAVE DRAWERS|CLOTHING/PLAYED ALONE|BETTING GAMES|FIREPLACE TOOLS/CLEVER PEOPLE|KINDS OF TOOTH|COME WITH AGE/FURNITURE|CARD GAMES|BODY PARTS'
+  };
+  function finalLinks(l, lv, sid, g) {
+    const near = ((NEAR[sid] || '').split('/')[g] || '').split('|').filter(Boolean);
+    const kind = x => /___/.test(x) ? 'b' : /^(HIDDEN|SOUND|ADD|LOSE)/.test(x) ? 'w' : 'c', pure = x => x.replace(/[^A-Z]/g, ''), bad = x => FIN_NOT.some(([a, b]) => (l.startsWith(a) && x.startsWith(b)) || (l.startsWith(b) && x.startsWith(a)) || (l.startsWith('SHADES') && x.startsWith('SHADES') && l === x));
+    const all = [...new Set(GSETS().flatMap(s => s.g.map(g => g.l)))].filter(x => pure(x) !== pure(l) && !bad(x)), n = lv >= FIT_FROM ? 5 : 3;
+    return shuffled([l].concat([...shuffled(near), ...shuffled(all.filter(x => kind(x) === kind(l))), ...shuffled(all.filter(x => kind(x) !== kind(l)))].filter((x, i, a) => pure(x) !== pure(l) && a.findIndex(y => pure(y) === pure(x)) === i).slice(0, n)));
+  }
   function rememberSet(id) { store.set(RSETS_KEY, (store.get(RSETS_KEY, []) || []).filter(x => x !== id).concat(id).slice(-40)); }
 
   // ---------- the game (M) and the round (R) ----------
@@ -206,23 +308,24 @@
   function newMatch() {
     const kind = ks.mode === 'groups' && groupsReady() >= GROUPS_NEED ? 'groups' : ks.mode === 'mean' ? 'mean' : 'pairs';
     M = { kind, mode: ks.play, lv: ks.lv, timer: +ks.timer, n: pairsOf(ks), checks: checksOf(ks), words: wordsOf(ks), sHint: ks.sHint,
-      miss: missOf(ks), near: ks.near !== 'off', sets: [],
+      miss: missOf(Object.assign({}, ks, { mode: kind })), ff: flagsOf(Object.assign({}, ks, { mode: kind })), near: ks.near !== 'off', sets: [],
       rounds: roundsOf(Object.assign({}, ks, { mode: kind })), no: 0, me: 0, bot: 0, hints: 0, time: 0, list2: [], done: false, histT: 0, coins: 0 };
   }
   const blankRound = () => ({ el: 0, over: false, paused: false, started: false, hints: 0, hintCoins: 0, me: 0, bot: 0, botNext: 0, botFrom: 0, sel: -1, cur: 0 });
   function newRound() {
     M.no++;
     if (M.kind === 'pairs') {
-      const src = buildPairs(M.lv, M.n) || buildPairs(M.lv, Math.max(4, M.n - 1)) || buildPairs(Math.max(1, M.lv - 2), 4);
-      const n = src.length;
-      let o; do { o = shuffled([...Array(n).keys()]); } while (o.some((v, i) => v === i)); // no key starts in its own row
-      R = Object.assign(blankRound(), { kind: 'pairs', P: src, order: o, lock: Array(n).fill(null), pts: Array(n).fill(0), max: M.checks, used: 0 });
+      const nf = M.ff || 0, src = buildPairs(M.lv, M.n, nf) || buildPairs(M.lv, Math.max(4, M.n - 1), nf) || buildPairs(Math.max(1, M.lv - 2), 4, nf);
+      const n = src.length, fl = src.flags || [];
+      let o; do { o = shuffled([...Array(n + fl.length).keys()]); } while (o.some((v, i) => v === i && i < n)); // no key starts in its own row
+      R = Object.assign(blankRound(), { kind: 'pairs', P: src.slice(), fl, order: o, lock: Array(n).fill(null), pts: Array(n).fill(0), max: M.checks, used: 0 }); // keys n, n + 1, … are the false flags; the places from n on are the spare ones
       remember(src.map(p => p.a));
     } else if (M.kind === 'groups') {
       const S = pickSet(M.lv, M.sets || (M.sets = []));
       M.sets.push(S.id); rememberSet(S.id);
       const G = S.g.map((g, i) => ({ t: i, l: g.l, w: g.w.slice() })); // the groups in tier order: Bronze, Silver, Gold, Master
-      R = Object.assign(blankRound(), { kind: 'groups', sid: S.id, sb: S.b, G, tiles: shuffled(G.flatMap(g => g.w.map(w => ({ w, g: g.t })))),
+      const fl = flagWords(S, M.lv, M.ff || 0);
+      R = Object.assign(blankRound(), { kind: 'groups', sid: S.id, sb: S.b, G, fl, tiles: shuffled(G.flatMap(g => g.w.map(w => ({ w, g: g.t }))).concat(fl.map(f => ({ w: f.w, g: -1, v: f.v })))),
         pick: [], found: [], max: M.miss, used: 0, tried: [], link: -1, mates: [] });
     } else {
       const Q = buildMean(M.lv, M.words) || buildMean(Math.max(1, M.lv - 2), M.words);
@@ -330,14 +433,17 @@
     $('#kmCk').innerHTML = `<option value="auto">Auto: ${LV_CHECKS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} Checks</option>`).join('');
     $('#kmWd').innerHTML = `<option value="auto">Auto: 10 words</option><option value="20">20 words</option>`;
     $('#kmGb').innerHTML = `<option value="auto">Auto: 1 board</option><option value="2">2 boards</option><option value="3">3 boards</option>`;
-    $('#kmMs').innerHTML = `<option value="auto">Auto: ${LV_MISS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} mistakes</option>`).join('');
+    $('#kmFf').innerHTML = `<option value="auto">Auto: ${lvFlags(ks.lv)} (by level)</option>` + [2, 4, 6].map(v => `<option value="${v}">${v} false flags</option>`).join('') + '<option value="off">Off</option>';
+    $('#kmFf').value = String(ks.ff); $('#kmFfF').hidden = ks.mode === 'mean';
+    $('#kmMs').innerHTML = `<option value="auto">Auto: ${autoMiss(ks)} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} mistakes</option>`).join('');
     $('#kmRd').value = String(ks.rounds); $('#kmPr').value = String(ks.pairs); $('#kmCk').value = String(ks.ck); $('#kmWd').value = String(ks.words); $('#kmSh').value = ks.sHint;
     $('#kmGb').value = String(ks.boards); $('#kmMs').value = String(ks.ms); $('#kmNr').value = ks.near === 'off' ? 'off' : 'on';
     $('#kmRdF').hidden = !pairs; $('#kmPrF').hidden = !pairs; $('#kmCkF').hidden = !pairs; $('#kmWdF').hidden = ks.mode !== 'mean'; $('#kmShF').hidden = duel;
     $('#kmGbF').hidden = !groups; $('#kmMsF').hidden = !groups; $('#kmNrF').hidden = !groups;
     const o = rival(ks.lv);
-    const what = pairs ? `${plural(pairsOf(ks), 'pair')} a round · ${LV_KIND[ks.lv - 1]} · ${plural(checksOf(ks), 'Check')} · ${plural(roundsOf(ks), 'round')}`
-      : groups ? `${boardTier(ks.lv)} boards · ${plural(missOf(ks), 'mistake')} allowed · ${plural(roundsOf(ks), 'board')} a game`
+    const ffn = flagsOf(ks), ffT = ffn ? ` · ${plural(ffn, 'false flag')}${ks.lv >= FIT_FROM ? ' that could fit' : ''}` : ' · no false flags';
+    const what = pairs ? `${plural(pairsOf(ks), 'pair')} a round${ffT} · ${LV_KIND[ks.lv - 1]} · ${plural(checksOf(ks), 'Check')} · ${plural(roundsOf(ks), 'round')}`
+      : groups ? `${boardTier(ks.lv)} boards${ffT} · ${plural(missOf(ks), 'mistake')} allowed · ${plural(roundsOf(ks), 'board')} a game`
       : `${wordsOf(ks)} words · wrong meanings from words of a similar level`;
     const pace = pairs ? `claims a pair about every ${BOT_PAIR[ks.lv - 1]} s (+${BOT_PTS} each)` : groups ? `finds a group about every ${BOT_GROUP[ks.lv - 1]} s, easiest first`
       : `answers in about ${BOT_MEAN[ks.lv - 1]} s and is right ${Math.round(BOT_RIGHT[ks.lv - 1] * 100)}% of the time`;
@@ -345,7 +451,7 @@
       ? `<span class="km-rv">${o.a}</span> Challenge Level ${ks.lv}: <b>${esc(o.n)}</b> ${pace}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${ks.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
     $('#kmOptsSum').textContent = (pairs ? `${plural(roundsOf(ks), 'round')} · ${plural(pairsOf(ks), 'pair')} · ${plural(checksOf(ks), 'Check')}`
-      : groups ? `${plural(roundsOf(ks), 'board')} · ${plural(missOf(ks), 'mistake')}${ks.near === 'off' ? ' · "3 of 4" off' : ''}` : `${wordsOf(ks)} words`) + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
+      : groups ? `${plural(roundsOf(ks), 'board')} · ${plural(missOf(ks), 'mistake')}${ks.near === 'off' ? ' · "3 of 4" off' : ''}` : `${wordsOf(ks)} words`) + (ks.mode === 'mean' ? '' : ` · False flags: ${ffn || 'Off'}`) + (duel ? '' : ' · Hints: ' + (ks.sHint === 'free' ? 'Free' : 'Paid'));
     const unf = unfinished();
     $('#kmSetUnf').hidden = !unf; if (unf) $('#kmSetUnfTxt').textContent = unfText();
     $('#kmStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.mates}`;
@@ -375,6 +481,7 @@
   onCh('#kmGb', v => { ks.boards = v === 'auto' ? v : +v; });
   onCh('#kmMs', v => { ks.ms = v === 'auto' ? v : +v; });
   onCh('#kmNr', v => { ks.near = v; });
+  onCh('#kmFf', v => { ks.ff = v === 'auto' || v === 'off' ? v : +v; }); // v17b
   $('#kmStart').addEventListener('click', newGame);
   $('#kmSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
   paintLooks();
@@ -387,17 +494,23 @@
 
   // ---------- 🔗 Pairs ----------
   function render() { if (R.kind === 'pairs') renderPairs(); else if (R.kind === 'groups') renderGroups(); else renderMean(); paintAll(); }
+  const keyAt = id => id < R.P.length ? R.P[id] : R.fl[id - R.P.length]; // a mate, or a false flag
   function renderPairs(fx) {
     fx = fx || {};
+    const nP = R.P.length, spare = R.order.slice(nP).map((id, i) => {
+      const r = nP + i, k = keyAt(id), ended = R.over || pLocked() === nP || R.lock.every(Boolean);
+      return `<div class="km-spare${ended ? ' ended' : ''}" data-r="${r}"><div class="km-key${R.sel === r ? ' sel' : ''}${R.cur === r && !ended ? ' cur' : ''}${(fx.pop || []).includes(r) ? ' pop' : ''}" data-r="${r}" role="button" tabindex="-1" aria-label="Spare key ${esc(k.m)}"><span>${esc(k.m)}</span></div></div>`;
+    }).join('');
     const rows = R.P.map((p, r) => {
-      const k = R.P[R.order[r]], lk = R.lock[r];
+      const k = keyAt(R.order[r]), lk = R.lock[r];
       const cls = ['km-row', lk || '', lk ? 'locked' : '', (fx.shake || []).includes(r) ? 'shake' : '', fx.flash === r ? (lk === 'bot' ? 'bflash' : 'flash') : ''].join(' ');
       const kc = ['km-key', R.sel === r ? 'sel' : '', R.cur === r && !lk ? 'cur' : '', (fx.pop || []).includes(r) ? 'pop' : ''].join(' ');
       const mark = lk === 'me' || lk === 'hint' ? LOCKED('#1e9e4a') : lk === 'bot' ? LOCKED('#7b4fc4') : lk === 'miss' ? LOCKED('#cf3f3f') : LINK;
       const pts = lk ? `<span class="pts">${lk === 'miss' ? '0' : (lk === 'bot' ? '<span class="e">' + botAv() + '</span> +' : '+') + R.pts[r]}</span>` : '';
       return `<div class="${cls}" data-r="${r}"><div class="km-lock">${KH}<span>${p.a}</span></div><div class="km-link">${mark}</div><div class="${kc}" data-r="${r}" role="button" tabindex="-1" aria-label="Key ${esc(k.m)}"><span>${esc(k.m)}</span></div>${pts}</div>`;
     }).join('');
-    bd.innerHTML = `<div class="km-pairs" id="kmPairs"><div class="km-head"><span>Locks</span><span></span><span>Keys: drag or tap to swap</span></div>${rows}</div>`;
+    bd.innerHTML = `<div class="km-pairs" id="kmPairs"><div class="km-head"><span>Locks</span><span></span><span>Keys: drag${spare ? '' : ' or tap'} to swap</span></div>${rows}${spare ? `<div class="km-sph"><span class="e">🚩</span> Spare keys: ${R.order.length - nP} belong to no lock</div><div class="km-spares">${spare}</div>` : ''}</div>`;
+    bd.classList.toggle('dense', nP + Math.ceil((R.order.length - nP) / 2) > 8);
     if (playOn()) requestAnimationFrame(fitPairs);
   }
   const canPlay = () => R && !R.over && !R.paused && !R.wait;
@@ -422,7 +535,7 @@
     const left = R.max - R.used;
     if (!shake.length) { renderPairs(); paintAll(); msg(`✔ All locked! +${sum}`, 'good'); save(); later(() => endRound('done'), 700); return; }
     if (!left) { // out of Checks: the right keys are shown, in red; they score nothing
-      R.order = R.P.map((_, i) => i); shake.forEach(r => { R.lock[r] = 'miss'; R.pts[r] = 0; });
+      R.order = R.order.map((_, i) => i); shake.forEach(r => { R.lock[r] = 'miss'; R.pts[r] = 0; });
       renderPairs({ shake }); paintAll(); snd('bounce');
       msg(`No Checks left: ${plural(shake.length, 'pair')} shown in red`, 'bad'); save(); later(() => endRound('checks'), 1500); return;
     }
@@ -440,23 +553,31 @@
     if (R.paused) return;
     const r = +k.dataset.r; if (!canPlay() || R.lock[r]) return;
     e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
-    D = { r, k, y0: e.clientY, drag: false, tgt: -1 };
+    D = { r, k, x0: e.clientX, y0: e.clientY, s0: bd.scrollTop, drag: false, tgt: -1 };
   });
+  // v17b: near the top or bottom edge the list scrolls by itself while a key is dragged, so a spare key reaches any row
+  function edgeKeys() {
+    if (!D || !D.drag) return; const rc = bd.getBoundingClientRect(), Z = 44, up = D.e.clientY - rc.top, dn = rc.bottom - D.e.clientY, was = bd.scrollTop;
+    const v = up < Z ? -(Z - Math.max(0, up)) / 5 : dn < Z ? (Z - Math.max(0, dn)) / 5 : 0;
+    if (v) { bd.scrollTop = Math.max(0, Math.min(D.max, was + v)); if (bd.scrollTop !== was) moveKey(D.e); }
+    requestAnimationFrame(edgeKeys);
+  }
   bd.addEventListener('pointermove', e => {
-    if (!D) return; const dy = e.clientY - D.y0;
-    if (!D.drag && Math.abs(dy) > 6) { D.drag = true; D.k.classList.add('drag'); }
-    if (!D.drag) return;
-    D.k.style.transform = `translateY(${dy}px)`;
-    let t = -1; $$('#kmPairs .km-row').forEach(row => { const rc = row.getBoundingClientRect(); if (e.clientY >= rc.top - 4 && e.clientY <= rc.bottom + 4) t = +row.dataset.r; });
-    if (t >= 0 && R.lock[t]) t = -1;
-    D.tgt = t; $$('#kmPairs .km-row').forEach(row => row.classList.toggle('tgt', +row.dataset.r === t && t !== D.r));
-    // near the board's top or bottom edge, the board scrolls by itself (a long round on a short screen)
-    const sr = bd.getBoundingClientRect(), edge = 36;
-    if (e.clientY < sr.top + edge) bd.scrollTop -= 8; else if (e.clientY > sr.bottom - edge) bd.scrollTop += 8;
+    if (!D) return; const first = !D.drag; D.e = { clientX: e.clientX, clientY: e.clientY }; moveKey(D.e);
+    if (first && D.drag) { D.max = bd.scrollHeight - bd.clientHeight; requestAnimationFrame(edgeKeys); }
   });
+  function moveKey(e) {
+    const dy = e.clientY - D.y0 + bd.scrollTop - D.s0, dx = R.fl && R.fl.length ? e.clientX - D.x0 : 0; // with spare keys, a key also moves sideways
+    if (!D.drag && Math.hypot(dx, dy) > 6) { D.drag = true; D.k.classList.add('drag'); }
+    if (!D.drag) return;
+    D.k.style.transform = `translate(${dx}px, ${dy}px)`;
+    let t = -1; $$('#kmPairs .km-row, #kmPairs .km-spare').forEach(row => { const rc = row.getBoundingClientRect(); if (e.clientY >= rc.top - 4 && e.clientY <= rc.bottom + 4 && (row.classList.contains('km-row') || (e.clientX >= rc.left - 4 && e.clientX <= rc.right + 4))) t = +row.dataset.r; });
+    if (t >= 0 && R.lock[t]) t = -1;
+    D.tgt = t; $$('#kmPairs .km-row, #kmPairs .km-spare').forEach(row => row.classList.toggle('tgt', +row.dataset.r === t && t !== D.r));
+  }
   const dragEnd = () => {
     if (!D) return; const d = D; D = null;
-    d.k.classList.remove('drag'); d.k.style.transform = ''; $$('#kmPairs .km-row.tgt').forEach(x => x.classList.remove('tgt'));
+    d.k.classList.remove('drag'); d.k.style.transform = ''; $$('#kmPairs .tgt').forEach(x => x.classList.remove('tgt'));
     if (!canPlay()) return;
     if (d.drag) { if (d.tgt >= 0 && d.tgt !== d.r) swap(d.r, d.tgt); } else tapKey(d.r);
   };
@@ -499,6 +620,7 @@
   bd.addEventListener('click', e => {
     if (!R) return;
     const c = e.target.closest('.km-ch'); if (c) { answer(+c.dataset.c); return; }
+    const f = e.target.closest('[data-fin]'); if (f) { answerFinal(+f.dataset.fin); return; }
     const t = e.target.closest('.km-tile'); if (t) tapTile(+t.dataset.i);
   });
 
@@ -509,15 +631,36 @@
     const who = f.by === 'me' ? `<span class="e">${UI.meWin().av || '🙂'}</span>+${tp}` : f.by === 'bot' ? `<span class="e">${botAv()}</span>+${tp}` : '<span class="e">🔓</span>0';
     return `<div class="km-band ${tc} ${f.by}${fl ? ' flash' : ''}"><span class="tr">${tn}<br>${tp} pt${tp > 1 ? 's' : ''}</span><b>${esc(g.l)}</b><span class="ws">${g.w.map(esc).join(' · ')}</span><span class="who">${who}</span></div>`;
   }
+  // v17b (JM CD-189 add. 2.2): the Final Key. Three groups found and no false flags left: the last four are obvious, so name their link
+  const finalOn = () => R.kind === 'groups' && !R.over && R.found.length === 3 && R.tiles.length === 4 && !R.tiles.some(t => t.g < 0);
+  function finalKey() {
+    if (!finalOn()) return null;
+    const g = R.tiles[0].g; if (!R.fin || R.fin.g !== g) R.fin = { g, ch: finalLinks(R.G[g].l, M.lv, R.sid, g), cut: [] };
+    return R.fin;
+  }
+  function answerFinal(i) {
+    const f = finalKey(); if (!f || !canPlay()) return;
+    const l = f.ch[i]; if (!l || f.cut.includes(l)) return;
+    if (l === R.G[f.g].l) {
+      foundGroup(f.g, 'me'); snd('word'); renderGroups({ flash: f.g }); paintAll();
+      msg(`🗝️ Final Key: ${esc(l)} · +${TIERS[f.g][2]}`, 'good', 2400); save(); later(() => endRound('done'), 900); return;
+    }
+    f.cut.push(l); R.used++; const left = R.max - R.used; snd('bounce');
+    if (left <= 0) { outOfMistakes(); return; }
+    renderGroups(); paintAll(); shakeMsg(); msg(`${esc(l)} isn't the link of all four · ${plural(left, 'mistake')} left`, 'bad', 2600); save();
+  }
   function renderGroups(fx) {
     fx = fx || {};
+    const fin = finalKey(), end = R.found.length === 4;
     const lh = R.link >= 0 && !R.found.some(f => f.g === R.link) ? `<div class="km-lh"><span class="e">💡</span> One link: <b>${esc(R.G[R.link].l)}</b></div>` : '';
-    const tiles = R.tiles.map((t, i) => `<button class="km-tile${R.pick.includes(t.w) ? ' pk' : ''}${R.mates.includes(t.w) ? ' mates' : ''}${R.cur === i ? ' cur' : ''}${(fx.shake || []).includes(t.w) ? ' shake' : ''}" type="button" data-i="${i}"><span>${esc(t.w)}</span></button>`).join('');
-    bd.innerHTML = `<div class="km-groups" id="kmGroups"><div class="km-bands">${R.found.map(f => bandHtml(f, f.g === fx.flash)).join('')}</div>${lh}<div class="km-grid">${tiles}</div></div>`;
+    const tiles = R.tiles.map((t, i) => `<button class="km-tile${R.pick.includes(t.w) ? ' pk' : ''}${R.mates.includes(t.w) ? ' mates' : ''}${R.cur === i ? ' cur' : ''}${(fx.shake || []).includes(t.w) ? ' shake' : ''}${end ? ' flag' : ''}${fin ? ' fin' : ''}" type="button" data-i="${i}"${fin || end ? ' tabindex="-1"' : ''}><span>${esc(t.w)}</span></button>`).join('');
+    const finH = fin ? `<div class="km-fin"><p><span class="e">🗝️</span> Final Key: which link fits all four?</p><div>${fin.ch.map((l, i) => `<button type="button" data-fin="${i}"${fin.cut.includes(l) ? ' class="cut" disabled' : ''}><b>${i + 1}</b><span>${esc(l)}</span></button>`).join('')}</div></div>` : '';
+    bd.innerHTML = `<div class="km-groups" id="kmGroups"><div class="km-bands">${R.found.map(f => bandHtml(f, f.g === fx.flash)).join('')}</div>${fin ? '' : lh}${end && R.tiles.length ? '<p class="km-sph"><span class="e">🚩</span> The false flags</p>' : ''}<div class="km-grid">${tiles}</div>${finH}</div>`;
     if (playOn()) requestAnimationFrame(fitGroups);
   }
   function tapTile(i) {
     if (!canPlay() || R.kind !== 'groups') return;
+    if (finalOn()) { msg('🗝️ These four are the last group: pick their link', 'dup', 2200); return; }
     const t = R.tiles[i]; if (!t) return; R.cur = i;
     const k = R.pick.indexOf(t.w);
     if (k >= 0) R.pick.splice(k, 1);
@@ -534,15 +677,20 @@
     if (by === 'me') { R.me += p; plus('#kmMePlus', '+' + p); } else if (by === 'bot') { R.bot += p; plus('#kmBotPlus', '+' + p); }
     R.cur = Math.min(R.cur, Math.max(0, R.tiles.length - 1));
   }
+  function outOfMistakes(shake) { // the groups not found are shown
+    renderGroups({ shake: shake || [] }); paintAll();
+    R.wait = true; msg('No mistakes left: the other groups are shown', 'bad'); save();
+    later(() => { R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); renderGroups(); paintAll(); save(); later(() => endRound('miss'), 1300); }, 600);
+  }
   function submit() {
-    if (!canPlay() || R.kind !== 'groups') return;
+    if (!canPlay() || R.kind !== 'groups' || finalOn()) return;
     if (R.pick.length < 4) { nudge(`Pick ${4 - R.pick.length} more`, 1400); return; }
     const key = R.pick.slice().sort().join(' ');
     if (R.tried.includes(key)) { msg('You tried those four already (no mistake)', 'dup', 2000); shakeMsg(); return; }
     R.tried.push(key);
-    const gs = R.pick.map(w => R.tiles.find(t => t.w === w).g), cnt = {};
-    gs.forEach(g => { cnt[g] = (cnt[g] || 0) + 1; });
-    const top = Math.max(...Object.values(cnt));
+    const ts = R.pick.map(w => R.tiles.find(t => t.w === w)), gs = ts.map(t => t.g), cnt = {};
+    gs.forEach(g => { if (g >= 0) cnt[g] = (cnt[g] || 0) + 1; }); // a false flag (-1) belongs to no group
+    const top = Math.max(0, ...Object.values(cnt));
     if (top === 4) {
       const g = gs[0]; foundGroup(g, 'me'); snd('word');
       renderGroups({ flash: g }); paintAll();
@@ -551,15 +699,11 @@
       return;
     }
     R.used++; const shake = R.pick.slice(), left = R.max - R.used; snd('bounce');
-    if (left <= 0) { // out of mistakes: the groups not found are shown
-      renderGroups({ shake }); paintAll();
-      R.wait = true; msg('No mistakes left: the other groups are shown', 'bad'); save();
-      later(() => { R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); renderGroups(); paintAll(); save(); later(() => endRound('miss'), 1300); }, 600);
-      return;
-    }
+    if (left <= 0) { outOfMistakes(shake); return; }
     renderGroups({ shake }); paintAll(); shakeMsg();
-    const near = top === 3 && M.near;
-    msg(near ? `3 of 4: so close! · ${plural(left, 'mistake')} left` : `Not a group · ${plural(left, 'mistake')} left`, near ? 'dup' : 'bad', 2600);
+    const near = top === 3 && M.near, fl = gs.filter(g => g < 0).length;
+    const fitAll = M.near && fl && top + fl === 4 && ts.every(t => t.g >= 0 || t.v === +Object.keys(cnt)[0]); // every word fits, but some aren't the game's choice
+    msg(fitAll ? `All 4 could fit, but ${fl === 1 ? '1 is a false flag' : `${fl} are false flags`} 🚩 · ${plural(left, 'mistake')} left` : near ? `3 of 4: so close! · ${plural(left, 'mistake')} left` : `Not a group · ${plural(left, 'mistake')} left`, near || fitAll ? 'dup' : 'bad', 2600);
     save();
   }
   function shuffleTiles() { if (!canPlay() || R.kind !== 'groups') return; const w = R.tiles[R.cur] && R.tiles[R.cur].w; R.tiles = shuffled(R.tiles); R.cur = Math.max(0, R.tiles.findIndex(t => t.w === w)); renderGroups(); save(); }
@@ -591,7 +735,7 @@
     $$('#kmBtns [data-h]').forEach(b => {
       const id = b.dataset.h;
       if (id === 'check') { b.disabled = R.over || R.used >= R.max; b.textContent = `✔ Check${R.max - R.used < R.max ? ` (${R.max - R.used} left)` : ''}`; return; }
-      if (id === 'submit') { b.disabled = R.over || R.pick.length !== 4; b.textContent = R.pick.length === 4 || R.over ? '✔ Submit' : `✔ Submit (${R.pick.length} of 4)`; return; }
+      if (id === 'submit') { if (finalOn()) { b.disabled = true; b.textContent = '🗝️ Pick the link'; return; } b.disabled = R.over || R.pick.length !== 4; b.textContent = R.pick.length === 4 || R.over ? '✔ Submit' : `✔ Submit (${R.pick.length} of 4)`; return; }
       if (b.classList.contains('armed')) return;
       const p = price(id);
       b.querySelector('.cp').textContent = p ? `🪙${p}${left === Infinity ? '' : ` · ${left} left`}` : 'free';
@@ -602,6 +746,7 @@
   const doHint = {
     key() {
       let t = R.sel >= 0 ? R.order[R.sel] : R.P.findIndex((_, i) => !R.lock[i] && R.order[i] !== i);
+      if (t >= R.P.length) t = R.sel >= 0 && R.sel < R.P.length ? R.sel : R.P.findIndex((_, i) => !R.lock[i] && R.order[i] !== i); // a false flag is picked: put the right key in its row
       if (t < 0 || R.lock[t]) t = R.P.findIndex((_, i) => !R.lock[i]);
       if (t < 0) return false;
       return () => {
@@ -613,11 +758,14 @@
     },
     chk() { return () => { R.max++; msg('➕ One more Check this round', 'clue', 2000); }; },
     link() { // the link of the easiest group not found yet (one link shows at a time)
+      const fin = finalKey();
+      if (fin) { const w = shuffled(fin.ch.filter(l => l !== R.G[fin.g].l && !fin.cut.includes(l))); if (w.length < 2) { msg('Only one wrong link is left', 'dup', 1800); return false; } return () => { fin.cut.push(...w.slice(0, 2)); renderGroups(); msg('💡 Two wrong links removed', 'clue', 1800); }; }
       if (R.link >= 0 && !R.found.some(f => f.g === R.link)) { msg('One link is showing: find that group first', 'dup', 1800); return false; }
       const g = R.G.findIndex(x => !R.found.some(f => f.g === x.t)); if (g < 0) return false;
       return () => { R.link = g; renderGroups(); msg(`💡 One link: ${esc(R.G[g].l)}`, 'clue', 2400); };
     },
     mates() { // two tiles of one group light up (the easiest group not found yet; two words not lit before)
+      if (finalOn()) { msg('These four are mates already: pick their link', 'dup', 1800); return false; }
       const g = R.G.find(x => !R.found.some(f => f.g === x.t)); if (!g) return false;
       const ws = g.w.filter(w => !R.mates.includes(w));
       if (ws.length < 2) { msg('Those mates are lit: find the rest of their group', 'dup', 1800); return false; }
@@ -690,7 +838,7 @@
   function defMsg() {
     if (!R || R.over) return '';
     if (R.kind === 'pairs') return R.sel >= 0 ? 'Now tap the key to swap it with' : '🔗 Drag a key (or tap two keys) to line it up with its lock, then ✔ Check';
-    if (R.kind === 'groups') return '🗂️ Pick 4 words that belong together, then ✔ Submit';
+    if (R.kind === 'groups') return finalOn() ? '🗝️ Final Key: tap the link of the last four' : R.fl && R.fl.length ? `🗂️ Pick 4 that belong together, then ✔ Submit · 🚩 ${plural(R.fl.length, 'false flag')}` : '🗂️ Pick 4 words that belong together, then ✔ Submit';
     return '🎯 Tap the meaning that fits the word';
   }
   function msg(html, kind, ms) {
@@ -756,7 +904,7 @@
     if (!R || R.over) return;
     R.over = true; R.why = why; R.paused = false; R.wait = false; setFlash(0);
     document.querySelectorAll('#keymates .btn.armed').forEach(b => UI.armTap(b, 0));
-    if (R.kind === 'pairs' && why === 'time') { R.P.forEach((_, r) => { if (!R.lock[r]) { R.lock[r] = 'miss'; R.pts[r] = 0; } }); R.order = R.P.map((_, i) => i); }
+    if (R.kind === 'pairs' && why === 'time') { R.P.forEach((_, r) => { if (!R.lock[r]) { R.lock[r] = 'miss'; R.pts[r] = 0; } }); R.order = R.order.map((_, i) => i); }
     if (R.kind === 'mean') R.Q.forEach(q => { if (!q.done) q.done = true; });
     if (R.kind === 'groups') { R.G.forEach(g => { if (!R.found.some(f => f.g === g.t)) foundGroup(g.t, 'none'); }); R.pick = []; R.mates = []; }
     const duel = M.mode === 'duel', T = M.timer, sec = Math.floor(R.el / 1000), rem = T ? Math.max(0, T - sec) : 0;
@@ -831,7 +979,7 @@
     const body = `<div class="${midGame() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
       <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>${pairs ? 'Your pairs' : groups ? 'Your groups' : 'Your words'}</th></tr>${rows}
       ${M.rounds > 1 ? `<tr class="total"><td>Game</td><td>${UI.fmtN(M.me)}</td>${duel ? `<td>${UI.fmtN(M.bot)}</td>` : ''}<td></td></tr>` : ''}</table>
-      <p class="help-note">${pairs ? 'Last round' : groups ? 'Last board' : 'The words'}: ${last}${M.hints ? ` · 💡 ${plural(M.hints, 'hint')}` : ''}</p>`;
+      <p class="help-note">${pairs ? 'Last round' : groups ? 'Last board' : 'The words'}: ${last}${flagTxt() ? ` · 🚩 ${flagTxt()}` : ''}${M.hints ? ` · 💡 ${plural(M.hints, 'hint')}` : ''}</p>`;
     const res = duel ? (M.me > M.bot ? 'won' : M.me === M.bot ? 'drawn' : 'lost') : '';
     const entry = {
       g: 'mates', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : R.all,
@@ -843,6 +991,9 @@
     if (!M.histT || !UI.history.put) M.histT = UI.history.add(entry) || 0;
     else UI.history.put(M.histT, entry);
   }
+
+  // the false flags of the round, each with the lock or the group it could have joined
+  const flagTxt = () => (R.fl || []).map(f => R.kind === 'pairs' ? `<b>${esc(f.m)}</b>${f.v >= 0 ? ` (could fit ${R.P[f.v].a})` : ''}` : `<b>${esc(f.w)}</b>${f.v >= 0 ? ` (could fit ${esc(R.G[f.v].l)})` : ''}`).join(' · ');
 
   // ---------- results ----------
   function showRes() {
@@ -869,6 +1020,7 @@
     $('#kmRList').innerHTML = groups ? R.found.slice().sort((a, b) => a.g - b.g).map(f => bandHtml(f)).join('') : pairs
       ? R.P.map((p, r) => { const lk = R.lock[r] || 'miss'; return `<div class="km-rp ${lk === 'hint' ? 'me' : lk === 'miss' ? 'none' : lk}"><span class="wh"><b>${R.pts[r]}</b>${who(lk)}</span><span class="an">${p.a}<span class="ar">⟷</span>${esc(p.m)}${p.ind ? '<small> · indirect mate</small>' : ''}${lk === 'hint' ? '<small> · 💡 Key</small>' : ''}</span></div>`; }).join('')
       : R.Q.map(q => `<div class="km-rp ${q.by || 'none'}"><span class="wh"><b>${q.by ? 1 : 0}</b>${who(q.by)}</span><span class="an">${q.w}<span class="ar">=</span>${esc(q.ok)}${q.mine ? `<small> · you picked ${esc(q.mine)}</small>` : ''}</span></div>`).join('');
+    if (R.fl && R.fl.length) $('#kmRList').insertAdjacentHTML('beforeend', `<p class="km-rfl"><span class="e">🚩</span> False flags: ${flagTxt()}</p>`);
     $('#kmNext').textContent = M.done ? '🆕 New Game' : `▶ Next ${rw().toLowerCase()}`;
     requestAnimationFrame(() => UI.fitOver($('#kmWin')));
     $('#kmRMain').scrollTop = 0;
@@ -905,7 +1057,7 @@
     if (k === ' ') { e.preventDefault(); setPause(!R.paused); return; }
     if (R.paused || R.wait) return;
     if (R.kind === 'pairs') {
-      const free = R.P.map((_, r) => r).filter(r => !R.lock[r]); if (!free.length) return;
+      const free = R.order.map((_, r) => r).filter(r => !R.lock[r]); if (!free.length) return; // the spare keys come after the rows
       if (k === 'ArrowUp' || k === 'ArrowDown') {
         e.preventDefault(); SEC.classList.add('km-kbd');
         const d = k === 'ArrowUp' ? -1 : 1; let i = free.indexOf(R.cur); if (i < 0) i = 0;
@@ -917,6 +1069,7 @@
     }
     if (R.kind === 'mean' && /^[1-4]$/.test(k)) { e.preventDefault(); answer(+k - 1); }
     if (R.kind === 'groups') {
+      if (finalOn()) { if (/^[1-6]$/.test(k)) { e.preventDefault(); answerFinal(+k - 1); } return; }
       const n = R.tiles.length; if (!n) return;
       const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[k];
       if (mv) { e.preventDefault(); SEC.classList.add('km-kbd'); const j = R.cur + mv; if (j >= 0 && j < n) R.cur = j; renderGroups(); return; }
@@ -932,10 +1085,10 @@
   }
   function fitPairs() {
     if (!R || R.kind !== 'pairs') return;
-    const W = innerWidth, n = R.P.length, bh = bd.clientHeight - 20;
-    let rh = Math.max(40, Math.min(W >= 700 ? 84 : 58, Math.floor((bh - 24 - 8 * n) / n)));
+    const W = innerWidth, sp = R.order.length - R.P.length, n = R.P.length + Math.ceil(sp / 2), bh = bd.clientHeight - 20 - (sp ? 24 : 0), lo = sp ? 34 : 40, gap = bd.classList.contains('dense') ? 5 : 8;
+    let rh = Math.max(lo, Math.min(W >= 700 ? 84 : 58, Math.floor((bh - 24 - gap * n) / n)));
     bd.style.setProperty('--rh', rh + 'px');
-    while (rh > 40 && bd.scrollHeight > bd.clientHeight + 1) { rh--; bd.style.setProperty('--rh', rh + 'px'); } // the whole round in view when it can be
+    while (rh > lo && bd.scrollHeight > bd.clientHeight + 1) { rh--; bd.style.setProperty('--rh', rh + 'px'); } // the whole round in view when it can be
     shrink('#kmPairs .km-lock > span, #kmPairs .km-key > span');
   }
   // Groups: tiles as tall as the board allows (4 across on every device), bands a little shorter; long words shrink
@@ -943,7 +1096,7 @@
     if (!R || R.kind !== 'groups') return;
     const g = $('#kmGroups'); if (!g) return;
     const rows = Math.ceil(R.tiles.length / 4), nb = R.found.length, lh = $('#kmGroups .km-lh') ? 34 : 0;
-    const avail = bd.clientHeight - 16 - lh - 6 * (rows + nb);
+    const fin = $('#kmGroups .km-fin'), avail = bd.clientHeight - 16 - lh - 6 * (rows + nb) - (fin ? fin.offsetHeight + 6 : 0) - ($('#kmGroups .km-sph') ? 26 : 0);
     let th = Math.max(40, Math.min(innerWidth >= 700 ? 96 : 86, Math.floor(avail / (rows + nb * 0.8 || 1))));
     bd.style.setProperty('--th', th + 'px');
     while (th > 40 && bd.scrollHeight > bd.clientHeight + 1) { th--; bd.style.setProperty('--th', th + 'px'); }
@@ -981,11 +1134,18 @@
         <li><b>Drag</b> a key up or down onto another row, or <b>tap</b> a key and then another key: the two keys <b>swap</b>.</li>
         <li>When every key looks right, press <b>✔ Check</b>. Every right row <b>locks</b> green; wrong rows shake and stay movable.</li>
         <li><b>Checks are your lives</b>, drawn as small keys above the board (5 at the easy levels, down to 3 at Master). When they run out, the rows still wrong are shown right, in red, and score nothing.</li>
+        <li><b>🚩 Spare keys</b> under the rows hold the <b>false flags</b>: there are more keys than locks, and the extra ones fit nowhere. They start mixed in with the real keys, so swap them out of the rows.</li>
         <li>A game is <b>3 rounds</b> (Setup › More options: 1 or 5), each with fresh words.</li>`)}
+      ${sec('🚩 False flags', `
+        <li>Extra words that belong to no pair and no group, so the last ones are never obvious: <b>2</b> at Challenge Levels 1 and 2, more as the level rises, <b>6</b> at level 10.</li>
+        <li>At levels 1–${FIT_FROM - 1} a false flag fits nothing on the board. From level <b>${FIT_FROM}</b> it <b>could fit just as well</b>, but it isn't the word the game chose: you find out by trying. In Groups of 4, the message says "All 4 could fit" when that happens, and Auto allows one more mistake.</li>
+        <li>The results show each false flag, with the lock or the group it could have joined.</li>
+        <li>Setup › More options: Auto (by level), 2, 4, 6 or Off. <b>Meaning</b> has none: its wrong meanings already do that job.</li>`)}
       ${sec('🗂️ Groups of 4', `
         <li><b>16 word tiles</b> hide <b>4 groups of 4</b>. Tap 4 words that belong together, then press <b>✔ Submit</b> (tap a picked tile again to drop it).</li>
         <li>A right group rises to the top as a <b>band</b> with its <b>link</b> (what the 4 words share) and its tier: <b>Bronze</b> (the plainest) · <b>Silver</b> · <b>Gold</b> · <b>Master</b> (the trickiest, often wordplay, such as words that come before or after the same word).</li>
-        <li>Watch for <b>red herrings</b>: words that seem to fit two groups. Every board has exactly <b>one</b> answer, so a herring always belongs to another group.</li>
+        <li>Watch for <b>red herrings</b>: words that seem to fit two groups. A herring always belongs to another group; a <b>🚩 false flag</b> belongs to none.</li>
+        <li><b>🗝️ Final Key:</b> with false flags Off, the last four words are obvious, so you name their <b>link</b> instead: pick it from 4 choices (6 from level ${FIT_FROM}). Careful: the wrong links fit <b>some</b> of the four words, but never all. A wrong pick costs a mistake.</li>
         <li>A wrong four costs a <b>mistake</b>, drawn as small keys above the board (5 at the easy levels, 4 in the middle, 3 at the top). If 3 of your 4 were right, the strip says <b>"3 of 4: so close!"</b> (Setup › More options can turn it off). The same four twice costs nothing.</li>
         <li>Run out of mistakes, and the board ends: the groups you didn't find are shown with a dashed edge and score nothing.</li>
         <li><b>🔀</b> shuffles the tiles and <b>✕</b> clears your picks (both free).</li>
@@ -1001,7 +1161,7 @@
         <li>More points at the end of the game wins.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). The level sets how hard the words are, the mates (1-word Literal at 1–4, up to 2 words from 5, more and more Indirect from 7), the pairs per round (4 at level 1, up to 8 at 9–10), the Checks (5, 4 or 3) and the Bot's pace (a pair about every 22 seconds at 1, every 7 seconds at 10).</li>
-        <li>In Groups of 4 it sets the board (Easy, Medium or Hard), the mistakes allowed (5, 4 or 3) and the Bot's pace (a group about every 100 seconds at 1, every 30 seconds at 10).</li>
+        <li>In Groups of 4 it sets the board (Easy, Medium or Hard), the mistakes allowed (5, 4 or 3, and one more from level ${FIT_FROM} with false flags on) and the Bot's pace (a group about every 100 seconds at 1, every 30 seconds at 10).</li>
         <li>Setup › More options can set the rounds, the pairs, the Checks, the boards and the mistakes yourself.</li>`)}
       ${sec('Points', `
         <li><b>Pairs:</b> a pair locked on your <b>1st Check scores 3</b>, on the 2nd <b>2</b>, after that <b>1</b>. So knowing beats guessing. The Bot scores 2 for each pair it claims; a 💡 Key pair scores 1.</li>
@@ -1010,7 +1170,7 @@
       ${sec('Hints', `
         <li>Hint buttons take <b>two taps</b>, as every coin button does: the first shows the price, the second uses it.</li>
         <li><b>Pairs:</b> <b>💡 Key</b> (🪙${P_KEY}) puts one key in its right row and locks it (the picked key, or else the first wrong one). <b>➕ Check</b> (🪙${P_CHECK}) gives one more Check this round.</li>
-        <li><b>Groups of 4:</b> <b>💡 Link</b> (🪙${P_LINK}) shows the link of one group you haven't found, the easiest first, above the tiles. <b>🧲 Mates</b> (🪙${P_MATES}) lights two tiles that belong to the same group.</li>
+        <li><b>Groups of 4:</b> <b>💡 Link</b> (🪙${P_LINK}) shows the link of one group you haven't found, the easiest first, above the tiles. <b>🧲 Mates</b> (🪙${P_MATES}) lights two tiles that belong to the same group. At the Final Key, 💡 Link removes two wrong links.</li>
         <li><b>Meaning:</b> <b>💡 50 : 50</b> (🪙${P_FIFTY}) removes two wrong meanings.</li>
         <li>A Duel allows <b>3 hints per round</b>. In Solo, hints are <b>free</b> (Setup › More options › Solo Hints: Paid makes them cost coins).</li>`)}
       ${sec('Timer and Pause', `
@@ -1022,7 +1182,7 @@
         <li>Solo: with free hints, no coins. With <b>Paid</b> hints, a new best pays <b>🪙${SOLO_BEST}</b>, and a timed round finished early pays speed coins.</li>`)}
       ${sec('Setup', `
         <li><b>Mode</b> (Pairs, Groups of 4 or Meaning), <b>Play</b> (Solo or Duel), <b>Challenge Level</b>, <b>Timer</b>, <b>Tile Colors</b> (eight looks for the word tiles) and <b>Button Colors</b>.</li>
-        <li>Under <b>▸ More options</b>: Rounds per game, Pairs per round and Checks (Pairs); Boards per game, Mistakes allowed and the "3 of 4" message (Groups of 4); Words per game (Meaning); and Solo Hints (Free / Paid).</li>
+        <li>Under <b>▸ More options</b>: False flags (Pairs and Groups of 4), Rounds per game, Pairs per round and Checks (Pairs); Boards per game, Mistakes allowed and the "3 of 4" message (Groups of 4); Words per game (Meaning); and Solo Hints (Free / Paid).</li>
         <li>Every Pairs round and Meaning game is made fresh from our Lexicon, and the words of your last few games don't come back soon.</li>`)}
       ${sec('Keys (computers)', `
         <li><b>Pairs:</b> <b>↑</b> / <b>↓</b> pick a key · <b>Shift + ↑</b> / <b>↓</b> move it up or down · <b>Enter</b> Check · <b>Esc</b> drop the pick. <b>Groups of 4:</b> the arrows move around the tiles · <b>Enter</b> picks or drops a tile (with 4 picked, Enter submits) · <b>Backspace</b> drops the last pick · <b>Esc</b> clears. <b>Meaning:</b> <b>1</b>–<b>4</b> answer. <b>Space</b> pause · on the results, <b>Enter twice</b> = the next round or a New Game.</li>`)}
@@ -1041,7 +1201,7 @@
       games: st.games, played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, bestPairs: st.bestPairs,
       unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.games
     }),
-    _M: () => M, _R: () => R, _pairs: buildPairs, _mean: buildMean, _set: pickSet, _submit: () => submit(), _tap: i => tapTile(i), _bot: () => botMove(), _end: w => endRound(w) // for checks only
+    _M: () => M, _R: () => R, _pairs: buildPairs, _fin: finalLinks, _mean: buildMean, _set: pickSet, _submit: () => submit(), _tap: i => tapTile(i), _bot: () => botMove(), _end: w => endRound(w) // for checks only
   };
   if (UI.lobby) UI.lobby();
 })();

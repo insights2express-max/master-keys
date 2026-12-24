@@ -1,4 +1,4 @@
-/* Master Keys — CrossLock (v17, Game Plan J2; JM CD-187: the Phase A plan's recommended answers).
+/* Master Keys — CrossLock (v17, Game Plan J2; JM CD-187: the Phase A plan's recommended answers; v17a CD-188; v17b CD-189).
    A stack of clued rows. The gold column that runs down through them is a LOCK: it spells a secret word.
    Rows: tap a row, type its missing letters or the whole word; it is checked when its last box is filled. 3 points (2 after one
       wrong word, then 1). Letters that make no word cost nothing. A solved row LENDS some of its letters to other rows.
@@ -36,11 +36,16 @@
   // the hardest word level, the share of Indirect clues, letters given at the start (per row), letters lent per solved row,
   // the Bot takes a row every … to … seconds (v17a: at random inside the range, JM CD-188: 1.3.1), and may open the lock with this many rows left (0 = never early)
   const LV = [null,
-    { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [30, 50], bl: 0 }, { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [28, 45], bl: 0 },
-    { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 1, lent: 3, bot: [25, 40], bl: 0 }, { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [23, 36], bl: 1 },
-    { rows: 7, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [20, 33], bl: 1 }, { rows: 7, len: [4, 7], cap: 3, ind: 0.3, give: 0, lent: 2, bot: [18, 29], bl: 2 },
-    { rows: 7, len: [4, 7], cap: 3, ind: 0.4, give: 0, lent: 2, bot: [15, 25], bl: 2 }, { rows: 8, len: [5, 8], cap: 4, ind: 0.75, give: 0, lent: 2, bot: [12, 22], bl: 3 },
-    { rows: 8, len: [5, 8], cap: 4, ind: 0.85, give: 0, lent: 2, bot: [8, 19], bl: 3 }, { rows: 8, len: [5, 8], cap: 5, ind: 0.95, give: 0, lent: 1, bot: [5, 16], bl: 4 }];
+    { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [22, 52], bl: 0 }, { rows: 6, len: [3, 5], cap: 1, ind: 0, give: 1, lent: 3, bot: [21, 47], bl: 0 },
+    { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 1, lent: 3, bot: [19, 42], bl: 0 }, { rows: 6, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [18, 38], bl: 1 },
+    { rows: 7, len: [4, 6], cap: 2, ind: 0, give: 0.5, lent: 2, bot: [15, 35], bl: 1 }, { rows: 7, len: [4, 7], cap: 3, ind: 0.3, give: 0, lent: 2, bot: [14, 31], bl: 2 },
+    { rows: 7, len: [4, 7], cap: 3, ind: 0.4, give: 0, lent: 2, bot: [11, 26], bl: 2 }, { rows: 8, len: [5, 8], cap: 4, ind: 0.75, give: 0, lent: 2, bot: [8, 23], bl: 3 },
+    { rows: 8, len: [5, 8], cap: 4, ind: 0.85, give: 0, lent: 2, bot: [4, 21], bl: 3 }, { rows: 8, len: [5, 8], cap: 5, ind: 0.95, give: 0, lent: 1, bot: [2, 19], bl: 4 }];
+  // v17b (JM CD-189: C1–C3, 1.5.1): three rules that get stricter with the Challenge Level: gentle at 1–3, strictest at 10
+  const LVW = lv => Math.max(0, Math.min(1, (lv - 3) / 7));                 // 0 at levels 1–3 … 1 at level 10
+  const WAIT = lv => Math.round(8 - 7 * LVW(lv));                           // the Bot waits this many seconds (at most) while the Player types a lock guess: 8 … 1
+  const SLIP = lv => 0.5 + 0.5 * LVW(lv);                                   // letters that make no word are free when at least this share of the new ones is right: half … all (so never, at 10)
+  const KEEP = (lv, right) => Math.round(right * (1 - LVW(lv)));            // so many of the right letters stay in the LOCK word after a wrong guess: all … none
   const KIND = ['Literal clues', 'Literal clues', 'Literal clues', 'Literal clues', 'Literal clues', 'some Indirect clues', 'some Indirect clues', 'mostly Indirect clues', 'mostly Indirect clues', 'Indirect clues'];
   const LV_NAMES = { 1: '1 · Apprentice', 10: '10 · Master' };
   const lvName = l => LV_NAMES[l] || String(l);
@@ -200,7 +205,7 @@
     const hit = a => open.filter(j => a[j] === all[j]).length, h = hit(a2) - hit(a1), full = raw.length === open.length, ok1 = hit(a1) === open.length, ok2 = fits && hit(a2) === open.length;
     let two = fits && !ok1 && (ok2 || raw.length > open.length || (was && style !== 'miss') || (full && word.startsWith(raw.join(''))) || h > 0 || (!h && (over > 1 || style === 'whole')));
     if (fits && !two && !ok1 && !h && full && !isWord(all.map((c, j) => isK(j) ? c : a1[j]).join(''))) two = true; // a full row of nonsense: more likely a whole word on its way
-    return { a: two ? a2 : a1, two, ok: ok1 || ok2, whole: ok2 && !ok1, miss: ok1 && !ok2 && open.some(j => j > all.findIndex((c, x) => isK(x)) && all.some((c, x) => isK(x))), tail: fits || word.startsWith(raw.join('')) ? word.slice(raw.length) : '' };
+    return { a: two ? a2 : a1, two, ok: ok1 || ok2, whole: ok2 && !ok1, miss: ok1 && !ok2 && open.some(j => j > all.findIndex((c, x) => isK(x)) && all.some((c, x) => isK(x))), tail: fits || word.startsWith(raw.join('')) || all.every((c, j) => j < raw.length || isK(j)) ? word.slice(raw.length) : '' }; // v17b: also when only shown letters are left to type (SEAT over HEAT with A and T showing)
   }
   const eat = s => { eatS = s ? { s, t: Date.now() + (style === 'miss' ? Math.max(300, Math.min(900, gapMs * 1.5)) : Math.max(500, Math.min(2500, gapMs * 2.5))) } : null; };
   const rowTy = (r, a) => a.map((c, j) => kept(r, j) ? W(r)[j] : c), lockTy = a => a.map((c, r) => R.lkeep.includes(r) && !R.by[r] ? R.P.s[r] : c);
@@ -231,7 +236,9 @@
   function clearLock() { R.lbad = false; R.lkeep = R.lkeep.filter(r => !R.by[r]); R.lraw = []; R.lty = lockTy(R.by.map(() => '')); }
   const keepRight = () => M.wrong !== 'all'; // Setup › More options › After a wrong word
   function settle(r) { if (keepRight()) R.keep[r] = openB(r).filter(j => R.ty[r][j] === W(r)[j]); clearRow(r); } // the wrong letters go
-  function settleLock() { if (keepRight()) R.lkeep = openRows().filter(r => R.lty[r] === R.P.s[r]); clearLock(); }
+  // v17b (JM CD-189: C3.1): in the lock word, fewer right letters stay as the level rises (picked at random when the guess is made)
+  function lockStay() { const had = R.lkeep.filter(r => !R.by[r]), right = openRows().filter(r => R.lty[r] === R.P.s[r] && !had.includes(r)); return keepRight() ? had.concat(shuffled(right).slice(0, KEEP(M.lv, right.length))) : []; }
+  function settleLock() { R.lkeep = keepRight() ? (R.lstay || lockStay()) : []; R.lstay = null; clearLock(); }
   let badN = 0;
   function settleSoon(f) { const n = ++badN; later(() => { if (n === badN && !R.over) { f(); render(); } }, 1000); } // the wrong letters show red for a second (or until the next key)
   function back() {
@@ -250,8 +257,9 @@
     if (j === undefined) { clearRow(r); render(); return; }
     R.keep[r] = R.keep[r].filter(x => x !== j); R.ty[r][j] = ''; R.raw[r] = null; R.cu = j; if (!typedB(r).length && at === undefined) clearRow(r); render();
   }
-  // a slip (letters that make no word) is free while at least half of the letters just typed are right; a blocked word gets the same answer
-  const slip = (w, right, n) => !isWord(w) && !(keepRight() && right * 2 < n);
+  // a slip (letters that make no word) is free while enough of the letters just typed are right: half at levels 1–3, more and
+  // more after (v17b, JM CD-189: C2.1); at level 10 every one counts. A blocked word gets the same answer
+  const slip = (w, right, n) => !isWord(w) && !(keepRight() && (M.lv >= 10 || right < n * SLIP(M.lv) - 0.001));
   function tryRow(r) {
     const w = [...W(r)].map((c, j) => known(r, j) ? c : R.ty[r][j]).join('');
     if (w === W(r)) { solve(r, 'me', ptsOf(r)); return; }
@@ -259,7 +267,7 @@
     R.bad[r] = true; R.cu = -1; render(); shake(r); settleSoon(() => { if (R.bad[r] && !R.by[r]) settle(r); });
     if (slip(w, ok, n.length)) { nudge(`${w} isn't in our word list (no penalty)`, 2400, 'dup'); return; }
     if (R.miss[r].includes(w)) { nudge(`You tried ${w} already (no penalty)`, 2400, 'dup'); return; }
-    R.miss[r].push(w); nudge(isWord(w) ? `${w} doesn't fit the clue` : `${w} is no word, and too far off: it counts`, 2600); save();
+    R.miss[r].push(w); nudge(isWord(w) ? `${w} doesn't fit the clue` : `${w} is no word${M.lv >= 10 ? '' : ', and too far off'}: it counts`, 2600); save();
   }
   // a solved row lends some of its letters, one each to other rows that have the same letter, the emptiest rows first: never into
   // a gold box, never the last open box of a row, and (when the Bot solved it) never into the row the Player is typing
@@ -316,12 +324,12 @@
     const w = [...R.P.s].map((c, r) => R.by[r] ? c : R.lty[r]).join('');
     if (w === R.P.s) { openLock('me'); return; }
     const n0 = lkTyped(), ok = n0.filter(r => R.lty[r] === R.P.s[r]).length;
-    R.lbad = true; render(); openRows().forEach(shake); settleSoon(() => { if (R.lk && R.lbad) settleLock(); });
+    R.lbad = true; R.lstay = lockStay(); const st0 = R.lstay.length; render(); openRows().forEach(shake); settleSoon(() => { if (R.lk && R.lbad) settleLock(); });
     if (slip(w, ok, n0.length)) { nudge(`${w} isn't in our word list (no penalty)`, 2400, 'dup'); return; }
     if (R.ltry.includes(w)) { nudge(`You tried ${w} already (no penalty)`, 2400, 'dup'); return; }
     R.ltry.push(w); const n = TRIES - R.ltry.length;
-    if (!n) { R.lk = false; clearLock(); render(); }
-    nudge(n ? `${w} isn't the lock word · ${tries(n)} left` : `${w} isn't it · lock jammed: solve the rows`, 2800); save();
+    if (!n) { R.lk = false; R.lstay = null; clearLock(); render(); }
+    nudge(n ? `${w} isn't the lock word · ${tries(n)} left${keepRight() && M.lv > 3 ? ` · ${st0 ? plural(st0, 'letter') + (st0 === 1 ? ' stays' : ' stay') : 'no letter stays'}` : ''}` : `${w} isn't it · lock jammed: solve the rows`, 2800); save();
   }
   function openLock(who) {
     const o = openRows(), c = o.length, p = c * LOCK_PTS; R.lock = who; R.lk = false; R.lockN = c; clearLock(); o.forEach(clearRow);
@@ -348,10 +356,10 @@
   // ---------- the Bot (Duel) ----------
   const typing = () => !R.lk && R.act >= 0 && !R.bad[R.act] && openB(R.act).some(j => R.ty[R.act][j]) ? R.act : -1; // the row the Player has started
   function botSchedule() { const s = R.el / 1000; R.botFrom = s; const [a, b] = LV[M.lv].bot; R.botNext = s + a + Math.random() * (b - a); R.holds = 0; }
-  // returns false when it waits a moment (the Player is in the middle of a lock guess: 8 seconds at most)
+  // returns false when it waits a moment (the Player is in the middle of a lock guess: WAIT seconds at most, by level)
   function botMove() {
     const o = openRows(), busy = typing(), bl = LV[M.lv].bl; if (!o.length) return true;
-    if (R.lk && lkTyped().length && !R.lbad && R.holds < 4) { R.holds++; R.botNext = R.el / 1000 + 2; return false; }
+    if (R.lk && lkTyped().length && !R.lbad && R.holds < WAIT(M.lv)) { R.holds++; R.botNext = R.el / 1000 + 1; return false; }
     if (!R.lock && bl && o.length <= bl && busy < 0 && !R.lk && Math.random() < 0.5) { openLock('bot'); return true; }
     const c = o.filter(r => r !== busy), from = c.length ? c : o;
     solve(shuffled(from).sort((a, b) => openB(a).length / W(a).length - openB(b).length / W(b).length)[0], 'bot', BOT_PTS); // the fullest row first
@@ -457,7 +465,7 @@
       const by = R.by[r]; let b = '';
       [...x.w].forEach((ch, j) => {
         const k = known(r, j), gold = j === x.i, t = k ? ch : R.lk ? (gold ? R.lty[r] : '') : R.ty[r][j]; let cls = gold ? ' xg' : '';
-        if (k) cls += gold ? ' xk' : by ? '' : ' xs'; else if (t) cls += (R.lk ? R.lbad : R.bad[r]) && (!keepRight() || t !== ch) ? ' xw' : ' xt';
+        if (k) cls += gold ? ' xk' : by ? '' : ' xs'; else if (t) cls += R.lk && R.lbad ? (!keepRight() || M.lv <= 3 ? (!keepRight() || t !== ch ? ' xw' : ' xt') : (R.lstay || R.lkeep).includes(r) ? ' xt' : ' xq') : !R.lk && R.bad[r] && (!keepRight() || t !== ch) ? ' xw' : ' xt'; // xq: goes back out, right or wrong (the lock word, levels 4–10)
         if ((!R.lk && r === R.act && j === cu) || (gold && r === lc)) cls += ' xc';
         if (ps.has(r + '/' + j)) cls += ' xp';
         b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${gl - x.i + j + 2}${k && !by && !gold ? ';' + UI.tileSt(xs.ts, ch) : ''}">${t || ''}</span>`;
@@ -781,7 +789,7 @@
   // ---------- layout: rows as tall and boxes as wide as the board allows ----------
   function fitGrid() {
     if (!R) return;
-    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 34 : 24, bw = bd.clientWidth - 16 - gut, bh = bd.clientHeight - 14 - hd, C = cols();
+    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, bw = bd.clientWidth - 16 - gut, bh = bd.clientHeight - 14 - hd, C = cols();
     const rh = Math.max(24, Math.min(big ? 60 : 46, Math.floor(bh / nR()))), bx = Math.min(rh + 4, Math.floor((big ? bw * 0.56 : bw) / C)), set = (k, v) => bd.style.setProperty(k, v);
     set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', Math.max(0, Math.min(400, bw - bx * C - 6)) + 'px');
   }
@@ -821,19 +829,21 @@
       ${sec('🔒 Opening the lock', `
         <li>Tap <b>🔒 Lock</b> (or the lock itself) at any time and type the secret word straight into the gold column. It is free.</li>
         <li><b>Right:</b> <b>${LOCK_PTS} points</b> for every row still open, plus <b>🪙1</b> a row (${LOCK_COINS} at most), and every gold box fills in. Then you go on with the rows.</li>
-        <li><b>Wrong:</b> you have <b>${TRIES} tries</b>. The right letters stay in place. After the last try the lock jams, and only the rows can open it. Letters that make no word cost no try, as long as at least half of the ones you just typed are right.</li>
+        <li><b>Wrong:</b> you have <b>${TRIES} tries</b>. After the last one the lock jams, and only the rows can open it.</li>
+        <li><b>Right letters in a wrong guess:</b> at Challenge Levels 1–3 all of them stay in place. From level 4 fewer and fewer stay, and at level 10 none do. The message says how many; the letters that go back out turn gray, right or wrong.</li>
+        <li><b>Letters that make no word</b> cost no try when enough of the ones you just typed are right: half at levels 1–3, more as the level rises. At level 10 every guess counts.</li>
         <li>The secret word's <b>own clue</b> shows once half the rows are solved (Setup › More options: from the start, or only at the end).</li>
         <li>When the last row opens the lock, there is no bonus.</li>`)}
       ${sec('Solo and Duel', `
         <li><b>🧩 Solo</b>, the calm default: no Bot, at your own pace (Untimed unless you pick a timer). Your best at each Challenge Level is kept, for games with no hints.</li>
         <li><b>⚔ Duel:</b> you and the Bot work on the <b>same rows</b>. A row the Bot takes turns purple and scores ${BOT_PTS} for the Bot; its lent letters help you too. More points win.</li>
         <li>The Bot never takes the row you have started typing, unless it is the last one. From level 4 it may open the lock when few rows are left.</li>
-        <li>Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10); the thin purple line under it fills toward its next move. How long it waits changes every time: ${LV[1].bot.join(' to ')} seconds at level 1, ${LV[3].bot.join(' to ')} at level 3, ${LV[7].bot.join(' to ')} at level 7 and ${LV[10].bot.join(' to ')} at level 10. While you type a guess at the lock, it waits up to 8 seconds.</li>`)}
+        <li>Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10); the thin purple line under it fills toward its next move. How long it waits changes every time: ${LV[1].bot.join(' to ')} seconds at level 1, ${LV[3].bot.join(' to ')} at level 3, ${LV[7].bot.join(' to ')} at level 7 and ${LV[10].bot.join(' to ')} at level 10. While you type a guess at the lock, it waits for you: up to ${WAIT(3)} seconds at levels 1–3, ${WAIT(7)} at level 7 and ${WAIT(10)} at level 10.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). The level sets the number of rows (6 to 8), the word lengths (3–5 letters at first, 5–8 at the top), how hard the words and clues are, the letters given at the start (none from level 6), the letters lent, and the Bot's pace.</li>
         <li>Solo bests count only with Auto lent letters and without the lock clue from the start.</li>`)}
       ${sec('Points', `
-        <li>A row solved on the first try scores <b>3</b>, after one wrong word <b>2</b>, then <b>1</b>. Letters that make no word cost nothing, as long as at least half of the ones you just typed are right; neither does the same wrong word twice.</li>
+        <li>A row solved on the first try scores <b>3</b>, after one wrong word <b>2</b>, then <b>1</b>. Letters that make no word cost nothing when enough of the ones you just typed are right (half at levels 1–3, more as the level rises; at level 10 they always count). The same wrong word twice costs nothing.</li>
         <li>A row placed with 🔑 scores 1. The Bot scores ${BOT_PTS} a row. The lock scores ${LOCK_PTS} for every row still open.</li>`)}
       ${sec('Hints', `
         <li>Hint buttons take <b>two taps</b>, as every coin button does: the first shows the price, the second uses it. They work on the row you are on.</li>

@@ -4034,8 +4034,10 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-r.xa::before { content: ''; position: absolute; inset: 0 -5px; border-radius: 9px; background: rgba(79, 195, 247, .2); box-shadow: 0 0 0 2px rgba(79, 195, 247, .85); z-index: -1; }
 .xl-r.shake { animation: kmShake .45s; }
 .xl-b.xp { animation: kmPop .34s cubic-bezier(.3, 1.6, .5, 1); }
-.xl-n { grid-row: 1; justify-self: end; padding-right: 4px; font: italic 500 11.5px/1 system-ui, sans-serif; color: rgba(213, 229, 247, .62); white-space: nowrap; } /* v17a (JM CD-188: 1.4.2): the number of letters */
-.xl-big .xl-n { font-size: 14px; padding-right: 6px; }
+.xl-n { grid-row: 1; justify-self: end; padding-right: 14px; font: italic 500 17px/1 system-ui, sans-serif; color: rgba(213, 229, 247, .62); white-space: nowrap; } /* v17a (JM CD-188: 1.4.2): the number of letters; v17b (CD-189: 1.4.1): half again as big, 10 px further left */
+.xl-big .xl-n { font-size: 21px; padding-right: 16px; }
+.xl-tiny .xl-n { font-size: 15px; padding-right: 9px; }
+.xl-b.xq { color: #fff; background: linear-gradient(#8a97a5, #56636f); box-shadow: inset 0 -3px 0 #3a444e, inset 0 1px 0 rgba(255, 255, 255, .4); } /* v17b (CD-189: C3.1): goes back out of the lock, right or wrong */
 .xl-c { display: none; grid-row: 1; grid-column: -2 / -1; padding: 0 4px 0 16px; color: #e8f1fb; font: 700 17px/1.12 system-ui, sans-serif; align-items: center; gap: 8px; width: var(--cw, 300px); }
 .xl-big .xl-c { display: flex; }
 .xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; } .xl-c .xl-t.lg { font-size: min(17px, calc(var(--rh) * .41)); line-height: 1.1; } .xl-c .xl-t.lg small { font-size: inherit; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
@@ -4075,7 +4077,7 @@ html[data-screen="night"] .xl-note .kc-mt.botm { background: #4b3577; color: #dd
 .mk-ts-navy, .mk-ts-onyx, .mk-ts-ruby { --tile-s1: rgba(255, 255, 255, .3); --tile-s2: rgba(255, 255, 255, .06); --tile-hi: rgba(255, 255, 255, .4); }
 .mk-ts-ruby .xl-b.xw { background: linear-gradient(#ffb25c, #e06a00); box-shadow: inset 0 -3px 0 #9a4700, inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 0 2px #fff; } /* a wrong letter must not look like a Ruby tile */
 .mk-tsmp { display: inline-flex; gap: 2px; margin-left: 7px; vertical-align: middle; }
-.mk-tsmp i { width: 19px; height: 19px; border-radius: 5px; display: grid; place-items: center; font: 900 11.5px/1 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--tile-ink);
+.mk-tsmp i { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; font: 900 14.5px/1 system-ui, sans-serif; text-transform: none; letter-spacing: 0; color: var(--tile-ink);
   background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -2px 0 var(--tile-edge), 0 1px 2px rgba(0, 0, 0, .35); }
 html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 
@@ -4101,3 +4103,56 @@ html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 @media (prefers-color-scheme: dark) { #crosslock .km-rp .an i { color: #ffcf4d; } }
 html[data-screen="night"] #crosslock .km-rp .an i { color: #c9a646; }
 @media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.xp, .xl-b.xc { animation: none !important; } }
+
+/* =====================================================================
+   v17b (JM CD-189): the color samples in every game, KeyRing's Ring Tile Colors, KeyMates' false flags, KeySteps' fading
+   marks and burning ladder, the Lobby's bigger Games heading and Manual sort
+   ===================================================================== */
+/* the A B C sample is 25 % bigger (above); CrossKeys' grid sample too; beside Button Colors, a small button in that look */
+#ckSetup .gs-sample { grid-template-columns: repeat(5, 28px); } #ckSetup .gs-sample .cell { width: 28px; height: 28px; font-size: 16px; } #ckSetup .gs-sample .cell.let { font-size: 16px; }
+.btn.coinbtn.mk-bsmp { display: inline-grid; place-items: center; width: 34px; height: 24px !important; min-width: 0; min-height: 0 !important; padding: 0 0 2px !important; margin: 0 0 0 7px; border-radius: 7px; font: 14px/1 var(--emoji); vertical-align: middle; pointer-events: none; text-transform: none; letter-spacing: 0; }
+.mk-looks .lbl { display: flex; align-items: center; min-height: 26px; }
+.vt-grid .lbl:has(.mk-bsmp) { white-space: nowrap; } .vt-grid .field:nth-child(-n+2) .lbl { display: flex; align-items: center; min-height: 28px; }
+/* KeyRing: the Ring's tiles in a Tile Color (Cream keeps the Ring's own cream) */
+.kr-tl .kr-t, .kr-prev.kr-tl span { --kr-t1: var(--tile-top); --kr-t2: var(--tile-bot); --kr-te: var(--tile-edge); --kr-ti: var(--tile-ink); }
+.kr-tl:is(.mk-ts-navy, .mk-ts-onyx, .mk-ts-ruby) .kr-t:not(.on), .kr-prev.kr-tl:is(.mk-ts-navy, .mk-ts-onyx, .mk-ts-ruby) span {
+  background-image: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1), var(--tile-s2) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--kr-t1), var(--kr-t2)); }
+.kr-tl .kr-t.on { color: #fff; }
+html[data-screen="night"] :is(.kr-tl .kr-t, .kr-prev.kr-tl span) { filter: brightness(.78) saturate(.7); }
+/* KeyMates: the false flags. Pairs: spare keys under the rows; Groups: the leftovers at the end; the Final Key's links */
+.km-sph { margin: 2px 0 -1px; text-align: center; font: 800 12px system-ui, sans-serif; letter-spacing: .04em; color: rgba(213, 229, 247, .85); } .km-sph .e, .km-fin .e, .km-rfl .e { font-family: var(--emoji); }
+.km-spares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; padding: 6px; border-radius: 13px; background: rgba(0, 0, 0, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.km-wide .km-spares { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.km-spare { min-width: 0; border-radius: 11px; } .km-spare.tgt { box-shadow: 0 0 0 3px rgba(79, 195, 247, .8); }
+.km-spare .km-key { height: calc(var(--rh) - 6px); } .km-spare.ended .km-key { opacity: .6; cursor: default; } .km-spare.ended .km-key::after { content: '🚩'; opacity: 1; font-size: 13px; font-family: var(--emoji); }
+.km-scroll.dense .km-pairs { gap: 5px; } .km-scroll.dense .km-spares { gap: 5px 7px; padding: 5px; }
+.km-tile.flag { opacity: .62; cursor: default; box-shadow: inset 0 0 0 2px #ff9800; } .km-tile.fin { cursor: default; }
+.km-fin p { margin: 2px 0 6px; text-align: center; color: #ffd75e; font: 900 16px system-ui, sans-serif; }
+.km-fin > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.km-fin button { min-height: 44px; border: 0; border-radius: 11px; padding: 4px 8px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: #3a2a00; background: linear-gradient(#fff3b0, #f5c542 60%, #dba514); box-shadow: inset 0 -3px 0 #9a7000, 0 2px 4px rgba(0, 0, 0, .45); font: 800 14px/1.1 system-ui, sans-serif; text-align: left; touch-action: manipulation; }
+.km-fin button b { flex: none; width: 20px; height: 20px; border-radius: 6px; background: rgba(0, 0, 0, .14); display: grid; place-items: center; font-size: 12px; } .km-fin button span { min-width: 0; overflow-wrap: anywhere; }
+.km-fin button.cut { opacity: .3; cursor: default; } @media (min-width: 700px) { .km-fin button { font-size: 17px; min-height: 52px; } .km-fin p { font-size: 19px; } }
+html[data-screen="night"] .km-fin button { filter: brightness(.78) saturate(.7); }
+.km-rfl { margin: 2px 4px 0; font-size: 14px; line-height: 1.45; color: var(--muted); } .km-rfl b { color: var(--ink); }
+/* KeySteps: typing the whole word, the fading mark, the burning ladder */
+.ks-r.ks-on .ks-l.ty { color: #fff; background: linear-gradient(#4a6a8a, #2a4057); } .ks-r.ks-on .ks-l.ty.new { background: linear-gradient(#5aa8ff, #2a7de8 55%, #1659c2); }
+.ks-r.ks-on .ks-l.car { box-shadow: inset 0 0 0 3px #fff; } .ks-r.ks-on .ks-l:is(.car, .dim) { color: rgba(207, 227, 248, .45); }
+.ks-r.ks-on .ks-l.fade { box-shadow: inset 0 0 0 4px #ff9800, 0 0 12px 3px rgba(255, 152, 0, .9); color: #fff; }
+.ks-r.burn .ks-l { color: #ffcf9a; background: linear-gradient(#5a3a2a, #2b1a12); box-shadow: inset 0 -3px 0 #160c07, inset 0 0 0 1px rgba(255, 140, 40, .55); }
+.ks-r.burn .ks-c { color: rgba(255, 214, 170, .85); } .ks-r.burn .pts { background: #8a3a10; }
+.ks-r.hot .ks-t { background: linear-gradient(90deg, #7a1d00, #ff9a2e 3px, #d9480f 7px, transparent 7px calc(100% - 7px), #7a1d00 calc(100% - 7px), #ff9a2e calc(100% - 4px), #d9480f); }
+.ks-fire { position: absolute; left: 0; right: 0; bottom: -2px; height: 4px; border-radius: 4px; background: rgba(0, 0, 0, .45); pointer-events: none; z-index: 2; }
+.ks-fire i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: linear-gradient(90deg, #d9480f, #ffb02e); box-shadow: 0 0 8px rgba(255, 120, 20, .9); transition: width .25s linear; }
+.ks-fire b { position: absolute; left: -7px; bottom: -3px; font: 16px/1 var(--emoji); } .ks-fire.near { animation: ksHeat .5s ease-in-out infinite alternate; }
+@keyframes ksHeat { to { box-shadow: 0 0 16px 5px rgba(255, 90, 20, .95); } }
+@media (prefers-reduced-motion: reduce) { .ks-fire.near { animation: none; } .ks-fire i { transition: none; } }
+/* Lobby: the Games heading twice as big, bold blue; Manual sort by drag and drop */
+.lbl.games-lbl { font-size: 28px; font-weight: 900; line-height: 1.1; color: var(--primary); } .lbl.games-lbl .gcount { font: inherit; color: inherit; opacity: 1; }
+.gcard.gghost { padding-left: 26px; } .gcard[data-g] { position: relative; padding-left: 26px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ggrip { position: absolute; left: 0; top: 0; bottom: 0; width: 26px; border: 0; padding: 0; background: none; color: var(--muted); font: 900 17px/1 system-ui, sans-serif; cursor: grab; touch-action: none; border-radius: 18px 0 0 18px; }
+@media (hover: hover) { .ggrip:hover { color: var(--primary); } }
+.gcard.glift { opacity: .35; outline: 2px dashed var(--primary); outline-offset: -2px; }
+.gcard.gghost { position: fixed; z-index: 900; margin: 0; pointer-events: none; transform: scale(1.02); box-shadow: 0 14px 34px rgba(0, 0, 0, .45), inset 0 0 0 2px var(--primary); }
+.gdragging, .gdragging * { cursor: grabbing !important; }
+@media (max-width: 380px) { .seg.lobby-sort button { padding: 5px 7px; } .lbl.games-lbl { font-size: 25px; } }
+@media (max-height: 700px) and (max-width: 500px) { .km-fin p { font-size: 14px; margin: 0 0 4px; } .km-fin > div { gap: 5px; } .km-fin button { min-height: 34px; font-size: 12.5px; } }
