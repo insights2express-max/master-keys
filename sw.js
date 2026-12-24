@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v17c-1'; // v17c-1: Lobby favorites, KeyMates Bot one group at a time, burning ladder 50% faster, centered avatars
+const CACHE = 'master-keys-v17c-2'; // v17c-2: KeyRing KR07 (HES out); v17c-1: Lobby favorites, KeyMates Bot one group at a time, burning ladder 50% faster, centered avatars
 const ASSETS = [
   './',
   'index.html',
