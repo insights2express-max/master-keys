@@ -16,7 +16,7 @@ window.MK_NAMES = {
   steps: 'KeySteps',    // v16: the word ladder, Clue Ladder and Open Ladder (Game Plan C01; JM CD-184)
   rekey: 'ReKey',       // v18: KeyRing's fast mode, Ten Rounds and Survival (JM CD-191: 5.1–5.5)
   xl: 'CrossLock',      // v17: clued rows that open a lock with a secret word (Game Plan J2; JM CD-187)
-  clues: 'Key Clues'    // v19: one hidden word, ten one-word clues (Game Plan G6; JM CD-195)
+  clues: 'PassKeys'     // v19: one hidden word, ten one-word clues (Game Plan G6; JM CD-195). Named Key Clues until v19a
 };
 // Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" / "clues" with its name (the static HTML holds the same text),
 // plus aria-label / title text marked data-mk-aria="…{cross}…". This file loads first, at the end of <body>, so the

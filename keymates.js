@@ -244,7 +244,7 @@
     S023: ['VELVET OCEAN SERVANT CLOUD', 'METEOR:0 NEBULA:0 TARTAN:1 GINGHAM:1 MANAGER:2 CANDLE:3'],
     S024: ['PENCIL CHESS POTATO WINDOW', 'OTTOMAN:0 WARDROBE:0 HEARTS:1 CRIBBAGE:1 LOGIC:2 PLANE:3']
   };
-  const GF_ANY = ['ELEVATOR', 'ALPHABET', 'TUESDAY']; // fit no group of any board: only for "6 false flags" at levels 1–6
+  const GF_ANY = ['ELEVATOR', 'ALPHABET', 'TUESDAY']; // fit no group of any board: only for 5 or 6 false flags at levels 1–6
   function flagWords(S, lv, nf) {
     const f = GF[S.id], on = new Set(S.g.flatMap(g => g.w)); if (!f || !nf) return [];
     const plain = shuffled(f[0].split(' ')).concat(shuffled(GF_ANY)).map(w => ({ w, v: -1 })), fit = shuffled(f[1].split(' ')).map(x => { const [w, v] = x.split(':'); return { w, v: +v }; });
@@ -433,7 +433,7 @@
     $('#kmCk').innerHTML = `<option value="auto">Auto: ${LV_CHECKS[ks.lv - 1]} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} Checks</option>`).join('');
     $('#kmWd').innerHTML = `<option value="auto">Auto: 10 words</option><option value="20">20 words</option>`;
     $('#kmGb').innerHTML = `<option value="auto">Auto: 1 board</option><option value="2">2 boards</option><option value="3">3 boards</option>`;
-    $('#kmFf').innerHTML = `<option value="auto">Auto: ${lvFlags(ks.lv)} (by level)</option>` + [2, 4, 6].map(v => `<option value="${v}">${v} false flags</option>`).join('') + '<option value="off">Off</option>';
+    $('#kmFf').innerHTML = `<option value="auto">Auto: ${lvFlags(ks.lv)} (by level)</option>` + [1, 2, 3, 4, 5, 6].map(v => `<option value="${v}">${plural(v, 'false flag')}</option>`).join('') + '<option value="off">Off</option>';
     $('#kmFf').value = String(ks.ff); $('#kmFfF').hidden = ks.mode === 'mean';
     $('#kmMs').innerHTML = `<option value="auto">Auto: ${autoMiss(ks)} (by level)</option>` + [3, 4, 5].map(v => `<option value="${v}">${v} mistakes</option>`).join('');
     $('#kmRd').value = String(ks.rounds); $('#kmPr').value = String(ks.pairs); $('#kmCk').value = String(ks.ck); $('#kmWd').value = String(ks.words); $('#kmSh').value = ks.sHint;
@@ -1098,9 +1098,10 @@
     const g = $('#kmGroups'); if (!g) return;
     const rows = Math.ceil(R.tiles.length / 4), nb = R.found.length, lh = $('#kmGroups .km-lh') ? 34 : 0;
     const fin = $('#kmGroups .km-fin'), avail = bd.clientHeight - 16 - lh - 6 * (rows + nb) - (fin ? fin.offsetHeight + 6 : 0) - ($('#kmGroups .km-sph') ? 26 : 0);
-    let th = Math.max(40, Math.min(innerWidth >= 700 ? 96 : 86, Math.floor(avail / (rows + nb * 0.8 || 1))));
+    const mn = rows > 5 ? 36 : 40; // v19a: six rows (5 or 6 false flags) fit a 320-px phone too
+    let th = Math.max(mn, Math.min(innerWidth >= 700 ? 96 : 86, Math.floor(avail / (rows + nb * 0.8 || 1))));
     bd.style.setProperty('--th', th + 'px');
-    while (th > 40 && bd.scrollHeight > bd.clientHeight + 1) { th--; bd.style.setProperty('--th', th + 'px'); }
+    while (th > mn && bd.scrollHeight > bd.clientHeight + 1) { th--; bd.style.setProperty('--th', th + 'px'); }
     shrink('#kmGroups .km-tile > span');
   }
   function fit() {
@@ -1110,6 +1111,7 @@
     if (!$('#kmRes').hidden && R && R.over) UI.fitOver($('#kmWin'));
   }
   window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (playOn()) fitGroups(); }).observe(bd); // v19a: a two-line message makes the board lower: fit the tiles again
 
   // ---------- header and Lobby ----------
   $('#kmMenu').addEventListener('click', goLobby);
@@ -1141,7 +1143,7 @@
         <li>Extra words that belong to no pair and no group, so the last ones are never obvious: <b>2</b> at Challenge Levels 1 and 2, more as the level rises, <b>6</b> at level 10.</li>
         <li>At levels 1–${FIT_FROM - 1} a false flag fits nothing on the board. From level <b>${FIT_FROM}</b> it <b>could fit just as well</b>, but it isn't the word the game chose: you find out by trying. In Groups of 4, the message says "All 4 could fit" when that happens, and Auto allows one more mistake.</li>
         <li>The results show each false flag, with the lock or the group it could have joined.</li>
-        <li>Setup › More options: Auto (by level), 2, 4, 6 or Off. <b>Meaning</b> has none: its wrong meanings already do that job.</li>`)}
+        <li>Setup › More options: Auto (by level), any number from 1 to 6, or Off. <b>Meaning</b> has none: its wrong meanings already do that job.</li>`)}
       ${sec('🗂️ Groups of 4', `
         <li><b>16 word tiles</b> hide <b>4 groups of 4</b>. Tap 4 words that belong together, then press <b>✔ Submit</b> (tap a picked tile again to drop it).</li>
         <li>A right group rises to the top as a <b>band</b> with its <b>link</b> (what the 4 words share) and its tier: <b>Bronze</b> (the plainest) · <b>Silver</b> · <b>Gold</b> · <b>Master</b> (the trickiest, often wordplay, such as words that come before or after the same word).</li>

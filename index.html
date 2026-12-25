@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v19</title>
+  <title>Master Keys · v19a</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v19</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v19a</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -193,9 +193,9 @@
             <p class="glast" id="xlLast"></p>
           </div></div>
         </div>
-        <!-- v19: Key Clues (Game Plan G6; JM CD-195): one hidden word, ten one-word clues, false flags -->
+        <!-- v19: PassKeys (Key Clues until v19a; Game Plan G6; JM CD-195): one hidden word, ten one-word clues, false flags -->
         <div class="gcard" id="clCard" data-g="clues">
-          <div class="ghead"><img class="gico" src="icons/keyclues.svg" alt=""><div><p class="gname"><span data-mk="clues">Key Clues</span><span class="newb" id="clNewB">NEW</span></p><p class="gpitch" data-pitch="One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!">One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show Key Clues details" data-mk-aria="Show {clues} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/keyclues.svg" alt=""><div><p class="gname"><span data-mk="clues">PassKeys</span><span class="newb" id="clNewB">NEW</span></p><p class="gpitch" data-pitch="One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!">One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show Key Clues details" data-mk-aria="Show {clues} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="clRec"></div>
             <div class="gres" id="clUnf" hidden></div>
@@ -442,7 +442,7 @@
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="rkOptsSum"></span></summary>
         <div class="opts-body"><div class="pair">
           <label class="field"><span class="lbl">Clue</span><select id="rkCl"><option value="auto">Auto (default): hidden at levels 7–10</option><option value="always">Always shown</option><option value="hint">Always hidden (💡 shows it)</option></select></label>
-          <label class="field"><span class="lbl">🚩 False flags</span><select id="rkFf"><option value="auto">Auto (default): from level 4</option><option value="off">Off</option></select></label>
+          <label class="field"><span class="lbl">🚩 False flags</span><select id="rkFf"><option value="auto">Auto (default): from level 4</option><option value="1">1 false flag</option><option value="2">2 false flags</option><option value="3">3 false flags</option><option value="off">Off</option></select></label>
         </div></div>
       </details>
       <div class="vt-stats rk-only" id="rkStats"></div>
@@ -1044,17 +1044,17 @@
     </div>
   </section>
 
-  <!-- ===== v19: Key Clues (keyclues.js): Setup, a word with its clue ladder, the results. It borrows KeyCubes' glass bar,
+  <!-- ===== v19: PassKeys (Key Clues until v19a; keyclues.js): Setup, a word with its clue ladder, the results. It borrows KeyCubes' glass bar,
        clock and results and KeyCode's drawn keyboard ===== -->
   <section id="keyclues" class="screen" hidden>
     <header class="vt-top kc-top clu-top">
       <button class="icon-btn" id="clMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
       <img class="ck-ico" src="icons/keyclues.svg" alt="">
-      <h2 class="vt-title ck-title"><span data-mk="clues">Key Clues</span><small id="clSub">Setup</small></h2>
+      <h2 class="vt-title ck-title"><span data-mk="clues">PassKeys</span><small id="clSub">Setup</small></h2>
       <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
       <button class="icon-btn" id="clNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
-      <button class="icon-btn" id="clSet" type="button" aria-label="Key Clues Setup" data-mk-aria="{clues} Setup" title="Setup">⚙</button>
-      <button class="icon-btn" id="clHelp" type="button" aria-label="How To Play Key Clues" data-mk-aria="How To Play {clues}">?</button>
+      <button class="icon-btn" id="clSet" type="button" aria-label="PassKeys Setup" data-mk-aria="{clues} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="clHelp" type="button" aria-label="How To Play PassKeys" data-mk-aria="How To Play {clues}">?</button>
     </header>
     <div class="home-wrap ck-wrap kc-setup" id="clSetup">
       <div class="unfin" id="clSetUnf" hidden><span id="clSetUnfTxt"></span><button class="btn primary" id="clSetResume" type="button">▶ Resume</button></div>
@@ -1071,7 +1071,7 @@
       </div>
       <label class="field"><span class="lbl">Letters</span><select id="clLn"></select></label>
       <p class="opt-desc" id="clDesc"></p>
-      <button class="btn primary big" id="clStart" type="button">▶ Start Key Clues</button>
+      <button class="btn primary big" id="clStart" type="button">▶ Start PassKeys</button>
       <details class="opts" id="clOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="clOptsSum"></span></summary>
         <div class="opts-body">
@@ -1095,7 +1095,7 @@
             <div class="clu-info"><span id="clInL"></span><span id="clInR"></span></div>
             <div class="clu-now"><span class="clu-wd" id="clWd"></span><span class="clu-cw" id="clCw" aria-live="polite"></span><span class="clu-xfl" id="clXfl" aria-hidden="true"></span></div>
             <div class="clu-lad" id="clLad"></div>
-            <div class="clu-boxes" id="clBoxes"></div>
+            <div class="clu-ans"><div class="clu-boxes" id="clBoxes"></div><button class="btn mk-clr" id="clX" type="button" tabindex="-1" title="Clear the letters you typed" aria-label="Clear the letters you typed" hidden>✕</button></div>
           </div>
           <button class="kc-pz" id="clPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
         </div>
@@ -1230,7 +1230,7 @@
   <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
   <script src="keysteps.js"></script><!-- v16: KeySteps, the word ladder (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
   <script src="crosslock.js"></script><!-- v17: CrossLock, clued rows and a secret lock word (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
-  <script src="keyclues-data.js"></script><!-- v19: the Key Clues words (generated by tools/build-keyclues-data.ps1 from wordlists/keyclues.txt) -->
-  <script src="keyclues.js"></script><!-- v19: Key Clues, one hidden word and ten one-word clues -->
+  <script src="keyclues-data.js"></script><!-- v19: the PassKeys words (generated by tools/build-keyclues-data.ps1 from wordlists/keyclues.txt) -->
+  <script src="keyclues.js"></script><!-- v19: PassKeys, one hidden word and ten one-word clues -->
 </body>
 </html>

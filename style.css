@@ -4288,6 +4288,10 @@ html[data-screen="night"] .clu-board.paused .clu-in { filter: blur(14px) brightn
 .clu-sl.fake { background: repeating-linear-gradient(45deg, #7a3134 0 9px, #682528 9px 18px); } .clu-sl.fake .t { text-decoration: line-through; text-decoration-thickness: 2px; }
 .clu-sl.rest { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .72); }
 /* the letter boxes */
+.clu-ans { flex: none; position: relative; }
+/* v19a: the shared ✕ that takes back what was typed or placed (the look of KeyMates' ✕); the game sets its place and size */
+.btn.mk-clr { position: absolute; z-index: 2; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; font: 800 17px/1 var(--emoji); border-radius: 10px; }
+.btn.mk-clr[hidden] { display: none; }
 .clu-boxes { flex: none; display: flex; justify-content: center; gap: 5px; padding-top: 2px; }
 .clu-boxes.shake { animation: kmShake .45s; }
 .clu-b { width: var(--bx, 44px); height: calc(var(--bx, 44px) * 1.08); border-radius: 9px; display: grid; place-items: center; font: 900 calc(var(--bx, 44px) * .6)/1 system-ui, sans-serif; color: #fff; background: linear-gradient(#22303e, #17212b); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .22); }

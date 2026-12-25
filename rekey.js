@@ -39,9 +39,10 @@
   const STEP = 5, ADD_MIN = 2, SKIP_S = 5; // … 1 s less after every 5 words solved, never under 2 s; a Skip takes 5 s off the clock
   const addFor = (lv, n) => Math.max(ADD_MIN, ADD[lv - 1] - Math.floor(n / STEP)); // n = words solved before this one
   const CAP = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]; // the hardest word level allowed (the same steps as KeyRing)
-  // letters in the answer, and false-flag letters, by Challenge Level (plan section 3); never more than 8 tiles
+  // letters in the answer, and false-flag letters, by Challenge Level (plan section 3); never more than 8 tiles on Auto, 10 with 3 false flags
   const LENS = [[4], [4, 5], [5], [5], [5], [6], [6], [6], [6, 7], [6, 7]];
   const flagsAt = (lv, len) => lv < 4 ? 0 : lv < 8 ? 1 : lv === 8 ? 2 : 8 - len;
+  const flagN = (ff, lv, len) => ff === 'off' ? 0 : +ff || flagsAt(lv, len); // v19a: Setup's own number (1, 2 or 3) goes for every level
   const hiddenClue = (clue, lv) => clue === 'hint' || (clue !== 'always' && lv >= 7);
   // a record needs the standard help: False flags on Auto, and no clue shown where the level hides it
   const fair = g => g.ff === 'auto' && !(g.clue === 'always' && g.lv >= 7);
@@ -91,7 +92,7 @@
       // from level 5, about a third of the words are the level's rarer ones, while there are any fresh ones
       if (lv >= 5 && Math.random() < 0.35) { const hard = c.filter(x => x.l >= CAP[lv - 1] - 1); if (hard.length) c = hard; }
       for (const x of shuffled(c).slice(0, 20)) {
-        const f = flagsFor(x, ff === 'off' ? 0 : flagsAt(lv, len), lv); if (f == null) continue;
+        const f = flagsFor(x, flagN(ff, lv, len), lv); if (f == null) continue;
         const cl = cluesOf(x, lv);
         store.set(RECENT_KEY, [x.w, ...recent.filter(w => w !== x.w)].slice(0, 400));
         return { w: x.w, c: cl[Math.floor(Math.random() * cl.length)], f, ls: scramble(x.w, f) };
@@ -166,11 +167,11 @@
   function paintSetup() {
     const seg = (id, v) => { for (const b of document.querySelectorAll(`#${id} button`)) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
     seg('rkWay', ks.way); $('#rkLv').value = ks.lv; $('#rkTm').value = ks.timer; $('#rkCl').value = ks.clue; $('#rkFf').value = ks.ff;
-    const surv = ks.way === 'surv', L = LENS[ks.lv - 1], len = L.length > 1 ? `${L[0]}–${L[1]}` : L[0], fl = ks.ff === 'off' ? 0 : flagsAt(ks.lv, L[0]), fl2 = ks.ff === 'off' ? 0 : flagsAt(ks.lv, L[L.length - 1]);
+    const surv = ks.way === 'surv', L = LENS[ks.lv - 1], len = L.length > 1 ? `${L[0]}–${L[1]}` : L[0], fl = flagN(ks.ff, ks.lv, L[0]), fl2 = flagN(ks.ff, ks.lv, L[L.length - 1]);
     $('#rkTmF').hidden = surv;
     $('#rkDesc').textContent = (surv ? `${SURV_START} seconds to start; each solved word adds ${ADD[ks.lv - 1]} s, 1 s less after every ${STEP} words (never under ${ADD_MIN} s). A skip takes ${SKIP_S} s. How many words can you last?` : `${ROUNDS} words, up to 3 points each: 3 with no help, 2 after one hint, 1 after more.`)
       + ` Level ${ks.lv}: answers of ${len} letters${fl ? `, plus ${fl === fl2 ? fl : `${Math.min(fl, fl2)}–${Math.max(fl, fl2)}`} false-flag letter${Math.max(fl, fl2) > 1 ? 's' : ''}` : ''}, ${hiddenClue(ks.clue, ks.lv) ? 'the clue hidden (💡 Clue shows it)' : 'the clue shown'}.`;
-    $('#rkOptsSum').textContent = `Clue: ${{ auto: 'Auto', always: 'Always shown', hint: 'As a hint' }[ks.clue] || 'Auto'} · False flags: ${ks.ff === 'off' ? 'Off' : 'Auto'}`;
+    $('#rkOptsSum').textContent = `Clue: ${{ auto: 'Auto', always: 'Always shown', hint: 'As a hint' }[ks.clue] || 'Auto'} · False flags: ${ks.ff === 'off' ? 'Off' : +ks.ff || 'Auto'}`;
     X.paintBsPrev();
     const u = unfinished(); $('#krSetUnf').hidden = !u; if (u) $('#krSetUnfTxt').textContent = unfText();
     $('#rkStart').textContent = u ? '🆕 New Game' : `▶ Start ${NM.rekey}`; $('#rkStart').classList.toggle('primary', !u);
@@ -507,7 +508,7 @@
         <li><b>Answer:</b> swipe the letters in order and let go; or tap them one by one (tap the last one again to take it back); or type them (<b>⌫</b> takes one back, <b>Esc</b> clears, <b>Space</b> shuffles). The boxes show how long the answer is. It is checked at its last letter. Wrong tries cost nothing.</li>
         <li><b>🔟 Ten Rounds:</b> ${ROUNDS} words, up to 30 points: <b>3</b> for a word with no help, <b>2</b> after one hint, <b>1</b> after more, 0 if you skip it. Untimed as standard, or one clock for the whole game.</li>
         <li><b>⏳ Survival:</b> ${SURV_START} seconds to start. A solved word adds time: ${ADD[0]} s at level 1, down to ${ADD[9]} s at level 10. After every ${STEP} words you solve, a word adds 1 s less, but never under ${ADD_MIN} s. The game ends when the clock runs out.</li>
-        <li><b>🚩 False flags:</b> from level 4 the Ring also holds letters that are <b>not</b> in the answer: one at levels 4–7, two at level 8, one or two at 9–10. False flags can be switched off under ▸ More options.</li>
+        <li><b>🚩 False flags:</b> from level 4 the Ring also holds letters that are <b>not</b> in the answer: one at levels 4–7, two at level 8, one or two at 9–10. Under ▸ More options you can pick <b>1, 2 or 3</b> for every level, or switch them off.</li>
         <li><b>The clue</b> shows from the start at levels 1–6. At levels 7–10 it is hidden, and <b>💡 Clue</b> shows it. ▸ More options can keep it always shown, or always as a hint.</li>
         <li><b>The corner buttons</b> take two taps. <b>💡 Clue</b>, <b>🔑 Letter</b> (puts the next right letter in its box; never the last one) and <b>🚩 Flag</b> (takes one false flag off the Ring) cost 🪙1 each and count as hints. <b>⏭ Skip</b> shows the answer and pays 0. It is free in Ten Rounds and takes ${SKIP_S} seconds off the clock in Survival.</li>
         <li><b>Coins:</b> Ten Rounds pays 🪙1 for every 3 points (🪙10 for a perfect 30), plus up to 🪙${SPEED_PER_MIN} per minute on the clock for the seconds left when you solve all ${ROUNDS}. Survival pays 🪙1 a word, up to 🪙${SURV_MAX} a game.</li>
