@@ -25,9 +25,11 @@
   const ks = Object.assign({}, DEF, store.get('cd.rk.settings', {}));
   const saveKs = () => store.set('cd.rk.settings', ks);
   // best results per Challenge Level: ten[lv] = { p: points, t: seconds }, surv[lv] = words
-  // v18a: sv2[lv] = the best Survival played wholly under v18a's harder rules, kept beside surv (which may hold a v18 record)
-  const st = Object.assign({ ten: {}, surv: {}, sv2: {}, nTen: 0, nSurv: 0, words: 0 }, store.get('cd.rk.stats', {}));
+  const st = Object.assign({ ten: {}, surv: {}, nTen: 0, nSurv: 0, words: 0 }, store.get('cd.rk.stats', {}));
   const saveSt = () => store.set('cd.rk.stats', st);
+  // v18b (JM CD-193: C1.1): Survival records start fresh under v18a's harder rules, once: the v18 ones go, and the bests v18a kept
+  // on its own (sv2) take their place. rules: 2 = done. Everything else (Ten Rounds, games, words) stays.
+  if (st.rules !== 2) { const had = st.nTen + st.nSurv; st.surv = st.sv2 || {}; delete st.sv2; st.rules = 2; if (had) saveSt(); }
   const SAVE_KEY = 'cd.rk.save', RECENT_KEY = 'cd.rk.recent';
   const WAYS = { ten: ['🔟', 'Ten Rounds'], surv: ['⏳', 'Survival'] };
   const TIMERS = [[0, 'Untimed'], [60, '1 min per game'], [120, '2 min per game'], [180, '3 min per game'], [300, '5 min per game']];
@@ -467,7 +469,7 @@
     if (UI.coins && pay) UI.coins.add(pay, `${NM.rekey}: ${surv ? plural(n, 'word') : `${pts} of 30 points`}`);
     if (UI.coins && speed) UI.coins.add(speed, `${NM.rekey}: speed (${speed} s)`);
     let best = false; const old = surv ? st.surv[R.lv] : st.ten[R.lv];
-    if (surv) { st.nSurv++; if (ok && R.r2 && n > (st.sv2[R.lv] || 0)) st.sv2[R.lv] = n; if (ok && n && (old == null || n > old)) { st.surv[R.lv] = n; best = true; } }
+    if (surv) { st.nSurv++; if (ok && R.r2 && n && (old == null || n > old)) /* r2: started in v18a or later */ { st.surv[R.lv] = n; best = true; } }
     else { st.nTen++; if (ok && how === 'done' && pts && (!old || pts > old.p || (pts === old.p && sec < old.t))) { st.ten[R.lv] = { p: pts, t: sec }; best = true; } }
     saveSt(); store.set(SAVE_KEY, null);
     const net = pay + speed - R.hintCoins, row = (l, v) => `<tr><td>${l}</td><td class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' + UI.fmtN(-v) : '+' + UI.fmtN(v)}</td></tr>`;

@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v18a-1'; // v18a-1: ReKey Survival gets harder as you go, Skip takes 5 s there; v18-1: ReKey
+const CACHE = 'master-keys-v18b-1'; // v18b-1: ReKey Survival records start fresh, KeyRing's Lobby line covers ReKey; v18a-1: Survival gets harder as you go
 const ASSETS = [
   './',
   'index.html',
