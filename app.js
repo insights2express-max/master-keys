@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v19a'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v19b'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -292,7 +292,7 @@
         <li><b>${NM.mates || 'KeyMates'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed round finished early and ahead of the Bot. Hints: 💡 Key 2, ➕ Check 2, 💡 Link 2, 🧲 Mates 1, 💡 50 : 50 1 (free in Solo unless Solo Hints = Paid).</li>
         <li><b>${NM.steps || 'KeySteps'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed ladder finished early and ahead of the Bot. Hints: 🔦 Spot 1, 💬 Clue 2 1, 🔑 Rung or Step 2 (free in Solo unless Solo Hints = Paid).</li>
         <li><b>${NM.xl || 'CrossLock'}:</b> a Duel won 10, a draw 5; the lock opened early pays 1 a row still open (5 at most); plus speed coins for a timed lock finished early and ahead of the Bot. Hints: 💬 Clue 2 1, 🔤 Letter 1, 🔑 Row 2 (free in Solo unless Solo Hints = Paid).</li>
-        <li><b>${NM.clues || 'PassKeys'}:</b> a Duel won 10, a draw 5; Solo pays 1 for every 5 points (10 a game at most); plus speed coins on a timer when you solve every word (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
+        <li><b>${NM.clues || 'PassKeys'}:</b> a Duel won 20, a draw 10; Solo pays 1 for every 2 points (25 a game at most); plus speed coins on a timer when you solve every word (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
         <li><b>Solve a ${NM.lock} word:</b> ${COIN.vaultLetter} per letter, ${COIN.vaultSpare} per guess to spare, plus speed coins in timed rounds (up to ${COIN.speedPerMin} per minute of the clock).</li>
       </ul>
       ${coinData.log.length ? `<h3>Latest</h3><table class="score-table coin-log">${coinData.log.map(([t, n, w]) => `<tr><td>${esc(newName(w))}<small> · ${when(t)}</small></td><td class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? '−' + -n : '+' + n}</td></tr>`).join('')}</table>` : ''}
@@ -4144,6 +4144,24 @@
       e.preventDefault(); e.stopPropagation(); pz.click(); return;
     }
   }, true);
+  // v19b (JM CD-198: 4.1.1): the white score boxes never spill out of their player's box, in every game: when a score is too wide the
+  // avatar gets a little smaller first, then both scores shrink together. It looks again whenever a score or the size of the screen changes
+  function fitScores(bar) {
+    const top = bar.classList.contains('topbar'), els = [...bar.querySelectorAll(top ? '.pl .sc' : '.kc-side .sc')]; if (!bar.offsetWidth) return;
+    const over = el => {
+      const s = el.closest(top ? '.pl' : '.kc-side'); if (!el.offsetWidth) return false; const b = s.getBoundingClientRect(), r = el.getBoundingClientRect(), c = getComputedStyle(s), av = top ? null : s.querySelector('.av');
+      if (top) return s.scrollWidth > s.clientWidth + 1 || r.left < b.left + 1 || r.right > b.right - 1;
+      return el.offsetWidth > s.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) - (av && av.offsetWidth ? av.offsetWidth + (parseFloat(c.columnGap) || 0) : 0) + 0.5;
+    };
+    bar.classList.remove('sc-tight', 'sc-mini'); els.forEach(el => { el.style.fontSize = ''; }); if (!els.some(over)) return;
+    bar.classList.add('sc-tight'); const shrink = lo => { let f = Math.max(...els.map(el => parseFloat(getComputedStyle(el).fontSize))); while (f > lo && els.some(over)) { f--; els.forEach(el => { if (parseFloat(getComputedStyle(el).fontSize) > f) el.style.fontSize = f + 'px'; }); } };
+    shrink(15); if (els.some(over)) { bar.classList.add('sc-mini'); els.forEach(el => { el.style.fontSize = ''; }); shrink(11); } // the narrowest phones: the avatar makes room
+  }
+  for (const bar of document.querySelectorAll('.kc-bar, .topbar')) {
+    const go = () => fitScores(bar), mo = window.MutationObserver && new MutationObserver(go);
+    if (mo) bar.querySelectorAll('.sc').forEach(el => mo.observe(el, { childList: true, characterData: true, subtree: true }));
+    if (window.ResizeObserver) new ResizeObserver(go).observe(bar); else window.addEventListener('resize', go);
+  }
   window.CDUI = {
     avC, // v17c: an avatar icon, moved to the exact center of its frame
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord

@@ -239,6 +239,9 @@
   // v17b (JM CD-189: C3.1): in the lock word, fewer right letters stay as the level rises (picked at random when the guess is made)
   function lockStay() { const had = R.lkeep.filter(r => !R.by[r]), right = openRows().filter(r => R.lty[r] === R.P.s[r] && !had.includes(r)); return keepRight() ? had.concat(shuffled(right).slice(0, KEEP(M.lv, right.length))) : []; }
   function settleLock() { R.lkeep = keepRight() ? (R.lstay || lockStay()) : []; R.lstay = null; clearLock(); }
+  // v19b (JM CD-199: AP 2): the ✕ at the end of the row (or Esc) takes back every letter typed; given, lent and kept letters stay
+  const clrRow = () => !canPlay() ? -1 : R.lk ? (R.lbad ? -1 : lkTyped().pop() ?? -1) : R.act >= 0 && !R.bad[R.act] && typedB(R.act).length ? R.act : -1; // the row that shows it
+  function clearTyped() { if (clrRow() < 0) return; eatS = null; msg(''); snd('key'); if (R.lk) clearLock(); else clearRow(R.act); render(); }
   let badN = 0;
   function settleSoon(f) { const n = ++badN; later(() => { if (n === badN && !R.over) { f(); render(); } }, 1000); } // the wrong letters show red for a second (or until the next key)
   function back() {
@@ -457,7 +460,7 @@
   const SHACKLE = open => { const d = open ? 'M9 27V13a11 11 0 0 1 22 0v30' : 'M9 42V20a11 11 0 0 1 22 0v22'; return `<svg viewBox="0 0 40 40" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="${d}" fill="none" stroke="#56616d" stroke-width="7.5"/><path d="${d}" fill="none" stroke="#dfe5eb" stroke-width="5"/></svg>`; };
   const leftCols = () => Math.max(...R.P.rows.map(r => r.i)), cols = () => leftCols() + 1 + Math.max(...R.P.rows.map(r => r.w.length - 1 - r.i));
   function render(pop) {
-    const P = R.P, ps = new Set(pop || []), cu = R.lk || R.over ? -1 : curAt(), lc = R.lk && !R.lbad ? lockCur() : -1, on = clueOn(), gl = leftCols(), more = need() - doneN();
+    const P = R.P, ps = new Set(pop || []), cu = R.lk || R.over ? -1 : curAt(), lc = R.lk && !R.lbad ? lockCur() : -1, on = clueOn(), gl = leftCols(), more = need() - doneN(), cr = clrRow();
     const tag = R.lock ? '<b>Lock open</b>' : jammed() ? `<b>Lock jammed</b><br>${nR()} letters` : `<b>Lock word</b><br>${nR()} letters`;
     const info = on ? `<b>${clueT(P.sc)}</b>` : M.clue === 'end' ? 'Its clue shows<br>at the end' : `Clue after ${more}<br>more row${more === 1 ? '' : 's'}`;
     let h = `<div class="xl-band"></div><div class="xl-head"><div class="xl-sd xsl">${tag}</div><button class="xl-shk" type="button" tabindex="-1" data-lock title="The lock" aria-label="The lock">${SHACKLE(!!R.lock)}</button><div class="xl-sd xsr">${info}</div></div>`;
@@ -470,6 +473,7 @@
         if (ps.has(r + '/' + j)) cls += ' xp';
         b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${gl - x.i + j + 2}${k && !by && !gold ? ';' + UI.tileSt(xs.ts, ch) : ''}">${t || ''}</span>`;
       });
+      if (r === cr) b += `<button class="btn mk-clr" type="button" tabindex="-1" data-clr style="grid-column:${gl - x.i + x.w.length + 2}" title="Clear the letters you typed" aria-label="Clear the letters you typed">✕</button>`;
       const cl = `<div class="xl-c"><span class="xl-t${x.c.length + (R.c2[r] ? x.c2.length + 5 : 0) > 34 ? ' lg' : ''}">${clueT(x.c)}${R.c2[r] ? ` <small>or: ${clueT(x.c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${botAv()}</span> ` : by === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>` : ''}</div>`;
       h += `<div class="xl-r ${by || ''}${!R.lk && r === R.act && !by && !R.over ? ' xa' : ''}" data-r="${r}"${by ? '' : ` role="button" aria-label="Row ${r + 1}, ${x.w.length} letters: ${esc(x.c)}"`}><span class="xl-n" style="grid-column:${gl - x.i + 1}" aria-hidden="true">[${x.w.length}]</span>${b}${cl}</div>`;
     });
@@ -497,6 +501,7 @@
   }
   bd.addEventListener('click', e => {
     if (!canPlay()) return;
+    if (e.target.closest('[data-clr]')) { clearTyped(); return; }
     if (e.target.closest('[data-lock]')) { lockMode(!R.lk); return; }
     const row = e.target.closest('.xl-r'); if (!row) return;
     const r = +row.dataset.r; if (R.by[r]) return;
@@ -509,7 +514,7 @@
   // ---------- the buttons (coin buttons: two taps to buy, as in every game) and the drawn keyboard ----------
   const CB = (id, ic, nm, x) => `<button class="btn coinbtn${x || ''}" type="button" data-h="${id}"><span class="ic">${ic}</span><span class="nm">${nm}</span><span class="cp"></span></button>`;
   $('#xlBtns').innerHTML = CB('c2', '💬', 'Clue 2') + CB('let', '🔤', 'Letter') + CB('row', '🔑', 'Row') + CB('lock', '🔒', 'Lock', ' lockb');
-  $('#xlTip').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> pick the row · <kbd>←</kbd><kbd>→</kbd> pick the box · <kbd>Enter</kbd> the lock · <kbd>Esc</kbd> back to the rows · <kbd>Space</kbd> pause';
+  $('#xlTip').innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> pick the row · <kbd>←</kbd><kbd>→</kbd> pick the box · <kbd>Enter</kbd> the lock · <kbd>Esc</kbd> clear, or back to the rows · <kbd>Space</kbd> pause';
   $('#xlKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫'].map(r => `<div class="kd-kr">${[...r].map(c => `<button class="kd-k${c === '⌫' ? ' wide' : ''}" type="button" tabindex="-1" data-k="${c}"${c === '⌫' ? ' aria-label="Backspace"' : ''}>${c}</button>`).join('')}</div>`).join('');
   $('#xlKb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; if (k.dataset.k === '⌫') back(); else typeL(k.dataset.k); });
   const paid = () => M.mode === 'duel' || M.sHint === 'paid';
@@ -771,7 +776,7 @@
     if (k === ' ') { e.preventDefault(); if (!e.repeat) setPause(!R.paused); return; }
     if (R.paused) return;
     if (k === 'Enter') { e.preventDefault(); if (!e.repeat) lockMode(!R.lk); return; }
-    if (k === 'Escape') { if (R.lk) { e.preventDefault(); lockMode(false); } return; }
+    if (k === 'Escape') { if (R.lk) { e.preventDefault(); lockMode(false); } else if (clrRow() >= 0) { e.preventDefault(); clearTyped(); } return; }
     if (k === 'Backspace') { e.preventDefault(); back(); return; }
     if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (R.lk) lockMode(false); else step(k === 'ArrowUp' ? -1 : 1); return; }
     if (k === 'ArrowLeft' || k === 'ArrowRight') {
@@ -789,9 +794,9 @@
   // ---------- layout: rows as tall and boxes as wide as the board allows ----------
   function fitGrid() {
     if (!R) return;
-    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, bw = bd.clientWidth - 16 - gut, bh = bd.clientHeight - 14 - hd, C = cols();
+    const big = innerWidth >= 700 && !side(), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, xw = big ? 42 : innerWidth < 340 ? 26 : 32, bw = bd.clientWidth - 16 - gut - xw, bh = bd.clientHeight - 14 - hd, C = cols();
     const rh = Math.max(24, Math.min(big ? 60 : 46, Math.floor(bh / nR()))), bx = Math.min(rh + 4, Math.floor((big ? bw * 0.56 : bw) / C)), set = (k, v) => bd.style.setProperty(k, v);
-    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', Math.max(0, Math.min(400, bw - bx * C - 6)) + 'px');
+    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--xw', xw + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', Math.max(0, Math.min(400, bw - bx * C - 6)) + 'px');
   }
   function fit() {
     if (!screenOn()) return;
@@ -820,7 +825,7 @@
       ${sec('The Basics', `
         <li>Open ${NM.xl} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li><b>Solving a row:</b> tap a row, and its clue shows in the clue bar (on a tablet or a computer, every clue also sits beside its row). <b>‹</b> and <b>›</b> step through the open rows.</li>
-        <li><b>Typing:</b> type only the missing letters, or simply the whole word. It is checked as soon as the last box is filled. If a word is wrong, only the <b>wrong letters</b> come out and the right ones stay (Setup › More options can clear the whole word instead). Tap a box of the row you are on to fill just that box.</li>
+        <li><b>Typing:</b> type only the missing letters, or simply the whole word. It is checked as soon as the last box is filled. If a word is wrong, only the <b>wrong letters</b> come out and the right ones stay (Setup › More options can clear the whole word instead). Tap a box of the row you are on to fill just that box. <b>⌫</b> takes back one letter, the <b>✕</b> at the end of the row takes back all you typed.</li>
         <li><b>[5]</b> beside a row is its number of letters. <b>Colors:</b> your Tile Color (cream by default) = given or lent, blue = you are typing, green = your row, purple = the Bot's row, gold = the lock.</li>`)}
       ${sec('Lent letters', `
         <li>A solved row <b>lends</b> some of its letters to other rows that have the same letter, the emptiest rows first. So every row you solve helps with the next.</li>
@@ -862,7 +867,7 @@
         <li>Under <b>▸ More options</b>: Lock word's clue, Letters lent per row, Locks per game (1 or 3), After a wrong word and Solo Hints (Free / Paid).</li>
         <li>Every lock is made fresh from our Lexicon, and a secret word doesn't come back for at least ${RECENT_S} locks.</li>`)}
       ${sec('Keys (computers)', `
-        <li>Type the letters · <b>↑</b> / <b>↓</b> pick the row · <b>←</b> / <b>→</b> pick the box · <b>Backspace</b> deletes · <b>Enter</b> goes to the lock · <b>Esc</b> goes back to the rows · <b>Space</b> pause · on the results, <b>Enter twice</b> = the next lock or a New Game.</li>`)}
+        <li>Type the letters · <b>↑</b> / <b>↓</b> pick the row · <b>←</b> / <b>→</b> pick the box · <b>Backspace</b> deletes · <b>Enter</b> goes to the lock · <b>Esc</b> clears what you typed (in the lock: goes back to the rows) · <b>Space</b> pause · on the results, <b>Enter twice</b> = the next lock or a New Game.</li>`)}
       ${sec('Results and Your Stats', `
         <li>The results show the one-row win report, the secret word with its clue, your time, hints and coins, and every row with its clue and who got it.</li>
         <li>Games, Duels won, your best lock score (without hints), locks opened early and your Solo bests are kept on this device. Every game also goes into <b>📜 Game History</b>.</li>`)}

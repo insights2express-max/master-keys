@@ -2839,6 +2839,7 @@ html[data-screen="night"] .kc-bn { filter: brightness(.75) saturate(.7); }
 .kc-side .sc { display: inline-block; justify-self: start; padding: 0 8px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
   font: 900 27px/1.08 system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-text-stroke: 1px #000; paint-order: stroke fill; }
 .kc-side.me .sc { color: var(--you); }
+.kc-bar.sc-tight .kc-side .sc { padding: 0 5px; } .kc-bar.sc-tight .kc-side .sc small { font-size: 10px; margin-left: 1px; } .kc-bar.sc-tight .kc-side .av { width: 28px; height: 28px; font-size: 18px; } .kc-bar.sc-mini .kc-side .av { display: none; } .kc-bar.sc-mini .kc-side .sc { grid-column: 1 / -1; } /* v19b (JM CD-198: 4.1.1): app.js fitScores */
 .kc-side.bot .sc { color: var(--opp); justify-self: end; }
 .kc-bar.multi .kc-side .sc { font-size: 27px; }
 html[data-screen="night"] .kc-side .sc { background: #262626; box-shadow: inset 0 0 0 1px #3a3a3a; -webkit-text-stroke: 0; }
@@ -4018,7 +4019,7 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-band { position: absolute; z-index: 0; top: calc(var(--hd) - 4px); bottom: -5px; left: calc(var(--gut) + var(--bx) * var(--gc) - 3px); width: calc(var(--bx) + 6px); border-radius: 9px; background: linear-gradient(90deg, #8f6200, #ffe48c 14%, #e7b416 45%, #c08a08 85%, #7a5100); box-shadow: 0 0 14px rgba(231, 180, 22, .35), inset 0 1px 0 rgba(255, 255, 255, .6); }
 .xl-grid.lk .xl-band { box-shadow: 0 0 0 3px #4fc3f7, 0 0 20px 5px rgba(79, 195, 247, .7); }
 .lockopen .xl-band { background: linear-gradient(90deg, #0f6b34, #8ff0b0 14%, #35c167 45%, #1e9e4a 85%, #0c4d25); box-shadow: 0 0 16px rgba(53, 193, 103, .5); }
-.xl-r { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), var(--bx)) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; touch-action: manipulation; }
+.xl-r { display: grid; grid-template-columns: var(--gut) repeat(var(--cols), var(--bx)) var(--xw, 32px) auto; align-items: center; height: var(--rh); position: relative; z-index: 1; cursor: pointer; touch-action: manipulation; }
 .xl-r:is(.me, .bot, .hint) { cursor: default; }
 .xl-b { grid-row: 1; width: calc(var(--bx) - 3px); height: calc(var(--rh) - 4px); margin: 0 auto; border-radius: 7px; display: grid; place-items: center; font: 900 calc(min(var(--bx), var(--rh)) * .56)/1 system-ui, sans-serif; position: relative;
   background: linear-gradient(#22303e, #17212b); color: #fff; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .22); }
@@ -4032,6 +4033,7 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-r.bot .xl-b { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
 .xl-r .xl-b.xg.xk { color: #3b2a0b; background: radial-gradient(ellipse 80% 40% at 50% 20%, rgba(255, 255, 255, .75), rgba(255, 255, 255, 0) 70%), linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 3px rgba(0, 0, 0, .5); }
 .xl-r.xa::before { content: ''; position: absolute; inset: 0 -5px; border-radius: 9px; background: rgba(79, 195, 247, .2); box-shadow: 0 0 0 2px rgba(79, 195, 247, .85); z-index: -1; }
+.xl-r > .btn.mk-clr { position: relative; grid-row: 1; justify-self: start; margin-left: 3px; width: calc(var(--xw, 32px) - 4px); height: min(38px, calc(var(--rh) - 4px)); font-size: 15px; } /* v19b: the ✕; its place is always kept, so no box moves */
 .xl-r.shake { animation: kmShake .45s; }
 .xl-b.xp { animation: kmPop .34s cubic-bezier(.3, 1.6, .5, 1); }
 .xl-n { grid-row: 1; justify-self: end; padding-right: 14px; font: italic 500 17px/1 system-ui, sans-serif; color: rgba(213, 229, 247, .62); white-space: nowrap; } /* v17a (JM CD-188: 1.4.2): the number of letters; v17b (CD-189: 1.4.1): half again as big, 10 px further left */
@@ -4261,10 +4263,10 @@ html[data-screen="night"] .clu-board.paused .clu-in { filter: blur(14px) brightn
 .clu-board.tf-y.tf-a { animation: tfYa 1s ease-out; } .clu-board.tf-y.tf-b { animation: tfYb 1s ease-out; }
 .clu-board.tf-r.tf-a { animation: tfRa 1s ease-out; } .clu-board.tf-r.tf-b { animation: tfRb 1s ease-out; }
 .clu-info { flex: none; display: flex; justify-content: space-between; gap: 8px; font: 700 12.5px/1.2 system-ui, sans-serif; color: rgba(232, 241, 251, .85); white-space: nowrap; }
-.clu-info .fl { color: #ffb0b0; } .clu-info .e { font-family: var(--emoji); }
+.clu-info > :last-child { text-align: right; } .clu-info .fl { color: #ffb0b0; } .clu-info .nf, .clu-xfl .nf { color: rgba(232, 241, 251, .62); } .clu-xfl .nf { font-size: 11px; } .clu-info .e { font-family: var(--emoji); }
 .clu-big .clu-info { font-size: 15px; }
 /* the newest clue, large, beside the gold disc with what the word is worth */
-.clu-now { flex: none; display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; align-items: center; min-height: 46px; }
+.clu-now { flex: none; display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; align-items: center; min-height: 46px; margin-top: -8px; }
 .clu-cw { text-align: center; font: 400 30px/1.15 var(--tfont); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clu-cw.ans { color: #8ff0b0; letter-spacing: .04em; } .clu-cw.lost { color: #ffb0b0; letter-spacing: .04em; }
 .clu-cw.pop { animation: cluPop .4s cubic-bezier(.3, 1.6, .5, 1); }
@@ -4336,7 +4338,7 @@ html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate
 #keyclues.km-phone .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } #keyclues.km-phone .clu-btns:not(.n3) .btn.next .ic { display: none; }
 #keyclues.clu-short { --kh: 36px; } .clu-short .clu-kb { gap: 4px; } #keyclues.clu-short .btn.coinbtn:not(.mk-bsmp), .clu-short .clu-btns .go { height: 40px; } .clu-short .clu-main { gap: 4px; padding-bottom: 6px; } #keyclues.clu-short .clu-msg { height: 30px; }
 .clu-short .clu-now { min-height: 36px; grid-template-columns: 46px minmax(0, 1fr) 46px; } .clu-short .clu-wd { width: 36px; height: 36px; font-size: 17px; } .clu-short .clu-cw { font-size: 25px; } .clu-short .clu-wd small { font-size: 8px; }
-#keyclues.clu-xs:not(.clu-side) { --kh: 34px; } .clu-xs .clu-info { display: none; } .clu-xs .clu-xfl { display: block; } .clu-xs .clu-in { padding: 5px 8px 8px; gap: 4px; } .clu-xs .clu-lad { gap: 3px 6px; } .clu-xs .clu-now { min-height: 34px; } .clu-xs .clu-wd { width: 34px; height: 34px; }
+#keyclues.clu-xs:not(.clu-side) { --kh: 34px; } .clu-xs .clu-info { display: none; } .clu-xs .clu-now { margin-top: 0; } .clu-xs .clu-xfl { display: block; } .clu-xs .clu-in { padding: 5px 8px 8px; gap: 4px; } .clu-xs .clu-lad { gap: 3px 6px; } .clu-xs .clu-now { min-height: 34px; } .clu-xs .clu-wd { width: 34px; height: 34px; }
 #keyclues.clu-xs .btn.coinbtn:not(.mk-bsmp), .clu-xs .clu-btns .go { height: 38px; } #keyclues.clu-xs .clu-msg { height: 28px; }
 .clu-tiny .clu-btns { gap: 5px; } #keyclues.clu-tiny .btn.coinbtn:not(.mk-bsmp) { font-size: 12px; grid-template-columns: auto; justify-items: center; } #keyclues.clu-tiny .btn.coinbtn .ic { display: none; } .clu-tiny .clu-kb .kd-k.en { font-size: 11px; }
 /* a phone on its side: the clues on the left, the bar, buttons and keys on the right */

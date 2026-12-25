@@ -458,11 +458,6 @@
       el.style.fontSize = '';
       if (el.textContent && el.clientWidth && el.scrollWidth > el.clientWidth) el.style.fontSize = Math.max(13, Math.floor(parseFloat(getComputedStyle(el).fontSize) * el.clientWidth / el.scrollWidth)) + 'px';
     }
-    for (const el of [$('#hkMeSc'), $('#hkBotSc')]) {
-      el.style.fontSize = '';
-      const av = el.parentNode.querySelector('.av'), room = el.parentNode.clientWidth - 16 - (av ? av.offsetWidth + 6 : 0);
-      if (room > 0 && el.offsetWidth > room) el.style.fontSize = Math.max(14, Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / el.offsetWidth)) + 'px';
-    }
   }
   const hd = x => !!(R && R.hinted && R.hinted[x.w]);
   // the order of the list: the Master Key first; Clues by length (so the order gives nothing away); Words A–Z
