@@ -4214,3 +4214,141 @@ html[data-screen="night"] .km-fin button { filter: brightness(.78) saturate(.7);
 @keyframes rkDrop { from { transform: translate(-50%, -110%) scale(.7); } }
 @media (prefers-reduced-motion: reduce) { #rkRing.rk-in .kr-t, .rk-boxes.shake { animation: none; } }
 .seg.rk-mode button { flex-direction: row; justify-content: center; gap: .35em; }
+
+/* =====================================================================
+   v19 (Game Plan G6; JM CD-195): KEY CLUES, one hidden word and up to ten one-word clues (keyclues.js). Like CrossLock it borrows
+   KeyCubes' glass bar, clock, Paused panel and results (kc-*), KeyMates' results column (km-*) and KeyCode's drawn keyboard (kd-*);
+   this block adds the clue ladder, the letter boxes and the notice line. Classes set by the game: km-wide, km-phone, clu-big,
+   clu-low (a low computer window), clu-tab (a tablet held upright), clu-side (a phone on its side), clu-short, clu-xs, clu-tiny.
+   ===================================================================== */
+#keyclues {
+  --kc-fx: radial-gradient(60% 45% at 88% 6%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 8% 94%, rgba(245, 179, 0, .22), transparent 70%);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
+  --kc-well: #0b1016; --kc-glow: #4fc3f7; --km-me: #1e9e4a; --km-bot: #7b4fc4; --ts: 320px; --kh: 44px;
+  background: var(--kc-fx), var(--bg); overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  #keyclues { --kc-fx: radial-gradient(60% 45% at 88% 6%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 8% 94%, rgba(245, 179, 0, .10), transparent 70%);
+    --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78); }
+}
+html[data-screen="night"] #keyclues {
+  --kc-fx: linear-gradient(transparent, transparent);
+  --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
+  --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
+  --kc-well: #0e0e0e; --kc-glow: #6f8fb0;
+}
+#keyclues .kc-top { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto; }
+#keyclues .ck-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#keyclues.km-phone .kc-top { gap: 5px; padding-left: 7px; padding-right: 7px; }
+#keyclues.km-phone .ck-title { font-size: 19px; }
+#keyclues.clu-tiny .kc-top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; } #keyclues.clu-tiny .ck-ico { display: none; }
+#keyclues .kc-side.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #f5b300; } #keyclues .kc-side.bot.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #b48cf2; }
+
+/* ---------- the game screen ---------- */
+.clu-main { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "bar" "board" "msg" "btns" "kb"; }
+.km-wide .clu-main { padding: 6px 18px 12px; }
+.clu-main .kc-bar { grid-area: bar; }
+.clu-board { grid-area: board; position: relative; min-height: 0; border-radius: 18px; background: var(--kc-glass); box-shadow: var(--kc-edge); }
+.clu-in { position: absolute; inset: 0; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; border-radius: inherit; overflow: hidden; }
+.clu-board.paused .clu-in { filter: blur(14px); pointer-events: none; }
+html[data-screen="night"] .clu-in { filter: brightness(.8) saturate(.8); }
+html[data-screen="night"] .clu-board.paused .clu-in { filter: blur(14px) brightness(.8); }
+#clPz { top: 50%; }
+.clu-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
+.clu-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
+.clu-board.tf-y.tf-a { animation: tfYa 1s ease-out; } .clu-board.tf-y.tf-b { animation: tfYb 1s ease-out; }
+.clu-board.tf-r.tf-a { animation: tfRa 1s ease-out; } .clu-board.tf-r.tf-b { animation: tfRb 1s ease-out; }
+.clu-info { flex: none; display: flex; justify-content: space-between; gap: 8px; font: 700 12.5px/1.2 system-ui, sans-serif; color: rgba(232, 241, 251, .85); white-space: nowrap; }
+.clu-info .fl { color: #ffb0b0; } .clu-info .e { font-family: var(--emoji); }
+.clu-big .clu-info { font-size: 15px; }
+/* the newest clue, large, beside the gold disc with what the word is worth */
+.clu-now { flex: none; display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; align-items: center; min-height: 46px; }
+.clu-cw { text-align: center; font: 400 30px/1.15 var(--tfont); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clu-cw.ans { color: #8ff0b0; letter-spacing: .04em; } .clu-cw.lost { color: #ffb0b0; letter-spacing: .04em; }
+.clu-cw.pop { animation: cluPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.clu-wd { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; align-content: center; font: 900 20px/1 system-ui, sans-serif; color: #3b2a0b; background: linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400, inset 0 1px 0 rgba(255, 255, 255, .8), 0 2px 4px rgba(0, 0, 0, .5); }
+.clu-wd small { font: 800 9px/1 system-ui, sans-serif; }
+.clu-big .clu-now { min-height: 60px; grid-template-columns: 64px minmax(0, 1fr) 64px; } .clu-big .clu-cw { font-size: 42px; } .clu-big .clu-wd { width: 58px; height: 58px; font-size: 27px; } .clu-big .clu-wd small { font-size: 11px; }
+.clu-xfl { display: none; text-align: right; color: #ffb0b0; font: 800 14px/1 var(--emoji), system-ui, sans-serif; }
+@keyframes cluPop { 0% { transform: scale(.5); } 100% { transform: none; } }
+/* the ladder: two columns, the hardest clue top left */
+.clu-lad { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--r, 5), minmax(0, 46px)); align-content: center; gap: 4px 8px; }
+.clu-big .clu-lad { grid-template-rows: repeat(var(--r, 5), minmax(0, 60px)); gap: 7px 14px; }
+.clu-sl { min-width: 0; min-height: 0; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 9px; padding: 0 6px 0 4px; text-align: left; color: #fff; font: 800 var(--fs, 15px)/1 system-ui, sans-serif; position: relative; overflow: hidden; cursor: default; touch-action: manipulation;
+  background: linear-gradient(#2d3f52, #1d2a37); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.clu-sl .n { flex: none; min-width: 1.65em; height: 1.5em; border-radius: 6px; display: grid; place-items: center; font-size: .82em; font-variant-numeric: tabular-nums; background: rgba(255, 215, 94, .2); color: #ffd75e; }
+.clu-sl .t { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.clu-sl .f { flex: none; font-family: var(--emoji); font-size: .95em; }
+.clu-sl.shut { background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .3); } .clu-sl.shut .n { background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .45); }
+.clu-sl.now { box-shadow: 0 0 0 2px #f5b300, inset 0 1px 0 rgba(255, 255, 255, .2); }
+.clu-sl.can { cursor: pointer; } @media (hover: hover) { .clu-sl.can:hover { filter: brightness(1.18); } }
+.clu-sl.flag { background: linear-gradient(#7a3134, #571d20); }
+.clu-sl.fake { background: repeating-linear-gradient(45deg, #7a3134 0 9px, #682528 9px 18px); } .clu-sl.fake .t { text-decoration: line-through; text-decoration-thickness: 2px; }
+.clu-sl.rest { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .72); }
+/* the letter boxes */
+.clu-boxes { flex: none; display: flex; justify-content: center; gap: 5px; padding-top: 2px; }
+.clu-boxes.shake { animation: kmShake .45s; }
+.clu-b { width: var(--bx, 44px); height: calc(var(--bx, 44px) * 1.08); border-radius: 9px; display: grid; place-items: center; font: 900 calc(var(--bx, 44px) * .6)/1 system-ui, sans-serif; color: #fff; background: linear-gradient(#22303e, #17212b); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.clu-b.cu { box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #4fc3f7; }
+.clu-b.ty { color: var(--tile-ink); background: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot)); box-shadow: inset 0 -3px 0 var(--tile-edge), inset 0 1px 0 var(--tile-hi, rgba(255, 255, 255, .7)), 0 2px 3px rgba(0, 0, 0, .5); }
+.clu-b:is(.kn, .ok) { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); box-shadow: inset 0 -3px 0 #1e8a46, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.clu-b.bt { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); box-shadow: inset 0 -3px 0 #7b4fc4, inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(0, 0, 0, .45); }
+.clu-b.no { color: #fff; background: linear-gradient(#ee7070, #c43333); box-shadow: inset 0 -3px 0 #8e1c1c, inset 0 1px 0 rgba(255, 255, 255, .5); }
+.mk-ts-ruby .clu-b.no { background: linear-gradient(#ffb25c, #e06a00); box-shadow: inset 0 -3px 0 #9a4700, inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 0 2px #fff; } /* a wrong letter must not look like a Ruby tile */
+.clu-b.pop { animation: cluPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* ---------- the notice line (never on top of a clue), the buttons and the keyboard ---------- */
+.clu-msg { grid-area: msg; height: 30px; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 14px; }
+.clu-msg .kc-mt { padding: 3px 12px; line-height: 1.15; }
+.clu-msg .kc-mt.info { background: var(--primary); color: var(--primary-ink); } .clu-msg .kc-mt.botm { background: var(--km-bot); color: #fff; }
+.clu-msg .kc-mt.idle { background: none; box-shadow: none; color: var(--muted); font-weight: 600; font-size: 13px; }
+.clu-msg .e { font-family: var(--emoji); }
+html[data-screen="night"] .clu-msg .kc-mt.info { background: #2b415f; color: #ddd; } html[data-screen="night"] .clu-msg .kc-mt.botm { background: #4b3577; color: #ddd; }
+.km-phone .clu-msg { height: 37px; } .km-phone .clu-msg .kc-mt { font-size: 13.5px; padding: 3px 9px; }
+.clu-tab .clu-msg { height: 38px; font-size: 17px; }
+.clu-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.clu-btns.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .clu-btns.n1 { grid-template-columns: minmax(0, 1fr); }
+.clu-btns .go { height: 48px; min-height: 0; padding-top: 6px; padding-bottom: 6px; justify-self: center; width: 100%; max-width: 520px; font-size: 18px; }
+#keyclues .btn.coinbtn:not(.mk-bsmp) { min-width: 0; height: 48px; padding: 4px 8px; border-radius: 14px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 15px; line-height: 1.1; }
+#keyclues .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+#keyclues .btn.coinbtn .nm { font-weight: 900; white-space: nowrap; }
+#keyclues .btn.coinbtn .cp { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+#keyclues .btn.coinbtn.off { opacity: .45; }
+#keyclues .btn.coinbtn.next { background: linear-gradient(180deg, #ffe998, #f0b81c 52%, #c98f08); color: #3a2a00; box-shadow: inset 0 0 0 1.5px #8f6200, inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -4px 0 #a87400, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+html[data-screen="night"] #keyclues .btn.coinbtn.next { filter: brightness(.7) saturate(.6); }
+.clu-main .clu-kb { width: 100%; max-width: 620px; justify-self: center; }
+.clu-kb.wait { opacity: .45; pointer-events: none; }
+.clu-kb .kd-k.wide { flex: 1.5 1 0; } .clu-kb .kd-k.en { flex: 1.9 1 0; font-size: 13px; letter-spacing: .02em; }
+.clu-kb .kd-k.en.lit { background: linear-gradient(#4ccb77, #1e8a46); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -3px 0 #0f5f2c, 0 2px 0 rgba(0, 0, 0, .3), 0 0 10px rgba(76, 203, 119, .7); }
+html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate(.7); }
+
+/* ---------- the other screen sizes ---------- */
+#keyclues.km-wide { --kh: 38px; } .km-wide .clu-kb { gap: 5px; }
+.clu-low .clu-lad { gap: 4px 14px; } .clu-low .clu-now { min-height: 48px; grid-template-columns: 54px minmax(0, 1fr) 54px; } .clu-low .clu-wd { width: 48px; height: 48px; font-size: 23px; } .clu-low .clu-cw { font-size: 36px; } .clu-low .clu-in { gap: 5px; padding: 6px 10px 8px; } /* a low computer window: the clue rows get the room */
+#keyclues.clu-tab { --kh: 54px; } .clu-tab .clu-kb { max-width: 700px; gap: 8px; } .clu-tab .clu-kb .kd-k.en { font-size: 16px; } #keyclues.clu-tab .btn.coinbtn:not(.mk-bsmp) { height: 56px; font-size: 17px; } #keyclues.clu-tab .btn.coinbtn .ic { font-size: 25px; } #keyclues.clu-tab .btn.coinbtn .cp { font-size: 13px; }
+#keyclues.km-phone .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } #keyclues.km-phone .btn.coinbtn .ic { font-size: 15px; } .km-phone .clu-btns { gap: 5px; } .km-phone .clu-kb .kd-k.en { font-size: 12px; letter-spacing: 0; }
+#keyclues.km-phone .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } #keyclues.km-phone .clu-btns:not(.n3) .btn.next .ic { display: none; }
+#keyclues.clu-short { --kh: 36px; } .clu-short .clu-kb { gap: 4px; } #keyclues.clu-short .btn.coinbtn:not(.mk-bsmp), .clu-short .clu-btns .go { height: 40px; } .clu-short .clu-main { gap: 4px; padding-bottom: 6px; } #keyclues.clu-short .clu-msg { height: 30px; }
+.clu-short .clu-now { min-height: 36px; grid-template-columns: 46px minmax(0, 1fr) 46px; } .clu-short .clu-wd { width: 36px; height: 36px; font-size: 17px; } .clu-short .clu-cw { font-size: 25px; } .clu-short .clu-wd small { font-size: 8px; }
+#keyclues.clu-xs:not(.clu-side) { --kh: 34px; } .clu-xs .clu-info { display: none; } .clu-xs .clu-xfl { display: block; } .clu-xs .clu-in { padding: 5px 8px 8px; gap: 4px; } .clu-xs .clu-lad { gap: 3px 6px; } .clu-xs .clu-now { min-height: 34px; } .clu-xs .clu-wd { width: 34px; height: 34px; }
+#keyclues.clu-xs .btn.coinbtn:not(.mk-bsmp), .clu-xs .clu-btns .go { height: 38px; } #keyclues.clu-xs .clu-msg { height: 28px; }
+.clu-tiny .clu-btns { gap: 5px; } #keyclues.clu-tiny .btn.coinbtn:not(.mk-bsmp) { font-size: 12px; grid-template-columns: auto; justify-items: center; } #keyclues.clu-tiny .btn.coinbtn .ic { display: none; } .clu-tiny .clu-kb .kd-k.en { font-size: 11px; }
+/* a phone on its side: the clues on the left, the bar, buttons and keys on the right */
+#keyclues.clu-side { --kh: 36px; }
+#keyclues.clu-side .clu-main { max-width: 1000px; gap: 5px 10px; padding: 2px 10px 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board msg" "board btns" "board kb"; }
+#keyclues.clu-side .clu-kb { gap: 4px; align-self: start; } #keyclues.clu-side .clu-msg { height: 28px; } #keyclues.clu-side .clu-cw { font-size: 25px; } #keyclues.clu-side .clu-wd small { font-size: 8px; } #keyclues.clu-side .clu-wd { font-size: 17px; }
+#keyclues.clu-side .kc-side { padding: 3px 6px; } #keyclues.clu-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #keyclues.clu-side .kc-side .nm { display: none; } #keyclues.clu-side .kc-side .av, #keyclues.clu-side .kc-side .sc { grid-row: 1; } #keyclues.clu-side .kc-side .sc { font-size: 19px; } #keyclues.clu-side .kc-clock { font-size: 17px; padding: 3px 9px; }
+#keyclues.clu-side .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } #keyclues.clu-side .btn.coinbtn .ic { font-size: 15px; } #keyclues.clu-side .clu-btns { gap: 5px; } #keyclues.clu-side .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } #keyclues.clu-side .clu-btns:not(.n3) .btn.next .ic { display: none; }
+#keyclues.clu-side .kc-pz { padding: 12px 22px; } #keyclues.clu-side .kc-pz .mk-pzi { display: none; }
+
+/* ---------- results: each word opens to show all its clues ---------- */
+.clu-rw { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; border-left: 5px solid #cf3f3f; overflow: hidden; }
+.clu-rw.me { border-left-color: var(--km-me); } .clu-rw.bot { border-left-color: var(--km-bot); }
+.clu-rw summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; } .clu-rw summary::-webkit-details-marker { display: none; }
+.clu-rw .cv { color: var(--primary); font-weight: 900; } .clu-rw .cv::before { content: '▸'; } .clu-rw[open] .cv::before { content: '▾'; }
+.clu-rw .an { font-weight: 900; letter-spacing: .04em; font-size: 16px; min-width: 0; overflow-wrap: anywhere; } .clu-rw .an small { display: block; font-weight: 600; font-size: 12.5px; letter-spacing: 0; color: var(--muted); }
+.clu-rw .pt { text-align: right; font-weight: 800; font-size: 13px; white-space: nowrap; } .clu-rw .pt b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; } .clu-rw .e { font-family: var(--emoji); }
+.clu-rw .all { padding: 0 12px 10px 30px; font-size: 14px; line-height: 1.6; } .clu-rw .all b { color: var(--ink); } .clu-rw .all .un { color: var(--muted); } .clu-rw .all s { color: #cf3f3f; }
+@media (prefers-reduced-motion: reduce) { .clu-cw.pop, .clu-b.pop, .clu-boxes.shake { animation: none !important; } }

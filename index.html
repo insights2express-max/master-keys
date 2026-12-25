@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v18b</title>
+  <title>Master Keys · v19</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v18b</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v19</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -191,6 +191,20 @@
               <button class="btn big" id="xlSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="xlLast"></p>
+          </div></div>
+        </div>
+        <!-- v19: Key Clues (Game Plan G6; JM CD-195): one hidden word, ten one-word clues, false flags -->
+        <div class="gcard" id="clCard" data-g="clues">
+          <div class="ghead"><img class="gico" src="icons/keyclues.svg" alt=""><div><p class="gname"><span data-mk="clues">Key Clues</span><span class="newb" id="clNewB">NEW</span></p><p class="gpitch" data-pitch="One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!">One hidden word, up to ten one-word clues. The sooner you guess it, the more it pays. Watch out for false flags!</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show Key Clues details" data-mk-aria="Show {clues} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="clRec"></div>
+            <div class="gres" id="clUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="clResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="clNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="clSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="clLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -1030,6 +1044,77 @@
     </div>
   </section>
 
+  <!-- ===== v19: Key Clues (keyclues.js): Setup, a word with its clue ladder, the results. It borrows KeyCubes' glass bar,
+       clock and results and KeyCode's drawn keyboard ===== -->
+  <section id="keyclues" class="screen" hidden>
+    <header class="vt-top kc-top clu-top">
+      <button class="icon-btn" id="clMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keyclues.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="clues">Key Clues</span><small id="clSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="clNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="clSet" type="button" aria-label="Key Clues Setup" data-mk-aria="{clues} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="clHelp" type="button" aria-label="How To Play Key Clues" data-mk-aria="How To Play {clues}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="clSetup">
+      <div class="unfin" id="clSetUnf" hidden><span id="clSetUnfTxt"></span><button class="btn primary" id="clSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="clPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>take turns with the Bot</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="clTs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="clBs"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="clTm"></select></label>
+        <label class="field"><span class="lbl">Challenge Level</span><select id="clLv"></select></label>
+      </div>
+      <label class="field"><span class="lbl">Letters</span><select id="clLn"></select></label>
+      <p class="opt-desc" id="clDesc"></p>
+      <button class="btn primary big" id="clStart" type="button">▶ Start Key Clues</button>
+      <details class="opts" id="clOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="clOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field"><span class="lbl">False flags</span><select id="clFf"></select></label>
+            <label class="field"><span class="lbl">Words per game</span><select id="clWn"></select></label>
+          </div>
+        </div>
+      </details>
+      <div class="vt-stats" id="clStats"></div>
+    </div>
+    <div class="kc-play" id="clPlay" hidden>
+      <div class="clu-main" id="clMain">
+        <div class="kc-bar" id="clBar">
+          <div class="kc-side me" id="clMeBox"><span class="av" id="clMeAv">🙂</span><span class="nm" id="clMeNm">You</span><span class="sc" id="clMeSc">0</span><span class="plus" id="clMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="clClock" type="button" title="Pause"><span class="e" id="clClkIco">⏸️</span><span id="clClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="clBot"><span class="av" id="clBotAv">🤖</span><span class="nm" id="clBotNm">Bot</span><span class="sc" id="clBotSc">0</span><span class="plus" id="clBotPlus"></span></div>
+        </div>
+        <div class="clu-board" id="clBoard">
+          <div class="clu-in">
+            <div class="clu-info"><span id="clInL"></span><span id="clInR"></span></div>
+            <div class="clu-now"><span class="clu-wd" id="clWd"></span><span class="clu-cw" id="clCw" aria-live="polite"></span><span class="clu-xfl" id="clXfl" aria-hidden="true"></span></div>
+            <div class="clu-lad" id="clLad"></div>
+            <div class="clu-boxes" id="clBoxes"></div>
+          </div>
+          <button class="kc-pz" id="clPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="clu-msg" id="clMsg" aria-live="polite"></div>
+        <div class="clu-btns" id="clBtns"></div>
+        <div class="kd-kb clu-kb" id="clKb"></div>
+      </div>
+    </div>
+    <div class="kc-res" id="clRes" hidden>
+      <div class="km-rmain" id="clRMain">
+        <div class="overbar kc-win" id="clWin"></div>
+        <div class="kc-sum km-sum" id="clSum"></div>
+        <span class="lbl km-rl">The words (tap one to see all its clues)</span>
+        <div class="km-rlist" id="clRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="clResLobby" type="button">☰ Lobby</button><button class="btn" id="clResSetup" type="button">⚙ Setup</button><button class="btn primary" id="clNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -1145,5 +1230,7 @@
   <script src="keymates.js"></script><!-- v15: KeyMates, the meaning game (mates from lexicon.js) -->
   <script src="keysteps.js"></script><!-- v16: KeySteps, the word ladder (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
   <script src="crosslock.js"></script><!-- v17: CrossLock, clued rows and a secret lock word (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
+  <script src="keyclues-data.js"></script><!-- v19: the Key Clues words (generated by tools/build-keyclues-data.ps1 from wordlists/keyclues.txt) -->
+  <script src="keyclues.js"></script><!-- v19: Key Clues, one hidden word and ten one-word clues -->
 </body>
 </html>

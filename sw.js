@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v18b-1'; // v18b-1: ReKey Survival records start fresh, KeyRing's Lobby line covers ReKey; v18a-1: Survival gets harder as you go
+const CACHE = 'master-keys-v19-1'; // v19-1: Key Clues, the tenth game; v18b-1: ReKey Survival records start fresh, KeyRing's Lobby line covers ReKey; v18a-1: Survival gets harder as you go
 const ASSETS = [
   './',
   'index.html',
@@ -23,6 +23,8 @@ const ASSETS = [
   'keymates.js',
   'keysteps.js',
   'crosslock.js',
+  'keyclues-data.js',
+  'keyclues.js',
   'engine.js',
   'app.js',
   'manifest.webmanifest',
@@ -36,6 +38,7 @@ const ASSETS = [
   'icons/keymates.svg',
   'icons/keysteps.svg',
   'icons/crosslock.svg',
+  'icons/keyclues.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',
