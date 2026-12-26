@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v19b-1'; // v19b-1: PassKeys easier up to level 7, a quicker Bot at 7-10, more timers, better pay; score boxes never spill (all games); a clear button in CrossLock; v19a-1: PassKeys (was Key Clues): 1,545 words, scaled hint prices, a clear button; false flags by number in three games; v19-1: Key Clues, the tenth game; v18b-1: ReKey Survival records start fresh, KeyRing's Lobby line covers ReKey; v18a-1: Survival gets harder as you go
+const CACHE = 'master-keys-v20-1'; // v20-1: AlphaKeys, the eleventh game; v19b-1: PassKeys easier up to level 7, a quicker Bot at 7-10, more timers, better pay; score boxes never spill (all games); a clear button in CrossLock; v19a-1: PassKeys (was Key Clues): 1,545 words, scaled hint prices, a clear button; false flags by number in three games; v19-1: Key Clues, the tenth game; v18b-1: ReKey Survival records start fresh, KeyRing's Lobby line covers ReKey; v18a-1: Survival gets harder as you go
 const ASSETS = [
   './',
   'index.html',
@@ -25,6 +25,7 @@ const ASSETS = [
   'crosslock.js',
   'keyclues-data.js',
   'keyclues.js',
+  'alphakeys.js',
   'engine.js',
   'app.js',
   'manifest.webmanifest',
@@ -39,6 +40,7 @@ const ASSETS = [
   'icons/keysteps.svg',
   'icons/crosslock.svg',
   'icons/keyclues.svg',
+  'icons/alphakeys.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',

@@ -101,6 +101,7 @@
         const old = used.filter(w => P.includes(w) && !out.includes(w)).slice(0, Math.max(3, Math.ceil(P.length / 3))); used = used.filter(w => !old.includes(w));
         c = P.filter(w => !used.includes(w) && !out.includes(w) && !out.some(o => clash(o, w))); if (!c.length) c = P.filter(w => !out.includes(w)); if (!c.length) c = P;
       }
+      const ak = store.get('cd.ak.recent', []), fresh = Array.isArray(ak) ? c.filter(w => !ak.slice(-60).includes(w)) : c; if (fresh.length) c = fresh; // v20: the last 60 words of AlphaKeys, which shares these words, wait a little
       out.push(c[rnd(c.length)]);
     }
     store.set(RECENT_KEY, used.filter(w => !out.includes(w)).concat(out));

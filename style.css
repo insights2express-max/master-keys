@@ -4223,7 +4223,7 @@ html[data-screen="night"] .km-fin button { filter: brightness(.78) saturate(.7);
    this block adds the clue ladder, the letter boxes and the notice line. Classes set by the game: km-wide, km-phone, clu-big,
    clu-low (a low computer window), clu-tab (a tablet held upright), clu-side (a phone on its side), clu-short, clu-xs, clu-tiny.
    ===================================================================== */
-#keyclues {
+:is(#keyclues, #alphakeys) {
   --kc-fx: radial-gradient(60% 45% at 88% 6%, rgba(44, 107, 216, .20), transparent 70%), radial-gradient(55% 40% at 8% 94%, rgba(245, 179, 0, .22), transparent 70%);
   --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(0, 0, 0, .14)), rgba(22, 30, 40, .82);
   --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 26px rgba(0, 0, 0, .3);
@@ -4231,21 +4231,21 @@ html[data-screen="night"] .km-fin button { filter: brightness(.78) saturate(.7);
   background: var(--kc-fx), var(--bg); overflow: hidden;
 }
 @media (prefers-color-scheme: dark) {
-  #keyclues { --kc-fx: radial-gradient(60% 45% at 88% 6%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 8% 94%, rgba(245, 179, 0, .10), transparent 70%);
+  :is(#keyclues, #alphakeys) { --kc-fx: radial-gradient(60% 45% at 88% 6%, rgba(63, 127, 232, .22), transparent 70%), radial-gradient(55% 40% at 8% 94%, rgba(245, 179, 0, .10), transparent 70%);
     --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(0, 0, 0, .2)), rgba(30, 40, 52, .78); }
 }
-html[data-screen="night"] #keyclues {
+html[data-screen="night"] :is(#keyclues, #alphakeys) {
   --kc-fx: linear-gradient(transparent, transparent);
   --kc-glass: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .2)), #161616;
   --kc-edge: inset 0 1px 0 rgba(255, 255, 255, .07), inset 0 0 0 1px rgba(255, 255, 255, .04), 0 8px 20px rgba(0, 0, 0, .5);
   --kc-well: #0e0e0e; --kc-glow: #6f8fb0;
 }
-#keyclues .kc-top { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto; }
-#keyclues .ck-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#keyclues.km-phone .kc-top { gap: 5px; padding-left: 7px; padding-right: 7px; }
-#keyclues.km-phone .ck-title { font-size: 19px; }
-#keyclues.clu-tiny .kc-top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; } #keyclues.clu-tiny .ck-ico { display: none; }
-#keyclues .kc-side.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #f5b300; } #keyclues .kc-side.bot.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #b48cf2; }
+:is(#keyclues, #alphakeys) .kc-top { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto; }
+:is(#keyclues, #alphakeys) .ck-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(#keyclues, #alphakeys).km-phone .kc-top { gap: 5px; padding-left: 7px; padding-right: 7px; }
+:is(#keyclues, #alphakeys).km-phone .ck-title { font-size: 19px; }
+:is(#keyclues, #alphakeys).clu-tiny .kc-top { grid-template-columns: auto minmax(0, 1fr) auto auto auto auto; } :is(#keyclues, #alphakeys).clu-tiny .ck-ico { display: none; }
+:is(#keyclues, #alphakeys) .kc-side.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #f5b300; } :is(#keyclues, #alphakeys) .kc-side.bot.turn { box-shadow: var(--kc-edge), inset 0 0 0 3px #b48cf2; }
 
 /* ---------- the game screen ---------- */
 .clu-main { flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: 860px; margin: 0 auto; display: grid; gap: 6px; padding: 4px 10px 10px;
@@ -4257,7 +4257,7 @@ html[data-screen="night"] #keyclues {
 .clu-board.paused .clu-in { filter: blur(14px); pointer-events: none; }
 html[data-screen="night"] .clu-in { filter: brightness(.8) saturate(.8); }
 html[data-screen="night"] .clu-board.paused .clu-in { filter: blur(14px) brightness(.8); }
-#clPz { top: 50%; }
+:is(#clPz, #akPz) { top: 50%; }
 .clu-board.tf-y { box-shadow: 0 0 0 6px #ffe600, 0 0 26px 8px rgba(255, 230, 0, .75); }
 .clu-board.tf-r { box-shadow: 0 0 0 6px #ff1a1a, 0 0 26px 8px rgba(255, 26, 26, .75); }
 .clu-board.tf-y.tf-a { animation: tfYa 1s ease-out; } .clu-board.tf-y.tf-b { animation: tfYb 1s ease-out; }
@@ -4317,13 +4317,13 @@ html[data-screen="night"] .clu-msg .kc-mt.info { background: #2b415f; color: #dd
 .clu-btns { grid-area: btns; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .clu-btns.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .clu-btns.n1 { grid-template-columns: minmax(0, 1fr); }
 .clu-btns .go { height: 48px; min-height: 0; padding-top: 6px; padding-bottom: 6px; justify-self: center; width: 100%; max-width: 520px; font-size: 18px; }
-#keyclues .btn.coinbtn:not(.mk-bsmp) { min-width: 0; height: 48px; padding: 4px 8px; border-radius: 14px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 15px; line-height: 1.1; }
-#keyclues .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
-#keyclues .btn.coinbtn .nm { font-weight: 900; white-space: nowrap; }
-#keyclues .btn.coinbtn .cp { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
-#keyclues .btn.coinbtn.off { opacity: .45; }
-#keyclues .btn.coinbtn.next { background: linear-gradient(180deg, #ffe998, #f0b81c 52%, #c98f08); color: #3a2a00; box-shadow: inset 0 0 0 1.5px #8f6200, inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -4px 0 #a87400, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
-html[data-screen="night"] #keyclues .btn.coinbtn.next { filter: brightness(.7) saturate(.6); }
+:is(#keyclues, #alphakeys) .btn.coinbtn:not(.mk-bsmp) { min-width: 0; height: 48px; padding: 4px 8px; border-radius: 14px; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-content: center; justify-items: start; font-size: 15px; line-height: 1.1; }
+:is(#keyclues, #alphakeys) .btn.coinbtn .ic { grid-row: span 2; font-size: 20px; font-family: var(--emoji); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35)); }
+:is(#keyclues, #alphakeys) .btn.coinbtn .nm { font-weight: 900; white-space: nowrap; }
+:is(#keyclues, #alphakeys) .btn.coinbtn .cp { font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+:is(#keyclues, #alphakeys) .btn.coinbtn.off { opacity: .45; }
+:is(#keyclues, #alphakeys) .btn.coinbtn.next { background: linear-gradient(180deg, #ffe998, #f0b81c 52%, #c98f08); color: #3a2a00; box-shadow: inset 0 0 0 1.5px #8f6200, inset 0 2px 0 rgba(255, 255, 255, .7), inset 0 -4px 0 #a87400, 0 4px 0 #6e4c00, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+html[data-screen="night"] :is(#keyclues, #alphakeys) .btn.coinbtn.next { filter: brightness(.7) saturate(.6); }
 .clu-main .clu-kb { width: 100%; max-width: 620px; justify-self: center; }
 .clu-kb.wait { opacity: .45; pointer-events: none; }
 .clu-kb .kd-k.wide { flex: 1.5 1 0; } .clu-kb .kd-k.en { flex: 1.9 1 0; font-size: 13px; letter-spacing: .02em; }
@@ -4331,23 +4331,23 @@ html[data-screen="night"] #keyclues .btn.coinbtn.next { filter: brightness(.7) s
 html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate(.7); }
 
 /* ---------- the other screen sizes ---------- */
-#keyclues.km-wide { --kh: 38px; } .km-wide .clu-kb { gap: 5px; }
+:is(#keyclues, #alphakeys).km-wide { --kh: 38px; } .km-wide .clu-kb { gap: 5px; }
 .clu-low .clu-lad { gap: 4px 14px; } .clu-low .clu-now { min-height: 48px; grid-template-columns: 54px minmax(0, 1fr) 54px; } .clu-low .clu-wd { width: 48px; height: 48px; font-size: 23px; } .clu-low .clu-cw { font-size: 36px; } .clu-low .clu-in { gap: 5px; padding: 6px 10px 8px; } /* a low computer window: the clue rows get the room */
-#keyclues.clu-tab { --kh: 54px; } .clu-tab .clu-kb { max-width: 700px; gap: 8px; } .clu-tab .clu-kb .kd-k.en { font-size: 16px; } #keyclues.clu-tab .btn.coinbtn:not(.mk-bsmp) { height: 56px; font-size: 17px; } #keyclues.clu-tab .btn.coinbtn .ic { font-size: 25px; } #keyclues.clu-tab .btn.coinbtn .cp { font-size: 13px; }
-#keyclues.km-phone .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } #keyclues.km-phone .btn.coinbtn .ic { font-size: 15px; } .km-phone .clu-btns { gap: 5px; } .km-phone .clu-kb .kd-k.en { font-size: 12px; letter-spacing: 0; }
-#keyclues.km-phone .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } #keyclues.km-phone .clu-btns:not(.n3) .btn.next .ic { display: none; }
-#keyclues.clu-short { --kh: 36px; } .clu-short .clu-kb { gap: 4px; } #keyclues.clu-short .btn.coinbtn:not(.mk-bsmp), .clu-short .clu-btns .go { height: 40px; } .clu-short .clu-main { gap: 4px; padding-bottom: 6px; } #keyclues.clu-short .clu-msg { height: 30px; }
+:is(#keyclues, #alphakeys).clu-tab { --kh: 54px; } .clu-tab .clu-kb { max-width: 700px; gap: 8px; } .clu-tab .clu-kb .kd-k.en { font-size: 16px; } :is(#keyclues, #alphakeys).clu-tab .btn.coinbtn:not(.mk-bsmp) { height: 56px; font-size: 17px; } :is(#keyclues, #alphakeys).clu-tab .btn.coinbtn .ic { font-size: 25px; } :is(#keyclues, #alphakeys).clu-tab .btn.coinbtn .cp { font-size: 13px; }
+:is(#keyclues, #alphakeys).km-phone .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } :is(#keyclues, #alphakeys).km-phone .btn.coinbtn .ic { font-size: 15px; } .km-phone .clu-btns { gap: 5px; } .km-phone .clu-kb .kd-k.en { font-size: 12px; letter-spacing: 0; }
+:is(#keyclues, #alphakeys).km-phone .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } :is(#keyclues, #alphakeys).km-phone .clu-btns:not(.n3) .btn.next .ic { display: none; }
+:is(#keyclues, #alphakeys).clu-short { --kh: 36px; } .clu-short .clu-kb { gap: 4px; } :is(#keyclues, #alphakeys).clu-short .btn.coinbtn:not(.mk-bsmp), .clu-short .clu-btns .go { height: 40px; } .clu-short .clu-main { gap: 4px; padding-bottom: 6px; } :is(#keyclues, #alphakeys).clu-short .clu-msg { height: 30px; }
 .clu-short .clu-now { min-height: 36px; grid-template-columns: 46px minmax(0, 1fr) 46px; } .clu-short .clu-wd { width: 36px; height: 36px; font-size: 17px; } .clu-short .clu-cw { font-size: 25px; } .clu-short .clu-wd small { font-size: 8px; }
-#keyclues.clu-xs:not(.clu-side) { --kh: 34px; } .clu-xs .clu-info { display: none; } .clu-xs .clu-now { margin-top: 0; } .clu-xs .clu-xfl { display: block; } .clu-xs .clu-in { padding: 5px 8px 8px; gap: 4px; } .clu-xs .clu-lad { gap: 3px 6px; } .clu-xs .clu-now { min-height: 34px; } .clu-xs .clu-wd { width: 34px; height: 34px; }
-#keyclues.clu-xs .btn.coinbtn:not(.mk-bsmp), .clu-xs .clu-btns .go { height: 38px; } #keyclues.clu-xs .clu-msg { height: 28px; }
-.clu-tiny .clu-btns { gap: 5px; } #keyclues.clu-tiny .btn.coinbtn:not(.mk-bsmp) { font-size: 12px; grid-template-columns: auto; justify-items: center; } #keyclues.clu-tiny .btn.coinbtn .ic { display: none; } .clu-tiny .clu-kb .kd-k.en { font-size: 11px; }
+:is(#keyclues, #alphakeys).clu-xs:not(.clu-side) { --kh: 34px; } .clu-xs .clu-info { display: none; } .clu-xs .clu-now { margin-top: 0; } .clu-xs .clu-xfl { display: block; } .clu-xs .clu-in { padding: 5px 8px 8px; gap: 4px; } .clu-xs .clu-lad { gap: 3px 6px; } .clu-xs .clu-now { min-height: 34px; } .clu-xs .clu-wd { width: 34px; height: 34px; }
+:is(#keyclues, #alphakeys).clu-xs .btn.coinbtn:not(.mk-bsmp), .clu-xs .clu-btns .go { height: 38px; } :is(#keyclues, #alphakeys).clu-xs .clu-msg { height: 28px; }
+.clu-tiny .clu-btns { gap: 5px; } :is(#keyclues, #alphakeys).clu-tiny .btn.coinbtn:not(.mk-bsmp) { font-size: 12px; grid-template-columns: auto; justify-items: center; } :is(#keyclues, #alphakeys).clu-tiny .btn.coinbtn .ic { display: none; } .clu-tiny .clu-kb .kd-k.en { font-size: 11px; }
 /* a phone on its side: the clues on the left, the bar, buttons and keys on the right */
-#keyclues.clu-side { --kh: 36px; }
-#keyclues.clu-side .clu-main { max-width: 1000px; gap: 5px 10px; padding: 2px 10px 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board msg" "board btns" "board kb"; }
-#keyclues.clu-side .clu-kb { gap: 4px; align-self: start; } #keyclues.clu-side .clu-msg { height: 28px; } #keyclues.clu-side .clu-cw { font-size: 25px; } #keyclues.clu-side .clu-wd small { font-size: 8px; } #keyclues.clu-side .clu-wd { font-size: 17px; }
-#keyclues.clu-side .kc-side { padding: 3px 6px; } #keyclues.clu-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #keyclues.clu-side .kc-side .nm { display: none; } #keyclues.clu-side .kc-side .av, #keyclues.clu-side .kc-side .sc { grid-row: 1; } #keyclues.clu-side .kc-side .sc { font-size: 19px; } #keyclues.clu-side .kc-clock { font-size: 17px; padding: 3px 9px; }
-#keyclues.clu-side .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } #keyclues.clu-side .btn.coinbtn .ic { font-size: 15px; } #keyclues.clu-side .clu-btns { gap: 5px; } #keyclues.clu-side .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } #keyclues.clu-side .clu-btns:not(.n3) .btn.next .ic { display: none; }
-#keyclues.clu-side .kc-pz { padding: 12px 22px; } #keyclues.clu-side .kc-pz .mk-pzi { display: none; }
+:is(#keyclues, #alphakeys).clu-side { --kh: 36px; }
+:is(#keyclues, #alphakeys).clu-side .clu-main { max-width: 1000px; gap: 5px 10px; padding: 2px 10px 6px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board msg" "board btns" "board kb"; }
+:is(#keyclues, #alphakeys).clu-side .clu-kb { gap: 4px; align-self: start; } :is(#keyclues, #alphakeys).clu-side .clu-msg { height: 28px; } :is(#keyclues, #alphakeys).clu-side .clu-cw { font-size: 25px; } :is(#keyclues, #alphakeys).clu-side .clu-wd small { font-size: 8px; } :is(#keyclues, #alphakeys).clu-side .clu-wd { font-size: 17px; }
+:is(#keyclues, #alphakeys).clu-side .kc-side { padding: 3px 6px; } :is(#keyclues, #alphakeys).clu-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } :is(#keyclues, #alphakeys).clu-side .kc-side .nm { display: none; } :is(#keyclues, #alphakeys).clu-side .kc-side .av, :is(#keyclues, #alphakeys).clu-side .kc-side .sc { grid-row: 1; } :is(#keyclues, #alphakeys).clu-side .kc-side .sc { font-size: 19px; } :is(#keyclues, #alphakeys).clu-side .kc-clock { font-size: 17px; padding: 3px 9px; }
+:is(#keyclues, #alphakeys).clu-side .btn.coinbtn:not(.mk-bsmp) { font-size: 13px; column-gap: 3px; padding: 3px 2px; } :is(#keyclues, #alphakeys).clu-side .btn.coinbtn .ic { font-size: 15px; } :is(#keyclues, #alphakeys).clu-side .clu-btns { gap: 5px; } :is(#keyclues, #alphakeys).clu-side .clu-btns:not(.n3) .btn.next { grid-template-columns: auto; justify-items: center; } :is(#keyclues, #alphakeys).clu-side .clu-btns:not(.n3) .btn.next .ic { display: none; }
+:is(#keyclues, #alphakeys).clu-side .kc-pz { padding: 12px 22px; } :is(#keyclues, #alphakeys).clu-side .kc-pz .mk-pzi { display: none; }
 
 /* ---------- results: each word opens to show all its clues ---------- */
 .clu-rw { background: var(--surface); box-shadow: var(--shadow); border-radius: 12px; border-left: 5px solid #cf3f3f; overflow: hidden; }
@@ -4358,3 +4358,50 @@ html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate
 .clu-rw .pt { text-align: right; font-weight: 800; font-size: 13px; white-space: nowrap; } .clu-rw .pt b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; } .clu-rw .e { font-family: var(--emoji); }
 .clu-rw .all { padding: 0 12px 10px 30px; font-size: 14px; line-height: 1.6; } .clu-rw .all b { color: var(--ink); } .clu-rw .all .un { color: var(--muted); } .clu-rw .all s { color: #cf3f3f; }
 @media (prefers-reduced-motion: reduce) { .clu-cw.pop, .clu-b.pop, .clu-boxes.shake { animation: none !important; } }
+
+/* =====================================================================
+   v20 (Game Plan G7; JM CD-202): ALPHAKEYS, ten words in alphabetical order (alphakeys.js). It shares PassKeys' block above (board, boxes,
+   notices, buttons, keyboard, results) and adds the ten letter steps, the clue clock, the older clues and the lock's ring.
+   ===================================================================== */
+#alphakeys .clu-info { display: flex; } .clu-info .hid { color: #ffd75e; }
+#alphakeys .clu-info > :first-child { flex: none; } #alphakeys .clu-info > :last-child { flex: 1; min-width: 0; overflow: hidden; }
+#alphakeys .clu-now { margin-top: 0; }
+.ak-plays button { min-width: 0; } .km-phone .ak-plays button { font-size: 15px; } .km-phone .ak-plays button small { font-size: 11px; } .clu-tiny .ak-plays button { font-size: 13px; } .clu-tiny .ak-plays button small { font-size: 10px; }
+.ak-steps { flex: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; align-items: end; padding-top: var(--av); --av: 17px; --base: 35px; --rise: 2px; }
+.ak-st { position: relative; min-width: 0; height: calc(var(--base) + var(--i) * var(--rise)); border: 0; padding: 3px 0 0; border-radius: 7px 7px 3px 3px; cursor: pointer; touch-action: manipulation; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px;
+  font: 900 18px/1.05 system-ui, sans-serif; background: linear-gradient(#3c5876, #1d2a37); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.ak-st small { font: 800 10px/1 system-ui, sans-serif; opacity: .82; font-variant-numeric: tabular-nums; }
+.ak-st.hid { background: repeating-linear-gradient(45deg, #51431c 0 6px, #3b3014 6px 12px); color: #ffd75e; }
+.ak-st.me { color: #0c3b1c; background: linear-gradient(#b5f5c8, #4ccb77); } .ak-st.bot { color: #2e1259; background: linear-gradient(#ece0ff, #b896f0); } .ak-st.none { color: #fff; background: linear-gradient(#d96a6a, #a52c2c); }
+.ak-st.cur { box-shadow: 0 0 0 2.5px #f5b300, 0 0 10px rgba(245, 179, 0, .75), inset 0 2px 0 rgba(255, 255, 255, .3); z-index: 1; }
+.ak-st.done { cursor: default; } @media (hover: hover) { .ak-st:not(.done):hover { filter: brightness(1.2); } }
+.ak-st .bt { position: absolute; left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); font: 15px/1 var(--emoji); filter: drop-shadow(0 0 3px #b48cf2) drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); pointer-events: none; }
+.ak-st.pop { animation: cluPop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.ak-mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; }
+.ak-nx { flex: none; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .13); overflow: hidden; width: 62%; align-self: center; } .ak-nx i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4fc3f7, #b7ecff); } .ak-nx.off { visibility: hidden; }
+.ak-old { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+.ak-old span { min-width: 0; height: 28px; border-radius: 8px; display: grid; place-items: center; padding: 0 4px; font: 800 15px/1.1 system-ui, sans-serif; color: #fff; background: linear-gradient(#2d3f52, #1d2a37); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1); white-space: nowrap; overflow: hidden; }
+.ak-old span.shut { background: rgba(0, 0, 0, .28); color: rgba(255, 255, 255, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.clu-boxes.lock { opacity: .45; }
+.clu-b.hd { color: #ffd75e; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .55), inset 0 0 0 1.5px rgba(255, 215, 94, .65); } .clu-b.hd.cu { box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #ffd75e; }
+/* the lock after a wrong word in a Duel: a ring that runs down, with the seconds left inside */
+.ak-lk { position: absolute; z-index: 2; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#ff7a6b calc(var(--p, 100) * 1%), rgba(255, 255, 255, .16) 0); box-shadow: 0 2px 5px rgba(0, 0, 0, .5); } .ak-lk[hidden] { display: none; }
+.ak-lk b { width: 78%; height: 78%; border-radius: 50%; display: grid; place-items: center; background: #1b2530; color: #fff; font: 900 14px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.clu-btns.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ak-bp { display: none; } #akBot:not(.solo) .ak-bp { display: block; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .14); overflow: hidden; } .ak-bp i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #9b6cf0, #d9c6ff); transition: width .2s linear; }
+#akBot:not(.solo), #alphakeys #akMeBox { padding-bottom: 9px; }
+#akBot.hot { box-shadow: var(--kc-edge), inset 0 0 0 3px #b48cf2; animation: akHot .7s ease-in-out infinite alternate; } @keyframes akHot { to { filter: brightness(1.3); } }
+.ak-lt { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font: 900 15px/1 system-ui, sans-serif; letter-spacing: 0; color: #3b2a0b; background: linear-gradient(#fcebc0, #efd18c); margin-right: 7px; vertical-align: middle; }
+/* the screen sizes (the classes are PassKeys') */
+.clu-big .ak-steps { gap: 7px; --av: 27px; --base: 50px; --rise: 3.6px; } .clu-big .ak-st { font-size: 26px; padding-top: 5px; border-radius: 10px 10px 4px 4px; } .clu-big .ak-st small { font-size: 13px; } .clu-big .ak-st .bt { font-size: 23px; }
+.clu-big .ak-old { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .clu-big .ak-old span { height: 38px; font-size: 19px; }
+.clu-low .ak-steps { --av: 23px; --base: 44px; --rise: 1.6px; } .clu-low .ak-st { font-size: 22px; padding-top: 3px; } .clu-low .ak-st .bt { font-size: 20px; } .clu-low .ak-old span { height: 32px; font-size: 17px; }
+.clu-short .ak-steps { --base: 32px; --rise: 1.4px; --av: 16px; } .clu-short .ak-old span { height: 25px; } .clu-short .ak-lk b { font-size: 12.5px; }
+.clu-xs .ak-steps { --base: 30px; --rise: 1.1px; --av: 15px; } .clu-xs .ak-old span { height: 23px; font-size: 13.5px; }
+.clu-low.clu-short .ak-steps { --base: 40px; --rise: 1.2px; --av: 20px; } .clu-low.clu-short .ak-old span { height: 27px; }
+.clu-tiny .ak-steps { gap: 2px; } .clu-tiny .ak-st { font-size: 16px; } .clu-tiny .ak-st .bt { font-size: 13px; }
+#alphakeys.clu-tiny .clu-info { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .ak-st.pop, #akBot.hot { animation: none !important; } }
+#alphakeys:is(.km-phone, .clu-side) .clu-btns.n2 .btn.next { grid-template-columns: auto auto; justify-items: start; } #alphakeys:is(.km-phone, .clu-side) .clu-btns.n2 .btn.next .ic { display: inline; }
+#alphakeys .km-rmain { padding-bottom: 0; } #alphakeys .km-nav { position: sticky; bottom: 0; z-index: 2; margin: auto -12px 0; padding: 8px 12px 12px; background: var(--bg); box-shadow: 0 -6px 14px rgba(0, 0, 0, .14); } /* ten words are a long list: the buttons stay in view */
+#akStats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v19b</title>
+  <title>Master Keys · v20</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v19b</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v20</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -205,6 +205,20 @@
               <button class="btn big" id="clSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="clLast"></p>
+          </div></div>
+        </div>
+        <!-- v20: AlphaKeys (Game Plan G7; JM CD-202): ten words in alphabetical order, one-word clues, one clock -->
+        <div class="gcard" id="akCard" data-g="alpha">
+          <div class="ghead"><img class="gico" src="icons/alphakeys.svg" alt=""><div><p class="gname"><span data-mk="alpha">AlphaKeys</span><span class="newb" id="akNewB">NEW</span></p><p class="gpitch" data-pitch="Ten words from A to Z, each with one-word clues, against one clock. Go solo, or race the Bot for the letters.">Ten words from A to Z, each with one-word clues, against one clock. Go solo, or race the Bot for the letters.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show AlphaKeys details" data-mk-aria="Show {alpha} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="akRec"></div>
+            <div class="gres" id="akUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="akResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="akNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="akSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="akLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -1115,6 +1129,78 @@
     </div>
   </section>
 
+  <!-- ===== v20: AlphaKeys (alphakeys.js): Setup, a game with its ten letter steps, the results. It borrows PassKeys' board, boxes and buttons (clu-*),
+       KeyCubes' glass bar, clock and results and KeyCode's drawn keyboard ===== -->
+  <section id="alphakeys" class="screen" hidden>
+    <header class="vt-top kc-top clu-top">
+      <button class="icon-btn" id="akMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/alphakeys.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="alpha">AlphaKeys</span><small id="akSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="akNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="akSet" type="button" aria-label="AlphaKeys Setup" data-mk-aria="{alpha} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="akHelp" type="button" aria-label="How To Play AlphaKeys" data-mk-aria="How To Play {alpha}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="akSetup">
+      <div class="unfin" id="akSetUnf" hidden><span id="akSetUnfTxt"></span><button class="btn primary" id="akSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg ak-plays" id="akPlayS"><button type="button" data-v="solo">🧩 Solo<small>clues keep coming</small></button><button type="button" data-v="one">🎯 One Guess<small>one per clue</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="akTs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="akBs"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Timer</span><select id="akTm"></select></label>
+        <label class="field"><span class="lbl">Challenge Level</span><select id="akLv"></select></label>
+      </div>
+      <p class="opt-desc" id="akDesc"></p>
+      <button class="btn primary big" id="akStart" type="button">▶ Start AlphaKeys</button>
+      <details class="opts" id="akOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="akOptsSum"></span></summary>
+        <div class="opts-body">
+          <label class="field"><span class="lbl">Who wins a Duel</span><select id="akWb"><option value="l">Most letters (default)</option><option value="p">Most points</option></select></label>
+        </div>
+      </details>
+      <div class="vt-stats" id="akStats"></div>
+    </div>
+    <div class="kc-play" id="akPlay" hidden>
+      <div class="clu-main" id="akMain">
+        <div class="kc-bar" id="akBar">
+          <div class="kc-side me" id="akMeBox"><span class="av" id="akMeAv">🙂</span><span class="nm" id="akMeNm">You</span><span class="sc" id="akMeSc">0</span><span class="plus" id="akMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="akClock" type="button" title="Pause"><span class="e" id="akClkIco">⏸️</span><span id="akClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="akBot"><span class="av" id="akBotAv">🤖</span><span class="nm" id="akBotNm">Bot</span><span class="sc" id="akBotSc">0</span><span class="plus" id="akBotPlus"></span><span class="ak-bp" aria-hidden="true"><i id="akBp"></i></span></div>
+        </div>
+        <div class="clu-board" id="akBoard">
+          <div class="clu-in">
+            <div class="ak-steps" id="akSteps"></div>
+            <div class="clu-info"><span id="akInL"></span><span id="akInR"></span></div>
+            <div class="ak-mid">
+              <div class="clu-now"><span class="clu-wd" id="akWd"></span><span class="clu-cw" id="akCw" aria-live="polite"></span><span></span></div>
+              <div class="ak-nx" id="akNx" aria-hidden="true"><i></i></div>
+              <div class="ak-old" id="akOld"></div>
+            </div>
+            <div class="clu-ans"><div class="clu-boxes" id="akBoxes"></div><button class="btn mk-clr" id="akX" type="button" tabindex="-1" title="Clear the letters you typed" aria-label="Clear the letters you typed" hidden>✕</button><span class="ak-lk" id="akLk" title="Locked for a moment after a wrong word" hidden><b></b></span></div>
+          </div>
+          <button class="kc-pz" id="akPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="clu-msg" id="akMsg" aria-live="polite"></div>
+        <div class="clu-btns" id="akBtns"></div>
+        <div class="kd-kb clu-kb" id="akKb"></div>
+      </div>
+    </div>
+    <div class="kc-res" id="akRes" hidden>
+      <div class="km-rmain" id="akRMain">
+        <div class="overbar kc-win" id="akWin"></div>
+        <div class="kc-sum km-sum" id="akSum"></div>
+        <span class="lbl km-rl">The words (tap one to see all its clues)</span>
+        <div class="km-rlist" id="akRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="akResLobby" type="button">☰ Lobby</button><button class="btn" id="akResSetup" type="button">⚙ Setup</button><button class="btn primary" id="akNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -1232,5 +1318,6 @@
   <script src="crosslock.js"></script><!-- v17: CrossLock, clued rows and a secret lock word (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
   <script src="keyclues-data.js"></script><!-- v19: the PassKeys words (generated by tools/build-keyclues-data.ps1 from wordlists/keyclues.txt) -->
   <script src="keyclues.js"></script><!-- v19: PassKeys, one hidden word and ten one-word clues -->
+  <script src="alphakeys.js"></script><!-- v20: AlphaKeys, ten words in alphabetical order (words from keyclues-data.js) -->
 </body>
 </html>
