@@ -229,7 +229,11 @@
   // =====================================================================
   // JM CD-205: 3.4.1: with a very short time per CLUE the Bot was about 50% too fast, so there everything it does takes longer
   const BOT_SLOW = { c2: 1.5, c5: 1.5, c10: 1.25 }, botSlow = () => BOT_SLOW[M.T] || 1;
-  function botNeed(r) { const l = L(), v = 1 + (Math.random() + Math.random() - 1) * 1.5 * l.vary; return botSlow() * Math.max(1500 + 250 * r.a.length, l.pace * 1000 * (M.per / 4000) * M.b.form * v); }
+  const botMean = () => L().pace * 1000 * (M.per / 4000) * M.b.form; // the time a typical word takes it, before botSlow
+  function botNeed(r) { const l = L(), v = 1 + (Math.random() + Math.random() - 1) * 1.5 * l.vary; return botSlow() * Math.max(1500 + 250 * r.a.length, botMean() * v); }
+  // how long it stays on a word before it gives up and comes back later: the time of its five clues. With a clock per CLUE never less than
+  // 1.35 typical words (v20b), or it drops word after word just before solving them, and then solves several in a burst
+  const botLimit = () => { const t = M.per * NC + 1500; return perClue() ? botSlow() * Math.max(t, 1.35 * botMean()) : t; };
   const botK = r => Math.min(NC, 1 + Math.floor(r.bt / M.per));
   function botTick(dt) {
     const b = M.b; if (b.gap > 0) { b.gap -= dt; return; }
@@ -244,7 +248,7 @@
       say(`${botE()}${esc(botFirst())} got ${r.a} and keeps the ${r.a[0]}`, 'botm', 2600);
       if (mine) { solve('bot'); return; }
       shut(r, 'bot', p); snd('oppword'); if (!open().length) endGame('done'); render(); paintSteps(i); save();
-    } else if (b.stay > M.per * NC + 1500 && open().length > 1) { b.was = b.at; b.at = -1; b.gap = 500; } // stuck: it passes and comes back later
+    } else if (b.stay > botLimit() && open().length > 1) { b.was = b.at; b.at = -1; b.gap = 500; } // stuck: it passes and comes back later
   }
 
   // =====================================================================
@@ -619,7 +623,7 @@
   window.AlphaKeys = {
     setup: showSetup, newGame, help,
     lobby: () => ({ games: st.games, played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, best: st.best, unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.games }),
-    _t: { M: () => M, R, cs, st, LV, TIMERS, builder, pool, draw, pickLetters, pickRun, hidN, botNeed, botSlow, choices, guessL, clash, price, lockS, tick, typeL, pass, askClue, go, goNext, start, abandon, newMatch, endGame, showPlay, showRes, render, open, read, setPause, say, hush: v => { hush = v; } } // for checks only
+    _t: { M: () => M, R, cs, st, LV, TIMERS, builder, pool, draw, pickLetters, pickRun, hidN, botNeed, botSlow, botLimit, choices, guessL, clash, price, lockS, tick, typeL, pass, askClue, go, goNext, start, abandon, newMatch, endGame, showPlay, showRes, render, open, read, setPause, say, hush: v => { hush = v; } } // for checks only
   };
   if (UI.lobby) UI.lobby();
 })();
