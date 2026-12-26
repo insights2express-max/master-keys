@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v20'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v20a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -4146,13 +4146,14 @@
 
   // v07c: the LockWord mini-game (lockword.js) shares the menu's modal, toasts, storage and avatar list
   // v12d (JM CD-119 add. 1.1.4.3): while a game is paused, a tap anywhere on its screen (outside its header) resumes play,
-  // as in LockWord (lockword.js closes its overlay the same way)
+  // as in LockWord (lockword.js closes its overlay the same way). v20a: only while the pause panel is really on
+  // view: after pausing a game and opening its Setup, the first tap there was lost
   const PZ_PANELS = [['#game', '#pauseOv'], ['#keyring', '#krPz'], ['#keyring', '#rkPz'], ['#keycubes', '#kcPz'], ['#hiddenkeys', '#hkPz'], ['#keycode', '#kdPz'], ['#keymates', '#kmPz'], ['#keysteps', '#ksPz'], ['#crosslock', '#xlPz'], ['#keyclues', '#clPz'], ['#alphakeys', '#akPz']];
   document.addEventListener('click', e => {
     const m = $('#modal'); if (m && !m.hidden) return;
     for (const [s, p] of PZ_PANELS) {
       const sec = $(s), pz = $(p);
-      if (!sec || sec.hidden || !pz || pz.hidden || !sec.contains(e.target) || pz.contains(e.target)) continue;
+      if (!sec || sec.hidden || !pz || pz.hidden || !pz.getClientRects().length || !sec.contains(e.target) || pz.contains(e.target)) continue;
       if (e.target.closest('header')) return;
       e.preventDefault(); e.stopPropagation(); pz.click(); return;
     }

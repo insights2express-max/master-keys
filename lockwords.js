@@ -143,7 +143,7 @@ RHYTHMIC|4|Having a steady beat|Beating|Like waves lapping or a heartbeat
 SANDWICH|1|Lunch between two slices of bread|Lunch|Where you are when caught between two things
 SCHEDULE|2|Timetable|Timetable|A train's promise of when
 SCISSORS|1|Cutting tool with two blades|Shears|Beats paper, loses to rock
-SEASHELL|1|Beachcomber's find|Conch|Hold it to your ear to hear the ocean
+SEASHELL|1|Beachcomber's find|Scallop|Hold it to your ear to hear the ocean
 SENTENCE|1|Words ending with a period / a judge's ruling|Phrase|Time served behind bars
 SHOULDER|1|Joint where the arm meets the body|Joint|A road's edge for emergencies
 SIDEWALK|1|Pavement for walking beside a street|Pavement|A chalk artist's gallery
@@ -1673,7 +1673,7 @@ SLICE|Pizza piece
 SLIDE|Playground chute
 SLIM|Like one's chances, sometimes
 SLIPPER|Glass one for Cinderella
-SLOW|Snail's pace
+SLOW|Like the tortoise that won the race
 SLOWLY|Inch by inch
 SMALL|Pint-sized
 SMART|Bright
@@ -1683,7 +1683,6 @@ SMOKE|Where there's fire
 SMOOTH|Silky
 SMUG|Pleased with oneself
 SNACK|Midnight nibble
-SNAIL|Slowpoke with a shell
 SNAKE|Serpent in the grass
 SNAP|What a crocodile's jaws and fingers do
 SNEAK|Peek
@@ -3559,7 +3558,7 @@ SLICE|Pie wedge
 SLIDE|Second base move
 SLIM|Fat chance
 SLIPPER|Cinderella's loss
-SLOW|Snail-paced
+SLOW|Tortoise-paced
 SLOWLY|At a crawl
 SMALL|Talk kind
 SMART|Sting
@@ -3569,7 +3568,6 @@ SMOKE|Fire's sign
 SMOOTH|Operator type
 SMUG|Cat with cream
 SNACK|Nosh
-SNAIL|Slow mail
 SNAKE|Charmer's pet
 SNAP|Croc's jaws
 SNEAK|Peek kind

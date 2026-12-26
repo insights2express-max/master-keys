@@ -436,7 +436,6 @@ HOOT|assoc|🦉
 WISE|assoc|🦉
 SLY|assoc|🦊
 BUSY|assoc|🐝
-SLOW|assoc|🐌
 FAST|assoc|🐆
 TALL|assoc|🦒
 TINY|assoc|🐜

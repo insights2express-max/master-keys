@@ -1,5 +1,5 @@
-/* Master Keys — AlphaKeys (v20, Game Plan G7; JM CD-202: "2", Go with comments). Plan: planning/alphakeys-plan.md.
-   Ten words, ten different first letters in alphabetical order. Each word opens with one one-word clue; five clues a word, worth 10, 8, 6,
+/* Master Keys — AlphaKeys (v20, Game Plan G7; JM CD-202: "2", Go with comments; v20a: CD-204, CD-205). Plan: planning/alphakeys-plan.md.
+   Ten words, ten first letters in alphabetical order (levels 1–7: ten in a row). Each word opens with one one-word clue; five clues a word, worth 10, 8, 6,
    4 and 2 points. The right word counts as soon as its last letter is typed.
    Play: 🧩 Solo (easier clues turn up by themselves) · 🎯 One Guess (one guess per clue: a new clue comes only after a wrong word or
    💬 Next clue; JM CD-202: 1.1.1) · ⚔ Duel (the Player and the Bot race for the same ten letters, each with clues of their own).
@@ -75,7 +75,19 @@
   }
   const pool = lv => { const b = builder(); return b.ALL.filter(w => b.LVL[w] <= LV[lv].cap); };
   const clash = (a, b) => B.UP[a].includes(b) || B.UP[b].includes(a); // one word is a clue of the other: never in the same game
-  // THE LETTER CHOICE, all in this one function (JM may ask for another way): by = { letter: words that are free now } → ten letters, A to Z.
+  // THE LETTER CHOICE. Levels 1 to RUN_TO: ten letters in a row (JM CD-204: 1.1 = 1b). The levels above it: letters spread over the alphabet,
+  // some of them hidden (in a straight run a hidden letter gives itself away: F, ?, H). RUN_TO = 10 is the whole switch: every level gets
+  // the straight run, and no letter is hidden
+  const RUN_TO = 7, straight = lv => lv <= RUN_TO, hidN = lv => straight(lv) ? 0 : LV[lv].hid;
+  // the straight run: Q, U, X, Y and Z are skipped (JM CD-202, edit 1.1; X has no words), and W is the end, so there are twelve runs, from A–J
+  // to L–W. The next run starts at least three letters away from the last one
+  const RUN_SKIP = 'QUXYZ', RUN_AWAY = 3;
+  function pickRun(by, last) {
+    const abc = Object.keys(by).filter(l => !RUN_SKIP.includes(l)).sort(), all = Array.from({ length: Math.max(0, abc.length - N + 1) }, (_, i) => i), was = abc.indexOf(last);
+    const far = all.filter(i => was < 0 || Math.abs(i - was) >= RUN_AWAY), s = far.length ? far : all;
+    return s.length ? abc.slice(s[rnd(s.length)]).slice(0, N) : [];
+  }
+  // the spread letters: by = { letter: words that are free now } → ten letters, A to Z.
   // Three from A–H, three from I–P, three from Q–Z and one from anywhere, so a game climbs the whole alphabet; within a part, a letter's
   // chance grows with the root of its words, so the thin letters come up now and then and S and C don't take over
   function pickLetters(by) {
@@ -87,10 +99,25 @@
   const between = (lo, hi) => [...B.ABC].filter(c => c.charCodeAt(0) > lo && c.charCodeAt(0) < hi).join('');
   const choices = (ls, i) => between(i ? ls[i - 1].charCodeAt(0) : 64, i < ls.length - 1 ? ls[i + 1].charCodeAt(0) : 91);
   const listOf = k => { const u = store.get(k, []); return Array.isArray(u) ? u.filter(w => B.LAD[w]) : []; };
-  // the latest half of the level's words stays out, and so do the last 60 words seen in PassKeys; less of them only if a part of the
+  // STRAIGHT RUN: the memory works per letter. A letter's words are all used once before one of them returns: first the words never played
+  // (in any order), then the one played longest ago. Words of the last 60 in PassKeys come after those. Letters with few words choose first
+  function drawRun(lv, used, pass) {
+    const by = {}, at = new Map(used.map((w, i) => [w, i + 1])), seen = new Set(pass); for (const w of pool(lv)) (by[w[0]] = by[w[0]] || []).push(w);
+    const age = w => (seen.has(w) ? 1e6 : 0) + (at.get(w) || 0), last = used.length >= N ? used[used.length - N][0] : '';
+    for (let t = 0; t < 60; t++) {
+      const ls = pickRun(by, last), got = {};
+      for (const l of ls.slice().sort((a, b) => by[a].length - by[b].length)) {
+        const w = shuffled(by[l]).sort((a, b) => age(a) - age(b)).find(w => !Object.values(got).some(o => clash(o, w))); if (!w) break; got[l] = w;
+      }
+      if (Object.keys(got).length === N) return ls.map(l => got[l]);
+    }
+    return null;
+  }
+  // SPREAD LETTERS: the latest half of the level's words stays out, and so do the last 60 words seen in PassKeys; less of them only if a part of the
   // alphabet would run dry. A hidden letter always has three possible letters or more, even with both its neighbors known
   function draw(lv) {
-    const P = pool(lv), inP = new Set(P), hid = LV[lv].hid, used = listOf(RECENT_KEY), mine = used.filter(w => inP.has(w)), pass = listOf(PASS_RECENT).slice(-60); let ls = [], can = [], ws = [];
+    const P = pool(lv), inP = new Set(P), hid = hidN(lv), used = listOf(RECENT_KEY), mine = used.filter(w => inP.has(w)), pass = listOf(PASS_RECENT).slice(-60); let ls = [], can = [], ws = [];
+    const run = straight(lv) && drawRun(lv, used, pass); if (run) ws = run; else
     for (const part of [0.5, 0.4, 0.3, 0.15, 0]) {
       const n = Math.floor(P.length * part), late = new Set(n ? mine.slice(-n).concat(pass) : []), by = {}; for (const w of P) if (!late.has(w)) (by[w[0]] = by[w[0]] || []).push(w);
       const ok = () => ls.length === N && can.length >= hid && ws.length === N;
@@ -200,7 +227,9 @@
   // THE BOT (Duel). It works on one open letter at a time, with its own clues. Each word needs a time drawn at random around the level's
   // pace; at levels 7–10 that varies most, so some words go fast and some hang, and the Bot itself has good and bad days ("form")
   // =====================================================================
-  function botNeed(r) { const l = L(), v = 1 + (Math.random() + Math.random() - 1) * 1.5 * l.vary; return Math.max(1500 + 250 * r.a.length, l.pace * 1000 * (M.per / 4000) * M.b.form * v); }
+  // JM CD-205: 3.4.1: with a very short time per CLUE the Bot was about 50% too fast, so there everything it does takes longer
+  const BOT_SLOW = { c2: 1.5, c5: 1.5, c10: 1.25 }, botSlow = () => BOT_SLOW[M.T] || 1;
+  function botNeed(r) { const l = L(), v = 1 + (Math.random() + Math.random() - 1) * 1.5 * l.vary; return botSlow() * Math.max(1500 + 250 * r.a.length, l.pace * 1000 * (M.per / 4000) * M.b.form * v); }
   const botK = r => Math.min(NC, 1 + Math.floor(r.bt / M.per));
   function botTick(dt) {
     const b = M.b; if (b.gap > 0) { b.gap -= dt; return; }
@@ -211,7 +240,7 @@
     const r = M.rs[b.at]; r.bt += dt; b.stay += dt;
     if (r.bt >= r.need) {
       if (b.at === M.i && R().raw.length && M.el - M.key < 1200 && b.grace < L().grace * 1000) { b.grace += dt; return; } // the Player is typing: it waits a moment
-      const i = b.at, mine = i === M.i, p = worth(botK(r)); b.was = i; b.at = -1; b.gap = 700 + rnd(900); M.lb++; M.pb += p; plus('#akBotPlus', byPts() ? '+' + p : '+1');
+      const i = b.at, mine = i === M.i, p = worth(botK(r)); b.was = i; b.at = -1; b.gap = botSlow() * (700 + rnd(900)); M.lb++; M.pb += p; plus('#akBotPlus', byPts() ? '+' + p : '+1');
       say(`${botE()}${esc(botFirst())} got ${r.a} and keeps the ${r.a[0]}`, 'botm', 2600);
       if (mine) { solve('bot'); return; }
       shut(r, 'bot', p); snd('oppword'); if (!open().length) endGame('done'); render(); paintSteps(i); save();
@@ -457,7 +486,7 @@
     $('#akTm').value = cs.timer; $('#akLv').value = String(cs.lv); $('#akBs').value = cs.bs; $('#akTs').value = cs.ts; $('#akWb').value = cs.wb;
     const l = LV[cs.lv], o = rival(cs.lv), T = cs.timer, s = perOf(T) / 1000, pc = T[0] === 'c';
     const pace = pc ? `${s} s for each clue.` : cs.play === 'one' || (cs.play === 'solo' && T === '0') ? 'New clues only when you ask, or after a wrong word.' : `A new clue every ${s} s.`;
-    const what = `${B ? UI.fmtN(pool(cs.lv).length) + ' ' + CAPS[l.cap] : 'Ten words'}. ${l.hid ? `${l.hid} first letters hidden.` : 'All first letters shown.'} ${pace}`;
+    const what = `${B ? UI.fmtN(pool(cs.lv).length) + ' ' + CAPS[l.cap] : 'Ten words'}. ${hidN(cs.lv) ? `${hidN(cs.lv)} first letters hidden.` : straight(cs.lv) ? 'Ten letters in a row.' : 'All first letters shown.'} ${pace}`;
     $('#akDesc').innerHTML = cs.play === 'duel' ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> races you for the ten letters. ${what}` : cs.play === 'one' ? `<span class="km-rv">🎯</span> One Guess: one guess for every clue. ${what}` : `<span class="km-rv">🧩</span> Solo: ten letters for as many points as you can. ${what}`;
     $('#akOptsSum').textContent = `Duel: most ${cs.wb === 'p' ? 'points' : 'letters'} win`;
     const unf = unfinished(); $('#akSetUnf').hidden = !unf; if (unf) $('#akSetUnfTxt').textContent = unfText();
@@ -534,11 +563,12 @@
   function help() {
     const sec = UI.helpSec, locks = [4, 5, 6, 7, 8, 9, 10].map(l => `${lockS(l).toFixed(1)}`).join(', ');
     openModal(`<h2 class="mk-title">How To Play ${NM.alpha} <span class="chip">${UI.APP_VER}</span></h2>
-      <p>Ten words, ten different first letters, always in <b>alphabetical order</b>. Every word opens with a one-word clue, and easier clues follow. Solve it on the first clue for <b>10 points</b>, then 8, 6, 4 and 2.</p>
+      <p>Ten words, ten different first letters, always in <b>alphabetical order</b>. At levels 1–${RUN_TO} they are ten letters in a row. Every word opens with a one-word clue, and easier clues follow. Solve it on the first clue for <b>10 points</b>, then 8, 6, 4 and 2.</p>
       <p class="help-note">Tap a heading to open it.</p>
       ${sec('The Basics', `
         <li>Open ${NM.alpha} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li>The ten <b>steps</b> show the first letters. The small number is what a letter is worth now. A gold edge marks where you are. Green = yours, purple = the Bot's, red = not solved.</li>
+        <li><b>The letters:</b> at levels 1–${RUN_TO} every game is a straight run, such as F, G, H, I, J and so on, from a new starting letter each time. Q, U, X, Y and Z are left out: too few words start with them.${RUN_TO < 10 ? ` From level ${RUN_TO + 1} the letters are spread over the whole alphabet, and some are hidden.` : ''}</li>
         <li>The newest clue is large, the earlier ones stay below it. Each word has <b>five clues</b>, the hardest first.</li>
         <li><b>Typing:</b> type the missing letters, or simply the whole word. The right word counts <b>at its last letter</b>, without Enter. <b>⌫</b> takes back one letter, the <b>✕</b> beside the boxes takes back all of them.</li>
         <li><b>⏭ Pass</b> is free: it moves to the next open letter, and the word comes back later with its clues as you left them. You can also tap any open step.</li>`)}
@@ -556,7 +586,7 @@
         <li>Each side has its own clues. The Bot's picture stands on the step it is working on, and the thin line in its box shows how far it is. The box pulses when the Bot is on your word.</li>
         <li>At levels 1–6 the Bot stays off your word while another one is open. If you are typing when it finds your word, it waits for you: 3 seconds at levels 1–4, 2 at levels 5–7, 1 at levels 8–10.</li>
         <li>Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10). It has good and bad days like anyone, above all from level 7.</li>`)}
-      ${sec('Hidden letters', `
+      ${RUN_TO > 9 ? '' : sec('Hidden letters', `
         <li>From level 8 some steps show a <b>?</b> instead of their letter: 3 at level 8, 4 at level 9 and 5 at level 10. Work it out from its neighbors: between F and K it is G, H, I or J. The yellow line says which letters are possible.</li>
         <li>There are always at least three possible letters.</li>`)}
       ${sec('Timer and Pause', `
@@ -568,7 +598,7 @@
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). Higher levels start with harder clues, leave the easiest ones out, hide some first letters and bring a quicker Bot.</li>
         <li><b>The words:</b> everyday words at levels 1–4, common words as well at levels 5–7, and the hard ones only from level 8.</li>
-        <li>The words are the same as in ${NM.clues}. A word you have just seen, here or there, stays away for a good while. Letters with few words come up less often.</li>`)}
+        <li>The words are the same as in ${NM.clues}. A word you have just seen, here or there, stays away for a good while. At levels 1–${RUN_TO} a letter's words are all used once before one of them returns.</li>`)}
       ${sec('Hints', `
         <li><b>🔤 Letter</b> opens one letter (a hidden first letter comes first) and takes <b>two taps</b>: the first shows the price, the second buys it. The last letter is always yours to find.</li>
         <li><b>What it costs:</b> 🪙${HINT_MIN} to 🪙${HINT_MAX}. The price goes up with every clue, with every letter already in place, for shorter words and at higher Challenge Levels, and by a quarter for each Letter you bought for the same word.</li>`)}
@@ -589,7 +619,7 @@
   window.AlphaKeys = {
     setup: showSetup, newGame, help,
     lobby: () => ({ games: st.games, played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, best: st.best, unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.games }),
-    _t: { M: () => M, R, cs, st, LV, TIMERS, builder, pool, draw, pickLetters, choices, guessL, clash, price, lockS, tick, typeL, pass, askClue, go, goNext, start, abandon, newMatch, endGame, showPlay, showRes, render, open, read, setPause, say, hush: v => { hush = v; } } // for checks only
+    _t: { M: () => M, R, cs, st, LV, TIMERS, builder, pool, draw, pickLetters, pickRun, hidN, botNeed, botSlow, choices, guessL, clash, price, lockS, tick, typeL, pass, askClue, go, goNext, start, abandon, newMatch, endGame, showPlay, showRes, render, open, read, setPause, say, hush: v => { hush = v; } } // for checks only
   };
   if (UI.lobby) UI.lobby();
 })();
