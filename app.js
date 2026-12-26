@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v20b'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v21'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -291,7 +291,7 @@
         <li><b>${NM.code || 'KeyCode'} Duel:</b> a round won 10, a draw 5, a 3-round match won 20 more, plus speed coins when you crack the Code first before the clock runs out. Hints: 💡 Letter 2, 🔍 Check 1, 🔑 Word 1 per missing letter (free in Solo unless Solo Hints = Paid).</li>
         <li><b>${NM.mates || 'KeyMates'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed round finished early and ahead of the Bot. Hints: 💡 Key 2, ➕ Check 2, 💡 Link 2, 🧲 Mates 1, 💡 50 : 50 1 (free in Solo unless Solo Hints = Paid).</li>
         <li><b>${NM.steps || 'KeySteps'} Duel:</b> a game won 10, a draw 5, plus speed coins for a timed ladder finished early and ahead of the Bot. Hints: 🔦 Spot 1, 💬 Clue 2 1, 🔑 Rung or Step 2 (free in Solo unless Solo Hints = Paid).</li>
-        <li><b>${NM.xl || 'CrossLock'}:</b> a Duel won 10, a draw 5; the lock opened early pays 1 a row still open (5 at most); plus speed coins for a timed lock finished early and ahead of the Bot. Hints: 💬 Clue 2 1, 🔤 Letter 1, 🔑 Row 2 (free in Solo unless Solo Hints = Paid).</li>
+        <li><b>${NM.xl || 'CrossLock'}:</b> a Duel won 10, a draw 5; the lock opened early pays 1 a row still open (5 at most); plus speed coins for a timed lock finished early and ahead of the Bot (the same in Themes). Hints: 💬 Clue 2 1, 🔤 Letter 1, 🔑 Row 2 (free in Solo unless Solo Hints = Paid).</li>
         <li><b>${NM.clues || 'PassKeys'}:</b> a Duel won 20, a draw 10; Solo pays 1 for every 2 points (25 a game at most); plus speed coins on a timer when you solve every word (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
         <li><b>${NM.alpha || 'AlphaKeys'}:</b> a Duel won 30, a draw 10; Solo and One Guess pay 1 for every 4 points (25 a game at most); plus speed coins on a timer when you solve all ten words (10 a game at most). Hint: 🔤 Letter 10 to 50 (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
         <li><b>Solve a ${NM.lock} word:</b> ${COIN.vaultLetter} per letter, ${COIN.vaultSpare} per guess to spare, plus speed coins in timed rounds (up to ${COIN.speedPerMin} per minute of the clock).</li>

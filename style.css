@@ -4094,7 +4094,7 @@ html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 #crosslock.xl-short .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-short .xl-kb { gap: 4px; } #crosslock.xl-short .xl-cb { --nh: 19px; height: 52px; } #crosslock.xl-short .xl-cb .xl-ct { font-size: 15px; line-height: 1.08; } #crosslock.xl-short.km-phone .btn.coinbtn { height: 40px; }
 #crosslock.xl-side { --kh: 38px; }
 #crosslock.xl-side .xl-main { max-width: 1000px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board clue" "board btns" "board kb"; }
-#crosslock.xl-side .kc-side { padding: 3px 6px; } #crosslock.xl-side .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #crosslock.xl-side .kc-side .nm, #crosslock.xl-side .kc-side .rd { display: none; } #crosslock.xl-side .kc-side .av, #crosslock.xl-side .kc-side .sc { grid-row: 1; } #crosslock.xl-side .kc-side .sc { font-size: 19px; } #crosslock.xl-side .kc-clock { font-size: 17px; padding: 3px 9px; }
+#crosslock.xl-side:not(.xl-big) .kc-side { padding: 3px 6px; } #crosslock.xl-side:not(.xl-big) .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #crosslock.xl-side:not(.xl-big) .kc-side .nm, #crosslock.xl-side:not(.xl-big) .kc-side .rd { display: none; } #crosslock.xl-side:not(.xl-big) .kc-side .av, #crosslock.xl-side:not(.xl-big) .kc-side .sc { grid-row: 1; } #crosslock.xl-side:not(.xl-big) .kc-side .sc { font-size: 19px; } #crosslock.xl-side:not(.xl-big) .kc-clock { font-size: 17px; padding: 3px 9px; }
 #crosslock.xl-side .kc-pz { padding: 12px 22px; } #crosslock.xl-side .kc-pz .mk-pzi { display: none; }
 
 /* ---------- results ---------- */
@@ -4104,7 +4104,44 @@ html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 #crosslock .km-rp .an i { font-style: normal; color: #b27a00; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 @media (prefers-color-scheme: dark) { #crosslock .km-rp .an i { color: #ffcf4d; } }
 html[data-screen="night"] #crosslock .km-rp .an i { color: #c9a646; }
-@media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.xp, .xl-b.xc { animation: none !important; } }
+
+/* ---------- v21 CrossLock Themes (JM CD-203, CD-206): the gold theme strip, a taller clue bar, 🚩 Flag, the lock's own boxes ---------- */
+#xlThF[hidden], .xl-strip[hidden], #xlBtns [data-h="flag"][hidden] { display: none; }
+#xlKindS button:disabled { opacity: .5; }
+.xl-strip { grid-area: strip; min-width: 0; min-height: 50px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: center; border-radius: 13px; padding: 4px 10px 4px 5px; background: linear-gradient(90deg, #ffe998, #f7d977); color: #2b1f00; box-shadow: var(--shadow), inset 0 0 0 1.5px #b98a06; }
+.xl-strip .th { display: grid; justify-items: center; font: 900 12px/1.1 system-ui, sans-serif; background: #3a2a00; color: #ffe48c; border-radius: 9px; padding: 5px 8px; max-width: 96px; text-align: center; }
+.xl-strip .th i { font: normal 18px/1.15 var(--emoji); }
+.xl-strip .tx { font: 700 14px/1.16 system-ui, sans-serif; min-width: 0; } .xl-strip .tx b { font-weight: 900; }
+.xl-strip.paused .tx { filter: blur(9px); }
+html[data-screen="night"] .xl-strip { filter: brightness(.7) saturate(.6); }
+.xl-th .xl-main { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "bar" "strip" "board" "clue" "btns" "kb" "tip"; }
+#crosslock.xl-th .xl-cb { height: 82px; } #crosslock.xl-th.xl-big .xl-cb { height: 86px; } .xl-th.xl-big .xl-strip .tx { font-size: 16.5px; } .xl-th.xl-big .xl-strip .th { font-size: 13.5px; max-width: 130px; } .xl-th.xl-big .xl-strip .th i { font-size: 21px; }
+#crosslock.xl-th.xl-short .xl-cb { height: 74px; } #crosslock.xl-th.xl-short .xl-strip { min-height: 42px; } #crosslock.xl-th.xl-short.km-phone .xl-strip .th i { display: none; } #crosslock.xl-th.xl-short.km-phone .xl-strip .tx { font-size: 12.5px; line-height: 1.12; }
+#crosslock.xl-cn .xl-c .xl-t.xlg { font-size: min(14.5px, calc(var(--rh) * .3)); }
+.xl-n .xl-fl { font: normal .95em var(--emoji); }
+.xl-r .xl-b.xg.xf { color: #fff; background: linear-gradient(#8a97a5, #56636f); box-shadow: inset 0 -3px 0 #3a444e, inset 0 1px 0 rgba(255, 255, 255, .4); }
+.xl-r.xpk { cursor: pointer; }
+.xl-lw { display: flex; gap: 4px; justify-content: center; }
+.xl-lw i { width: 32px; height: 36px; border-radius: 7px; display: grid; place-items: center; font: 900 20px/1 system-ui, sans-serif; color: #ffe48c; background: linear-gradient(#4a3a10, #2e2307); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 225, 130, .75); }
+.xl-lw i.t { color: #fff; background: linear-gradient(#4b93ee, #1f63c4); box-shadow: inset 0 -3px 0 #134a99, inset 0 1px 0 rgba(255, 255, 255, .5); }
+.xl-lw i.q { color: #fff; background: linear-gradient(#8a97a5, #56636f); box-shadow: inset 0 -3px 0 #3a444e; }
+.xl-lw i.k { color: #3b2a0b; background: linear-gradient(#ffe998, #f0b81c); box-shadow: inset 0 -3px 0 #a87400; }
+.xl-lw i.c { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px #4fc3f7; }
+.xl-lw.shake { animation: kmShake .45s; }
+.xl-big .xl-lw i { width: 40px; height: 42px; font-size: 24px; }
+#xlBtns.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } #crosslock.km-phone #xlBtns.five .lf, #crosslock.xl-side #xlBtns.five .lf { display: none; } #crosslock.xl-tiny #xlBtns.five .ic, #crosslock.xl-side:not(.xl-big) #xlBtns.five .ic { display: none; } #crosslock.xl-tiny #xlBtns.five .coinbtn, #crosslock.xl-side:not(.xl-big) #xlBtns.five .coinbtn { grid-template-columns: minmax(0, auto); justify-items: center; font-size: 12px; padding: 3px 1px; } #crosslock.xl-tiny .xl-btns.five { gap: 4px; } #crosslock.xl-tiny .xl-btns.five .coinbtn { font-size: 11.5px; padding: 3px 1px; }
+#crosslock.km-phone .xl-btns.five, #crosslock.xl-side .xl-btns.five { gap: 5px; } #crosslock.km-phone .xl-btns.five .coinbtn .ic, #crosslock.xl-side .xl-btns.five .coinbtn .ic { font-size: 14px; } #crosslock.km-phone .xl-btns.five .coinbtn { font-size: 12px; column-gap: 2px; padding: 3px 2px; } #crosslock.km-phone .xl-btns.five .coinbtn .cp { font-size: 9.5px; }
+#crosslock .btn.coinbtn.flagb { background: linear-gradient(180deg, #ffb3a6, #e2513b 52%, #b93422); color: #fff; box-shadow: inset 0 0 0 1.5px #7e1f10, inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -4px 0 #93281a, 0 4px 0 #5c150a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
+#crosslock .btn.coinbtn.flagb.on { box-shadow: 0 0 0 3px #ffc61a, 0 0 14px rgba(255, 198, 26, .9); }
+html[data-screen="night"] #crosslock .btn.coinbtn.flagb { filter: brightness(.7) saturate(.6); }
+#crosslock.xl-th.xl-side .xl-main { grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board strip" "board clue" "board btns" "board kb"; }
+#crosslock.xl-th.xl-side .xl-strip { min-height: 40px; } #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .tx { font-size: 12.5px; line-height: 1.1; } #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .th i { display: none; }
+#crosslock.xl-th.xl-side:not(.xl-big) .xl-cb { height: 64px; }
+#crosslock.xl-th.xl-side.xl-big .xl-main { max-width: 1240px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px 16px; padding: 10px 16px 14px; } #crosslock.xl-th.xl-side.xl-big .xl-cb { height: 104px; } #crosslock.xl-th.xl-side.xl-big { --kh: 46px; } #crosslock.xl-th.xl-side.xl-big .xl-kb { align-self: end; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn { height: 50px; font-size: 14.5px; padding: 3px 5px; column-gap: 4px; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn .ic { font-size: 19px; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn .cp { font-size: 11px; }
+#crosslock .km-rp .cl:has(.xl-src) { display: block; } #crosslock .km-rp .cl .xl-src { display: block; margin-top: 2px; } .xl-rt { white-space: nowrap; font-size: 12.5px; opacity: .85; }
+.xl-rth { display: block; font-weight: 900; color: var(--ink); }
+.xl-src { display: block; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; } .xl-src a { color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.xp, .xl-b.xc, .xl-lw.shake { animation: none !important; } }
 
 /* =====================================================================
    v17b (JM CD-189): the color samples in every game, KeyRing's Ring Tile Colors, KeyMates' false flags, KeySteps' fading
