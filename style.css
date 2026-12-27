@@ -4041,8 +4041,8 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-tiny .xl-n { font-size: 15px; padding-right: 9px; }
 .xl-b.xq { color: #fff; background: linear-gradient(#8a97a5, #56636f); box-shadow: inset 0 -3px 0 #3a444e, inset 0 1px 0 rgba(255, 255, 255, .4); } /* v17b (CD-189: C3.1): goes back out of the lock, right or wrong */
 .xl-c { display: none; grid-row: 1; grid-column: -2 / -1; padding: 0 4px 0 16px; color: #e8f1fb; font: 700 17px/1.12 system-ui, sans-serif; align-items: center; gap: 8px; width: var(--cw, 300px); }
-.xl-big .xl-c { display: flex; }
-.xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; } .xl-c .xl-t.lg { font-size: min(17px, calc(var(--rh) * .41)); line-height: 1.1; } .xl-c .xl-t.lg small { font-size: inherit; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
+.xl-big:not(.xl-nc) .xl-c { display: flex; }
+.xl-c .xl-t { min-width: 0; overflow-wrap: anywhere; font-size: var(--ct, 17px); line-height: 1.1; } .xl-c .xl-t small { font-size: .85em; } .xl-c small { font-size: 12.5px; color: rgba(213, 229, 247, .75); }
 .xl-c .pts { margin-left: auto; flex: none; font: 900 11.5px system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: var(--km-me); color: #fff; }
 .xl-r.bot .pts { background: var(--km-bot); } .xl-r.hint .pts { background: #2c6bd8; } .xl-c .pts .e { font-family: var(--emoji); }
 .xl-r:is(.me, .bot, .hint) .xl-c .xl-t { opacity: .62; }
@@ -4063,7 +4063,7 @@ html[data-screen="night"] #crosslock .btn.coinbtn.lockb { filter: brightness(.7)
 .xl-note .e { font-family: var(--emoji); }
 .xl-note .kc-mt.botm { background: var(--km-bot); color: #fff; }
 html[data-screen="night"] .xl-note .kc-mt.botm { background: #4b3577; color: #ddd; }
-.xl-big .xl-cb { --nh: 25px; height: 70px; } .xl-big .xl-cb .xl-ct { font-size: 21px; } .xl-big .xl-note, .xl-big .xl-note .kc-mt { font-size: 15.5px; }
+.xl-big .xl-cb { --nh: 25px; height: 74px; } .xl-big .xl-cb .xl-ct { font-size: 21px; } .xl-big .xl-note, .xl-big .xl-note .kc-mt { font-size: 15.5px; }
 
 /* ---------- TILE COLORS (v17a; JM CD-188: 1.4.6): KeyCode, KeyMates, KeySteps and CrossLock share KeyCubes' nine looks; app.js
    (setTiles) puts mk-ts-* on the game's section. --tile-s1/s2/hi = the glass shine, softer on dark tiles; bad/ch/cu = the wrong
@@ -4090,10 +4090,8 @@ html[data-screen="night"] .mk-tsmp { filter: brightness(.78) saturate(.7); }
 @media (pointer: fine) { .km-wide:not(.xl-short) .xl-main .xl-tip { display: block; } }
 #crosslock.km-wide { --kh: 38px; }
 @media (min-width: 700px) and (min-height: 1000px) { #crosslock:not(.km-wide) { --kh: 54px; } }
-#crosslock.xl-short { --kh: 36px; }
-#crosslock.xl-short .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-short .xl-kb { gap: 4px; } #crosslock.xl-short .xl-cb { --nh: 19px; height: 52px; } #crosslock.xl-short .xl-cb .xl-ct { font-size: 15px; line-height: 1.08; } #crosslock.xl-short.km-phone .btn.coinbtn { height: 40px; }
 #crosslock.xl-side { --kh: 38px; }
-#crosslock.xl-side .xl-main { max-width: 1000px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board clue" "board btns" "board kb"; }
+#crosslock.xl-side .xl-main { max-width: 1240px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "board bar" "board clue" "board btns" "board kb" "board tip"; } /* v21a (JM): the clue card takes all the height the others leave */
 #crosslock.xl-side:not(.xl-big) .kc-side { padding: 3px 6px; } #crosslock.xl-side:not(.xl-big) .kc-side .av { width: 28px; height: 28px; font-size: 18px; } #crosslock.xl-side:not(.xl-big) .kc-side .nm, #crosslock.xl-side:not(.xl-big) .kc-side .rd { display: none; } #crosslock.xl-side:not(.xl-big) .kc-side .av, #crosslock.xl-side:not(.xl-big) .kc-side .sc { grid-row: 1; } #crosslock.xl-side:not(.xl-big) .kc-side .sc { font-size: 19px; } #crosslock.xl-side:not(.xl-big) .kc-clock { font-size: 17px; padding: 3px 9px; }
 #crosslock.xl-side .kc-pz { padding: 12px 22px; } #crosslock.xl-side .kc-pz .mk-pzi { display: none; }
 
@@ -4116,8 +4114,6 @@ html[data-screen="night"] #crosslock .km-rp .an i { color: #c9a646; }
 html[data-screen="night"] .xl-strip { filter: brightness(.7) saturate(.6); }
 .xl-th .xl-main { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto; grid-template-areas: "bar" "strip" "board" "clue" "btns" "kb" "tip"; }
 #crosslock.xl-th .xl-cb { height: 82px; } #crosslock.xl-th.xl-big .xl-cb { height: 86px; } .xl-th.xl-big .xl-strip .tx { font-size: 16.5px; } .xl-th.xl-big .xl-strip .th { font-size: 13.5px; max-width: 130px; } .xl-th.xl-big .xl-strip .th i { font-size: 21px; }
-#crosslock.xl-th.xl-short .xl-cb { height: 74px; } #crosslock.xl-th.xl-short .xl-strip { min-height: 42px; } #crosslock.xl-th.xl-short.km-phone .xl-strip .th i { display: none; } #crosslock.xl-th.xl-short.km-phone .xl-strip .tx { font-size: 12.5px; line-height: 1.12; }
-#crosslock.xl-cn .xl-c .xl-t.xlg { font-size: min(14.5px, calc(var(--rh) * .3)); }
 .xl-n .xl-fl { font: normal .95em var(--emoji); }
 .xl-r .xl-b.xg.xf { color: #fff; background: linear-gradient(#8a97a5, #56636f); box-shadow: inset 0 -3px 0 #3a444e, inset 0 1px 0 rgba(255, 255, 255, .4); }
 .xl-r.xpk { cursor: pointer; }
@@ -4134,12 +4130,37 @@ html[data-screen="night"] .xl-strip { filter: brightness(.7) saturate(.6); }
 #crosslock .btn.coinbtn.flagb { background: linear-gradient(180deg, #ffb3a6, #e2513b 52%, #b93422); color: #fff; box-shadow: inset 0 0 0 1.5px #7e1f10, inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -4px 0 #93281a, 0 4px 0 #5c150a, 0 7px 12px rgba(0, 0, 0, .35); text-shadow: 0 1px 1px rgba(0, 0, 0, .45); }
 #crosslock .btn.coinbtn.flagb.on { box-shadow: 0 0 0 3px #ffc61a, 0 0 14px rgba(255, 198, 26, .9); }
 html[data-screen="night"] #crosslock .btn.coinbtn.flagb { filter: brightness(.7) saturate(.6); }
-#crosslock.xl-th.xl-side .xl-main { grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: "board bar" "board strip" "board clue" "board btns" "board kb"; }
+#crosslock.xl-th.xl-side .xl-main { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: "board bar" "board strip" "board clue" "board btns" "board kb" "board tip"; }
+#crosslock.xl-th.xl-side:not(.xl-big) .xl-main { grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "strip bar" "board clue" "board btns" "board kb"; } 
+#crosslock.xl-side:not(.xl-big):not(.xl-th) .xl-main { grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "board bar" "board clue" "board btns" "board kb"; }
+@media (max-height: 400px) { #crosslock.xl-side:not(.xl-big) { --kh: 34px; } #crosslock.xl-side:not(.xl-big) .btn.coinbtn { height: 42px; } #crosslock.xl-side:not(.xl-big) .btn.coinbtn .lf { display: none; } }
+@media (max-height: 360px) { #crosslock.xl-side:not(.xl-big) { --kh: 29px; } #crosslock.xl-side:not(.xl-big) .btn.coinbtn { height: 38px; } #crosslock.xl-side:not(.xl-big) .xl-kb { gap: 3px; } }
+/* a phone on its side: the gold strip sits over the board, so the clue keeps its room */
 #crosslock.xl-th.xl-side .xl-strip { min-height: 40px; } #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .tx { font-size: 12.5px; line-height: 1.1; } #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .th i { display: none; }
-#crosslock.xl-th.xl-side:not(.xl-big) .xl-cb { height: 64px; }
-#crosslock.xl-th.xl-side.xl-big .xl-main { max-width: 1240px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px 16px; padding: 10px 16px 14px; } #crosslock.xl-th.xl-side.xl-big .xl-cb { height: 104px; } #crosslock.xl-th.xl-side.xl-big { --kh: 46px; } #crosslock.xl-th.xl-side.xl-big .xl-kb { align-self: end; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn { height: 50px; font-size: 14.5px; padding: 3px 5px; column-gap: 4px; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn .ic { font-size: 19px; } #crosslock.xl-th.xl-side.xl-big .btn.coinbtn .cp { font-size: 11px; }
+#crosslock.xl-side .xl-main .xl-cb { height: auto; min-height: 0; } #crosslock.xl-side .xl-cb .xl-ct .xl-ln { font-size: .72em; }
+#crosslock.xl-side.xl-big .xl-main { max-width: 1240px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px 16px; padding: 10px 16px 14px; } @media (min-width: 1500px) { #crosslock.xl-side.xl-big .xl-main { max-width: 1480px; } } @media (max-width: 1150px) { #crosslock.xl-side.xl-big .xl-main { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } } #crosslock.xl-side.xl-big { --kh: 46px; } #crosslock.xl-side.xl-big .xl-kb { align-self: end; }
 #crosslock .km-rp .cl:has(.xl-src) { display: block; } #crosslock .km-rp .cl .xl-src { display: block; margin-top: 2px; } .xl-rt { white-space: nowrap; font-size: 12.5px; opacity: .85; }
 .xl-rth { display: block; font-weight: 900; color: var(--ink); }
+/* v21a (JM): side by side on a tablet or computer, everything on the right is larger too */
+#crosslock.xl-side.xl-big .xl-strip .tx { font-size: 18.5px; } #crosslock.xl-side.xl-big .xl-strip .th { font-size: 15px; max-width: 150px; padding: 6px 10px; } #crosslock.xl-side.xl-big .xl-strip .th i { font-size: 24px; }
+#crosslock.xl-side.xl-big .kc-side .sc { font-size: 42px; } #crosslock.xl-side.xl-big .kc-side .nm { font-size: 17px; } #crosslock.xl-side.xl-big .kc-side .av { width: 56px; height: 56px; font-size: 38px; }
+#crosslock.xl-side.xl-big .kc-clock { font-size: 26px; }
+#crosslock.xl-side.xl-big .xl-main .btn.coinbtn { height: 60px; font-size: 18px; padding: 4px 6px; column-gap: 6px; } #crosslock.xl-side.xl-big .xl-main .btn.coinbtn .ic { font-size: 24px; } #crosslock.xl-side.xl-big .xl-main .btn.coinbtn .cp { font-size: 13.5px; }
+#crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn { font-size: 16.5px; column-gap: 4px; padding: 4px 3px; } #crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn .ic { font-size: 19px; } #crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn .cp { font-size: 12.5px; }
+@media (max-width: 1150px) { #crosslock.xl-side.xl-big .kc-side .nm { font-size: 14px; } #crosslock.xl-side.xl-big .kc-side .av { width: 48px; height: 48px; font-size: 32px; } #crosslock.xl-side.xl-big .kc-side .sc { font-size: 36px; } #crosslock.xl-side.xl-big .xl-strip .tx { font-size: 17px; } #crosslock.xl-side.xl-big .xl-main .btn.coinbtn { font-size: 16px; padding: 4px; } #crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn { font-size: 14.5px; padding: 3px 2px; column-gap: 3px; } #crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn .ic { font-size: 16px; } #crosslock.xl-side.xl-big .xl-btns.five .btn.coinbtn .cp { font-size: 11.5px; } #crosslock.xl-side.xl-big .xl-btns .lf { display: none; } }
+@media (max-height: 699px) { #crosslock.xl-side.xl-big { --kh: 40px; } #crosslock.xl-side.xl-big .xl-main { gap: 7px 16px; padding: 6px 16px 8px; } #crosslock.xl-side.xl-big .xl-main .btn.coinbtn { height: 48px; } #crosslock.xl-side.xl-big .xl-strip .tx { font-size: 16.5px; } #crosslock.xl-side.xl-big .xl-strip .th { padding: 4px 9px; } #crosslock.xl-side.xl-big .kc-side .av { width: 42px; height: 42px; font-size: 28px; } #crosslock.xl-side.xl-big .kc-side .sc { font-size: 32px; } #crosslock.xl-side.xl-big .xl-cb { --nh: 25px; } }
+@media (min-height: 900px) { #crosslock.xl-side.xl-big { --kh: 56px; } #crosslock.xl-side.xl-big .xl-main .btn.coinbtn { height: 68px; } #crosslock.xl-side.xl-big .xl-strip .tx { font-size: 20px; } }
+@media (pointer: fine) { #crosslock.xl-side.xl-big:not(.xl-short) .xl-main .xl-tip { display: block; } }
+#crosslock.xl-side.xl-big .xl-note, #crosslock.xl-side.xl-big .xl-note .kc-mt { font-size: 18px; } @media (min-height: 700px) { #crosslock.xl-side.xl-big .xl-cb { --nh: 32px; } }
+/* v21a (JM): "Read more" links on the results: one page about the lock word and about each answer */
+#crosslock .xl-more { display: inline-flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; min-height: 44px; color: var(--ink); text-decoration: none; touch-action: manipulation; }
+#crosslock .xl-more .rm { font: 800 13px/1 system-ui, sans-serif; letter-spacing: 0; color: var(--primary); background: var(--surface); border-radius: 999px; padding: 7px 11px; box-shadow: inset 0 0 0 1.5px var(--primary); white-space: nowrap; }
+#crosslock .xl-more .w { font-size: 18px; }
+#crosslock .xl-more:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+@media (hover: hover) { #crosslock .xl-more:hover .rm { background: var(--primary); color: var(--surface); } }
+.xl-rmore { margin: 0; text-align: center; } #crosslock .xl-rmore .rm { font-size: 14.5px; padding: 8px 14px; } .xl-rlock a { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; text-decoration: none; } #crosslock .km-rp .an > small { display: block; } .xl-rmore[hidden], .xl-rtip[hidden] { display: none; }
+.xl-rtip { margin: -4px 0 0; font-size: 13.5px; color: var(--muted); }
+.xl-note .kc-mt.two { font-size: 10.5px; line-height: 1; } .xl-note .kc-mt.two > span { white-space: normal; }
 .xl-src { display: block; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; } .xl-src a { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .xl-r.shake, .xl-b.xp, .xl-b.xc, .xl-lw.shake { animation: none !important; } }
 
@@ -4442,3 +4463,27 @@ html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate
 #alphakeys:is(.km-phone, .clu-side) .clu-btns.n2 .btn.next { grid-template-columns: auto auto; justify-items: start; } #alphakeys:is(.km-phone, .clu-side) .clu-btns.n2 .btn.next .ic { display: inline; }
 #alphakeys .km-rmain { padding-bottom: 0; } #alphakeys .km-nav { position: sticky; bottom: 0; z-index: 2; margin: auto -12px 0; padding: 8px 12px 12px; background: var(--bg); box-shadow: 0 -6px 14px rgba(0, 0, 0, .14); } /* ten words are a long list: the buttons stay in view */
 #akStats { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+
+/* v21a (JM): everything in one column. When the window is short, the parts around the board get smaller in three steps, never the board */
+#crosslock.xl-nc .xl-c { display: none; }
+#crosslock.xl-d1 .xl-main { gap: 5px; padding-bottom: 6px; } #crosslock.xl-d1 .xl-kb { gap: 4px; } #crosslock.xl-d1 .xl-cb { --nh: 19px; }
+#crosslock.xl-d1 .xl-strip { min-height: 38px; padding: 3px 9px 3px 4px; } #crosslock.xl-d1 .xl-strip .tx { font-size: 13px; line-height: 1.12; } #crosslock.xl-d1 .xl-strip .th { padding: 4px 8px; font-size: 12px; } #crosslock.xl-d1 .xl-strip .th i { display: none; }
+#crosslock.xl-d2 { --kh: 40px; } #crosslock.xl-d2.xl-big { --kh: 36px; } #crosslock.xl-d2 .xl-cb { height: 78px; } #crosslock.xl-d2 .kc-mid { flex-direction: row; gap: 6px; } #crosslock.xl-d2 .kc-bal .coin-pill { font-size: 13px; padding: 2px 7px 2px 5px; } #crosslock.xl-d2 .xl-strip .lng, #crosslock.xl-d1 .xl-tip { display: none; } #crosslock.xl-d2 .xl-strip .tx { font-size: 12.5px; } #crosslock.xl-d2.xl-big .xl-strip .tx { font-size: 13.5px; } #crosslock.xl-d2 .btn.coinbtn { height: 44px; }
+#crosslock.xl-d2 .kc-side { padding: 3px 7px; } #crosslock.xl-d2 .kc-side .av { width: 30px; height: 30px; font-size: 20px; grid-row: 1; } #crosslock.xl-d2 .kc-side .sc { font-size: 21px; grid-row: 1; } #crosslock.xl-d2 .kc-side .nm, #crosslock.xl-d2 .kc-side .rd { display: none; } #crosslock.xl-d2 .kc-clock { font-size: 17px; padding: 2px 9px; }
+#crosslock.xl-d3 > header { padding-top: 4px; padding-bottom: 2px; } #crosslock.xl-d3 > header small { display: none; } #crosslock.xl-d3 > header .icon-btn { height: 38px; min-height: 0; } #crosslock.xl-d3 > header .ck-ico { width: 34px; height: 34px; } #crosslock.xl-d3 { --kh: 38px; } #crosslock.xl-d3.xl-big { --kh: 34px; } #crosslock.xl-d3 .xl-main { gap: 4px; padding-top: 2px; }
+#crosslock .xl-lw { width: 100%; } #crosslock .xl-lw i { flex: 0 1 40px; min-width: 0; } #crosslock .xl-main .xl-cb .xl-lw { max-width: 340px; }
+#crosslock.xl-tiny .xl-cb { height: 68px; }
+@media (max-height: 400px) { #crosslock.xl-side > header { padding-top: 3px; padding-bottom: 2px; } #crosslock.xl-side > header small { display: none; } #crosslock.xl-side > header .icon-btn { height: 34px; min-height: 0; } #crosslock.xl-side > header .ck-ico { width: 32px; height: 32px; } #crosslock.xl-side .kc-mid { flex-direction: row; gap: 5px; } #crosslock.xl-side .xl-main { padding-top: 2px; padding-bottom: 5px; } }
+@media (max-height: 400px) and (max-width: 700px) { #crosslock.xl-side .kc-bal { display: none; } #crosslock.xl-side .xl-main .btn.coinbtn { font-size: 11px; padding: 2px 1px; } #crosslock.xl-side .xl-lw i { height: 30px; } }
+#crosslock.xl-tiny.xl-d3 { --kh: 34px; } #crosslock.xl-tiny.xl-d3 .xl-cb { height: 66px; } #crosslock.xl-tiny.xl-d3 .btn.coinbtn { height: 40px; }
+#crosslock.xl-side:not(.xl-big) .xl-cb .xl-ct { line-height: 1.06; }
+@media (min-width: 640px) { #crosslock.xl-th.xl-d2 .xl-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "bar strip" "board board" "clue clue" "btns btns" "kb kb"; } }
+
+/* v21a (JM; one fix for every game, CD-93: 2.1): Hidden Keys side by side, the clues grow to fill the Key list */
+@media (min-width: 700px) {
+  .kc-wide .hk-keysw .hk-keys:not(.words) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, calc(var(--kf, 15px) * 12))), 1fr)); gap: 3px 4px; }
+  .kc-wide .hk-keysw .hk-keys:not(.words) .hk-key { padding-block: calc(var(--kf, 15px) * .27); }
+  .kc-wide .hk-keysw .hk-keys:not(.words) .hk-cl, .kc-wide .hk-keysw .hk-keys:not(.words) .hk-ans { font-size: var(--kf, 15.5px); }
+}
+/* KeyMates in a short, wide window: every key in view, the spare ones too */
+@media (max-height: 699px) { #keymates.km-wide .kc-tip { display: none; } #keymates.km-wide .km-main { padding: 4px 18px 6px; gap: 5px; } #keymates.km-wide .kc-side .rd { font-size: 16px; } #keymates.km-wide .kc-side .av { width: 34px; height: 34px; font-size: 22px; } }

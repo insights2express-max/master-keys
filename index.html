@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v20b</title>
+  <title>Master Keys · v21a</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v20b</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v21a</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -1053,10 +1053,12 @@
       <div class="km-rmain" id="xlRMain">
         <div class="overbar kc-win" id="xlWin"></div>
         <div class="xl-rlock" id="xlRLock"></div>
+        <p class="xl-rmore" id="xlRMore" hidden></p>
         <p class="xl-rclue" id="xlRClue"></p>
         <div class="kc-score km-score" id="xlScore" hidden></div>
         <div class="kc-sum km-sum" id="xlSum"></div>
         <span class="lbl km-rl">The rows</span>
+        <p class="xl-rtip" id="xlRTip" hidden>Tap an answer to read more about it. These links open in a new tab and need the internet.</p>
         <div class="km-rlist" id="xlRList"></div>
         <div class="kc-nav km-nav"><button class="btn" id="xlResLobby" type="button">☰ Lobby</button><button class="btn" id="xlResSetup" type="button">⚙ Setup</button><button class="btn primary" id="xlNext" type="button">🆕 New Game</button></div>
       </div>

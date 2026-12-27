@@ -1086,7 +1086,7 @@
   }
   function fitPairs() {
     if (!R || R.kind !== 'pairs') return;
-    const W = innerWidth, sp = R.order.length - R.P.length, n = R.P.length + Math.ceil(sp / 2), bh = bd.clientHeight - 20 - (sp ? 24 : 0), lo = sp ? 34 : 40, gap = bd.classList.contains('dense') ? 5 : 8;
+    const W = innerWidth, sp = R.order.length - R.P.length, n = R.P.length + Math.ceil(sp / 2), bh = bd.clientHeight - 20 - (sp ? 24 : 0), lo = W >= 700 && innerHeight < 700 ? 28 : sp ? 34 : 40, gap = bd.classList.contains('dense') ? 5 : 8;
     let rh = Math.max(lo, Math.min(W >= 700 ? 84 : 58, Math.floor((bh - 24 - gap * n) / n)));
     bd.style.setProperty('--rh', rh + 'px');
     while (rh > lo && bd.scrollHeight > bd.clientHeight + 1) { rh--; bd.style.setProperty('--rh', rh + 'px'); } // the whole round in view when it can be

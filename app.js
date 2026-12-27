@@ -15,7 +15,7 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v21'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v21a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -2261,6 +2261,7 @@
   // v13g (JM CD-150: 2.6.1; CD-151: 2.1a, 2.2: the standard for any word list): on a computer ↑ / ↓ scroll a word list one
   // row at a time (hold to keep going), Page Up / Page Down a screenful. It scrolls whichever box around the list scrolls.
   // Returns true when it took the key. (CrossKeys keeps ↑ / ↓ for zoom, CD-54.)
+  function fitText(max, min, set, fits) { let f = max; for (set(f); f > min && !fits(); set(f)) f = Math.max(min, f - 1); return f; } // v21a (JM): clue text as large as its card allows, shared by the side-by-side games
   function scrollList(e, el) {
     if (!el || !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return false;
     if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return false;
@@ -4180,7 +4181,7 @@
     avC, // v17c: an avatar icon, moved to the exact center of its frame
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
-    armTap, armEnter, scrollList, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
+    armTap, armEnter, scrollList, fitText, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
     helpSec, helpClick, // v08f: How To Play sections shared with LockWord
     showScreen, goHome: () => { showScreen('home'); renderHome(); }, lobby: () => renderHome(), // v10: the Lobby (refreshed once LockWord has loaded)
     settings: () => settings,

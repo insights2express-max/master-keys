@@ -11,7 +11,7 @@
       (KR_DATA.block) applies to the rows, the secret words and the words the Player types. Every lock is made on the spot.
    v21 THEMES (JM CD-203, CD-206; planning/crosslock-themes-plan.md): a second kind of clues. Every clue is a true fact
       (crosslock-facts.js: 3 answers a level of ease, two sources each) and the secret word fits a theme, shown in the gold strip.
-      Rows can be about anything; at most half come from the lock's own theme. Levels 8-10 add one row whose gold letter is NOT in
+      Two or three rows come from the lock's own theme when unseen facts are left (never more than half); the others can be about anything. Levels 8-10 add one row whose gold letter is NOT in
       the secret word (the false flag; P.ff = its row, else -1): the lock is then typed into its own boxes in the clue bar,
       because the Player can't know which gold letter is extra, and 🚩 Flag marks that row (+2 / -1, once a lock).
    Storage: settings 'cd.xl.settings', stats 'cd.xl.stats', the unfinished game 'cd.xl.save', recent words 'cd.xl.recent';
@@ -165,7 +165,7 @@
   function themes() {
     if (TH) return TH;
     const toks = s => s.toUpperCase().replace(/['\u2019]S\b/g, '').split(/[^A-Z]+/);
-    const facts = String((window.XL_FACTS && window.XL_FACTS.f) || '').split('\n').filter(Boolean).map(l => { const [w, c, s, t, d, a, b] = l.split('|'); return { w, c, s, t, d: +d, src: [a, b], k: new Set(toks(c).concat(toks(s))) }; });
+    const facts = String((window.XL_FACTS && window.XL_FACTS.f) || '').split('\n').filter(Boolean).map(l => { const [w, c, s, t, d, a, b, m] = l.split('|'); return { w, c, s, t, d: +d, src: [a, b], more: m || b, k: new Set(toks(c).concat(toks(s))) }; });
     const by = {}; for (const f of facts) (by[f.t] = by[f.t] || []).push(f);
     const lk = (t, n, e) => by[t].filter(f => f.w.length === n && f.d <= e).length;
     const list = Object.keys(by).filter(t => by[t].length >= TH_MIN && lk(t, 6, 2) >= TH_LOCKS && lk(t, 7, 2) >= TH_LOCKS).sort((a, b) => a.localeCompare(b));
@@ -177,19 +177,22 @@
   // rec: { w: the answers of late, s: the secret words of late } (the newest last): what was seen lately comes back last
   function buildTh(lv, theme, rec) {
     const L = LVT[lv], T = themes(), pool = T.facts.filter(f => f.d <= L.e && f.w.length >= L.len[0] && f.w.length <= L.len[1]);
-    const age = (a, w) => { const i = a.lastIndexOf(w); return i < 0 ? 0 : i + 1; }, half = Math.floor(L.n / 2), lately = new Set(rec.w.slice(-30)), lkAge = w => age(rec.s, w) + (lately.has(w) ? 1e4 : 0);
+    const age = (a, w) => { const i = a.lastIndexOf(w); return i < 0 ? 0 : i + 1; }, half = Math.floor(L.n / 2), want = 2 + rnd(2), lately = new Set(rec.w.slice(-30)), lkAge = w => age(rec.s, w) + (lately.has(w) ? 1e4 : 0);
     const locks = shuffled((T.by[theme] || []).filter(f => f.w.length === L.n && f.d <= L.le)).sort((a, b) => lkAge(a.w) - lkAge(b.w)); // a word that was a row in the last few locks waits too
-    const seen = new Map(); rec.w.forEach((w, i) => seen.set(w, i + 1));
-    const cost = f => (seen.has(f.w) ? 100 + seen.get(f.w) * 3 : 0) + Math.random() * 40 - (L.e > 1 && f.d === L.e ? 22 : L.e > 1 && f.d === 1 ? -8 : 0);
+    const near = new Set(rec.w.slice(-80)), seen = new Map(); rec.w.forEach((w, i) => seen.set(w, i + 1));
+    // v21a (JM CD-210: 5.1): two or three rows from the lock's own theme, as long as facts are left that rested for some 30 locks
+    const theirs = f => f.t === theme && !near.has(f.w) && (f.w.length !== L.n || f.d > L.le);
+    const rest = new Set(rec.w.slice(-230));
+    const cost = (f, own) => own < want && theirs(f) && !rest.has(f.w) ? Math.random() * 40 - 60 : (seen.has(f.w) ? 100 + seen.get(f.w) * 3 : 0) + Math.random() * 40 - (L.e > 1 && f.d === L.e ? 22 : L.e > 1 && f.d === 1 ? -8 : 0);
     const pick = a => a[rnd(a.length)], isW = w => T.words.has(w) || !!(builder().REAL[w.length] && builder().REAL[w.length].has(w));
-    let back = null, tried = 0; const near = new Set(rec.w.slice(-80)); // the last ten or so locks: a lock that would bring one of their rows back is kept only as a fallback
+    let back = null, tried = 0; // the last ten or so locks: a lock that would bring one of their rows back is kept only as a fallback
     for (const s of locks) {
       const free = pool.filter(f => f !== s && !clash(f, s)), C = {}; for (const ch of s.w) C[ch] = C[ch] || free.filter(f => spots(f.w, ch).length);
       for (let t = 0; t < 30; t++) {
         const rows = Array(L.n).fill(null), take = []; let own = 0, miss = false;
         const ok = f => take.every(x => !clash(x, f)) && (f.t !== theme || own < half);
         for (const i of shuffled([...s.w].map((c, k) => k)).sort((a, b) => C[s.w[a]].length - C[s.w[b]].length)) {
-          let f = null, fc = 1e9; for (const x of C[s.w[i]]) if (ok(x)) { const k = cost(x); if (k < fc) { fc = k; f = x; } }
+          let f = null, fc = 1e9; for (const x of C[s.w[i]]) if (ok(x)) { const k = cost(x, own); if (k < fc) { fc = k; f = x; } }
           if (!f) { miss = true; break; }
           rows[i] = { f, i: pick(spots(f.w, s.w[i])) }; take.push(f); if (f.t === theme) own++;
         }
@@ -210,7 +213,7 @@
           }
           if (!done) continue;
         }
-        const P = { lv, th: true, theme, s: s.w, sc: s.c, sl: s.src, ff, rows: rows.map(x => ({ w: x.f.w, i: x.i, c: x.f.c, c2: x.f.s, t: x.f.t, sl: x.f.src })) };
+        const P = { lv, th: true, theme, s: s.w, sc: s.c, sl: s.src, sm: s.more, ff, rows: rows.map(x => ({ w: x.f.w, i: x.i, c: x.f.c, c2: x.f.s, t: x.f.t, sl: x.f.src, m: x.f.more })) };
         if (!P.rows.some(x => near.has(x.w))) return P;
         back = back || P; if (++tried > 7) return back; break;
       }
@@ -488,8 +491,9 @@
   const playOn = () => screenOn() && !$('#xlPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
   const wide = () => innerWidth >= 700 && innerWidth > innerHeight;
-  const thOn = () => !!(R && R.P.th), sideBig = () => thOn() && side() && innerWidth >= 1000 && innerHeight >= 600; // v21: Themes needs more height, so on most computers its board (with every clue) sits left and the rest right
-  const side = () => innerHeight < (innerWidth >= 900 ? (thOn() && innerWidth >= 1000 ? 1040 : 700) : 560) && innerWidth > innerHeight && innerWidth >= 540; // a phone on its side: the board left, the keys right (v17a: also a low computer window, so 8 rows fit without scrolling)
+  const thOn = () => !!(R && R.P.th);
+  let sideV = false, dens = 0, vKey = ''; // v21a (JM): fit() picks the view (the board left and the rest right, or all in one column) and how tight the parts around the board are
+  const side = () => sideV, sideBig = () => sideV && innerWidth >= 900 && innerHeight >= 600;
   function setHead(sub) { $('#xlSub').textContent = sub; document.title = `${NM.xl} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['xlSetup', 'xlPlay', 'xlRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('crosslock'); part('xlSetup'); setHead('Setup'); paintSetup(); $('#xlSetup').scrollTop = 0; }
@@ -601,13 +605,13 @@
         b += `<span class="xl-b${cls}" data-j="${j}" style="grid-column:${gl - x.i + j + 2}${k && !by && !gold ? ';' + UI.tileSt(xs.ts, ch) : ''}">${t || ''}</span>`;
       });
       if (r === cr) b += `<button class="btn mk-clr" type="button" tabindex="-1" data-clr style="grid-column:${gl - x.i + x.w.length + 2}" title="Clear the letters you typed" aria-label="Clear the letters you typed">✕</button>`;
-      const cl = `<div class="xl-c"><span class="xl-t${x.c.length + (R.c2[r] && !P.th ? x.c2.length + 5 : 0) > 34 ? ' lg' : ''}${x.c.length > 46 ? ' xlg' : ''}">${clueT(x.c)}${R.c2[r] && !P.th ? ` <small>or: ${clueT(x.c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${botAv()}</span> ` : by === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>` : ''}</div>`;
+      const cl = `<div class="xl-c"><span class="xl-t">${clueT(x.c)}${R.c2[r] && !P.th ? ` <small>or: ${clueT(x.c2)}</small>` : ''}</span>${by ? `<span class="pts">${by === 'bot' ? `<span class="e">${botAv()}</span> ` : by === 'hint' ? '🔑 ' : ''}+${R.pts[r]}</span>` : ''}</div>`;
       h += `<div class="xl-r ${by || ''}${!R.lk && r === R.act && (!by || canFlag()) && !R.over ? ' xa' : ''}${canFlag() ? ' xpk' : ''}" data-r="${r}"${by && !canFlag() ? '' : ` role="button" aria-label="Row ${r + 1}, ${x.w.length} letters: ${esc(x.c)}"`}><span class="xl-n" style="grid-column:${gl - x.i + 1}" aria-hidden="true">${(R.flag === r && R.flagBy === 'me') || (r === P.ff && ffKnown()) ? '<span class="xl-fl">🚩</span>' : `[${x.w.length}]`}</span>${b}${cl}</div>`;
     });
     boardEl.classList.toggle('lockopen', !!R.lock);
     bd.innerHTML = `<div class="xl-grid${R.lk ? ' lk' : ''}">${h}</div>`;
     paintStrip(); paintClue(); paintScores(); paintBtns();
-    if (playOn()) { fitGrid(); keepInView(); }
+    if (playOn()) fit();
   }
   function keepInView() { const a = bd.querySelector('.xl-r.xa'); if (a && bd.scrollHeight > bd.clientHeight + 2) bd.scrollTop = Math.max(0, a.offsetTop - bd.clientHeight / 2); }
   function shake(r) { const e = bd.querySelector(`.xl-r[data-r="${r}"]`); if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); } }
@@ -615,7 +619,7 @@
     const e = $('#xlStrip'); e.hidden = !R.P.th; SEC.classList.toggle('xl-th', !!R.P.th); $('#xlBtns').classList.toggle('five', FF()); $('#xlBtns [data-h="flag"]').hidden = !FF(); if (!R.P.th) return;
     const m = need() - doneN(), t = R.P.theme;
     e.innerHTML = `<span class="th"><i>${thIc(t)}</i>${esc(t)}</span><span class="tx">` + (clueOn() || R.over ? `<b>${R.lock || R.over ? '🔓 ' + R.P.s : 'Lock'}:</b> ${esc(R.P.sc)}`
-      : `${FF() ? 'The lock word fits this theme. One row is a 🚩 false flag.' : 'The lock word fits this theme. The rows can be about anything.'} <b>${M.clue === 'end' ? 'The lock’s clue shows at the end.' : `The lock’s clue comes after ${m} more row${m === 1 ? '' : 's'}.`}</b>`) + '</span>';
+      : `${FF() ? '<span class="lng">The lock word fits this theme. </span>One row is a 🚩 false flag.' : 'The lock word fits this theme<span class="lng">, and so do a few of the rows</span>.'} <b>${M.clue === 'end' ? 'The lock’s clue shows at the end.' : `The lock’s clue comes after ${m} more row${m === 1 ? '' : 's'}.`}</b>`) + '</span>';
   }
   let idleT = ''; // what the small line under the clue shows when there is no message
   function paintNote() { if (!msg.on) $('#xlMsg').innerHTML = idleT; }
@@ -633,7 +637,11 @@
       else if (R.c2[r]) idleT = `or: ${clueT(R.P.rows[r].c2)}`;
       else if (R.by[r]) idleT = 'Solved · 🚩 Flag it if its gold letter is not in the lock word';
     }
-    paintNote();
+    paintNote(); fitClue();
+  }
+  function fitClue() { // v21a (JM): the clue is as large as its card allows
+    const c = $('#xlCt'), sp = c.firstElementChild; c.style.fontSize = ''; if (!sp || !playOn()) return;
+    UI.fitText(sideBig() ? (innerHeight >= 900 ? 48 : 34) : side() ? 22 : innerWidth >= 700 ? 30 : 21, innerHeight < 340 ? 11 : 14, f => { c.style.fontSize = f + 'px'; }, () => sp.offsetHeight <= c.clientHeight - (side() ? 4 : 0) && sp.scrollWidth <= c.clientWidth);
   }
   bd.addEventListener('click', e => {
     if (!canPlay()) return;
@@ -741,8 +749,12 @@
   }
   function msg(html, kind, ms) { // v17a (JM CD-188: 1.4.3): under the clue, never on top of it
     const m = $('#xlMsg'); clearTimeout(msg.t); msg.on = !!html;
-    if (html) m.innerHTML = `<span class="kc-mt ${kind || ''}"><span>${html}</span></span>`; else paintNote();
+    if (html) m.innerHTML = `<span class="kc-mt ${kind || ''}"><span>${html}</span></span>`; else paintNote(); fitMsg();
     if (html && ms) msg.t = setTimeout(() => { msg.on = false; paintNote(); }, ms);
+  }
+  function fitMsg() { // v21a: a long message gets a smaller letter instead of a cut-off end
+    const t = $('#xlMsg .kc-mt > span'); if (!t) return; const b = t.parentNode; b.style.fontSize = ''; b.classList.remove('two');
+    for (let f = parseFloat(getComputedStyle(b).fontSize); t.scrollWidth > t.clientWidth + 1; f -= 0.5) { if (f < 11) { b.classList.add('two'); break; } b.style.fontSize = f + 'px'; }
   }
   function nudge(t, ms, kind) { msg(t, kind || 'bad', ms || 1600); snd('bounce'); }
   function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
@@ -877,8 +889,10 @@
     $('#xlWin').classList.toggle('overbar', !midGame());
     $('#xlWin').innerHTML = winHtml();
     $('#xlScore').hidden = !multi; if (multi) $('#xlScore').innerHTML = scoreCard();
-    $('#xlRLock').innerHTML = [...R.P.s].map(c => `<i>${c}</i>`).join('');
     const host = u => u.split('/')[0].replace(/^(www|en)\./, ''), srcs = a => a ? `<span class="xl-src">Sources: ${a.map(u => `<a href="https://${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join(' · ')}</span>` : '';
+    const more = (u, w, inner, say) => `<a class="xl-more" href="https://${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Read more about ${w} (opens a website in a new tab)">${inner}<span class="rm">Read more${say || ''} <span aria-hidden="true">↗</span></span></a>`; // v21a (JM): one page about the answer itself
+    const lm = R.P.th && (R.P.sm || (R.P.sl && R.P.sl[1])); $('#xlRMore').innerHTML = lm ? more(lm, R.P.s, '', ' about ' + R.P.s) : ''; const til = [...R.P.s].map(c => `<i>${c}</i>`).join('');
+    $('#xlRLock').innerHTML = lm ? `<a href="https://${esc(lm)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">${til}</a>` : til; $('#xlRMore').hidden = !lm; $('#xlRTip').hidden = !lm;
     $('#xlRClue').innerHTML = `${R.P.th ? `<span class="xl-rth">${thIc(R.P.theme)} ${esc(R.P.theme)}</span>` : ''}<b>${clueT(R.P.sc)}</b> · ${lockLine()}${srcs(R.P.sl)}`;
     const coinsTxt = [R.earn ? (duel ? `Duel ${R.earn === WIN ? 'win' : 'draw'} +${R.earn}` : `New best +${R.earn}`) : duel && M.done ? 'No win coins' : '', R.lockCoins ? `Lock +${R.lockCoins}` : '', R.speed ? `Speed +${R.speed}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ')
       || (duel ? 'Win coins come at the end of the game' : M.sHint === 'paid' ? 'No coins this lock' : 'Solo with free hints: only an early lock pays');
@@ -890,7 +904,7 @@
     const who = b => b === 'bot' ? `<span class="e">${botAv()}</span> ${esc(botFirst())}` : b ? `<span class="e">${UI.meWin().av || '🙂'}</span> You` : 'Nobody';
     $('#xlRList').innerHTML = R.P.rows.map((x, r) => {
       const b = R.by[r], nt = b === 'hint' ? ' · 🔑 Row' : R.miss[r].length ? ` · ${b === 'me' ? tries(R.miss[r].length + 1) : 'tried'}: ${R.miss[r].join(', ')}` : '';
-      return `<div class="km-rp ks-rp ${b === 'hint' ? 'me' : b || 'none'}"><span class="wh"><b>${R.pts[r]}</b>${who(b)}</span><span class="an">${goldWord(x)}${r === R.P.ff ? ' <small>🚩 false flag: its gold letter is not in the lock word</small>' : ''}</span><span class="cl">${clueT(x.c)}${R.c2[r] ? ` · or: ${clueT(x.c2)}` : ''}${nt}${x.t ? ` <span class="xl-rt">${thIc(x.t)} ${esc(x.t)}</span>` : ''}${srcs(x.sl)}</span></div>`;
+      return `<div class="km-rp ks-rp ${b === 'hint' ? 'me' : b || 'none'}"><span class="wh"><b>${R.pts[r]}</b>${who(b)}</span><span class="an">${x.sl ? more(x.m || x.sl[1], x.w, `<span class="w">${goldWord(x)}</span>`) : goldWord(x)}${r === R.P.ff ? ' <small>🚩 false flag: its gold letter is not in the lock word</small>' : ''}</span><span class="cl">${clueT(x.c)}${R.c2[r] ? ` · or: ${clueT(x.c2)}` : ''}${nt}${x.t ? ` <span class="xl-rt">${thIc(x.t)} ${esc(x.t)}</span>` : ''}${srcs(x.sl)}</span></div>`;
     }).join('');
     $('#xlNext').textContent = M.done ? '🆕 New Game' : '▶ Next lock';
     requestAnimationFrame(() => UI.fitOver($('#xlWin')));
@@ -941,16 +955,48 @@
   });
 
   // ---------- layout: rows as tall and boxes as wide as the board allows ----------
-  function fitGrid() {
-    if (!R) return;
-    const big = innerWidth >= 700 && (!side() || sideBig()), hd = innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, xw = big ? 42 : innerWidth < 340 ? 26 : 32, bw = bd.clientWidth - 16 - gut - xw, bh = bd.clientHeight - 14 - hd, C = cols();
-    const rh = Math.max(24, Math.min(big ? 60 : 46, Math.floor(bh / nR()))), bx = Math.min(rh + 4, Math.floor((big ? bw * (R.P.th && bw < 760 ? 0.5 : 0.56) : bw) / C)), cw = Math.max(0, Math.min(400, bw - bx * C - 6)), set = (k, v) => bd.style.setProperty(k, v);
-    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--xw', xw + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', cw + 'px'); SEC.classList.toggle('xl-cn', cw < 300); // v21: a narrow clue column sets its longest clues smaller
+  // v21a (JM: "the PLAY GRID is getting squashed"): the board comes first. Every row shows in full, with tiles as close to square as the window allows
+  function fitGrid() { // returns the tile's shorter side
+    if (!R) return 0;
+    const big = SEC.classList.contains('xl-big'), hd = dens > 1 || innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, xw = big ? 42 : innerWidth < 340 ? 26 : 32, bw = bd.clientWidth - 16 - gut - xw, bh = bd.clientHeight - 14 - hd, C = cols();
+    const top = big ? (innerHeight >= 900 ? 78 : 60) : 46, rowH = Math.max(18, Math.min(top, Math.floor(bh / nR()))), wide1 = Math.floor(bw / C), wide2 = Math.floor((bw - Math.max(200, bw * 0.32)) / C), cl = big && wide2 >= Math.min(38, rowH); // the clues beside the rows show only when the tiles stay wide enough
+    const bx = Math.min(rowH + 6, cl ? wide2 : wide1), rh = Math.min(rowH, Math.round(bx * 1.25)), cw = cl ? Math.max(0, Math.min(400, bw - bx * C - 6)) : 0, set = (k, v) => bd.style.setProperty(k, v);
+    set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--xw', xw + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', cw + 'px'); SEC.classList.toggle('xl-cn', cw < 300); SEC.classList.toggle('xl-nc', !cl);
+    return Math.min(rh, bx);
+  }
+  function view(sd, d) {
+    const c = SEC.classList; sideV = sd; dens = d; $('#xlCb').style.minHeight = '';
+    c.toggle('km-wide', wide() && !sd); c.toggle('xl-side', sd); c.toggle('xl-big', innerWidth >= 700 && (!sd || sideBig())); c.toggle('xl-short', sd && innerHeight < 760);
+    for (let k = 1; k < 4; k++) c.toggle('xl-d' + k, d >= k);
+    return fitGrid();
+  }
+  function column(from) { // one column: tighten the parts around the board, step by step, until the tiles are large enough
+    const goal = Math.min(innerWidth >= 700 ? 46 : 32, Math.floor((innerWidth - (innerWidth >= 700 ? 130 : 105)) / cols()));
+    for (let d = from || 0; ; d++) { const t = view(false, d); if (t >= goal || d === 3) return t; }
+  }
+  let rcKey = '', rcF = 17, rcSm = {};
+  function fitRows() { // the clues beside the rows: one size that fits the usual ones; a long clue gets its own
+    if (SEC.classList.contains('xl-nc') || !SEC.classList.contains('xl-big')) return;
+    const T = [...bd.querySelectorAll('.xl-c .xl-t')], h = parseFloat(bd.style.getPropertyValue('--rh')) - 1, k = [h, bd.style.getPropertyValue('--cw'), ...T.map(t => t.parentNode.textContent.length)].join(), fits = t => t.offsetHeight <= h;
+    if (k !== rcKey) {
+      rcKey = k; rcSm = {}; T.forEach(t => { t.style.fontSize = ''; });
+      rcF = UI.fitText(innerHeight >= 900 ? 19 : 17, 13, f => bd.style.setProperty('--ct', f + 'px'), () => T.every(t => t.textContent.length > 46 || fits(t)));
+      T.forEach((t, i) => { if (!fits(t)) rcSm[i] = UI.fitText(rcF - 1, 10, f => { t.style.fontSize = f + 'px'; }, () => fits(t)); });
+    } else { bd.style.setProperty('--ct', rcF + 'px'); for (const i in rcSm) T[i].style.fontSize = rcSm[i] + 'px'; }
+  }
+  function spare() { // height the board cannot use (its tiles are as wide as they can be) goes to the clue
+    const cb = $('#xlCb'), v = n => parseFloat(bd.style.getPropertyValue(n)) || 0, x = Math.min(innerWidth >= 700 ? 60 : 34, bd.clientHeight - 14 - v('--hd') - v('--rh') * nR() - 4);
+    if (x > 5) { cb.style.minHeight = cb.offsetHeight + x + 'px'; fitGrid(); }
   }
   function fit() {
     if (!screenOn()) return;
-    const c = SEC.classList; c.toggle('km-wide', wide() && !side()); c.toggle('km-phone', innerWidth < 500); c.toggle('xl-short', innerHeight < (wide() ? 760 : 660)); c.toggle('xl-side', side()); c.toggle('xl-big', innerWidth >= 700 && (!side() || sideBig())); c.toggle('xl-th', thOn()); c.toggle('xl-tiny', innerWidth < 340);
-    if (!$('#xlPlay').hidden && R) { fitGrid(); keepInView(); }
+    const c = SEC.classList; c.toggle('km-phone', innerWidth < 500); c.toggle('xl-th', thOn()); c.toggle('xl-tiny', innerWidth < 340);
+    if (!$('#xlPlay').hidden && R) {
+      const k = [innerWidth, innerHeight, nR(), cols(), thOn()].join();
+      const same = k === vKey, was = same && !sideV ? dens : 0; if (!same) { vKey = k; const can = innerWidth >= 540 && innerWidth > innerHeight * 0.9, one = can ? column() : 0; sideV = can && ((innerWidth >= 1000 && innerWidth > innerHeight) || view(true, 0) >= one * 0.9); }
+      if (sideV) view(true, 0); else { column(was); spare(); } // during a round it never loosens again, so nothing jumps
+      fitRows(); fitClue(); fitMsg(); keepInView();
+    } else { sideV = false; vKey = ''; c.toggle('km-wide', wide()); c.toggle('xl-big', innerWidth >= 700); for (const x of ['xl-side', 'xl-short', 'xl-d1', 'xl-d2', 'xl-d3']) c.remove(x); }
     if (!$('#xlRes').hidden && R && R.over) UI.fitOver($('#xlWin'));
   }
   window.addEventListener('resize', fit);
@@ -979,9 +1025,9 @@
       ${sec('🪐 Themes: fact clues', `
         <li><b>Setup › Clues › Themes</b> plays the same game with a twist: every clue is a <b>true fact</b>, and the lock word always fits a <b>theme</b>, such as Space or Food. Pick one, or leave it on <b>🎲 Random</b>.</li>
         <li>The <b>gold strip</b> above the rows shows the theme. Once half the rows are solved, it also shows the lock word's own fact.</li>
-        <li>The rows can be about anything; at most half of them come from the lock's theme.</li>
+        <li>Most locks also have <b>two or three rows</b> from the lock's theme, and never more. The other rows can be about anything.</li>
         <li><b>💬 Clue 2</b> shows a short second clue of one to three words.</li>
-        <li>The results list two sources for every fact (tapping one opens a website, so that needs the internet).</li>
+        <li><b>Read more:</b> on the results, tap the lock word or any answer to open a page about it. The two sources of every fact are listed too. They open in a new tab and need the internet.</li>
         <li>In a Duel the Bot takes 25% longer for each row, because facts take longer to read. Themes keeps its own unfinished game and its own bests.</li>`)}
       ${sec('🚩 The false flag (Themes, Challenge Levels 8–10)', `
         <li>These locks have one extra row. Its fact is true, but its gold letter is <b>not</b> part of the lock word: 8 gold letters, 7 of them real.</li>

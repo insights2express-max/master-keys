@@ -482,6 +482,14 @@
     for (const b of $$('#hkView button')) { const on = b.dataset.v === view(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.disabled = R.over; }
     $('#hkKeys').classList.toggle('words', view() === 'word');
     $('#hkKeys').innerHTML = keyOrder().map(i => keyRow(i)).join('');
+    fitKeys();
+  }
+  let kfKey = '', kfNow = 0;
+  function fitKeys() { // v21a (JM): side by side, the clues are as large as the Key list allows (they may shrink during a round, never jump up)
+    const el = $('#hkKeys'), wide = innerWidth >= 700 && innerWidth > innerHeight;
+    if (!wide || view() !== 'clue' || !el.offsetParent) { el.style.removeProperty('--kf'); kfKey = ''; return; }
+    const k = [innerWidth, innerHeight, el.clientHeight, R.words.map(x => x.w).join()].join('|');
+    kfNow = UI.fitText(k === kfKey ? kfNow : 26, 15, f => el.style.setProperty('--kf', f + 'px'), () => el.scrollHeight <= el.clientHeight && ![...el.querySelectorAll('.hk-cl')].some(c => c.scrollWidth > c.clientWidth + 1)); kfKey = k;
   }
   $('#hkKeys').addEventListener('click', e => {
     const b = e.target.closest('.hk-key'); if (!b || !R || R.over) return;
@@ -1065,6 +1073,7 @@
       // zoomed, the frame keeps this size and the grid inside it grows (it scrolls)
       tray.style.setProperty('--ts', Math.round(size * zoom) + 'px'); tray.parentNode.style.setProperty('--ts', size + 'px');
     }
+    if (!$('#hkPlay').hidden && R) fitKeys();
     if (!$('#hkRes').hidden && R && R.over) UI.fitOver($('#hkWin'));
   }
   window.addEventListener('resize', fit);
