@@ -3494,7 +3494,7 @@ html[data-screen="night"] #keycode :is(.kd-lt, .kd-cd, .ck-ico, .kd-pvb) { filte
 .st-k .kd-cd { height: calc(var(--cw) * .74); }
 .kd-cd svg { width: 96%; height: 88%; display: block; }
 .kd-cut path { fill: #c9d3dc; stroke: #0e161f; stroke-width: 1.1; stroke-linejoin: round; }
-.kd-lt { width: 100%; height: var(--cw); border-radius: 20%; display: grid; place-items: center; font: 900 calc(var(--cw) * .64)/1 system-ui, sans-serif; color: #fff; position: relative;
+.kd-lt { width: 100%; height: var(--ch, var(--cw)); border-radius: 20%; display: grid; place-items: center; font: 900 calc(var(--cw) * .64)/1 system-ui, sans-serif; color: #fff; position: relative;
   background: radial-gradient(circle at 50% 125%, rgba(79, 195, 247, .12), transparent 60%), var(--kc-well);
   box-shadow: inset 0 3px 0 rgba(0, 0, 0, .5), inset 0 -2px 0 rgba(255, 255, 255, .12), 0 0 0 1px rgba(255, 255, 255, .06); }
 .kd-lt.f { color: var(--tile-ink); background-image: radial-gradient(ellipse 80% 40% at 50% 20%, var(--tile-s1, rgba(255, 255, 255, .62)), var(--tile-s2, rgba(255, 255, 255, .14)) 66%, rgba(255, 255, 255, 0) 70%), linear-gradient(var(--tile-top), var(--tile-bot));
@@ -4487,3 +4487,71 @@ html[data-screen="night"] .clu-kb .kd-k.en.lit { filter: brightness(.7) saturate
 }
 /* KeyMates in a short, wide window: every key in view, the spare ones too */
 @media (max-height: 699px) { #keymates.km-wide .kc-tip { display: none; } #keymates.km-wide .km-main { padding: 4px 18px 6px; gap: 5px; } #keymates.km-wide .kc-side .rd { font-size: 16px; } #keymates.km-wide .kc-side .av { width: 34px; height: 34px; font-size: 22px; } }
+
+/* =====================================================================
+   v21b (JM CD-211: AP1): Hidden Keys and KeyCode on small screens. kc-slim (any game with the glass bar) = both scores in one thin row.
+   ===================================================================== */
+.kc-slim .kc-bar { gap: 6px; }
+.kc-slim .kc-side { padding: 3px 7px; column-gap: 6px; row-gap: 0; align-items: center; align-content: center; grid-template-columns: auto auto minmax(0, 1fr); }
+.kc-slim .kc-side.bot { grid-template-columns: minmax(0, 1fr) auto auto; }
+.kc-slim .kc-side .nm { display: none; }
+.kc-slim .kc-side .av { grid-row: 1; grid-column: 1; width: 30px; height: 30px; font-size: 20px; }
+.kc-slim .kc-bar .kc-side .sc { grid-row: 1; grid-column: 2; font-size: 22px; }
+.kc-slim .kc-side .rd { grid-row: 1; grid-column: 3; font-size: 12.5px !important; margin: 0; white-space: normal; line-height: 1.05; }
+.kc-slim .kc-side.bot .av { grid-column: 3; } .kc-slim .kc-side.bot .rd { grid-column: 1; }
+.kc-slim .kc-mid { flex-direction: row; gap: 5px; align-items: center; }
+.kc-slim .kc-clock { font-size: 17px; padding: 3px 9px; }
+.kc-slim .kc-bal .coin-pill { font-size: 13px; padding: 2px 7px 2px 5px; }
+
+/* Hidden Keys: the clue card, its chips, and the list where it fits */
+@media (max-width: 699px), (max-height: 699px) { #hiddenkeys .hk-main .hk-tip { display: none; } }
+#hiddenkeys.kc-slim .hk-main .hk-msg { height: 46px; min-height: 46px; } #hiddenkeys.kc-slim .btn.coinbtn { height: 44px; }
+.hk-all { flex: none; border: 0; border-radius: 9px; padding: 4px 9px; min-height: 28px; font: 800 12.5px/1.2 system-ui, sans-serif; text-transform: none; letter-spacing: 0; cursor: pointer; color: var(--btn-ink); background: var(--btn); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+.hk-all[hidden], .hk-card[hidden], .hk-chips[hidden], .hk-keys[hidden] { display: none; }
+.hk-cardon .hk-keysw h4 { flex-wrap: nowrap; margin-bottom: 4px; } .hk-cardon #hkKPts { display: none; }
+.hk-cardon .hk-keysw h4 #hkKHead { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hk-card { flex: 1 1 0; min-height: 64px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 2px; }
+.hk-stp { border: 0; background: none; color: var(--primary); font: 900 34px/1 system-ui, sans-serif; cursor: pointer; border-radius: 12px; touch-action: manipulation; }
+.hk-stp:active { background: rgba(127, 160, 210, .2); }
+.hk-cc { min-height: 0; overflow: hidden; border-radius: 12px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.hk-cc.m { background: linear-gradient(#fff8df, #ffefb8); color: #3b2a0b; box-shadow: inset 0 0 0 2px #f5b300; }
+.hk-cct { font-weight: 800; line-height: 1.12; max-width: 100%; overflow-wrap: break-word; }
+.hk-ccl { font: 800 13px/1.1 system-ui, sans-serif; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; opacity: .85; }
+.hk-ccl .hk-ans.blank { display: inline-flex; gap: 3px; } .hk-ccl .hk-ans.blank u { display: block; width: 10px; height: 2px; background: currentColor; }
+.hk-chips { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); gap: 4px; padding: 4px 1px 1px; }
+.hk-chips button { border: 0; height: 36px; padding: 0; border-radius: 9px; font: 900 16px/1 system-ui, sans-serif; cursor: pointer; color: var(--btn-ink); background: var(--btn); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 rgba(0, 0, 0, .15); touch-action: manipulation; }
+.hk-chips button.m { background: linear-gradient(#ffe082, #f5b300); color: #3a2a00; }
+.hk-chips button.me { background: #1e8a46; color: #fff; opacity: .75; } .hk-chips button.bot { font-family: var(--emoji); background: #6b2b2b; opacity: .75; }
+.hk-chips button.on { box-shadow: 0 0 0 3px var(--hk-sel); }
+html[data-screen="night"] .hk-cc.m { background: #2b2413; color: #d8c48a; }
+@media (prefers-color-scheme: dark) { .hk-cc.m { background: linear-gradient(#3d3219, #4a3a12); color: #ffe8a8; } }
+@media (min-width: 700px) { .hk-chips { grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)); } .hk-chips button { height: 42px; font-size: 18px; } .hk-ccl { font-size: 15px; }
+  .hk-keysw .hk-keys:not(.words) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(290px, calc(var(--kf, 15px) * 12))), 1fr)); gap: 3px 4px; } }
+.hk-keysw .hk-keys:not(.words) .hk-key { padding-block: calc(var(--kf, 15px) * .27); }
+.hk-keysw .hk-keys:not(.words) .hk-cl, .hk-keysw .hk-keys:not(.words) .hk-ans { font-size: var(--kf, 14px); }
+.hk-keysw .hk-keys.words { grid-template-columns: repeat(auto-fill, minmax(calc(var(--kf, 14px) * 8.2), 1fr)); gap: 3px; }
+.hk-keysw .hk-keys.words .hk-key { padding-block: calc(var(--kf, 14px) * .24); gap: 4px; } .hk-keysw .hk-keys.words .hk-key .hk-ans, .hk-keysw .hk-keys.words .hk-key .hk-cl { font-size: var(--kf, 14px); }
+.kc-slim .kc-bar.multi .kc-side .av { display: none; } .kc-slim .kc-bar.multi .kc-side { grid-template-columns: auto minmax(0, 1fr); } .kc-slim .kc-bar.multi .kc-side .sc { grid-column: 1; } .kc-slim .kc-bar.multi .kc-side .rd { grid-column: 2; }
+.kc-slim .kc-bar.multi .kc-side.bot { grid-template-columns: minmax(0, 1fr) auto; } .kc-slim .kc-bar.multi .kc-side.bot .sc { grid-column: 2; } .kc-slim .kc-bar.multi .kc-side.bot .rd { grid-column: 1; }
+
+/* KeyCode: three steps of thinner parts around the board, so the whole Code fits */
+#keycode.kd-d1 .kd-main .kd-tip { display: none; } #keycode.kd-d1 .kd-main { gap: 5px; padding-top: 2px; padding-bottom: 6px; } #keycode.kd-d1 .kd-kb { gap: 4px; }
+#keycode.kd-d1 .kd-scroll { padding: 6px 6px 7px; gap: calc(var(--cw) * .14); }
+#keycode.kd-d2 .kd-main .kd-msg { min-height: 30px; font-size: 13px; line-height: 1.15; } #keycode.kd-d2 .kd-msg .kc-mt { padding: 3px 10px; line-height: 1.15; }
+#keycode.kd-d2 .btn.coinbtn { height: 44px; } #keycode.kd-d2 > header small { display: none; }
+#keycode.kd-d2 .kd-pr { row-gap: calc(var(--cw) * .12); padding-block: calc(var(--cw) * .06) calc(var(--cw) * .1); } #keycode.kd-d2 .kd-ans { padding-block: calc(var(--cw) * .07) calc(var(--cw) * .1); }
+#keycode.kd-d3 > header { padding-top: 3px; padding-bottom: 2px; } #keycode.kd-d3 > header .icon-btn { height: 40px; min-height: 0; } #keycode.kd-d3 > header .ck-ico { width: 34px; height: 34px; }
+#keycode.kd-d3 .kd-main { gap: 4px; } #keycode.kd-d3 .kd-pr { column-gap: calc(var(--cw) * .32); }
+#keycode.kd-phone.kd-d3 .kd-w { gap: 1px; } #keycode.kd-phone.kd-d3 .kd-lt { border-radius: 5px; font-size: calc(var(--ch) * .7); } #keycode.kd-phone.kd-d3 .kd-cd { font-size: max(10px, calc(var(--cw) * .5)); height: 13px; }
+/* the Code Key beside the board: every code in view */
+.kks { grid-template-columns: repeat(auto-fill, minmax(calc(var(--ks, 26px) * 1.6), 1fr)); gap: calc(var(--ks, 26px) * .2); }
+.kks .kk { padding: calc(var(--ks, 26px) * .12) 1px; gap: 1px; } .kks .kk .lt { width: var(--ks, 26px); height: var(--ks, 26px); font-size: calc(var(--ks, 26px) * .62); }
+.kks .kk .cd { width: calc(var(--ks, 26px) * 1.3); height: calc(var(--ks, 26px) * .72); font-size: max(10px, calc(var(--ks, 26px) * .46)); } .kks .kk .cd svg { width: 92%; height: 88%; } .kks .kk .n { line-height: 1; }
+@media (max-height: 699px) { #keycode.kc-wide .kd-main { padding: 2px 18px 6px; row-gap: 5px; } #keycode.kc-wide .kd-main .kd-tip { display: none; } #keycode.kc-wide .btn.coinbtn { height: 48px; } #keycode.kc-wide .btn.coinbtn .ic { display: none; } #keycode.kc-wide .kd-keyp h4 { margin-bottom: 3px; } }
+/* step 4 (a long Code on a small phone): the title bar steps aside; ▾ in the score row brings it back for 6 seconds */
+.kd-more { display: none; border: 0; border-radius: 9px; width: 28px; height: 34px; padding: 0; background: var(--kc-glass); box-shadow: var(--kc-edge); color: #fff; font: 900 15px/1 system-ui, sans-serif; cursor: pointer; } .kd-d4 .kd-more { display: block; }
+#keycode.kd-d4 > header { display: none; } #keycode.kd-d4.kd-peek > header { display: grid; position: absolute; top: 0; left: 0; right: 0; z-index: 9; background: var(--bg); box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+#keycode.kd-d4 .kd-main { padding-top: 5px; } #keycode.kd-d4 .kc-side .av { display: none; } #keycode.kd-d4 .kd-cd { height: 12px; font-size: 9.5px; }
+#keycode.kd-phone.kd-d2 .btn.coinbtn { padding: 2px; column-gap: 2px; } #keycode.kd-phone.kd-d2 .btn.coinbtn .ic { font-size: 16px; } #keycode.kd-phone.kd-d2 .btn.coinbtn .cp { font-size: 10px; letter-spacing: -.02em; }
+/* v21b (JM CD-211: AP2): CrossLock's "N letters" label sits clear of the highlighted first row */
+.xl-head .xl-sd { align-self: start; line-height: 1.1; }

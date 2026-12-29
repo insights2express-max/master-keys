@@ -484,12 +484,38 @@
     $('#hkKeys').innerHTML = keyOrder().map(i => keyRow(i)).join('');
     fitKeys();
   }
-  let kfKey = '', kfNow = 0;
+  let kfKey = '', kfNow = 0, cardKey = '', cardOn = false, cardI = -1;
+  // v21b (JM CD-211: AP1): on a small screen the Key list showed only a clue or two. When the whole list doesn't fit, a card
+  // shows one large clue (‹ › or the chips step through them); "All clues" brings the scrolling list back.
+  const openKeys = () => keyOrder().filter(i => !R.words[i].by);
+  function showCard(i) { cardI = i; if (R && !R.over) R.sel = i; paintCard(); paintHintBtn(); }
+  function stepCard(d) { const o = openKeys(); if (!o.length) return; const at = o.indexOf(cardI); showCard(o[(at < 0 ? 0 : at + d + o.length) % o.length]); typed = ''; msg(''); }
+  function paintCard() {
+    $('#hkClueC').hidden = $('#hkChips').hidden = !cardOn; $('#hkKeys').hidden = cardOn; SEC.classList.toggle('hk-cardon', cardOn);
+    if (!cardOn) return;
+    const o = openKeys(), all = keyOrder();
+    if (R.sel >= 0 && !R.words[R.sel].by) cardI = R.sel;
+    if (cardI < 0 || !R.words[cardI] || R.words[cardI].by) { const at = all.indexOf(cardI); cardI = o.find(i => all.indexOf(i) > at) ?? o[0] ?? -1; }
+    if (cardI >= 0) R.sel = cardI;
+    const x = R.words[cardI], cc = $('#hkCc');
+    cc.className = 'hk-cc' + (x && x.m ? ' m' : '');
+    cc.innerHTML = x ? `<span class="hk-cct">${clueHtml(x.clue)}</span><span class="hk-ccl">${x.m ? '<b class="hk-mkl">🗝 Master Key ×3</b>' : ''}${hd(x) ? '<i class="hm">💡</i>' : ''}${x.w.length} letters<span class="hk-ans blank" aria-hidden="true">${'<u></u>'.repeat(x.w.length)}</span></span>` : '<span class="hk-cct">All Keys found</span>';
+    $('#hkChips').innerHTML = all.map(i => { const w = R.words[i]; return `<button type="button" data-k="${i}" class="${w.by || ''}${w.m ? ' m' : ''}${i === cardI ? ' on' : ''}" aria-label="${w.by ? w.w + ', found' : `Clue for a ${w.w.length}-letter word${w.m ? ', the Master Key' : ''}`}">${w.by === 'me' ? '✓' : w.by === 'bot' ? botAv() : w.w.length}</button>`; }).join('');
+    const t = cc.querySelector('.hk-cct'); UI.fitText(innerWidth >= 700 ? 38 : 30, 13, f => { t.style.fontSize = f + 'px'; }, () => cc.scrollHeight <= cc.clientHeight && cc.scrollWidth <= cc.clientWidth);
+  }
+  $('#hkClueC').addEventListener('click', e => { const b = e.target.closest('.hk-stp'); if (b && canPlay()) stepCard(+b.dataset.s); });
+  $('#hkChips').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !canPlay()) return; const i = +b.dataset.k; if (R.words[i].by) { msg(`${R.words[i].w}: already found`, 'dup', 1500); return; } showCard(i); typed = ''; msg(''); });
+  $('#hkAll').addEventListener('click', () => { hs.all = !hs.all; saveHs(); cardKey = ''; R.sel = -1; paintKeys(); msg(''); });
   function fitKeys() { // v21a (JM): side by side, the clues are as large as the Key list allows (they may shrink during a round, never jump up)
-    const el = $('#hkKeys'), wide = innerWidth >= 700 && innerWidth > innerHeight;
-    if (!wide || view() !== 'clue' || !el.offsetParent) { el.style.removeProperty('--kf'); kfKey = ''; return; }
-    const k = [innerWidth, innerHeight, el.clientHeight, R.words.map(x => x.w).join()].join('|');
-    kfNow = UI.fitText(k === kfKey ? kfNow : 26, 15, f => el.style.setProperty('--kf', f + 'px'), () => el.scrollHeight <= el.clientHeight && ![...el.querySelectorAll('.hk-cl')].some(c => c.scrollWidth > c.clientWidth + 1)); kfKey = k;
+    const el = $('#hkKeys'), big = innerWidth >= 700, words = view() === 'word', all = $('#hkAll');
+    if (R.over || $('#hkPlay').hidden) return;
+    const k0 = [innerWidth, innerHeight, zoom, SEC.classList.contains('hk-hh'), tray.style.getPropertyValue('--ts'), $('#hkBar').offsetHeight, $('#hkBtns').offsetHeight, el.parentElement.clientHeight, el.parentElement.clientWidth, view(), R.words.map(x => x.w).join()].join('|');
+    if (k0 === cardKey && cardOn) { paintCard(); return; }
+    cardOn = false; paintCard();
+    if (!el.offsetParent || !el.clientHeight) { cardKey = ''; return; }
+    const fits = () => el.scrollHeight <= el.clientHeight + 1 && ![...el.querySelectorAll('.hk-cl, .hk-key.wl .hk-ans')].some(c => c.scrollWidth > c.clientWidth + 1), max = words ? (big ? 18 : 15) : big ? 26 : 16, min = words ? 11 : big ? 15 : 14;
+    kfNow = UI.fitText(k0 === cardKey ? kfNow : max, min, f => el.style.setProperty('--kf', f + 'px'), fits);
+    const small = !words && !fits(); if (k0 !== cardKey || small) { cardKey = k0; all.hidden = !small; all.textContent = hs.all ? '▣ One clue' : '☰ All clues'; cardOn = small && !hs.all; if (cardOn) paintCard(); }
   }
   $('#hkKeys').addEventListener('click', e => {
     const b = e.target.closest('.hk-key'); if (!b || !R || R.over) return;
@@ -599,6 +625,7 @@
     const h = R.words[R.hint];
     if (h && !h.by) return `<span class="kc-mt clue">💡 ${h.w.length} letters: ${clueHtml(h.clue)}${(R.hintK || 1) > 1 ? ` <small>(${R.hintK} letters shown)</small>` : ''}</span>`;
     const s = R.words[R.sel];
+    if (cardOn) return ''; // v21b: the card shows it, larger
     if (s && !s.by) return `<span class="kc-mt clue sel">${s.m ? '🗝 Master Key · ' : '📖 '}${s.w.length} letters${view() === 'clue' || s.m ? ': ' + clueHtml(s.clue) : ': ' + s.w}</span>`;
     return '';
   }
@@ -695,6 +722,7 @@
     if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
     if (e.key === ' ') { e.preventDefault(); setPause(!R.paused); return; }
     if (R.paused) return;
+    if (cardOn && /^Arrow/.test(e.key)) { e.preventDefault(); stepCard(e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1); return; } // v21b
     if (UI.scrollList && UI.scrollList(e, $("#hkKeys"))) return; // v13g (JM CD-150: 2.6.1; CD-151: 2.1a): ↑ / ↓ scroll the Key list, Page Up / Down a screenful
     if (/^[a-z]$/i.test(e.key)) {
       e.preventDefault();
@@ -1062,13 +1090,14 @@
   function fit() {
     if (!screenOn()) return;
     const W = innerWidth, H = innerHeight, wide = W >= 700 && W > H;
-    SEC.classList.toggle('kc-wide', wide);
+    SEC.classList.toggle('kc-wide', wide); SEC.classList.toggle('kc-slim', wide ? H < 700 : W < 700 && H < 780); // v21b: kc-slim = the scores in one thin row
     if (!$('#hkPlay').hidden && M) {
       const top = $('#hkPlay').getBoundingClientRect().top, bar = $('#hkBar').offsetHeight;
       let size;
-      if (wide) size = Math.min(H - top - bar - 64, (Math.min(W, 1400) - 60) * 0.56); // room for the tray's edge and the key tips
+      if (wide) size = Math.min(H - top - bar - (H < 700 ? 34 : 64), (Math.min(W, 1400) - 60) * (W < 900 ? 0.5 : 0.56)); // room for the tray's edge and the key tips (v21b: no tips in a short window)
       // v13f (JM 2026-11-27 2.2.1.1): out to the screen edges, with room for about 3 clues below (was W − 20 and 4 clues)
-      else size = Math.min(W - 8, H - top - bar - Math.max(44, $('#hkBtns').offsetHeight) - 150 - 30, 640);
+      // v21b (JM CD-211: AP1): room for the clue card and its chips instead
+      else size = Math.min(W - 8, H - top - bar - Math.max(44, $('#hkBtns').offsetHeight) - (W < 700 ? 242 : 340), 640);
       size = Math.max(220, Math.floor(size));
       // zoomed, the frame keeps this size and the grid inside it grows (it scrolls)
       tray.style.setProperty('--ts', Math.round(size * zoom) + 'px'); tray.parentNode.style.setProperty('--ts', size + 'px');
@@ -1077,6 +1106,7 @@
     if (!$('#hkRes').hidden && R && R.over) UI.fitOver($('#hkWin'));
   }
   window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (screenOn() && R && !R.over && !$('#hkPlay').hidden) fitKeys(); }).observe($('.hk-keysw')); // v21b: the panel can settle a moment after the clues are drawn
 
   // ---------- header and Lobby ----------
   $('#hkMenu').addEventListener('click', goLobby);
@@ -1107,6 +1137,7 @@
         <li>A swipe, drag or typed word that is <b>shorter or longer</b> than this round's hidden words gets a red reminder of the lengths, e.g. "Too short (3 letters): the hidden words here are 4–7 letters". The Key list heading shows the same range: this round's shortest and longest hidden word.</li>
         <li><b>📖 Clues / 🔤 Words</b> in the Key list's heading switches the list between the clues and the words at any time; it keeps for the rest of the match (a new game starts with your Setup choice). The Bot's pace stays as set in Setup.</li>
         <li>In a game that started with <b>Clues</b>, switching to <b>Words</b> first shows a <b>warning</b> you must agree to (the clock waits). In a <b>Duel</b>, each word you find while the words show scores <b>half points</b> (rounded up, marked ½); the 🗝 Master Key stays a clue and keeps its ×3. In <b>Solo</b>, a round in which the words were shown counts toward your <b>Words</b> bests.</li>
+        <li><b>Small screens:</b> when the clues don't all fit under (or beside) the grid, a card shows <b>one large clue</b>. Step through them with <b>‹ ›</b>, or tap a chip: each chip is one clue, and its number is the word's letters. <b>☰ All clues</b> brings the scrolling list back; <b>▣ One clue</b> returns to the card.</li>
         <li>Tap a clue in the Key list to pick it: it shows big above the grid, and 💡 Hint helps with that word.</li>
         <li>The strip above the grid shows your letters, then what happened: <b>green</b> = a new word and its points, <b>orange</b> = already found (or the Bot just found one), <b>red</b> = not a hidden word, <b>blue</b> = your clue or Hint.</li>`)}
       ${sec('The 🗝 Master Key', `

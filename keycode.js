@@ -225,7 +225,7 @@
   const screenOn = () => !SEC.hidden;
   const playOn = () => screenOn() && !$('#kdPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
-  const wide = () => innerWidth >= 700 && innerWidth > innerHeight;
+  const wide = () => innerWidth >= 700 && innerWidth > innerHeight * 1.2; // v21b: a nearly square window reads better top and bottom
   function setHead(sub) { $('#kdSub').textContent = sub; document.title = `${NM.code} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['kdSetup', 'kdPlay', 'kdRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('keycode'); part('kdSetup'); setHead('Setup'); paintSetup(); $('#kdSetup').scrollTop = 0; }
@@ -496,7 +496,9 @@
     if (b.dataset.k === 'BS') clearSel(); else assign(b.dataset.k);
   });
   bd.addEventListener('click', e => {
-    const c = e.target.closest('.kd-c'); if (!c || !canPlay()) return;
+    let c = e.target.closest('.kd-c'); if (!canPlay()) return;
+    if (!c) { const pr = e.target.closest('.kd-pr'); let bestD = 22; if (pr) for (const x of pr.querySelectorAll('.kd-c')) { const r = x.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < bestD) { bestD = d; c = x; } } } // v21b: a tap just beside a cell picks the nearest one
+    if (!c) return;
     const i = +c.dataset.i;
     if (i === R.curI) { if (!nextEmpty(1)) codeInfo(R.sel); } else pickCell(i);
   });
@@ -509,7 +511,11 @@
       return `<button type="button" class="kk${k === R.sel ? ' sel' : ''}" data-kc="${k}" title="${esc(codeTxt(k))}: ${R.cnt[k]}×"><span class="cd">${code(k)}</span><span class="lt ${cl}">${v || '·'}</span><span class="n">${R.cnt[k]}×</span></button>`;
     }).join('');
   }
-  function paintKeyp() { if (R && wide() && playOn()) $('#kdKks').innerHTML = keyHtml(); }
+  function paintKeyp() { // v21b: the whole Code Key in view (its cells shrink to fit)
+    if (!R || !wide() || !playOn()) return;
+    const el = $('#kdKks'); el.innerHTML = keyHtml();
+    UI.fitText(26, 15, f => el.style.setProperty('--ks', f + 'px'), () => el.scrollHeight <= el.clientHeight + 1);
+  }
   function pickCode(k) { const i = R.cells.findIndex(c => c.k === k && !R.pairs[c.pi].by); pickCell(i >= 0 ? i : R.cells.findIndex(c => c.k === k)); }
   $('#kdKks').addEventListener('click', e => { const b = e.target.closest('.kk'); if (b && canPlay()) pickCode(+b.dataset.kc); });
   function openKey() {
@@ -808,20 +814,33 @@
     if (acts[k]) { e.preventDefault(); acts[k](); }
   });
 
-  // ---------- layout: the biggest cells that show the whole Code (a long Code on a small phone scrolls) ----------
+  // ---------- layout: the biggest cells that show the whole Code ----------
+  let fitKey = '', fitD = 0, fitTry = 0, peekT = 0;
+  function peek(on) { clearTimeout(peekT); SEC.classList.toggle('kd-peek', !!on); if (on) peekT = setTimeout(() => peek(false), 6000); }
+  $('#kdMore').addEventListener('click', () => peek(!SEC.classList.contains('kd-peek')));
   function fit() {
     if (!screenOn()) return;
     const W = innerWidth, H = innerHeight, wd = wide();
     SEC.classList.toggle('kc-wide', wd); SEC.classList.toggle('kd-phone', W < 500);
     if (!$('#kdPlay').hidden && R) {
-      $('#kdKb').style.setProperty('--kh', (wd ? 46 : W < 500 ? (H < 700 ? 38 : 42) : 54) + 'px');
-      const max = wd ? 46 : W < 500 ? 32 : 48, min = W < 500 ? 22 : 26, bw = bd.clientWidth - 18;
-      const Lmax = Math.max(...R.pairs.flatMap(p => p.c.split(' ').map(w => w.length).concat([p.a.length + 1.4])));
-      const top = Math.max(min, Math.min(max, Math.floor(bw / (Lmax * 1.12))));
-      let cw = top;
-      for (; cw >= min; cw--) { bd.style.setProperty('--cw', cw + 'px'); if (bd.scrollHeight <= bd.clientHeight + 1) break; }
-      if (cw < min) cw = Math.min(top, W < 500 ? 25 : 34); // too long to show whole: keep the cells easy to read, and the board scrolls
-      bd.style.setProperty('--cw', cw + 'px');
+      // v21b (JM CD-211: AP1): the whole Code in view, no scrolling. The parts around the board get thinner in steps (kd-d1 to
+      // kd-d3) until the cells are a good size; on a small phone the cells may then get narrower, but stay tall enough to tap.
+      const ph = W < 500, short = H < 700, good = ph ? 25 : wd ? 34 : 34, kh = [wd ? (short ? 40 : 46) : ph ? (short ? 38 : 42) : short ? 44 : 54, ph ? 40 : short ? 40 : 46, ph ? 38 : 40, ph ? 36 : 36, 36];
+      const min = ph ? 19 : 24, Lmax = Math.max(...R.pairs.flatMap(p => p.c.split(' ').map(w => w.length).concat([p.a.length + 1.4])));
+      const key = [W, H, R.p.join('')].join('|'), step = d => { for (let i = 1; i < 5; i++) SEC.classList.toggle('kd-d' + i, d >= i); if (d < 4) peek(false); SEC.classList.toggle('kc-slim', d >= 2); $('#kdKb').style.setProperty('--kh', Math.min(kh[0], kh[d]) + 'px'); };
+      const size = lo => { // the largest cells at this step that show every pair, or 0
+        const top = Math.max(lo, Math.min(wd ? 46 : ph ? 32 : 48, Math.floor((bd.clientWidth - 18) / (Lmax * 1.12))));
+        for (let cw = top; cw >= lo; cw--) { bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', Math.max(cw, ph ? (fitTry > 3 ? 22 : 24) : 0) + 'px'); if (bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1) return cw; }
+        return 0;
+      };
+      if (key !== fitKey) {
+        let best = null;
+        for (let d = 0; d < 4; d++) { fitTry = d; step(d); const cw = size(min); if (cw && (!best || cw > best.cw)) best = { d, cw }; if (cw >= good) break; }
+        if (!best && ph) { fitTry = 4; step(4); const cw = size(16); if (cw) best = { d: 4, cw }; } // the title bar steps aside too (▾ brings it back)
+        fitKey = key; fitD = best ? best.d : ph ? 4 : 3;
+      }
+      fitTry = fitD; step(fitD);
+      if (!size(fitD > 3 ? 16 : min)) { const cw = ph ? 22 : 30; bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', cw + 'px'); } // still too long: easy-to-read cells, and the board scrolls
       paintKeyp();
     }
     if (!$('#kdRes').hidden && R && R.over) UI.fitOver($('#kdWin'));
@@ -855,6 +874,7 @@
         <li><b>Type a letter</b> on the keyboard under the board: it fills in <b>everywhere</b> that code appears, and the cursor jumps on to the next empty code (Setup › After a letter: Jump or Stay). Tap the same cell again to jump on yourself.</li>
         <li>A letter can stand for only <b>one</b> code: typing a letter already in use <b>moves</b> it. A used key is gray and shows the code it sits on. <b>⌫</b> clears the picked code.</li>
         <li>A pair is <b>cracked</b> when every letter in it is right: it turns <b>green</b>, scores, and locks. The Code is cracked when every pair is. All filled but still wrong? The strip says so: try 🔍 Check.</li>
+        <li>On a <b>small screen</b> the whole Code fits without scrolling. A long Code on a phone takes the title bar's space too: tap <b>▾</b> in the score row to bring the bar back for a few seconds.</li>
         <li><b>Mistake marks</b> (Challenge Levels 1–3, or Setup › More options): a wrong letter turns red at once.</li>`)}
       ${sec('Duel and Solo', `
         <li><b>🧩 Solo</b>, the calm default: no Bot, at your own pace (Untimed unless you pick a timer). Your best: the <b>fastest crack with no hints</b> at each Challenge Level.</li>

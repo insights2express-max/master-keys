@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v21a</title>
+  <title>Master Keys · v21b</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v21a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v21b</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -720,7 +720,11 @@
           <button class="btn coinbtn hk-zoom" id="hkZoom" type="button" title="Zoom: 1×, 1.5×, 2× (or pinch, Ctrl + wheel, + / − keys)" aria-label="Zoom"><span class="ic">🔍</span><span class="nm" id="hkZoomNm">1×</span></button>
           <button class="btn coinbtn" id="hkDone" type="button" title="End this Solo round" hidden><span class="ic">🏁</span><span class="nm">Done</span><span class="cp">Solo</span></button>
         </div>
-        <div class="hk-keysw"><h4><span id="hkKHead">Key list</span><span id="hkKPts"></span><span class="seg hk-view" id="hkView" role="group" aria-label="Show clues or words"><button type="button" data-v="clue" title="Show the clues">📖 Clues</button><button type="button" data-v="word" title="Show the words">🔤 Words</button></span></h4><div class="hk-keys" id="hkKeys"></div></div>
+        <div class="hk-keysw"><h4><span id="hkKHead">Key list</span><span id="hkKPts"></span><button type="button" class="hk-all" id="hkAll" hidden></button><span class="seg hk-view" id="hkView" role="group" aria-label="Show clues or words"><button type="button" data-v="clue" title="Show the clues">📖 Clues</button><button type="button" data-v="word" title="Show the words">🔤 Words</button></span></h4>
+          <!-- v21b (JM CD-211: AP1): when the whole list doesn't fit, one large clue with ‹ › and a chip per Key takes its place -->
+          <div class="hk-card" id="hkClueC" hidden><button type="button" class="hk-stp" data-s="-1" aria-label="Previous clue">‹</button><div class="hk-cc" id="hkCc" aria-live="polite"></div><button type="button" class="hk-stp" data-s="1" aria-label="Next clue">›</button></div>
+          <div class="hk-chips" id="hkChips" hidden></div>
+          <div class="hk-keys" id="hkKeys"></div></div>
         <p class="kc-tip hk-tip"><kbd>A–Z</kbd> type an answer (Clues) · <kbd>Enter</kbd> submit · <kbd>⌫</kbd> back · <kbd>Esc</kbd> clear · <kbd>Space</kbd> pause</p>
       </div>
     </div>
@@ -791,7 +795,7 @@
       <div class="kd-main" id="kdMain">
         <div class="kc-bar" id="kdBar">
           <div class="kc-side me"><span class="av" id="kdMeAv">🙂</span><span class="nm" id="kdMeNm">You</span><span class="sc" id="kdMeSc">0</span><span class="rd" id="kdMeRd"></span><span class="plus" id="kdMePlus"></span></div>
-          <div class="kc-mid"><button class="kc-clock" id="kdClock" type="button" title="Pause"><span class="e" id="kdClkIco">⏸️</span><span id="kdClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-mid"><button class="kd-more" id="kdMore" type="button" aria-label="Show the title bar" title="Show the title bar (menu, sound, New Game, Setup, help)">▾</button><button class="kc-clock" id="kdClock" type="button" title="Pause"><span class="e" id="kdClkIco">⏸️</span><span id="kdClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
           <div class="kc-side bot" id="kdBot"><span class="av" id="kdBotAv">🤖</span><span class="nm" id="kdBotNm">Bot</span><span class="sc" id="kdBotSc">0</span><span class="rd" id="kdBotRd"></span><span class="plus" id="kdBotPlus"></span><span class="kd-bp" id="kdBotBp" title="The Bot's next crack"><i></i></span></div>
         </div>
         <div class="kd-board" id="kdBoard">

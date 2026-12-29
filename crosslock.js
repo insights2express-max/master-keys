@@ -176,7 +176,8 @@
   const spots = (w, ch) => { const o = []; for (let i = 0; i < w.length; i++) if (w[i] === ch && i <= LEFT && w.length - 1 - i <= RIGHT) o.push(i); return o; };
   // rec: { w: the answers of late, s: the secret words of late } (the newest last): what was seen lately comes back last
   function buildTh(lv, theme, rec) {
-    const L = LVT[lv], T = themes(), pool = T.facts.filter(f => f.d <= L.e && f.w.length >= L.len[0] && f.w.length <= L.len[1]);
+    const L = LVT[lv], T = themes(), even = f => f.t === theme || T.by[f.t].length <= 80 || Math.random() < 60 / T.by[f.t].length, // v21b: a very big theme (Taiwan) lends the other themes no more rows than any other does
+      pool = T.facts.filter(f => f.d <= L.e && f.w.length >= L.len[0] && f.w.length <= L.len[1] && even(f));
     const age = (a, w) => { const i = a.lastIndexOf(w); return i < 0 ? 0 : i + 1; }, half = Math.floor(L.n / 2), want = 2 + rnd(2), lately = new Set(rec.w.slice(-30)), lkAge = w => age(rec.s, w) + (lately.has(w) ? 1e4 : 0);
     const locks = shuffled((T.by[theme] || []).filter(f => f.w.length === L.n && f.d <= L.le)).sort((a, b) => lkAge(a.w) - lkAge(b.w)); // a word that was a row in the last few locks waits too
     const near = new Set(rec.w.slice(-80)), seen = new Map(); rec.w.forEach((w, i) => seen.set(w, i + 1));
@@ -958,7 +959,7 @@
   // v21a (JM: "the PLAY GRID is getting squashed"): the board comes first. Every row shows in full, with tiles as close to square as the window allows
   function fitGrid() { // returns the tile's shorter side
     if (!R) return 0;
-    const big = SEC.classList.contains('xl-big'), hd = dens > 1 || innerHeight < 660 ? 28 : big ? 40 : 34, gut = big ? 48 : 37, xw = big ? 42 : innerWidth < 340 ? 26 : 32, bw = bd.clientWidth - 16 - gut - xw, bh = bd.clientHeight - 14 - hd, C = cols();
+    const big = SEC.classList.contains('xl-big'), hd = dens > 1 || innerHeight < 660 ? (big ? 39 : 31) : big ? 40 : 34, gut = big ? 48 : 37, xw = big ? 42 : innerWidth < 340 ? 26 : 32, bw = bd.clientWidth - 16 - gut - xw, bh = bd.clientHeight - 14 - hd, C = cols();
     const top = big ? (innerHeight >= 900 ? 78 : 60) : 46, rowH = Math.max(18, Math.min(top, Math.floor(bh / nR()))), wide1 = Math.floor(bw / C), wide2 = Math.floor((bw - Math.max(200, bw * 0.32)) / C), cl = big && wide2 >= Math.min(38, rowH); // the clues beside the rows show only when the tiles stay wide enough
     const bx = Math.min(rowH + 6, cl ? wide2 : wide1), rh = Math.min(rowH, Math.round(bx * 1.25)), cw = cl ? Math.max(0, Math.min(400, bw - bx * C - 6)) : 0, set = (k, v) => bd.style.setProperty(k, v);
     set('--rh', rh + 'px'); set('--bx', bx + 'px'); set('--cols', C); set('--gut', gut + 'px'); set('--xw', xw + 'px'); set('--gc', leftCols()); set('--hd', hd + 'px'); set('--cw', cw + 'px'); SEC.classList.toggle('xl-cn', cw < 300); SEC.classList.toggle('xl-nc', !cl);
