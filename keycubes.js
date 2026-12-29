@@ -945,12 +945,13 @@
   // ---------- layout ----------
   function fit() {
     if (!screenOn()) return;
-    const W = innerWidth, H = innerHeight, wide = W >= 700 && W > H;
-    SEC.classList.toggle('kc-wide', wide);
+    const W = innerWidth, H = innerHeight, low = UI.low(), wide = low || (W >= 700 && W > H);
+    SEC.classList.toggle('kc-wide', wide); SEC.classList.toggle('kc-slim', low); // v22a: low = a phone held sideways
     if (!$('#kcPlay').hidden && M) {
       const top = $('#kcPlay').getBoundingClientRect().top, bar = $('#kcBar').offsetHeight;
       let size;
-      if (wide) size = Math.min(H - top - bar - 84, (Math.min(W, 1400) - 80) * 0.55); // room for the tray's 3D edge and the key tips
+      if (low) size = Math.min(H - 14, W * 0.5);
+      else if (wide) size = Math.min(H - top - bar - 84, (Math.min(W, 1400) - 80) * 0.55); // room for the tray's 3D edge and the key tips
       else size = Math.min(W - 24, H - top - bar - 46 - $('#kcBtns').offsetHeight - 110 - 40, 640);
       size = Math.max(200, Math.floor(size));
       tray.style.setProperty('--ts', size + 'px'); tray.style.setProperty('--cs', (size * 0.93 / M.n) + 'px');

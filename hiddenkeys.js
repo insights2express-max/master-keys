@@ -444,7 +444,7 @@
     return { wpm: mine.length / (s / 60), lps: mine.reduce((a, x) => a + x.w.length, 0) / s, n: mine.length };
   }
   const meterOn = () => M && M.mode === 'solo' && !M.timer;
-  function paintMeter() { if (!meterOn() || !R || R.over) return; const s = speedNow(), el = $('#hkMeRd'); el.innerHTML = `<span class="hk-meter" title="Your running speed: words per minute and letters per second">${rateTxt(s.wpm, s.lps)}</span>`; }
+  function paintMeter() { if (!meterOn() || !R || R.over) return; const s = speedNow(), el = $('#hkMeRd'); el.innerHTML = `<span class="hk-meter" title="Your running speed: words per minute and letters per second">${rateTxt(s.wpm, s.lps).split(' · ').map(x => `<span>${x}</span>`).join('<i> · </i>')}</span>`; } // v22a: two short lines where the scores share one thin row
   function paintScores() {
     const duel = M.mode === 'duel', my = myPts(), bp = botPts();
     $('#hkMeSc').textContent = UI.fmtN(duel ? M.me + my : my);
@@ -1089,12 +1089,13 @@
   // ---------- layout ----------
   function fit() {
     if (!screenOn()) return;
-    const W = innerWidth, H = innerHeight, wide = W >= 700 && W > H;
+    const W = innerWidth, H = innerHeight, low = UI.low(), wide = low || (W >= 700 && W > H);
     SEC.classList.toggle('kc-wide', wide); SEC.classList.toggle('kc-slim', wide ? H < 700 : W < 700 && H < 780); // v21b: kc-slim = the scores in one thin row
     if (!$('#hkPlay').hidden && M) {
       const top = $('#hkPlay').getBoundingClientRect().top, bar = $('#hkBar').offsetHeight;
       let size;
-      if (wide) size = Math.min(H - top - bar - (H < 700 ? 34 : 64), (Math.min(W, 1400) - 60) * (W < 900 ? 0.5 : 0.56)); // room for the tray's edge and the key tips (v21b: no tips in a short window)
+      if (low) size = Math.min(H - 14, W * 0.5); // v22a: a phone held sideways: the grid has the full height
+      else if (wide) size = Math.min(H - top - bar - (H < 700 ? 34 : 64), (Math.min(W, 1400) - 60) * (W < 900 ? 0.5 : 0.56)); // room for the tray's edge and the key tips (v21b: no tips in a short window)
       // v13f (JM 2026-11-27 2.2.1.1): out to the screen edges, with room for about 3 clues below (was W − 20 and 4 clues)
       // v21b (JM CD-211: AP1): room for the clue card and its chips instead
       else size = Math.min(W - 8, H - top - bar - Math.max(44, $('#hkBtns').offsetHeight) - (W < 700 ? 242 : 340), 640);

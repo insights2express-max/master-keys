@@ -225,7 +225,7 @@
   const screenOn = () => !SEC.hidden;
   const playOn = () => screenOn() && !$('#kdPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
-  const wide = () => innerWidth >= 700 && innerWidth > innerHeight * 1.2; // v21b: a nearly square window reads better top and bottom
+  const wide = () => UI.low() || innerWidth >= 700 && innerWidth > innerHeight * 1.2; // v21b: a nearly square window reads better top and bottom
   function setHead(sub) { $('#kdSub').textContent = sub; document.title = `${NM.code} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['kdSetup', 'kdPlay', 'kdRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('keycode'); part('kdSetup'); setHead('Setup'); paintSetup(); $('#kdSetup').scrollTop = 0; }
@@ -821,26 +821,28 @@
   function fit() {
     if (!screenOn()) return;
     const W = innerWidth, H = innerHeight, wd = wide();
-    SEC.classList.toggle('kc-wide', wd); SEC.classList.toggle('kd-phone', W < 500);
+    SEC.classList.toggle('kc-wide', wd); SEC.classList.toggle('kd-phone', W < 500 || UI.low());
     if (!$('#kdPlay').hidden && R) {
       // v21b (JM CD-211: AP1): the whole Code in view, no scrolling. The parts around the board get thinner in steps (kd-d1 to
       // kd-d3) until the cells are a good size; on a small phone the cells may then get narrower, but stay tall enough to tap.
-      const ph = W < 500, short = H < 700, good = ph ? 25 : wd ? 34 : 34, kh = [wd ? (short ? 40 : 46) : ph ? (short ? 38 : 42) : short ? 44 : 54, ph ? 40 : short ? 40 : 46, ph ? 38 : 40, ph ? 36 : 36, 36];
+      const low = UI.low(), ph = W < 500 || low, short = H < 700, good = ph ? 25 : wd ? 34 : 34, kh = low ? Array(5).fill(Math.max(24, Math.min(44, Math.floor((H - 196) / 3)))) : [wd ? (short ? 40 : 46) : ph ? (short ? 38 : 42) : short ? 44 : 54, ph ? 40 : short ? 40 : 46, ph ? 38 : 40, ph ? 36 : 36, 36];
       const min = ph ? 19 : 24, Lmax = Math.max(...R.pairs.flatMap(p => p.c.split(' ').map(w => w.length).concat([p.a.length + 1.4])));
       const key = [W, H, R.p.join('')].join('|'), step = d => { for (let i = 1; i < 5; i++) SEC.classList.toggle('kd-d' + i, d >= i); if (d < 4) peek(false); SEC.classList.toggle('kc-slim', d >= 2); $('#kdKb').style.setProperty('--kh', Math.min(kh[0], kh[d]) + 'px'); };
       const size = lo => { // the largest cells at this step that show every pair, or 0
-        const top = Math.max(lo, Math.min(wd ? 46 : ph ? 32 : 48, Math.floor((bd.clientWidth - 18) / (Lmax * 1.12))));
+        const top = Math.max(lo, Math.min(low ? 34 : wd ? 46 : ph ? 32 : 48, Math.floor((bd.clientWidth - 18) / (Lmax * 1.12))));
         for (let cw = top; cw >= lo; cw--) { bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', Math.max(cw, ph ? (fitTry > 3 ? 22 : 24) : 0) + 'px'); if (bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1) return cw; }
         return 0;
       };
       if (key !== fitKey) {
         let best = null;
         for (let d = 0; d < 4; d++) { fitTry = d; step(d); const cw = size(min); if (cw && (!best || cw > best.cw)) best = { d, cw }; if (cw >= good) break; }
-        if (!best && ph) { fitTry = 4; step(4); const cw = size(16); if (cw) best = { d: 4, cw }; } // the title bar steps aside too (▾ brings it back)
-        fitKey = key; fitD = best ? best.d : ph ? 4 : 3;
+        if (!best && ph && !low) { fitTry = 4; step(4); const cw = size(16); if (cw) best = { d: 4, cw }; } // the title bar steps aside too (▾ brings it back)
+        if (!best && low) { fitTry = 4; step(3); const cw = size(16); if (cw) best = { d: 3, cw }; } // v22a: sideways: narrower cells, still tall enough to tap
+        fitKey = key; fitD = best ? best.d : ph && !low ? 4 : 3;
       }
       fitTry = fitD; step(fitD);
-      if (!size(fitD > 3 ? 16 : min)) { const cw = ph ? 22 : 30; bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', cw + 'px'); } // still too long: easy-to-read cells, and the board scrolls
+      if (low) fitTry = 4;
+      if (!size(fitD > 3 || low ? 16 : min)) { const cw = ph ? 22 : 30; bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', cw + 'px'); } // still too long: easy-to-read cells, and the board scrolls
       paintKeyp();
     }
     if (!$('#kdRes').hidden && R && R.over) UI.fitOver($('#kdWin'));

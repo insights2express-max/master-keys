@@ -435,7 +435,7 @@
   const screenOn = () => !SEC.hidden;
   const playOn = () => screenOn() && !$('#ksPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
-  const wide = () => innerWidth >= 700 && innerWidth > innerHeight;
+  const wide = () => UI.low() || (innerWidth >= 700 && innerWidth > innerHeight);
   function setHead(sub) { $('#ksSub').textContent = sub; document.title = `${NM.steps} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['ksSetup', 'ksPlay', 'ksRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('keysteps'); part('ksSetup'); setHead('Setup'); paintSetup(); $('#ksSetup').scrollTop = 0; }
@@ -928,7 +928,7 @@
   }
   function fit() {
     if (!screenOn()) return;
-    SEC.classList.toggle('km-wide', wide()); SEC.classList.toggle('km-phone', innerWidth < 500); SEC.classList.toggle('ks-short', innerHeight < 640);
+    SEC.classList.toggle('km-wide', wide()); SEC.classList.toggle('km-phone', innerWidth < 500); SEC.classList.toggle('ks-short', innerHeight < 640); SEC.classList.toggle('kc-slim', UI.low());
     if (!$('#ksPlay').hidden && R) { fitLad(); keepInView(); }
     if (!$('#ksRes').hidden && R && R.over) UI.fitOver($('#ksWin'));
   }

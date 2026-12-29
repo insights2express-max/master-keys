@@ -306,8 +306,10 @@
     // v08: the board is sized for the keyboard at its normal height, so a taller keyboard (grab handle) only fills the
     // free space between the buttons and the keyboard and never shrinks the squares
     const kbNormal = $('#vtKb').offsetHeight - 3 * (kbNow - KB_MIN);
-    const used = $('#vtInfo').offsetHeight + $('.vt-acts').offsetHeight + kbNormal + 3 * 10 + 20 + 2 * P;
-    const avail = main.clientHeight - used;
+    const low = UI.low(); // v22a: a phone held sideways: the board has the left half to itself
+    if (low) W = Math.min($('#vtWrap').clientWidth, 520);
+    const used = low ? 12 + 2 * P : $('#vtInfo').offsetHeight + $('.vt-acts').offsetHeight + kbNormal + 3 * 10 + 20 + 2 * P;
+    const avail = (low ? innerHeight : main.clientHeight) - used;
     const ch = Math.max(26, Math.min(cw, Math.floor((avail - (R.tries - 1) * g) / R.tries)));
     const b = $('#vtBoard');
     b.style.setProperty('--vw', cw + 'px'); b.style.setProperty('--vh', ch + 'px'); b.style.setProperty('--xw', xw + 'px');

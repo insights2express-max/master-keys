@@ -553,7 +553,7 @@ select {
 /* Short screens (landscape phones): tighten chrome */
 @media (max-height: 560px) {
   .cluebar { min-height: 36px; }
-  .act span:not(.timer) { display: none; }
+  :where(#game) .act span:not(.timer) { display: none; } /* v22a: CrossKeys only; LockWord's buttons keep their words */
   .rack { max-width: calc(var(--n) * 48px); }
 }
 
@@ -3168,7 +3168,8 @@ html[data-screen="night"] .hk-key { filter: brightness(.82); }
 .hist-it.tie { box-shadow: inset 4px 0 0 #f5b300, var(--shadow); }
 @media (max-width: 420px) { .hs-l { width: 100%; } .hs-fbtn { margin-left: 0; } }
 /* Hidden Keys: the Solo speed meter in your score card (Untimed), and a half-points mark */
-.hk-meter { font-variant-numeric: tabular-nums; }
+.hk-meter { font-variant-numeric: tabular-nums; } .hk-meter i { font-style: normal; }
+.kc-slim .kc-side.me:has(.hk-meter) .av { display: none; } .kc-slim .kc-side.me:has(.hk-meter) { grid-template-columns: auto minmax(0, 1fr); } .kc-slim .kc-side.me:has(.hk-meter) .sc { grid-column: 1; } .kc-slim .kc-side.me:has(.hk-meter) .rd { grid-column: 2; } .kc-slim .hk-meter { display: grid; justify-items: start; white-space: nowrap; font-size: 11px; line-height: 1.1; } .kc-slim .hk-meter i { display: none; } /* v22a: never out of the score box */
 .hk-half { font-size: .8em; opacity: .85; margin-left: 1px; }
 /* phones: a found word in the two-column Words list keeps room for its points (the row color already says who found it) */
 .hk-key.wl .hk-ans { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -4742,7 +4743,7 @@ html[data-screen="night"] #keyplus .kp-main.paused .kp-card .in { filter: blur(1
 #keyplus.kp-side.kp-low .kp-main { margin-top: -38px; }
 #keyplus.kp-side.kp-low .kc-bar { margin-top: 38px; }
 /* the narrowest sideways screens: no game icon in the title, no pictures on the buttons */
-#keyplus.kp-lown .kc-top { grid-template-columns: auto minmax(0, 1fr) auto auto auto; gap: 4px; padding: 3px 6px 0; }
+#keyplus.kp-lown .kc-top { grid-template-columns: auto minmax(0, 1fr) repeat(4, auto); gap: 4px; padding: 3px 6px 0; }
 #keyplus.kp-lown .kc-top .ck-ico { display: none; }
 #keyplus.kp-lown .kc-top .icon-btn { width: 32px; }
 #keyplus.kp-lown .kc-top .ck-title { font-size: 16px; }
@@ -4769,3 +4770,86 @@ html[data-screen="night"] #keyplus .kp-main.paused .kp-card .in { filter: blur(1
 #keyplus .km-rmain { padding-bottom: 0; } #keyplus .km-nav { position: sticky; bottom: 0; z-index: 2; margin: auto -12px 0; padding: 8px 12px 12px; background: var(--bg); box-shadow: 0 -6px 14px rgba(0, 0, 0, .14); }
 html[data-screen="night"] #keyplus .kp-sol { filter: brightness(.8) saturate(.8); }
 @media (prefers-reduced-motion: reduce) { .kp-l.pop, .kp-cl .cw.pop, .kp-zb.shake { animation: none !important; } }
+
+/* =====================================================================
+   v22a (JM CD-215: 4.1.2, reverses CD-154: 2.1a): A PHONE HELD SIDEWAYS. The installed app may turn now (manifest orientation "any").
+   One pattern in every game: the board has the full height on the left; the title bar, the scores, the notices, the buttons and the
+   keys sit on the right. The numbers match UI.low() in app.js. KeyRing, CrossLock, PassKeys, KeyPlus and AlphaKeys had theirs already.
+   ===================================================================== */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 479.9px) {
+  @media (max-width: 880px) { #keyplus.kp-side.kp-low .kc-top { grid-template-columns: auto minmax(0, 1fr) repeat(4, auto); gap: 4px; } #keyplus.kp-side.kp-low .kc-top .ck-ico { display: none; } #keyplus.kp-side.kp-low .kc-top .icon-btn { width: 32px; } #keyplus.kp-side.kp-low .kc-top .ck-title { font-size: 16px; } }
+  :is(#keycubes:has(#kcPlay:not([hidden])), #hiddenkeys:has(#hkPlay:not([hidden])), #keycode:has(#kdPlay:not([hidden])), #keymates:has(#kmPlay:not([hidden])), #keysteps:has(#ksPlay:not([hidden]))) { --rw: 48vw; --kh: clamp(24px, calc((100vh - 196px) / 3), 44px); }
+  #keycubes, #hiddenkeys { --rw: calc(100vw - min(100vh - 14px, 50vw) - 26px) !important; }
+  #keymates { --rw: 47vw !important; }
+  #keycode { --rw: 45vw !important; }
+  :is(#keycubes:has(#kcPlay:not([hidden])), #hiddenkeys:has(#hkPlay:not([hidden])), #keycode:has(#kdPlay:not([hidden])), #keymates:has(#kmPlay:not([hidden])), #keysteps:has(#ksPlay:not([hidden]))) > header.kc-top {
+    display: grid; position: absolute; top: env(safe-area-inset-top); right: env(safe-area-inset-right); left: auto; width: var(--rw); height: 40px; box-sizing: border-box; padding: 3px 8px 0 0; gap: 5px; z-index: 5; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .icon-btn { width: 34px; height: 34px; min-height: 0; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-ico { width: 30px; height: 30px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-title { font-size: 18px; line-height: 1; min-width: 0; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-title small { display: block; font-size: 9.5px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) { max-width: none; margin: 0; padding: 5px 8px 6px; column-gap: 10px; row-gap: 5px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-tip { display: none !important; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side { padding: 1px 6px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side .av { width: 26px; height: 26px; font-size: 18px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side .sc { font-size: 19px; }
+  :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) .kc-play .btn.coinbtn { height: 40px !important; min-height: 0; padding: 2px 8px; }
+  #keycubes .kc-main { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 36px auto auto auto minmax(0, 1fr); grid-template-areas: "tray ." "tray bar" "tray msg" "tray btns" "tray found"; }
+  #hiddenkeys .hk-main { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: 36px auto auto minmax(0, 1fr); grid-template-areas: "tray . ." "tray bar bar" "tray msg btns" "tray keys keys"; }
+  #keycode .kd-main { grid-template-columns: minmax(0, 1fr) calc(var(--rw) - 8px); grid-template-rows: 36px auto minmax(0, 1fr) auto auto; grid-template-areas: "board ." "board bar" "board msg" "board btns" "board kb"; }
+  #keycode .kd-main .kd-keyp { display: none; } #keycode .kd-main .kd-msg { min-height: 34px; } #keycode .kd-main .kd-msg .kc-mt { font-size: 12.5px; padding: 3px 9px; }
+  #keymates .km-main { grid-template-columns: minmax(0, 1fr) calc(var(--rw) - 8px); grid-template-rows: 36px auto auto minmax(0, 1fr) auto; grid-template-areas: "board ." "board bar" "board lives" "board msg" "board btns"; }
+  #keysteps .ks-main { grid-template-columns: minmax(0, 1fr) calc(var(--rw) - 8px); grid-template-rows: 36px auto minmax(0, 1fr) auto auto; grid-template-areas: "board ." "board bar" "board msg" "board btns" "board kb"; }
+  #keymates .km-spares { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  :is(#keymates, #keysteps) .kc-play .btn.coinbtn { padding: 2px 4px; font-size: 14px; grid-template-columns: auto; justify-items: center; } :is(#keymates, #keysteps) .kc-play .btn.coinbtn .ic { display: none; } :is(#keymates, #keysteps) .kc-play .btn.coinbtn .cp { font-size: 11px; }
+  #keymates .km-scroll { padding: 5px 7px; } #keymates .km-scroll .km-pairs { gap: 4px; }
+  #keymates .km-btns .btn { height: 40px; min-height: 0; }
+  :is(#keycubes, #keymates, #keysteps) .kc-play .kc-side .rd { font-size: 11.5px !important; overflow: hidden; }
+  #hiddenkeys .hk-main .hk-msg { height: 40px; min-height: 40px; font-size: 13px; }
+  #hiddenkeys .hk-keysw { padding: 5px 8px 6px; } #hiddenkeys .hk-card { min-height: 48px; }
+  #hiddenkeys .hk-chips { grid-template-columns: repeat(auto-fit, minmax(34px, 1fr)); } #hiddenkeys .hk-chips button { height: 32px; font-size: 15px; } #hiddenkeys .hk-ccl { font-size: 13px; }
+  /* the narrowest phones: no avatars and round totals beside the scores, a smaller title */
+  @media (max-width: 720px) {
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side :is(.av, .rd) { display: none; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) :is(.kc-main, .hk-main, .kd-main, .km-main, .ks-main) .kc-side .sc { grid-column: 1 !important; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top { grid-template-columns: auto minmax(0, 1fr) repeat(4, auto) !important; gap: 4px; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-ico { display: none; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-title { font-size: 16px; } :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .ck-title small { font-size: 9px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :is(#keycubes, #hiddenkeys, #keycode, #keymates, #keysteps) > header.kc-top .icon-btn { width: 32px; }
+    #hiddenkeys .hk-btns .btn.coinbtn { padding: 2px 6px; font-size: 13.5px; } #hiddenkeys .hk-btns .btn.coinbtn .ic { font-size: 18px; }
+    #hiddenkeys .hk-main .hk-msg { font-size: 12px; line-height: 1.1; }
+    #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-av { display: none; } #vault:has(#vtPlay:not([hidden])) > header.vt-top { grid-template-columns: auto minmax(0, 1fr) repeat(4, auto); } #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-title { font-size: 15px; }
+  }
+  @media (max-width: 760px) { :is(#keycubes, #keymates, #keysteps) .kc-play .kc-side .rd { display: none; } #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-title { font-size: 15px; } }
+  @media (max-width: 600px) { #vault .vt-info { display: none; } #vault .vt-acts { flex-wrap: nowrap; gap: 3px; } #vault .vt-acts > * { margin: 0; } #vault .vt-acts > * { gap: 4px; padding-left: 0; padding-right: 0; border: 0; } #vault .vt-acts button { min-width: 0; padding-left: 5px; padding-right: 5px; font-size: 11px; } #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-title { visibility: hidden; }
+    #keycubes .kc-play .btn.coinbtn .ic { display: none; } #keycubes .kc-play .btn.coinbtn { grid-template-columns: auto; padding: 2px 8px; font-size: 14px; } #game .topbar .pl .sc { min-width: 0; font-size: 24px; } #game .topbar { padding: 4px 2px; } }
+  #hkHint .ic, #hkDone .ic { display: none; } #hiddenkeys .hk-btns { gap: 6px; }
+  #hiddenkeys.hk-hh .hk-main { padding-top: 5px; } #hiddenkeys .hk-hdrtab { display: none; }
+  /* LockWord */
+  #vault:has(#vtPlay:not([hidden])) { --rw: 49vw; }
+  #vault:has(#vtPlay:not([hidden])) > header.vt-top { position: absolute; top: env(safe-area-inset-top); right: env(safe-area-inset-right); width: var(--rw); height: 42px; box-sizing: border-box; padding: 4px 8px 0 0; gap: 5px; z-index: 5; }
+  #vault:has(#vtPlay:not([hidden])) > header.vt-top .icon-btn { width: 34px; height: 34px; min-height: 0; }
+  #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-av { width: 32px; height: 32px; }
+  #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-title { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #vault:has(#vtPlay:not([hidden])) > header.vt-top .vt-clock { font-size: 17px; padding: 3px 9px; height: 34px; min-height: 0; }
+  #vault .vt-main:has(#vtPlay:not([hidden])) { padding: 5px 8px 6px; overflow: hidden; }
+  #vault .vt-play:not([hidden]) { display: grid; width: 100%; height: 100%; min-height: 0; column-gap: 10px; row-gap: 5px; align-items: center; justify-items: center;
+    grid-template-columns: minmax(0, 1fr) calc(var(--rw) - 8px); grid-template-rows: 38px auto minmax(0, 1fr) auto; grid-template-areas: "wrap ." "wrap info" "wrap acts" "wrap kb"; }
+  #vault .vt-info { grid-area: info; } #vault .vt-boardwrap { grid-area: wrap; width: 100%; display: grid; place-items: center; } #vault .vt-play > :is(.vt-acts, .overbar) { grid-area: acts; } #vault .vt-kb { grid-area: kb; margin: 0; }
+  #vault .vt-grip { display: none; }
+  /* CrossKeys: the grid on the left; the scores, the hand and the buttons on the right */
+  #game:not([hidden]) { --rw: max(46vw, calc(100vw - 118vh)); display: grid; grid-template-columns: minmax(0, 1fr) var(--rw); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "grid top" "grid warn" "grid dock"; }
+  #game > .topbar { grid-area: top; } #game > .passwarn.bar { grid-area: warn; }
+  #game > .sheetbar { position: absolute; z-index: 30; top: 0; left: 0; width: calc(100vw - var(--rw)); max-height: 100vh; overflow: auto; }
+  #game > .mainrow, #game > .mainrow > .midcol { display: contents; }
+  #game .boardwrap { grid-area: grid; padding: 4px; }
+  #game .dock { grid-area: dock; flex-direction: column; justify-content: space-evenly; padding: 4px 8px 6px; min-height: 0; }
+  #game .dock .rackbar { flex: none; width: 100%; } #game .dock .rack { max-width: calc(var(--n, 6) * 66px); margin: 0 auto; }
+  #game .dock .actions { flex: none; width: 100%; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #game .dock:not(.compact) .more-pop { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  #game .dock .act span:not(.timer) { display: inline; }
+  /* the messages float under the buttons on the right, so they never cover the grid */
+  #game .dock { padding-bottom: 46px; } #game.is-over .dock { padding-bottom: 6px; }
+  body:has(#game:not([hidden])) #toasts { left: auto; right: 0; top: auto !important; bottom: 4px !important; width: max(46vw, calc(100vw - 118vh)); }
+}

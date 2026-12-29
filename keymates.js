@@ -378,7 +378,7 @@
   const screenOn = () => !SEC.hidden;
   const playOn = () => screenOn() && !$('#kmPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
-  const wide = () => innerWidth >= 700 && innerWidth > innerHeight;
+  const wide = () => UI.low() || (innerWidth >= 700 && innerWidth > innerHeight);
   function setHead(sub) { $('#kmSub').textContent = sub; document.title = `${NM.mates} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['kmSetup', 'kmPlay', 'kmRes']) $('#' + p).hidden = p !== id; }
   function showSetup() { UI.showScreen('keymates'); part('kmSetup'); setHead('Setup'); paintSetup(); $('#kmSetup').scrollTop = 0; }
@@ -1086,7 +1086,7 @@
   }
   function fitPairs() {
     if (!R || R.kind !== 'pairs') return;
-    const W = innerWidth, sp = R.order.length - R.P.length, n = R.P.length + Math.ceil(sp / 2), bh = bd.clientHeight - 20 - (sp ? 24 : 0), lo = W >= 700 && innerHeight < 700 ? 28 : sp ? 34 : 40, gap = bd.classList.contains('dense') ? 5 : 8;
+    const W = innerWidth, sp = R.order.length - R.P.length, n = R.P.length + Math.ceil(sp / 2), bh = bd.clientHeight - 20 - (sp ? 24 : 0), lo = UI.low() ? 24 : W >= 700 && innerHeight < 700 ? 28 : sp ? 34 : 40, gap = bd.classList.contains('dense') ? 5 : 8;
     let rh = Math.max(lo, Math.min(W >= 700 ? 84 : 58, Math.floor((bh - 24 - gap * n) / n)));
     bd.style.setProperty('--rh', rh + 'px');
     while (rh > lo && bd.scrollHeight > bd.clientHeight + 1) { rh--; bd.style.setProperty('--rh', rh + 'px'); } // the whole round in view when it can be
@@ -1106,7 +1106,7 @@
   }
   function fit() {
     if (!screenOn()) return;
-    SEC.classList.toggle('km-wide', wide()); SEC.classList.toggle('km-phone', innerWidth < 500);
+    SEC.classList.toggle('km-wide', wide()); SEC.classList.toggle('km-phone', innerWidth < 500); SEC.classList.toggle('kc-slim', UI.low());
     if (!$('#kmPlay').hidden && R) { fitPairs(); fitGroups(); }
     if (!$('#kmRes').hidden && R && R.over) UI.fitOver($('#kmWin'));
   }
