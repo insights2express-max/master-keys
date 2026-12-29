@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v21b</title>
+  <title>Master Keys · v22</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v21b</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v22</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -199,9 +199,12 @@
           <div class="gbody"><div>
             <div class="grec" id="clRec"></div>
             <div class="gres" id="clUnf" hidden></div>
+            <div class="gres" id="kpUnf" hidden></div>
             <div class="gbtns">
               <button class="btn primary big" id="clResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn primary big" id="kpResumeBtn" type="button" hidden>▶ Resume <span data-mk="plus">KeyPlus</span></button>
               <button class="btn big" id="clNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="kpNewBtn" type="button" title="KeyPlus: five words that point to one puzzle">🧩 <span data-mk="plus">KeyPlus</span><span class="newb" id="kpNewB">NEW</span></button>
               <button class="btn big" id="clSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="clLast"></p>
@@ -1082,22 +1085,40 @@
       <button class="icon-btn" id="clHelp" type="button" aria-label="How To Play PassKeys" data-mk-aria="How To Play {clues}">?</button>
     </header>
     <div class="home-wrap ck-wrap kc-setup" id="clSetup">
+      <!-- v22: 🔑 PassKeys | 🧩 KeyPlus. The fields marked .kp-only are filled in by keyplus.js -->
+      <div class="seg rk-mode" id="clMode" role="group" aria-label="PassKeys or KeyPlus" data-mk-aria="{clues} or {plus}"><button type="button" data-v="pass">🔑 <span data-mk="clues">PassKeys</span></button><button type="button" data-v="plus">🧩 <span data-mk="plus">KeyPlus</span></button></div>
+      <p class="opt-desc kp-only">Five words, each with one-word clues. Together they point to one puzzle: a person, a character, a place or a thing.</p>
       <div class="unfin" id="clSetUnf" hidden><span id="clSetUnfTxt"></span><button class="btn primary" id="clSetResume" type="button">▶ Resume</button></div>
-      <div class="field"><span class="lbl">Play</span>
+      <div class="field kp-only"><span class="lbl">Play</span>
+        <div class="seg kc-seg" id="kpPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>take turns with the Bot</small></button></div>
+      </div>
+      <div class="field cl-only"><span class="lbl">Play</span>
         <div class="seg kc-seg" id="clPlayS"><button type="button" data-v="solo">🧩 Solo<small>calm, no Bot</small></button><button type="button" data-v="duel">⚔ Duel<small>take turns with the Bot</small></button></div>
       </div>
       <div class="pair mk-looks">
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="clTs"></select></label>
         <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="clBs"></select></label>
       </div>
-      <div class="pair">
+      <div class="pair kp-only">
+        <label class="field"><span class="lbl">Timer</span><select id="kpTm"></select></label>
+        <label class="field"><span class="lbl">Challenge Level</span><select id="kpLv"></select></label>
+      </div>
+      <div class="pair cl-only">
         <label class="field"><span class="lbl">Timer</span><select id="clTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="clLv"></select></label>
       </div>
-      <label class="field"><span class="lbl">Letters</span><select id="clLn"></select></label>
-      <p class="opt-desc" id="clDesc"></p>
-      <button class="btn primary big" id="clStart" type="button">▶ Start PassKeys</button>
-      <details class="opts" id="clOpts">
+      <label class="field cl-only"><span class="lbl">Letters</span><select id="clLn"></select></label>
+      <p class="opt-desc cl-only" id="clDesc"></p>
+      <p class="opt-desc kp-only" id="kpDesc"></p>
+      <button class="btn primary big cl-only" id="clStart" type="button">▶ Start PassKeys</button>
+      <button class="btn primary big kp-only" id="kpStart" type="button">▶ Start KeyPlus</button>
+      <details class="opts kp-only" id="kpOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="kpOptsSum"></span></summary>
+        <div class="opts-body">
+          <label class="field"><span class="lbl">Layout</span><select id="kpLay"><option value="auto">Auto: by the shape of the screen (default)</option><option value="stack">Top and bottom</option><option value="side">Side by side (wide screens)</option></select></label>
+        </div>
+      </details>
+      <details class="opts cl-only" id="clOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="clOptsSum"></span></summary>
         <div class="opts-body">
           <div class="pair">
@@ -1106,7 +1127,8 @@
           </div>
         </div>
       </details>
-      <div class="vt-stats" id="clStats"></div>
+      <div class="vt-stats cl-only" id="clStats"></div>
+      <div class="vt-stats kp-only" id="kpStats"></div>
     </div>
     <div class="kc-play" id="clPlay" hidden>
       <div class="clu-main" id="clMain">
@@ -1136,6 +1158,55 @@
         <span class="lbl km-rl">The words (tap one to see all its clues)</span>
         <div class="km-rlist" id="clRList"></div>
         <div class="kc-nav km-nav"><button class="btn" id="clResLobby" type="button">☰ Lobby</button><button class="btn" id="clResSetup" type="button">⚙ Setup</button><button class="btn primary" id="clNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== v22: KeyPlus (keyplus.js), PassKeys' second game: five words, one puzzle, then the results. Its Setup is inside PassKeys' Setup. It borrows
+       PassKeys' boxes, notices and buttons (clu-*), KeyCubes' glass bar, clock and results and KeyCode's drawn keyboard ===== -->
+  <section id="keyplus" class="screen" hidden>
+    <header class="vt-top kc-top clu-top">
+      <button class="icon-btn" id="kpMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keyclues.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="plus">KeyPlus</span><small id="kpSub"></small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="kpNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="kpSet" type="button" aria-label="KeyPlus Setup" data-mk-aria="{plus} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="kpHelp" type="button" aria-label="How To Play KeyPlus" data-mk-aria="How To Play {plus}">?</button>
+    </header>
+    <div class="kc-play" id="kpPlay" hidden>
+      <div class="kp-main" id="kpBoard">
+        <div class="kc-bar" id="kpBar">
+          <div class="kc-side me" id="kpMeBox"><span class="av" id="kpMeAv">🙂</span><span class="nm" id="kpMeNm">You</span><span class="sc" id="kpMeSc">0</span><span class="plus" id="kpMePlus"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="kpClock" type="button" title="Pause"><span class="e" id="kpClkIco">⏸️</span><span id="kpClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="kpBot"><span class="av" id="kpBotAv">🤖</span><span class="nm" id="kpBotNm">Bot</span><span class="sc" id="kpBotSc">0</span><span class="plus" id="kpBotPlus"></span></div>
+        </div>
+        <div class="kp-card kp-puz" id="kpPuz"><div class="in">
+          <div class="kp-h"><span><span id="kpKind"></span><span class="kp-mini" id="kpMini" aria-hidden="true"></span></span><span id="kpFl"></span></div>
+          <div class="kp-links" id="kpLinks"></div>
+          <div class="kp-q" id="kpQ"></div>
+          <div class="kp-ans" id="kpZans"><div class="kp-zb" id="kpZb"></div><button class="kp-x" id="kpZx" type="button" tabindex="-1" title="Clear the letters you typed" aria-label="Clear the letters you typed" hidden>✕</button></div>
+        </div></div>
+        <div class="kp-card kp-word" id="kpWord"><div class="in">
+          <div class="kp-h"><span id="kpInL"></span><span id="kpInR"></span></div>
+          <div class="kp-cl"><span class="wd" id="kpWd"></span><span class="cw" id="kpCw" aria-live="polite"></span><span></span></div>
+          <div class="kp-old" id="kpOld"></div>
+          <div class="kp-ans" id="kpWans"><span></span><div class="clu-boxes" id="kpBoxes"></div><button class="kp-x" id="kpX" type="button" tabindex="-1" title="Clear the letters you typed" aria-label="Clear the letters you typed" hidden>✕</button></div>
+        </div></div>
+        <button class="kc-pz" id="kpPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        <div class="clu-msg" id="kpMsg" aria-live="polite"></div>
+        <div class="clu-btns" id="kpBtns"></div>
+        <div class="kd-kb clu-kb" id="kpKb"></div>
+      </div>
+    </div>
+    <div class="kc-res" id="kpRes" hidden>
+      <div class="km-rmain" id="kpRMain">
+        <div class="overbar kc-win" id="kpWin"></div>
+        <div class="kp-sol" id="kpSol"></div>
+        <div class="kc-sum km-sum" id="kpSum"></div>
+        <span class="lbl km-rl">The five words (tap one to see all its clues)</span>
+        <div class="km-rlist" id="kpRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="kpResLobby" type="button">☰ Lobby</button><button class="btn" id="kpResSetup" type="button">⚙ Setup</button><button class="btn primary" id="kpNext" type="button">🆕 New Game</button></div>
       </div>
     </div>
   </section>
@@ -1330,6 +1401,8 @@
   <script src="crosslock.js"></script><!-- v17: CrossLock, clued rows and a secret lock word (clues from lexicon.js; words from lockwords.js and keyrings.js) -->
   <script src="keyclues-data.js"></script><!-- v19: the PassKeys words (generated by tools/build-keyclues-data.ps1 from wordlists/keyclues.txt) -->
   <script src="keyclues.js"></script><!-- v19: PassKeys, one hidden word and ten one-word clues -->
+  <script src="keyplus-data.js"></script><!-- v22: the KeyPlus puzzles (generated by tools/build-keyplus-data.js from wordlists/keyplus.txt) -->
+  <script src="keyplus.js"></script><!-- v22: KeyPlus, PassKeys' second game: five words that point to one puzzle -->
   <script src="alphakeys.js"></script><!-- v20: AlphaKeys, ten words in alphabetical order (words from keyclues-data.js) -->
 </body>
 </html>

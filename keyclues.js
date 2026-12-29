@@ -471,7 +471,11 @@
   function setHead(sub) { $('#clSub').textContent = sub; document.title = `${NM.clues} · ${NM.suite} ${UI.APP_VER}`; }
   function part(id) { for (const p of ['clSetup', 'clPlay', 'clRes']) $('#' + p).hidden = p !== id; }
   function notReady() { openModal(`<h2>${NM.clues} isn't ready</h2><p>Its word data didn't load. Close the app, open it again and try once more.</p><div class="row"><button class="btn primary" data-a="close">OK</button></div>`); $('#sheet').onclick = ev => { if (ev.target.closest('[data-a="close"]')) closeModal(); }; }
-  function showSetup() { UI.showScreen('keyclues'); part('clSetup'); setHead('Setup'); paintSetup(); $('#clSetup').scrollTop = 0; fit(); }
+  // v22: the 🔑 PassKeys | 🧩 KeyPlus switch at the top of Setup (KeyPlus: keyplus.js). cs.mode is only what Setup shows; the two games keep their own settings
+  const plusOn = () => cs.mode === 'plus' && !!window.KeyPlus;
+  function setMode(m) { cs.mode = m === 'plus' ? 'plus' : 'pass'; saveCs(); }
+  $('#clMode').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { setMode(b.dataset.v); paintSetup(); } });
+  function showSetup(m) { if (m === 'plus' || m === 'pass') setMode(m); UI.showScreen('keyclues'); part('clSetup'); setHead('Setup'); paintSetup(); $('#clSetup').scrollTop = 0; fit(); }
   function showPlay() {
     if (!M) return; if (M.done) { showRes(); return; }
     try { builder(); } catch (e) { notReady(); return; }
@@ -503,6 +507,8 @@
   $('#clTs').innerHTML = UI.tileOpts();
   function paintLooks() { if (UI.setLook) UI.setLook(SEC, cs.bs); UI.setTiles(SEC, cs.ts); }
   function paintSetup() {
+    const pl = plusOn(); $('#clSetup').classList.toggle('kp-on', pl); for (const b of $$('#clMode button')) { const on = (b.dataset.v === 'plus') === pl; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    if (window.KeyPlus) window.KeyPlus.paintSetup(); else $('#clMode').hidden = true;
     for (const b of $$('#clPlayS button')) { const on = b.dataset.v === cs.play; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     const ready = !!B; // the screen first, then the words (a moment's work, once per visit), then their counts
     if (!B) setTimeout(() => { if (B) return; try { builder(); } catch (e) { return; } if (screenOn() && !$('#clSetup').hidden) paintSetup(); }, 60);
@@ -512,7 +518,7 @@
     const what = `Up to ${rowsN(cs.lv, f)} clues a word${f ? ` · ${plural(f, 'false flag')}` : ''}${l.give.length ? ` · ${plural(l.give.length, 'free letter')}` : ''}${l.keep ? '' : ' · no letters kept'}`;
     $('#clDesc').innerHTML = duel ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> takes turns with you on the same word. ${what}.` : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}.`;
     $('#clOptsSum').textContent = `False flags: ${cs.ff === 'off' ? 'off' : +cs.ff || 'by level'} · ${cs.words} words`;
-    const unf = unfinished(); $('#clSetUnf').hidden = !unf; if (unf) $('#clSetUnfTxt').textContent = unfText();
+    const unf = unfinished(), pu = pl ? window.KeyPlus.unfText() : unf ? unfText() : ''; $('#clSetUnf').hidden = !pu; $('#clSetUnfTxt').textContent = pu;
     $('#clStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.clues}`; $('#clStart').classList.toggle('primary', !unf);
     const pct = st.matches ? Math.round(100 * st.won / st.matches) + '%' : '–', b = st.sb[bestKey(cs)];
     $('#clStats').innerHTML = st.games
@@ -525,18 +531,18 @@
   onCh('#clTm', v => { cs.timer = v; }); onCh('#clLv', v => { cs.lv = +v; }); onCh('#clBs', v => { cs.bs = v; }); onCh('#clTs', v => { cs.ts = v; });
   onCh('#clLn', v => { cs.len = v; }); onCh('#clFf', v => { cs.ff = v; }); onCh('#clWn', v => { cs.words = +v; });
   $('#clStart').addEventListener('click', newGame);
-  $('#clSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
+  $('#clSetResume').addEventListener('click', () => { if (plusOn()) window.KeyPlus.resume(); else if (unfinished()) showPlay(); });
   $('#clNext').addEventListener('click', start);
   $('#clResLobby').addEventListener('click', goLobby);
-  $('#clResSetup').addEventListener('click', showSetup);
+  $('#clResSetup').addEventListener('click', () => showSetup('pass'));
   $('#clMenu').addEventListener('click', goLobby);
-  $('#clNewG').addEventListener('click', newGame);
-  $('#clSet').addEventListener('click', () => { save(); showSetup(); });
-  $('#clHelp').addEventListener('click', help);
+  $('#clNewG').addEventListener('click', () => { if (plusOn() && !$('#clSetup').hidden) window.KeyPlus.newGame(); else newGame(); });
+  $('#clSet').addEventListener('click', () => { save(); showSetup($('#clSetup').hidden ? 'pass' : ''); });
+  $('#clHelp').addEventListener('click', () => { if (plusOn() && !$('#clSetup').hidden) window.KeyPlus.help(); else help(); });
   $('#clCard').addEventListener('click', e => { if (!e.target.closest('button')) showSetup(); });
-  $('#clResumeBtn').addEventListener('click', () => { if (unfinished()) showPlay(); });
-  $('#clNewBtn').addEventListener('click', newGame);
-  $('#clSetupBtn').addEventListener('click', showSetup);
+  $('#clResumeBtn').addEventListener('click', () => { if (unfinished()) { setMode('pass'); showPlay(); } });
+  $('#clNewBtn').addEventListener('click', () => { setMode('pass'); newGame(); });
+  $('#clSetupBtn').addEventListener('click', () => showSetup());
   paintLooks();
 
   // ---------- keys (computers) ----------
@@ -594,6 +600,7 @@
       <p class="help-note">Tap a heading to open it.</p>
       ${sec('The Basics', `
         <li>Open ${NM.clues} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
+        <li><b>🧩 ${NM.plus || 'KeyPlus'}</b> is a second game with the same words and clues: five words that point to one puzzle. It has its own button on the card, and a switch at the top of <b>⚙ Setup</b>. Its rules are in <b>How To Play ${NM.plus || 'KeyPlus'}</b>.</li>
         <li>A game is <b>5 words</b> (Setup › More options: any number from 3 to 10). The newest clue is large; the <b>gold disc</b> beside it shows what the word is worth now. All the clues so far stay in the list below it.</li>
         <li><b>Guessing:</b> type the word and tap <b>✔ GUESS</b> (or press Enter). With letters already in place, type only the missing ones or simply the whole word. <b>⌫</b> takes back one letter, the <b>✕</b> beside the boxes takes back all you typed.</li>
         <li><b>A wrong word</b> turns up the next clue, so it costs a point. <b>💬 Next clue</b> does the same without a guess.</li>
@@ -646,7 +653,8 @@
   }
 
   window.KeyClues = {
-    setup: showSetup, newGame, help,
+    setup: showSetup, newGame, help, mode: setMode,
+    _x: { rnd, clamp, shuffled, fmt, plural, TIMERS, timerName, lvName, rival, builder, hintPrice, notReady, cs, looks: el => { if (UI.setLook) UI.setLook(el, cs.bs); UI.setTiles(el, cs.ts); } }, // v22: what KeyPlus borrows
     lobby: () => ({ games: st.games, played: st.matches, pct: st.matches ? Math.round(100 * st.won / st.matches) : 0, best: st.best, unf: unfinished() ? unfText() : '', last: lastLine(), fresh: !st.games }),
     _t: { M: () => M, R, cs, st, LV, builder, pool, draw, ladder, decoys, flagAt, near, flagN, rowsN, hintPrice, clash, botP, botGuess, tick, typeL, submit, pass, goNext, start, abandon, setGhost: () => ghost, showPlay, settle } // for checks only
   };

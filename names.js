@@ -17,13 +17,14 @@ window.MK_NAMES = {
   rekey: 'ReKey',       // v18: KeyRing's fast mode, Ten Rounds and Survival (JM CD-191: 5.1–5.5)
   xl: 'CrossLock',      // v17: clued rows that open a lock with a secret word (Game Plan J2; JM CD-187)
   clues: 'PassKeys',     // v19: one hidden word, ten one-word clues (Game Plan G6; JM CD-195). Named Key Clues until v19a
+  plus: 'KeyPlus',      // v22: PassKeys' second game, five words that point to one puzzle (Game Plan G8; JM CD-212)
   alpha: 'AlphaKeys'    // v20: ten words in alphabetical order against one clock (Game Plan G7; JM CD-202)
 };
-// Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" / "clues" / "alpha" with its name (the static HTML holds the same text),
+// Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" / "clues" / "plus" / "alpha" with its name (the static HTML holds the same text),
 // plus aria-label / title text marked data-mk-aria="…{cross}…". This file loads first, at the end of <body>, so the
 // page is already there; app.js and lockword.js then add the player's own LockWord name, if one was set.
 (function () {
-  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl|rekey|clues|alpha)\}/g, (m, k) => N[k]);
+  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl|rekey|clues|plus|alpha)\}/g, (m, k) => N[k]);
   document.querySelectorAll('[data-mk]').forEach(el => { const n = N[el.dataset.mk]; if (n) el.textContent = n; });
   document.querySelectorAll('[data-mk-aria]').forEach(el => { const s = put(el.dataset.mkAria); el.setAttribute('aria-label', s); });
   document.title = document.title.replace(/^[^·]*·/, N.suite + ' ·');
