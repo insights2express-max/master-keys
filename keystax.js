@@ -1,8 +1,8 @@
-/* Master Keys — KeyStax (v25, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
+/* Master Keys — KeyStax (v25a, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments; v25a CD-221: rounds as 3-1, the ★ starter, turn counters, avatars, Free Keys). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
    Built under the working name KeyStack; the name on screen lives in names.js (stax).
    Two to six Players share ONE device and one grid. Lay letters beside the words that are there, or stack them on top to turn one word into another. No Bot.
    Rules, scoring, grids and tie-breakers: keystax-rules.js (KX). Words: keystax-words.js (ENABLE, 2 to 13 letters).
-   Storage: settings 'cd.kx.settings', JM's own defaults 'cd.kx.defaults', stats 'cd.kx.stats', the unfinished game 'cd.kx.save', words a table let in 'cd.kx.words'. */
+   Storage: settings 'cd.kx.settings', JM's own defaults 'cd.kx.defaults', stats 'cd.kx.stats', the unfinished game 'cd.kx.save', words a table let in 'cd.kx.words', the Players' own pictures 'cd.kx.pics'. */
 'use strict';
 (function () {
   const UI = window.CDUI, KX = window.KX;
@@ -21,8 +21,8 @@
   const COL = ['#2f7bf0', '#e8661c', '#1c9a4b', '#8a55dd', '#c79a00', '#d8366f'], DOT = ['🔵', '🟠', '🟢', '🟣', '🟡', '🔴'];
 
   // ---------- settings and stats ----------
-  const DEF = { np: 2, names: ['', '', '', '', '', ''], size: 'M', len: 't72', per: 40, timer: '0', hand: 7, bonus: 'fixed', mode: 'classic', vote: 'vote', ties: 'break', fair: 'on', seat: 'pass', ts: 'cream', gc: 'a', bs: 'b' };
-  const NODEF = ['names']; // names are not part of "my defaults"
+  const DEF = { np: 2, names: ['', '', '', '', '', ''], avs: ['', '', '', '', '', ''], free: 'auto', size: 'M', len: 't72', per: 40, timer: '0', hand: 7, bonus: 'fixed', mode: 'classic', vote: 'vote', ties: 'break', fair: 'on', seat: 'pass', ts: 'cream', gc: 'a', bs: 'b' };
+  const NODEF = ['names', 'avs']; // names and avatars are not part of "my defaults"
   const cs = Object.assign({}, DEF, store.get('cd.kx.defaults', {}), store.get('cd.kx.settings', {}));
   const saveCs = () => store.set('cd.kx.settings', cs);
   const st = Object.assign({ games: 0, plays: 0, best: null, word: null, long: '', tall: 0, coins: 0 }, store.get('cd.kx.stats', {}));
@@ -39,14 +39,21 @@
   const timerName = t => (TIMERS.find(x => x[0] === t) || TIMERS[0])[1];
   const GRIDC = [['a', 'Midnight'], ['b', 'Forest'], ['c', 'Walnut'], ['d', 'Plum'], ['e', 'Stone']];
   const BONUS = { fixed: 'Fixed', floating: 'Floating', both: 'Both', off: 'Off' };
-  for (const [k, ok] of [['np', v => v >= 2 && v <= 6], ['size', v => SIZES[v]], ['len', v => v === 'pc' || KX.LENS[v]], ['timer', v => TIMERS.some(t => t[0] === v)], ['hand', v => v >= 4 && v <= 8], ['bonus', v => BONUS[v]], ['mode', v => KX.MODES[v]], ['per', v => v >= 20 && v <= 100]]) if (!ok(cs[k])) cs[k] = DEF[k];
-  if (!Array.isArray(cs.names) || cs.names.length !== 6) cs.names = DEF.names.slice();
+  for (const [k, ok] of [['np', v => v >= 2 && v <= 6], ['size', v => SIZES[v]], ['len', v => v === 'pc' || KX.LENS[v]], ['timer', v => TIMERS.some(t => t[0] === v)], ['hand', v => v >= 4 && v <= 8], ['bonus', v => BONUS[v]], ['mode', v => KX.MODES[v]], ['per', v => v >= 20 && v <= 100], ['free', v => v === 'auto' || KX.FREE.includes(v)]]) if (!ok(cs[k])) cs[k] = DEF[k];
+  if (!Array.isArray(cs.names) || cs.names.length !== 6) cs.names = DEF.names.slice(); if (!Array.isArray(cs.avs) || cs.avs.length !== 6) cs.avs = DEF.avs.slice();
   const nameOf = (o, i) => (o.names[i] || '').trim() || (i === 0 && (UI.settings().name || '').trim()) || `Player ${i + 1}`;
+  // JM CD-221, edit 1.2: an avatar for every Player. Kept as an icon, 'me' (the avatar from ⚙ Master Keys settings, Player 1's default) or 'custom' (a picture of their own)
+  let PICS = store.get('cd.kx.pics', null); if (!Array.isArray(PICS)) PICS = ['', '', '', '', '', ''];
+  const DEFAV = ['me', '😎', '🥳', '🦄', '🤠', '🌟'];
+  const avOf = i => cs.avs[i] === 'custom' && !PICS[i] ? DEFAV[i] : cs.avs[i] || DEFAV[i];
+  const avHtml = (a, i, plain) => a === 'me' ? UI.meWin().av || '🙂' : a === 'custom' ? PICS[i] && !plain ? `<img class="av-img" src="${PICS[i]}" alt="">` : DOT[i] : UI.avC(a || DEFAV[i] || '🙂');
+  const pAv = (i, plain) => avHtml(M.g.players[i].av || avOf(i), i, plain);
   // JM CD-220, edit 1.1.1.4: square grids on DT&TAB, upright ones on MB
   const phone = () => Math.min(screen.width, screen.height, Math.max(innerWidth, innerHeight)) < 600;
-  const gridOf = size => KX.GRIDS[phone() ? 'ph' : 'sq'][size];
+  const gridOf = size => KX.gridFor(size, phone(), Math.min(screen.width, screen.height, Math.max(innerWidth, innerHeight)));
   const dims = size => { const [R, C] = gridOf(size); return `${C} × ${R}`; };
   const wantTiles = o => KX.tilesFor(o.len, o.np, o.per), roomOf = o => { const [R, C] = gridOf(o.size); return KX.roomFor(R, C); };
+  const freeOf = n => KX.freeFor(n, cs.free === 'auto' ? null : cs.free);
   const lastLine = () => `${cs.np} Players · ${SIZES[cs.size]} grid · ${lenName(cs)} · ${timerName(cs.timer)}`;
 
   // ---------- the words ----------
@@ -64,20 +71,22 @@
   const g = () => M.g, me = () => M.g.players[M.g.turn], unfinished = () => !!M && !M.done;
   const free = () => me().rack.filter(t => !pend.some(p => p.t.id === t.id)), unwild = p => { if (p.t.wild) p.t.ch = ''; };
   const perTurn = () => M.timer[0] === 't', perGame = () => M.timer[0] === 'g', turnMs = () => +M.timer.slice(1) * 1000;
-  const roundNo = () => { const n = g().players.length; return Math.floor((g().players.reduce((a, p) => a + p.turns, 0)) / n) + 1; };
+  // JM CD-221, edit 1.1.3.1: "Round 3-1" = round 3, the turn of the Player who starts every round; 3-2 = the next one
+  const roundTxt = () => `${g().round}-${KX.seatOf(g())}`;
   const screenOn = () => !SEC.hidden, playOn = () => screenOn() && !$('#kxPlay').hidden, modalOpen = () => !$('#modal').hidden, winOpen = () => !$('#kxM').hidden;
   function save() {
     if (!unfinished()) { store.set(SAVE_KEY, null); return; }
-    const was = pend.filter(p => p.t.wild).map(p => [p, p.t.ch]); was.forEach(([p]) => { p.t.ch = ''; }); // a Master Key on trial goes back as a Master Key
+    const was = pend.filter(p => p.t.wild).map(p => [p, p.t.ch]); was.forEach(([p]) => { p.t.ch = ''; }); // a Free Key on trial goes back as a Free Key
     store.set(SAVE_KEY, { M }); was.forEach(([p, c]) => { p.t.ch = c; });
   }
-  { const s = store.get(SAVE_KEY, null); if (s && s.M && s.M.g && s.M.g.v === 1 && !s.M.g.over && s.M.g.b.length === s.M.g.R * s.M.g.C) M = s.M; }
+  { const s = store.get(SAVE_KEY, null); if (s && s.M && s.M.g && s.M.g.v === 1 && !s.M.g.over && s.M.g.b.length === s.M.g.R * s.M.g.C) M = s.M; if (M && !M.g.round) M.g.round = Math.floor(M.g.players.reduce((a, p) => a + p.turns, 0) / M.g.players.length) + 1; }
   const unfText = () => `Unfinished: ${g().players.map((p, i) => `${p.name} ${p.score}`).join(' · ')}`;
 
   function newMatch() {
     const names = Array.from({ length: cs.np }, (_, i) => nameOf(cs, i)), tiles = Math.min(wantTiles(cs), roomOf(cs));
     lastFirst = lastFirst < 0 || lastFirst >= cs.np ? rnd(cs.np) : (lastFirst + 1) % cs.np; // the start moves on to the next Player with every game
-    const game = KX.newGame({ names, grid: gridOf(cs.size), tiles, hand: cs.hand, mode: cs.mode, bonus: cs.bonus, first: lastFirst, equal: cs.fair !== 'off', clock: cs.timer[0] === 'g' ? +cs.timer.slice(1) : 0 });
+    const game = KX.newGame({ names, grid: gridOf(cs.size), tiles, hand: cs.hand, mode: cs.mode, bonus: cs.bonus, free: cs.free === 'auto' ? null : cs.free, first: lastFirst, equal: cs.fair !== 'off', clock: cs.timer[0] === 'g' ? +cs.timer.slice(1) : 0 });
+    game.players.forEach((p, i) => { p.av = avOf(i); });
     M = { g: game, size: cs.size, len: lenName(cs), timer: cs.timer, seat: cs.np === 2 ? cs.seat : 'pass', vote: cs.vote, ties: cs.ties, fair: cs.fair, allowed: [], refused: [], left: 0, ms: 0, coins: 0, done: false };
     pend = []; bad = []; cur = null; note = '';
   }
@@ -156,7 +165,7 @@
     const paint = () => {
       const y = v.filter(x => x > 0).length, no = v.filter(x => x < 0).length, all = y + no === ps.length, tie = all && y === no, left = TOSSES - me().toss;
       win(`<h3>🗳️ ${ws.map(esc).join(', ')}</h3><p>Does ${W} count? Everybody taps their own name: once for ✋ yes, again for ✗ no.</p>
-        <div class="kx-votes">${ps.map((p, i) => `<button type="button" data-a="v${i}" class="${v[i] > 0 ? 'y' : v[i] < 0 ? 'n' : ''}" style="--c:${COL[i]}"${i === mine ? ' disabled' : ''}><span>${esc(p.name)}</span><b>${v[i] > 0 ? '✋' : v[i] < 0 ? '✗' : '?'}</b></button>`).join('')}</div>
+        <div class="kx-votes">${ps.map((p, i) => `<button type="button" data-a="v${i}" class="${v[i] > 0 ? 'y' : v[i] < 0 ? 'n' : ''}" style="--c:${COL[i]}"${i === mine ? ' disabled' : ''}><span>${pAv(i)} ${esc(p.name)}</span><b>${v[i] > 0 ? '✋' : v[i] < 0 ? '✗' : '?'}</b></button>`).join('')}</div>
         <button class="btn go ${all ? 'yes' : ''}" type="button" data-a="end" ${all ? '' : 'disabled'}>${!all ? `${y} yes, ${no} no: ${ps.length - y - no} still to vote` : tie ? left > 0 ? `${y}–${no}: a tie. 🪙 Toss a coin` : `${y}–${no}: a tie, and no tosses left` : y > no ? `${y}–${no}: ✋ it counts` : `${y}–${no}: ✗ it goes back`}</button>
         <button class="btn" type="button" data-a="no">✎ Change it</button>`, a => {
         if (a === 'no') { shut(); recall(); return; }
@@ -177,13 +186,13 @@
   function win(html, on, how) { winNo++; zoomOff(); popOff(); const m = $('#kxM'), b = $('#kxBox'); m.className = 'kx-m' + (how ? ' ' + how : ''); b.innerHTML = html; m.hidden = false; b.onclick = e => { const x = e.target.closest('[data-a]'); if (x && !x.disabled) on(x.dataset.a); }; const f = b.querySelector('button:not([disabled])'); if (f && !/^kx-v/.test(f.parentNode.className)) f.focus({ preventScroll: true }); }
   function shut() { winNo++; $('#kxM').hidden = true; $('#kxBox').innerHTML = ''; $('#kxBox').onclick = null; SEC.classList.remove('kx-hide'); }
   const ask = (h, p, yes, cb) => win(`<h3>${h}</h3><p>${p}</p><div class="kx-two"><button class="btn" type="button" data-a="no">Cancel</button><button class="btn primary" type="button" data-a="yes">${yes}</button></div>`, a => { shut(); if (a === 'yes') cb(); });
-  function pick(cb) { win(`<h3>${KEY} Master Key</h3><p>It can be any letter. It scores 0.</p><div class="kx-az">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="btn" type="button" data-a="${c}">${c}</button>`).join('')}</div><button class="btn" type="button" data-a="no">Cancel</button>`, a => { shut(); if (a === 'no') { render(); return; } cb(a); }); }
+  function pick(cb) { win(`<h3>${KEY} Free Key</h3><p>It can be any letter. It scores 0.</p><div class="kx-az">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="btn" type="button" data-a="${c}">${c}</button>`).join('')}</div><button class="btn" type="button" data-a="no">Cancel</button>`, a => { shut(); if (a === 'no') { render(); return; } cb(a); }); }
 
   // ---------- drawing ----------
   const tile = (t, h, x = '', o = {}) => `<span class="kx-t h${h} ${t.wild ? 'wild' : ''} ${x}" style="${h === 1 && t.ch ? UI.tileSt(cs.ts, t.ch) : ''}">${h > 1 ? `<span class="f">${h}</span>` : ''}${t.ch || KEY}${o.v === false ? '' : `<span class="v">${KX.showsVal(g()) ? KX.tileVal(g(), t) : t.wild ? '0' : ''}</span>`}</span>`;
   // the points of a word, tile by tile (JM CD-220: 1.3.1 and edit 1.6)
-  function wordHtml(x, no) {
-    const mode = g().mode, ps = x.parts.map(p => `<span class="kx-pt"><i class="h${p.h}${p.nw ? ' nw' : ''}${p.wild ? ' wild' : ''}">${p.ch}</i><em>${mode === 'finisher' ? p.f ? `+${p.f}` : '·' : p.f ? `${p.v}+${p.f}` : p.v}</em></span>`).join('');
+  function wordHtml(x, no, mode = g().mode) {
+    const ps = x.parts.map(p => `<span class="kx-pt"><i class="h${p.h}${p.nw ? ' nw' : ''}${p.wild ? ' wild' : ''}">${p.ch}</i><em>${mode === 'finisher' ? p.f ? `+${p.f}` : '·' : p.f ? `${p.v}+${p.f}` : p.v}</em></span>`).join('');
     const ex = (x.sq ? `<span class="kx-x">${x.cells.length}×${x.cells.length} <b>${x.sq}</b></span>` : '') + (x.plus ? `<span class="kx-x p5">+${x.plus}</span>` : '') + (x.mul > 1 ? `<span class="kx-x x2">${x.mul}×</span>` : '');
     return `<span class="kx-w${no ? ' no' : ''}">${ps}${ex}<span class="kx-eq">${no ? '?' : '='} ${x.pts}</span></span>`;
   }
@@ -196,8 +205,8 @@
     if (!M || !playOn()) return; const G = g(), L = G.log.length ? G.log[G.log.length - 1] : null, lc = new Set(L && L.cells || []), b = G.b;
     SEC.classList.toggle('kx-cvd', covered); SEC.classList.toggle('kx-psd', paused);
     $('#kxPls').className = 'kx-pls n' + G.players.length;
-    $('#kxPls').innerHTML = G.players.map((p, i) => `<div class="kx-pl${i === G.turn ? ' on' : ''}" style="--c:${COL[i]}"${i === G.turn ? ' aria-current="true"' : ''}><span class="nm">${i === G.turn ? '<i aria-hidden="true">▶</i>' : ''}${esc(p.name)}</span><span class="sc">${p.score}</span>${perGame() ? `<span class="ck">${p.out ? 'out' : fmt(Math.ceil(p.ms / 1000))}</span>` : ''}</div>`).join('');
-    $('#kxBag').innerHTML = `<b>${G.bag.length}</b> in the bag`; $('#kxSub').textContent = G.last ? 'Last round' : `Round ${roundNo()}`;
+    $('#kxPls').innerHTML = G.players.map((p, i) => `<div class="kx-pl${i === G.turn ? ' on' : ''}" style="--c:${COL[i]}"${i === G.turn ? ' aria-current="true"' : ''}><span class="nm">${i === G.turn ? '<i aria-hidden="true">▶</i>' : ''}<span class="av" aria-hidden="true">${pAv(i)}</span>${esc(p.name)}</span><span class="sc">${p.score}</span><span class="tn">${i === G.first ? '<b title="Starts every round" aria-label="Starts every round">★<span class="wd"> Starts ·</span></b> ' : ''}<span class="tl">${i === G.turn ? `Turn ${p.turns + 1}` : plural(p.turns, 'turn')}</span><span class="ts" aria-hidden="true">T${p.turns + (i === G.turn ? 1 : 0)}</span></span>${perGame() ? `<span class="ck">${p.out ? 'out' : fmt(Math.ceil(p.ms / 1000))}</span>` : ''}</div>`).join('');
+    $('#kxBag').innerHTML = `<b>${G.bag.length}</b> in the bag`; $('#kxSub').textContent = `${G.last ? 'Last round' : 'Round'} ${roundTxt()}`;
     bd.style.setProperty('--n', G.C);
     bd.innerHTML = b.map((s, i) => {
       const p = pend.find(x => x.i === i), t = p ? p.t : KX.top(b, i), h = s.length + (p ? 1 : 0), k = h ? '' : KX.bonusAt(G, i), fl = !h && !G.bmap[i] && G.fb[i];
@@ -219,7 +228,7 @@
     const cv = $('#kxCover'); cv.hidden = !covered; cv.style.setProperty('--c', COL[G.turn]);
     if (covered) {
       const n = L ? esc(G.players[L.who].name) : '', what = !L ? '' : L.kind === 'play' ? `<span class="kx-cl"><b>${n}</b> scored <b>${L.pts}</b></span><span class="kx-cp" id="kxCp">${ptsHtml(L.words, L.full)}</span>` : `<span class="kx-cl"><b>${n}</b> ${{ swap: 'swapped tiles', pass: 'passed', time: 'ran out of time', out: 'is out of time for this game' }[L.kind]}</span>`;
-      cv.innerHTML = `<span class="kx-ct">${esc(me().name)}, your turn</span>${G.last ? '<span class="kx-last">Last turn: the bag is empty and a hand is used up</span>' : ''}${what}<span class="kx-go">👆 Tap to see your tiles</span>`;
+      cv.innerHTML = `<span class="kx-ct"><span class="av" aria-hidden="true">${pAv(G.turn)}</span> ${esc(me().name)}, your turn</span>${G.last ? '<span class="kx-last">Last turn: the bag is empty and a hand is used up</span>' : ''}${what}<span class="kx-go">👆 Tap to see your tiles</span>`;
     }
     $('#kxPz').hidden = !paused; paintClock(false); fit(); if (show) fitPts(box, sizeCls() ? 40 : 30); if (covered) fitPts($('#kxCp'), sizeCls() ? 34 : 24);
   }
@@ -228,7 +237,7 @@
   function pop(who, r) {
     popOff(); const p = document.createElement('div'), C = g().C, R = g().R, rows = r.words.flatMap(w => w.cells).map(i => Math.floor(i / C)), low = rows.reduce((a, b) => a + b, 0) / rows.length < R / 2;
     p.className = 'kx-pop' + (low ? ' dn' : ''); p.id = 'kxPop'; p.style.setProperty('--c', COL[who]); p.setAttribute('role', 'status');
-    p.innerHTML = `<span class="kx-pn">${esc(g().players[who].name)}</span><span class="kx-pb">${ptsHtml(r.words, r.fullPts)}</span><b class="kx-pt2">+${r.pts}</b>`;
+    p.innerHTML = `<span class="kx-pn">${pAv(who)} ${esc(g().players[who].name)}</span><span class="kx-pb">${ptsHtml(r.words, r.fullPts)}</span><b class="kx-pt2">+${r.pts}</b>`;
     wrap.appendChild(p); fitPts(p.querySelector('.kx-pb'), sizeCls() ? 44 : 30); popT = setTimeout(popOff, 3600);
   }
   function popOff() { clearTimeout(popT); const p = $('#kxPop'); if (p) p.remove(); }
@@ -330,15 +339,15 @@
     saveSt(); save(); history(); UI.lobby(); snd('win'); showRes(); if (!night() && !reduceMotion()) confetti();
   }
   function confetti() { const c = document.createElement('div'); c.className = 'kr-confetti'; c.innerHTML = Array.from({ length: 40 }, (_, k) => `<i style="left:${Math.random() * 100}%;background:${COL[k % 6]};animation-delay:${(Math.random() * .5).toFixed(2)}s"></i>`).join(''); document.body.appendChild(c); setTimeout(() => c.remove(), 2600); }
-  function winHtml() {
+  function winHtml(plain) { // plain: for Game History, which keeps no Player's picture
     const G = g(), k = M.rank, a = G.players[k.order[0]], b = G.players[k.order[1]], sc = `${a.score}–${b.score}`;
-    return k.how === 'share' ? UI.winLine({ draw: true, score: k.tied.map(i => G.players[i].score).join('–') }) : UI.winLine({ av: DOT[k.order[0]], who: esc(a.name), score: G.players.length === 2 ? sc : String(a.score) });
+    return k.how === 'share' ? UI.winLine({ draw: true, score: k.tied.map(i => G.players[i].score).join('–') }) : UI.winLine({ av: pAv(k.order[0], plain), who: esc(a.name), score: G.players.length === 2 ? sc : String(a.score) });
   }
   const tieText = () => { const G = g(), k = M.rank; if (!k.how) return ''; const names = k.tied.map(i => esc(G.players[i].name)), t = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]} tied on ${G.players[k.order[0]].score}.`, s = i => { const p = G.players[i]; return { ...p, name: esc(p.name) }; }; return `${t} ${HOW[k.how](s(k.order[0]), s(k.order[1]), k.tied.length)}`; };
   const turnText = l => l.kind === 'play' ? l.words.map(w => `${w.w} ${w.pts}`).join(' + ') + (l.full ? ` + Full Hand ${l.full}` : '') : { swap: 'swapped tiles', time: 'ran out of time', out: 'out of time for the game', pass: 'passed' }[l.kind];
   function history() {
     if (!UI.history) return; const G = g(), k = M.rank, a = G.players[k.order[0]];
-    const html = `<div class="overbar kc-hist-over">${winHtml()}</div>${k.how ? `<p class="help-note">${tieText()}</p>` : ''}<table class="score-table kc-hist-t"><tr><th>Player</th><th>Points</th><th>Best word</th><th>Left in hand</th></tr>${k.order.map(i => G.players[i]).map(p => `<tr><td>${esc(p.name)}</td><td>${p.score}</td><td>${p.best ? `${p.best.w} ${p.best.pts}` : '–'}</td><td>${p.left ? '−' + p.left : '0'}</td></tr>`).join('')}</table><p class="help-note">⏱ ${fmt(Math.round(M.ms / 1000))} · ${plural(G.tiles, 'tile')} · ${KX.MODES[G.mode].name} scoring</p>`;
+    const html = `<div class="overbar kc-hist-over">${winHtml(true)}</div>${k.how ? `<p class="help-note">${tieText()}</p>` : ''}<table class="score-table kc-hist-t"><tr><th>Player</th><th>Points</th><th>Best word</th><th>Left in hand</th></tr>${k.order.map(i => G.players[i]).map(p => `<tr><td>${esc(p.name)}</td><td>${p.score}</td><td>${p.best ? `${p.best.w} ${p.best.pts}` : '–'}</td><td>${p.left ? '−' + p.left : '0'}</td></tr>`).join('')}</table><p class="help-note">⏱ ${fmt(Math.round(M.ms / 1000))} · ${plural(G.tiles, 'tile')} · ${KX.MODES[G.mode].name} scoring</p>`;
     UI.history.add({ g: 'stax', win: true, res: k.how === 'share' ? 'tie' : undefined, title: `${NM.stax} · ${k.how === 'share' ? 'shared win' : `${a.name} won`}`, sub: [`${G.players.length} Players`, `${SIZES[M.size]} grid (${G.C} × ${G.R})`, M.len, timerName(M.timer)].join(' · '), score: G.players.length === 2 ? k.order.map(i => G.players[i].score).join('–') : String(a.score), coins: M.coins, pts: a.score, html });
   }
   function showRes() {
@@ -347,7 +356,7 @@
     const place = i => { const n = k.order.indexOf(i); return k.how === 'share' && k.tied.includes(i) ? 0 : n; };
     $('#kxSum').innerHTML = pill('⏱', fmt(Math.round(M.ms / 1000))) + pill('🏗️', `Tallest stack: ${tall}`) + pill('🪙', M.coins ? `+${M.coins}` : 'No coins: every Player needs 3 plays');
     $('#kxList').innerHTML = (k.how ? `<div class="kx-tie">${k.how === 'luck' ? `<div class="kx-coin hd" aria-hidden="true"><span class="h">${k.tied.length === 2 ? DOT[k.order[0]] : '🗝️'}</span><span class="t">?</span></div>` : '⚖️ '}<span>${tieText()}</span></div>` : '')
-      + k.order.map(i => { const p = G.players[pl(i)], n = place(i); return `<div class="kx-rr" style="--c:${COL[i]}"><i>${['🥇', '🥈', '🥉'][n] || `${n + 1}.`}</i><b>${esc(p.name)}</b><strong>${p.score}</strong><small>Best word: ${p.best ? `${p.best.w} ${p.best.pts}` : 'none'} · ${plural(p.laid, 'tile')} played${p.left ? ` · left in hand −${p.left}` : ''}${i === G.first ? ' · started' : ''}</small></div>`; }).join('')
+      + k.order.map(i => { const p = G.players[pl(i)], n = place(i); return `<div class="kx-rr" style="--c:${COL[i]}"><i>${['🥇', '🥈', '🥉'][n] || `${n + 1}.`}</i><b><span class="av">${pAv(i)}</span> ${esc(p.name)}</b><strong>${p.score}</strong><small>Best word: ${p.best ? `${p.best.w} ${p.best.pts}` : 'none'} · ${plural(p.laid, 'tile')} played${p.left ? ` · left in hand −${p.left}` : ''}${i === G.first ? ' · ★ started' : ''}</small></div>`; }).join('')
       + (M.allowed.length ? `<div class="kx-let">✋ <b>Words the table let in:</b> ${M.allowed.map(esc).join(', ')}. Later games accept ${M.allowed.length > 1 ? 'them' : 'it'} too.</div>` : '')
       + `<details class="kx-log"><summary><span class="cec" aria-hidden="true">▸</span> Every turn</summary><ul>${G.log.map(l => `<li style="--c:${COL[l.who]}"><b>${esc(G.players[l.who].name)}</b> ${turnText(l)}</li>`).join('')}</ul></details>`;
     $('#kxResMain').scrollTop = 0; fit();
@@ -376,28 +385,33 @@
   const opts = (id, l) => { $(id).innerHTML = l.map(([v, n]) => `<option value="${v}">${n}</option>`).join(''); };
   opts('#kxTm', []); $('#kxTm').innerHTML = `<option value="0">Untimed</option><optgroup label="Per turn">${TIMERS.filter(t => t[0][0] === 't').map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup><optgroup label="Whole game (each Player's own clock)">${TIMERS.filter(t => t[0][0] === 'g').map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`;
   $('#kxLen').innerHTML = LENS.map(([g0, l]) => `<optgroup label="${g0}">${l.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</optgroup>`).join('');
-  opts('#kxHand', [4, 5, 6, 7, 8].map(n => [n, `${n} letters`])); opts('#kxBonus', Object.entries(BONUS)); opts('#kxMode', Object.entries(KX.MODES).map(([k, v]) => [k, v.name])); opts('#kxGc', GRIDC);
+  opts('#kxHand', [4, 5, 6, 7, 8].map(n => [n, `${n} letters`])); opts('#kxBonus', Object.entries(BONUS)); opts('#kxMode', Object.entries(KX.MODES).map(([k, v]) => [k, v.name])); opts('#kxGc', GRIDC); opts('#kxFree', [['auto', 'Auto'], ...KX.FREE.map(n => [n, n ? String(n) : 'None'])]);
   if (UI.btnOpts) $('#kxBs').innerHTML = UI.btnOpts(); $('#kxTs').innerHTML = UI.tileOpts();
   function paintLooks() { if (UI.setLook) UI.setLook(SEC, cs.bs); UI.setTiles(SEC, cs.ts); for (const [k] of GRIDC) SEC.classList.toggle('kx-g-' + k, k === cs.gc); }
   function paintSetup() {
     for (const [id, k] of [['#kxNp', 'np'], ['#kxSize', 'size']]) $$(id + ' button').forEach(b => { const on = b.dataset.v === String(cs[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $$('#kxSize button').forEach(b => { b.querySelector('small').textContent = dims(b.dataset.v); });
-    if (!$('#kxNames').contains(document.activeElement) || $$('#kxNames input').length !== cs.np) $('#kxNames').innerHTML = Array.from({ length: cs.np }, (_, i) => `<label style="--c:${COL[i]}"><i aria-hidden="true"></i><input type="text" data-n="${i}" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(cs.names[i])}" placeholder="${esc(nameOf({ names: [] }, i))}" aria-label="Name of Player ${i + 1}"></label>`).join('');
-    for (const [id, k] of [['#kxLen', 'len'], ['#kxTm', 'timer'], ['#kxHand', 'hand'], ['#kxBonus', 'bonus'], ['#kxMode', 'mode'], ['#kxVote', 'vote'], ['#kxTies', 'ties'], ['#kxFair', 'fair'], ['#kxSeat', 'seat'], ['#kxTs', 'ts'], ['#kxGc', 'gc'], ['#kxBs', 'bs']]) $(id).value = String(cs[k]);
+    if (!$('#kxNames').contains(document.activeElement) || $$('#kxNames input').length !== cs.np) $('#kxNames').innerHTML = Array.from({ length: cs.np }, (_, i) => `<div style="--c:${COL[i]}"><button type="button" data-av="${i}" aria-label="Avatar of Player ${i + 1}" title="Choose an avatar">${avHtml(avOf(i), i)}</button><input type="text" data-n="${i}" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(cs.names[i])}" placeholder="${esc(nameOf({ names: [] }, i))}" aria-label="Name of Player ${i + 1}"></div>`).join('');
+    for (const [id, k] of [['#kxLen', 'len'], ['#kxTm', 'timer'], ['#kxHand', 'hand'], ['#kxBonus', 'bonus'], ['#kxMode', 'mode'], ['#kxVote', 'vote'], ['#kxTies', 'ties'], ['#kxFair', 'fair'], ['#kxSeat', 'seat'], ['#kxTs', 'ts'], ['#kxGc', 'gc'], ['#kxBs', 'bs'], ['#kxFree', 'free']]) $(id).value = String(cs[k]);
     $('#kxSeatF').hidden = cs.np !== 2; $('#kxPerF').hidden = cs.len !== 'pc'; $('#kxPer').value = cs.per; $('#kxPerN').textContent = cs.per;
-    const want = wantTiles(cs), room = roomOf(cs), n = Math.min(want, room), each = n / cs.np, turns = Math.max(1, Math.round(each / 2.45));
+    const want = wantTiles(cs), room = roomOf(cs), n = Math.min(want, room), fr = freeOf(n);
+    $('#kxFree').options[0].textContent = `Auto: ${KX.freeFor(n)} for ${n} tiles (default)`; $('#kxFreeD').innerHTML = `${KEY} A Free Key can be any letter and scores 0.${cs.free !== 'auto' && fr < cs.free ? ` <b>This game takes ${fr}</b>, a quarter of its tiles.` : ''}`;
+    const each = n / cs.np, turns = Math.max(1, Math.round(each / 2.45));
     $('#kxDesc').innerHTML = `${n} tiles on a ${dims(cs.size)} grid: about ${Math.round(each)} tiles and ${plural(turns, 'turn')} for each Player.${want > room ? ` <b>This grid has room for ${room} tiles, not ${want}.</b> Pick a larger grid for a longer game.` : n / gridOf(cs.size).reduce((a, b) => a * b) > KX.FULLISH ? ' <b>The grid gets very full near the end:</b> a larger one plays better.' : each < 16 ? ' <b>That is a short game for so many Players:</b> try a Per Player length.' : ''}`;
     $('#kxModeD').textContent = `${KX.MODES[cs.mode].name}: ${KX.MODES[cs.mode].desc} Every floor under a letter adds ${KX.FLOOR}.`;
-    $('#kxOptsSum').textContent = `${cs.hand} letters · ${BONUS[cs.bonus]} bonuses · ${KX.MODES[cs.mode].name} scoring`; $('#kxWordsB').textContent = `✋ Words the table let in (${UI.fmtN(MINE.length)})`;
+    $('#kxOptsSum').textContent = `${cs.hand} letters · ${plural(fr, 'Free Key')} · ${BONUS[cs.bonus]} bonuses · ${KX.MODES[cs.mode].name} scoring`; $('#kxWordsB').textContent = `✋ Words the table let in (${UI.fmtN(MINE.length)})`;
     const unf = unfinished(); $('#kxSetUnf').hidden = !unf; if (unf) $('#kxSetUnfTxt').textContent = unfText(); $('#kxStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.stax}`; $('#kxStart').classList.toggle('primary', !unf);
     $('#kxStats').innerHTML = st.games ? [[UI.fmtN(st.games), 'Games'], [st.best ? UI.fmtN(st.best.pts) : '–', `Best score${st.best ? ` (${esc(st.best.n)})` : ''}`], [st.word ? `${st.word.w} ${st.word.pts}` : '–', `Best word${st.word ? ` (${esc(st.word.n)})` : ''}`], [st.long || '–', 'Longest word']].map(([v, t]) => `<div class="vt-st"><b>${v}</b><span>${t}</span></div>`).join('') : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
   const ch = () => { saveCs(); paintSetup(); UI.lobby(); };
   for (const [id, k] of [['#kxNp', 'np'], ['#kxSize', 'size']]) $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; cs[k] = k === 'np' ? +b.dataset.v : b.dataset.v; ch(); });
-  for (const [id, k] of [['#kxLen', 'len'], ['#kxTm', 'timer'], ['#kxHand', 'hand'], ['#kxBonus', 'bonus'], ['#kxMode', 'mode'], ['#kxVote', 'vote'], ['#kxTies', 'ties'], ['#kxFair', 'fair'], ['#kxSeat', 'seat'], ['#kxTs', 'ts'], ['#kxGc', 'gc'], ['#kxBs', 'bs']]) $(id).addEventListener('change', e => { cs[k] = k === 'hand' ? +e.target.value : e.target.value; ch(); });
+  for (const [id, k] of [['#kxLen', 'len'], ['#kxTm', 'timer'], ['#kxHand', 'hand'], ['#kxBonus', 'bonus'], ['#kxMode', 'mode'], ['#kxVote', 'vote'], ['#kxTies', 'ties'], ['#kxFair', 'fair'], ['#kxSeat', 'seat'], ['#kxTs', 'ts'], ['#kxGc', 'gc'], ['#kxBs', 'bs'], ['#kxFree', 'free']]) $(id).addEventListener('change', e => { cs[k] = k === 'hand' || (k === 'free' && e.target.value !== 'auto') ? +e.target.value : e.target.value; ch(); });
   $('#kxPer').addEventListener('input', e => { cs.per = +e.target.value; ch(); });
-  $('#kxNames').addEventListener('input', e => { const i = +e.target.dataset.n; cs.names[i] = e.target.value; saveCs(); UI.lobby(); }); $('#kxNames').addEventListener('focusin', e => e.target.select());
+  $('#kxNames').addEventListener('input', e => { const i = +e.target.dataset.n; cs.names[i] = e.target.value; saveCs(); UI.lobby(); }); $('#kxNames').addEventListener('focusin', e => { if (e.target.select) e.target.select(); });
+  $('#kxNames').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (!b) return; const i = +b.dataset.av, put = v => { cs.avs[i] = i === 0 && v === UI.settings().avatar && v !== 'custom' ? 'me' : v; saveCs(); const x = $(`#kxNames [data-av="${i}"]`); if (x) x.innerHTML = avHtml(avOf(i), i); if (unfinished() && M.g.players[i]) { M.g.players[i].av = avOf(i); save(); } };
+    UI.pickAvatar({ title: `Avatar for ${esc(nameOf(cs, i))}`, cur: avOf(i) === 'me' ? UI.settings().avatar : avOf(i), pic: PICS[i] || (i === 0 && UI.settings().avPic) || '', set: a => put(a === 'custom' && !PICS[i] ? 'me' : a),
+      setPic: url => { const old = PICS[i]; PICS[i] = url; try { localStorage.setItem('cd.kx.pics', JSON.stringify(PICS)); } catch (err) { PICS[i] = old; return false; } put('custom'); return true; } }); });
   $('#kxDefS').addEventListener('click', () => { const o = {}; for (const k in DEF) if (!NODEF.includes(k)) o[k] = cs[k]; store.set('cd.kx.defaults', o); UI.toast('⭐ Saved as your defaults', 'you', 2200); });
   $('#kxDefR').addEventListener('click', () => { const nm = cs.names; Object.assign(cs, DEF, store.get('cd.kx.defaults', {}), { names: nm }); ch(); UI.toast('↺ Defaults are back', 'you', 2000); });
   function myWords() {
@@ -442,7 +456,7 @@
     if (!screenOn()) return; const w = innerWidth, h = innerHeight, sd = UI.low(), wide = sd || (w >= 700 && w > h * 1.05), t = (c, v) => SEC.classList.toggle(c, !!v);
     t('kx-side', sd); t('kx-wide', wide); t('kx-big', Math.min(w, h) >= 600); t('kx-nar', w < 375); t('kx-short', !wide && h < 700); t('kx-vlow', sd && h < 345);
     if (!$('#kxRes').hidden && M && M.done) UI.fitOver($('#kxWin')); if (!playOn() || !M) return;
-    const { R, C } = g(), P = $('#kxPlay'), pad = sd ? 10 : 14, gp = sd ? 1 : 2, set = (k, v) => SEC.style.setProperty(k, v + 'px'), cell = (W, H) => clamp(Math.floor(Math.min((W - pad - gp * (C - 1)) / C, (H - pad - gp * (R - 1)) / R)), 16, 92);
+    const { R, C } = g(), P = $('#kxPlay'), pad = sd ? 10 : 14, gp = sd ? 1 : 2, set = (k, v) => SEC.style.setProperty(k, v + 'px'), cell = (W, H) => clamp(Math.floor(Math.min((W - pad - gp * (C - 1)) / C, (H - pad - gp * (R - 1)) / R)), 13, 92);
     let c; set('--gp', gp); set('--bp', pad / 2);
     if (wide) { const H = (sd ? h - 8 : P.clientHeight - 14), W = w - (sd ? Math.max(300, w * .4) : Math.max(340, w * .34)) - (sd ? 26 : 58); c = cell(W, H); set('--bw', c * C + gp * (C - 1) + pad); } else c = cell(wrap.clientWidth, wrap.clientHeight - 4);
     set('--cs', c); const low = $('#kxLow').clientWidth || w, hn = g().hand; set('--rs', clamp(Math.floor((low - 6 * (hn - 1) - 4) / hn), 26, sd ? 42 : wide ? 68 : Math.min(w, h) >= 600 ? 76 : 54));
@@ -450,6 +464,16 @@
   let rzT = 0; window.addEventListener('resize', () => { fit(); clearTimeout(rzT); rzT = setTimeout(() => { if (playOn()) render(); }, 60); });
 
   // ---------- How To Play ----------
+  // the stacking examples (JM CD-221, edit 1.4.1), scored by the game's own rules, so they can never be wrong
+  const floorsHtml = () => `<div class="kx-exs fl">${[1, 2, 3, 4, 5].map(h => `<span class="kx-pt"><i class="h${h}">A</i><em>${h === 1 ? '+0' : '+' + KX.FLOOR * (h - 1)}</em><small>Floor ${h}</small></span>`).join('')}</div>`;
+  function stackHtml() {
+    const run = steps => { const G0 = { b: Array.from({ length: 81 }, () => []), R: 9, C: 9, mid: 40, hand: 7, mode: 'classic', val: KX.VAL, bmap: {}, fb: {} };
+      return steps.map(([w, at, cap]) => { const pl = at.map(k => ({ i: 38 + k, t: { ch: w[k], id: -1 } })), r = KX.judge(G0, pl, () => true); pl.forEach(p => G0.b[p.i].push(p.t)); return { html: wordHtml(r.words[0], false, 'classic'), cap }; }); };
+    const a = run([['SAINT', [0, 1, 2, 3, 4], '<b>Floor 1.</b> Five letters on the ground, worth 1 each.'], ['FAINT', [0], '<b>Floor 2.</b> F on the S: F is worth 4, plus 2 for the floor under it.'], ['PAINT', [0], '<b>Floor 3.</b> P on the F: 3, plus 4 for two floors.'],
+      ['TAINT', [0], '<b>Floor 4.</b> T on the P: only 1, plus 6 for three floors. A cheap letter pays well up there.'], ['TAINTS', [5], '<b>The premium stays.</b> An S on the ground at the end: the T pays its 6 again.']]);
+    const b = run([['SAINT', [0, 1, 2, 3, 4], ''], ['FAINT', [0], ''], ['FLINT', [1], '<b>Two stacks in one word.</b> L on the A makes FLINT: the F keeps its 2, and the L adds its own 2.']]).slice(2);
+    return `<div class="kx-exs">${[...a, ...b].map(x => `<div class="ex">${x.html}<span>${x.cap}</span></div>`).join('')}</div>`;
+  }
   function help() {
     const sec = UI.helpSec, G4 = f => Object.entries(KX.GRIDS[f]).map(([k, [r, c]]) => `${SIZES[k]} ${c} × ${r}`).join(', ');
     openModal(`<h2 class="mk-title">How To Play ${NM.stax} <span class="chip">${UI.APP_VER}</span></h2>
@@ -458,7 +482,9 @@
       ${sec('The Basics', `
         <li>Open ${NM.stax} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li>The <b>cover</b> hides a Player's letters while the device changes hands. Tap it when it is your turn. The grid stays in view, so everybody can plan ahead.</li>
-        <li>The brightly framed score with ▶ shows whose turn it is.</li>
+        <li>The brightly framed score shows whose turn it is. Under each score you see how many turns that Player has had (in a narrow card in short: <b>T3</b> = 3 turns).</li>
+        <li>The <b>★</b> marks the Player who <b>starts every round</b>. The title bar counts the rounds: <b>Round 3-1</b> is round 3, first Player; <b>3-2</b> is the next Player's turn in the same round.</li>
+        <li>Every Player can pick an <b>avatar</b> in Setup: tap the icon beside the name, or upload a picture.</li>
         <li>Place your tiles in <b>one row or one column</b>, joined to the grid. Every word you make must be a real word. The first word crosses the ${KEY} in the middle.</li>
         <li>A turn can also be a <b>⇄ Swap</b> (put any of your tiles back in the bag and draw others) or a <b>⏭ Pass</b>.</li>`)}
       ${sec('Placing tiles', `
@@ -467,12 +493,16 @@
         <li><b>On a computer:</b> click a square and type; click it again (or use the arrow keys) to change direction. <kbd>Enter</kbd> = Done, <kbd>Backspace</kbd> takes back one tile, <kbd>Esc</kbd> all of them, <kbd>Space</kbd> pauses.</li>`)}
       ${sec('Stacking', `
         <li><b>Five floors</b> at most. Never the same letter on itself. At least one letter of an old word must stay in view.</li>
+        <li><b>Why stack?</b> A letter earns <b>${KX.FLOOR} extra points for every floor under it</b>, on top of its own value:</li>${floorsHtml()}
+        <li><b>One word, floor by floor.</b> The tile with the blue frame is the one just played. Under each letter: its value + its floors.</li>${stackHtml()}
+        <li><b>The premium stays.</b> A tall letter pays its floors again in <b>every</b> new or changed word that runs through it, across or down, for whichever Player makes that word.</li>
+        <li>Only the letter on top counts. The letters under it, and a +5 or 2× square under a stack, no longer pay. A new <b>2×</b> doubles the floors as well.</li>
         <li>The color and the small number show how high a stack is. <b>Point at a stack, tap it, or hold a tile over it</b> to see it enlarged, with the letters under it.</li>`)}
       ${sec('Scoring', `
-        <li>Each letter counts its value, plus <b>${KX.FLOOR} for every floor under it</b>. Every new or changed word counts.</li>
+        <li>Each letter counts its value, plus <b>${KX.FLOOR} for every floor under it</b> (see <b>Stacking</b> for examples). Every new or changed word counts.</li>
         <li><b>+5</b> and <b>2×</b> (the whole word counts double) work once, for the tile that covers them on the ground.</li>
         <li><b>Full Hand:</b> your whole hand in one turn adds ${Object.entries(KX.FULL).map(([k, v]) => `${v} with ${k} letters`).join(', ')}.</li>
-        <li>The ${KEY} <b>Master Keys</b> can be any letter and score 0.</li>
+        <li>The ${KEY} <b>Free Keys</b> can be any letter and score 0 (their floors still count). There is 1 for every 36 tiles; Setup › More options › Free Keys sets your own number, from none to 20.</li>
         <li>While you place tiles, the <b>points flyout</b> above your hand shows what the play would score, tile by tile: <b>1+4</b> is a letter worth 1 on floor 3. After Done the play shows enlarged over the grid, and again on the cover.</li>
         <li><b>Done turns bright green</b> as soon as every word you made is on the list.</li>`)}
       ${sec('Scoring styles', Object.values(KX.MODES).map(m => `<li><b>${m.name}</b>: ${m.desc}</li>`).join('') + '<li>Floors, +5, 2× and the Full Hand count in every style.</li>')}
@@ -487,7 +517,7 @@
         <li><b>A tie</b> goes to the better best word, then the longer longest word, then the fewest points left in hand. If all of that is equal, a 🪙 coin (2 Players) or a 🗝️ key draw decides. Setup can also share the win.</li>`)}
       ${sec('Game length and grids', `
         <li><b>Whole game:</b> 48, 72 (the default), 100 or 144 tiles. <b>Per Player:</b> 30, 40, 50 or 60 tiles for each Player, or your own number from 20 to 100. Per Player suits 4 to 6 Players.</li>
-        <li><b>Grids on phones:</b> ${G4('ph')}. <b>On tablets and computers:</b> ${G4('sq')}.</li>
+        <li><b>Grids on phones:</b> ${G4('ph')} (11 × 13 on a narrow phone). <b>On tablets and computers:</b> ${G4('sq')}.</li>
         <li>A small grid has room for only so many tiles; Setup tells you when a length is too much for it.</li>`)}
       ${sec('Bonus Squares', `
         <li><b>Fixed</b> (the default): the same places in every game. <b>Floating</b>: from the second turn a new +5 and 2× appear near the words; each stays until everybody has had a turn at it. <b>Both</b>, or <b>Off</b>.</li>`)}
@@ -500,7 +530,7 @@
       ${sec('Coins', `
         <li>A finished game pays <b>whoever wins</b>: 🪙10 for 72 tiles on a Medium grid. A longer game and a larger grid pay more (60 at most), a shorter game and a smaller grid less.</li>
         <li>Every Player must have made at least 3 plays.</li>`)}
-      <div class="row"><button class="btn primary" type="button" data-a="close">Close</button></div>`, 'help');
+      <div class="row"><button class="btn primary" type="button" data-a="close">Close</button></div>`, 'help'); $$('#sheet .kx-exs').forEach(e => UI.setTiles(e, cs.ts));
     $('#sheet').onclick = e => { if (UI.helpClick && UI.helpClick(e)) return; if (e.target.closest('[data-a="close"]')) closeModal(); };
   }
 

@@ -393,7 +393,7 @@
     if (!M || !playOn()) return;
     const r = R(), T = M.T !== '0', on = live() && !document.hidden && !r.done, run = on && T && r.turn === 'me' && !ghost;
     if (dt && on) { M.el += dt; if (run) r.left = Math.max(0, r.left - dt); }
-    const rem = T ? Math.ceil(r.left / 1000) : Math.floor(M.el / 1000), hot = { c5: 3, c10: 5, c15: 5, c20: 10 }[M.T] || 15, c = $('#clClock');
+    const rem = T ? Math.ceil(r.left / 1000) : Math.floor(M.el / 1000), hot = UI.warnSecs(M.T[0] === 'c' ? +M.T.slice(1) : 60), c = $('#clClock');
     $('#clClk').textContent = fmt(rem); c.classList.toggle('y', run && rem <= hot && rem > 10); c.classList.toggle('r', run && rem <= Math.min(hot, 10));
     if (run && dt && rem !== lastSec && rem > 0 && rem <= hot) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(run && rem <= hot ? rem : 0); lastSec = rem;
@@ -513,7 +513,7 @@
     const ready = !!B; // the screen first, then the words (a moment's work, once per visit), then their counts
     if (!B) setTimeout(() => { if (B) return; try { builder(); } catch (e) { return; } if (screenOn() && !$('#clSetup').hidden) paintSetup(); }, 60);
     $('#clLn').innerHTML = Object.entries(LENS).map(([k, v]) => `<option value="${k}">${v[0]}${ready ? ` · ${UI.fmtN(pool(k, cs.lv).length)} words` : ''}</option>`).join('');
-    $('#clLn').value = cs.len; $('#clTm').value = cs.timer; $('#clLv').value = String(cs.lv); $('#clBs').value = cs.bs; $('#clTs').value = cs.ts; $('#clFf').value = cs.ff; $('#clWn').value = String(cs.words);
+    $('#clLn').value = cs.len; $('#clTm').value = cs.timer; $('#clTmN').hidden = !(cs.timer[0] === 'c' && !UI.warnSecs(+cs.timer.slice(1))); $('#clTmN').textContent = UI.NOWARN; $('#clLv').value = String(cs.lv); $('#clBs').value = cs.bs; $('#clTs').value = cs.ts; $('#clFf').value = cs.ff; $('#clWn').value = String(cs.words);
     const duel = cs.play === 'duel', l = LV[cs.lv], o = rival(cs.lv), f = flagN(cs.ff, cs.lv);
     const what = `Up to ${rowsN(cs.lv, f)} clues a word${f ? ` · ${plural(f, 'false flag')}` : ''}${l.give.length ? ` · ${plural(l.give.length, 'free letter')}` : ''}${l.keep ? '' : ' · no letters kept'}`;
     $('#clDesc').innerHTML = duel ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> takes turns with you on the same word. ${what}.` : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}.`;
@@ -633,7 +633,7 @@
         <li><b>⏭ Skip</b> (Solo, two taps) gives up the word for 0 points.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Untimed</b> by default (the clock counts up). <b>Per CLUE</b> (5, 10, 15, 20 or 30 sec, or 1 min): when time runs out, the next clue turns up. <b>Per WORD</b> (1, 2 or 3 min): when time runs out, the word is lost. In a Duel the clock runs only on your turn.</li>
-        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1); on the 20-second clock the last 10 flash, on the 10- and 15-second clocks the last 5, on the 5-second clock the last 3.</li>
+        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1). <b>A clock of under 30 seconds gives no warning</b>: no flashing, no colors, no ticks.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the clues. Tap anywhere on the board to resume.</li>`)}
       ${sec('Coins', `
         <li><b>Solo</b> pays <b>🪙1 for every ${PER_COIN} points</b>, ${SOLO_MAX} a game at most.</li>

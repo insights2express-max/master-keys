@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v25-1'; // v25-1: KeyStax (2 to 6 Players, one device); every timer warns from 15 seconds
+const CACHE = 'master-keys-v25a-1'; // v25a-1: KeyStax rounds, avatars, Free Keys, 12 x 13 on phones; no flashing warning on clocks under 30 seconds
 const ASSETS = [
   './',
   'index.html',

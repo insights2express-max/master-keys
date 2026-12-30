@@ -1,4 +1,4 @@
-/* Master Keys — KeyStax rules (v25, Game Plan J1; JM CD-220). No screen code here, so Node can test it: planning/proto/keystax/test.js.
+/* Master Keys — KeyStax rules (v25, Game Plan J1; JM CD-220; v25a CD-221: Free Keys, 12 x 13 on phones, rounds). No screen code here, so Node can test it: planning/proto/keystax/test.js.
    Board: R rows x C columns; a square is a list of tiles from the ground up: [{ ch, wild, id }]. Our own scoring, letters and grids. */
 (function (root) {
   'use strict';
@@ -8,7 +8,8 @@
   const L = { A: [1, 6], B: [3, 2], C: [3, 2], D: [2, 3], E: [1, 8], F: [4, 1], G: [2, 2], H: [4, 2], I: [1, 5], J: [8, 1], K: [5, 1], L: [1, 4], M: [3, 2], N: [1, 4], O: [1, 5], P: [3, 2], Q: [10, 0], R: [1, 4], S: [1, 4], T: [1, 4], U: [1, 3], V: [4, 1], W: [4, 1], X: [8, 1], Y: [4, 1], Z: [10, 1], '*': [0, 2] };
   const VAL = Object.fromEntries(Object.entries(L).map(([k, v]) => [k, v[0]]));
   // rows, columns (JM CD-220, edit 1.1.1.4): square on computers and tablets, upright on phones
-  const GRIDS = { sq: { S: [8, 8], M: [9, 9], L: [10, 10], X: [11, 11] }, ph: { S: [7, 6], M: [9, 7], L: [11, 8], X: [13, 9] } };
+  const GRIDS = { sq: { S: [8, 8], M: [9, 9], L: [10, 10], X: [11, 11] }, ph: { S: [7, 6], M: [9, 7], L: [11, 8], X: [13, 12] } };
+  const NARROW = 380, gridFor = (size, phone, w) => { const g = GRIDS[phone ? 'ph' : 'sq'][size]; return phone && size === 'X' && w < NARROW ? [13, 11] : g; }; // JM CD-221: 2.2.1; one column less on a narrow phone, so its squares stay large enough
   const LENS = { t48: 48, t72: 72, t100: 100, t144: 144, p30: 30, p40: 40, p50: 50, p60: 60 }; // tN = tiles in all, pN = tiles per Player
   const MODES = {
     classic: { name: 'Classic', desc: 'Rare letters are worth more.' },
@@ -21,8 +22,10 @@
   const tilesFor = (len, np, custom) => len === 'pc' ? np * custom : len[0] === 'p' ? np * LENS[len] : LENS[len] || 72;
   // how many tiles a grid takes (measured with planning/proto/keystax/room.js): from 2 a square on, more and more turns have no play left; at 2.3 about 1 in 3
   const roomFor = (R, C) => Math.floor(R * C * CAP); const CAP = 2.3; const FULLISH = 2;
-  function makeBag(want, rng) {
-    const all = [], keys = Object.keys(L), exact = keys.map(k => L[k][1] * want / 72), n = exact.map(Math.floor);
+  // JM CD-221, edit 1.3: the number of Free Keys (the wild tiles; called Master Keys in v25). No number = as before: 1 in every 36 tiles; never more than a quarter of the bag
+  const FREE = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20], freeFor = (want, free) => free == null ? Math.max(1, Math.round(want / 36)) : Math.min(free, Math.floor(want / 4));
+  function makeBag(want, rng, free) {
+    const all = [], keys = Object.keys(L), fk = freeFor(want, free), exact = keys.map(k => k === '*' ? fk : L[k][1] * (want - fk) / 70), n = exact.map(Math.floor);
     // the leftovers go to the letters with the largest fraction, so every size adds up exactly
     keys.map((k, i) => i).sort((a, b) => (exact[b] - n[b]) - (exact[a] - n[a]) || a - b).slice(0, want - n.reduce((a, b) => a + b, 0)).forEach(i => { n[i]++; });
     keys.forEach((k, i) => { for (let j = 0; j < n[i]; j++) all.push({ ch: k === '*' ? '' : k, wild: k === '*' }); });
@@ -108,8 +111,8 @@
 
   /* o = { names, grid: [rows, cols], tiles, hand, mode, bonus, first, head (points for each later seat), clock (sec, whole game), rng } */
   function newGame(o) {
-    const [R, C] = o.grid, bag = makeBag(o.tiles, o.rng), n = o.names.length, first = o.first || 0;
-    const g = { v: 1, R, C, mid: midOf(R, C), b: Array.from({ length: R * C }, () => []), bag, tiles: bag.length, hand: o.hand || 7, mode: MODES[o.mode] ? o.mode : 'classic', bonus: o.bonus || 'fixed', fb: {}, equal: o.equal !== false, first, turn: first, turnNo: 1, passes: 0, log: [], over: false, last: false };
+    const [R, C] = o.grid, bag = makeBag(o.tiles, o.rng, o.free), n = o.names.length, first = o.first || 0;
+    const g = { v: 1, R, C, mid: midOf(R, C), b: Array.from({ length: R * C }, () => []), bag, tiles: bag.length, hand: o.hand || 7, mode: MODES[o.mode] ? o.mode : 'classic', bonus: o.bonus || 'fixed', fb: {}, equal: o.equal !== false, first, turn: first, turnNo: 1, round: 1, passes: 0, log: [], over: false, last: false };
     g.val = values(g.mode, bag); g.bmap = g.bonus === 'fixed' || g.bonus === 'both' ? bonusMap(R, C) : {};
     g.players = o.names.map((name, k) => { const seat = (k - first + n) % n, head = Math.round((o.head || 0) * seat); return { name, seat, head, score: head, rack: [], best: null, long: '', turns: 0, plays: 0, laid: 0, toss: 0, ms: (o.clock || 0) * 1000, out: false }; });
     g.players.forEach(p => draw(g, p));
@@ -131,11 +134,12 @@
   function next(g) {
     const n = g.players.length;
     for (let k = 0; k < n; k++) {
-      g.turn = (g.turn + 1) % n; if (g.last && g.turn === g.first) return finish(g);
+      g.turn = (g.turn + 1) % n; if (g.turn === g.first) { if (g.last) return finish(g); g.round++; }
       if (!g.players[g.turn].out && g.players[g.turn].rack.length) { g.turnNo++; roll(g); return; }
     }
     finish(g);
   }
+  const seatOf = g => (g.turn - g.first + g.players.length) % g.players.length + 1; // 1 = the Player who starts every round
   function play(g, places, isWord) {
     const r = judge(g, places, isWord); if (r.err) return r;
     const p = g.players[g.turn];
@@ -174,6 +178,6 @@
   // the coins (JM CD-220: 2.3): 10 for a Standard game (72 tiles) on a Medium grid, whoever wins; more for a longer game and a larger grid
   const GRIDX = { S: .8, M: 1, L: 1.2, X: 1.4 };
   const coins = (g, size) => g.players.every(p => p.plays >= 3) ? Math.max(3, Math.min(60, Math.round(10 * g.players.reduce((a, p) => a + p.laid, 0) / 72 * (GRIDX[size] || 1)))) : 0;
-  const KX = { FULLISH, MAX_H, FLOOR, P5, FULL, L, VAL, GRIDS, LENS, MODES, tilesFor, roomFor, makeBag, bonusMap, midOf, top, tileVal, showsVal, leftCost, bonusAt, judge, newGame, play, pass, swap, finish, rank, coins, shuffle, roll };
+  const KX = { FULLISH, MAX_H, FLOOR, P5, FULL, L, VAL, GRIDS, gridFor, FREE, freeFor, seatOf, LENS, MODES, tilesFor, roomFor, makeBag, bonusMap, midOf, top, tileVal, showsVal, leftCost, bonusAt, judge, newGame, play, pass, swap, finish, rank, coins, shuffle, roll };
   if (typeof module !== 'undefined' && module.exports) module.exports = KX; else root.KX = KX;
 })(typeof self !== 'undefined' ? self : this);

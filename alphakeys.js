@@ -353,8 +353,7 @@
   }
   $('#akClock').addEventListener('click', () => setPause(!paused));
   $('#akPz').addEventListener('click', () => setPause(false));
-  // the seconds that flash: the last 10 of the game clock; on a clock per clue PassKeys' rule (c5: 3, c10 and c15: 5, else 10), none on 2 s
-  const hotOf = T => ({ c2: 0, c5: 3, c10: 5, c15: 5, c20: 10 })[T] ?? 15;
+  const hotOf = T => UI.warnSecs(T[0] === 'c' ? +T.slice(1) : 60); // the seconds that flash: the suite's rule
   let lastT = performance.now(), lastSec = -1, flashSec = 0;
   function tick(dt) {
     if (!M || !playOn()) return; const on = live(), run = on && !M.hold && !R().done;
@@ -487,7 +486,7 @@
   function paintSetup() {
     for (const b of $$('#akPlayS button')) { const on = b.dataset.v === cs.play; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     if (!B) setTimeout(() => { if (B) return; try { builder(); } catch (e) { return; } if (screenOn() && !$('#akSetup').hidden) paintSetup(); }, 60); // the screen first, then the words and their count
-    $('#akTm').value = cs.timer; $('#akLv').value = String(cs.lv); $('#akBs').value = cs.bs; $('#akTs').value = cs.ts; $('#akWb').value = cs.wb;
+    $('#akTm').value = cs.timer; $('#akTmN').hidden = !(cs.timer[0] === 'c' && !UI.warnSecs(+cs.timer.slice(1))); $('#akTmN').textContent = UI.NOWARN; $('#akLv').value = String(cs.lv); $('#akBs').value = cs.bs; $('#akTs').value = cs.ts; $('#akWb').value = cs.wb;
     const l = LV[cs.lv], o = rival(cs.lv), T = cs.timer, s = perOf(T) / 1000, pc = T[0] === 'c';
     const pace = pc ? `${s} sec for each clue.` : cs.play === 'one' || (cs.play === 'solo' && T === '0') ? 'New clues only when you ask, or after a wrong word.' : `A new clue every ${s} sec.`;
     const what = `${B ? UI.fmtN(pool(cs.lv).length) + ' ' + CAPS[l.cap] : 'Ten words'}. ${hidN(cs.lv) ? `${hidN(cs.lv)} first letters hidden.` : straight(cs.lv) ? 'Ten letters in a row.' : 'All first letters shown.'} ${pace}`;
@@ -597,7 +596,7 @@
         <li><b>Per GAME</b> (1, 2, 3 or 5 min; 2 is the default): one clock for all ten words. New clues come every 3, 4, 5 or 7 seconds. It stands still while a finished word shows.</li>
         <li><b>Per CLUE</b> (2, 5, 10, 15, 20 or 30 sec): when a clue's time is up, the next clue turns up. After the last clue the word is lost; in a Duel you move on instead, and the word stays open for both sides. In One Guess it works the same way.</li>
         <li><b>Untimed:</b> no clock. After each word, <b>▶ Next word</b> goes on. In a Duel a new clue still comes every ${perOf('0') / 1000} seconds.</li>
-        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1); with 20 seconds per clue only the last 10 flash, with 10 or 15 seconds the last 5, with 5 seconds the last 3, with 2 seconds none.</li>
+        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1). <b>A clock of under 30 seconds gives no warning</b>: no flashing, no colors, no ticks.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the game. Tap anywhere on the board to resume.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). Higher levels start with harder clues, leave the easiest ones out, hide some first letters and bring a quicker Bot.</li>

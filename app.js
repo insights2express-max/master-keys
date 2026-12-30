@@ -16,7 +16,7 @@
 'use strict';
 (() => {
   window.addEventListener('resize', () => setIh()); // v24: first in line, before every game's own fitting
-  const APP_VER = 'v25'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v25a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg', topi: 'icons/topikeys.svg', stax: 'icons/keystax.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -858,7 +858,7 @@
   }
   $('#myName').addEventListener('input', e => { settings.name = e.target.value.slice(0, 14); store.set('cd.settings', settings); });
   $('#myName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-  $('#myAv').addEventListener('click', pickAvatar);
+  $('#myAv').addEventListener('click', () => pickAvatar());
   $('#optsBox').addEventListener('toggle', e => { if (!!settings.optsOpen !== e.target.open) { settings.optsOpen = e.target.open; store.set('cd.settings', settings); } fitOpts(); }); // v08h: remembered
   $('#howBtn').addEventListener('click', () => showHelp('suite')); // v10: the Lobby's ? = How To Play Master Keys
   $('#histBtn').addEventListener('click', () => showHistory()); // v08c (CD-30: 4.5)
@@ -956,16 +956,19 @@
     };
     rd.readAsDataURL(file);
   }
-  function pickAvatar() {
-    openModal(`<h2>Choose your avatar</h2>
+  // v25a (JM CD-221, edit 1.2): the same picker for any Player: o = { title, cur, pic, set(icon), setPic(url) -> false when there is no room }; without o it is your own avatar
+  function pickAvatar(o) {
+    const cur = o ? o.cur : settings.avatar, pic = o ? o.pic : settings.avPic;
+    openModal(`<h2>${o ? o.title : 'Choose your avatar'}</h2>
       <div class="vt-upl"><button type="button" class="btn" data-a="upload">📷 Upload your own picture</button>
-        ${settings.avPic ? `<button type="button" data-av="custom" class="vt-mine ${settings.avatar === 'custom' ? 'on' : ''}" title="Your picture"><img src="${settings.avPic}" alt="Your picture"></button>` : ''}
+        ${pic ? `<button type="button" data-av="custom" class="vt-mine ${cur === 'custom' ? 'on' : ''}" title="Your picture"><img src="${pic}" alt="Your picture"></button>` : ''}
         <input type="file" id="avFile" accept="image/*" hidden></div>
-      <div class="av-grid">${AV_LIB.map(a => `<button type="button" data-av="${a}" class="${a === settings.avatar ? 'on' : ''}">${avC(a)}</button>`).join('')}</div>
+      <div class="av-grid">${AV_LIB.map(a => `<button type="button" data-av="${a}" class="${a === cur ? 'on' : ''}">${avC(a)}</button>`).join('')}</div>
       <div class="row"><button class="btn" data-a="close">Cancel</button></div>`);
     $('#avFile').addEventListener('change', e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       shrinkPicture(f, url => {
+        if (o) { if (o.setPic(url) === false) { toast('Not enough room to save that picture', 'bad'); return; } $('#sheet').onclick = null; closeModal(); return; }
         const old = { avatar: settings.avatar, avPic: settings.avPic };
         settings.avPic = url; settings.avatar = 'custom';
         try { localStorage.setItem('cd.settings', JSON.stringify(settings)); } catch (err) { Object.assign(settings, old); toast('Not enough room to save that picture', 'bad'); return; }
@@ -979,7 +982,7 @@
       if (!b) return;
       if (b.dataset.a === 'upload') { $('#avFile').click(); return; }
       $('#sheet').onclick = null;
-      if (b.dataset.av) { settings.avatar = b.dataset.av; saveSettings(); }
+      if (b.dataset.av) { if (o) o.set(b.dataset.av); else { settings.avatar = b.dataset.av; saveSettings(); } }
       closeModal();
     };
   }
@@ -4352,7 +4355,11 @@
     if (mo) bar.querySelectorAll('.sc').forEach(el => mo.observe(el, { childList: true, characterData: true, subtree: true }));
     if (window.ResizeObserver) new ResizeObserver(go).observe(bar); else window.addEventListener('resize', go);
   }
+  // v25a (JM CD-221: C7.1): a clock warns in its last 15 seconds (yellow 15 to 11, red 10 to 1); a clock of under 30 seconds never does. Every game asks here
+  const warnSecs = secs => secs > 0 && secs < 30 ? 0 : 15, NOWARN = '⏱ A clock of under 30 seconds gives no flashing warning.';
   window.CDUI = {
+    warnSecs, NOWARN,
+    pickAvatar, AV_LIB, // v25a: the avatar picker, for every Player at the table
     avC, // v17c: an avatar icon, moved to the exact center of its frame
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
