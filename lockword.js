@@ -296,6 +296,7 @@
     const main = $('.vt-main');
     let W = keys.length ? keys[keys.length - 1].getBoundingClientRect().right - keys[0].getBoundingClientRect().left : Math.min(main.clientWidth - 24, 500);
     if (!(W > 100)) W = Math.min(main.clientWidth - 24, 500);
+    if (UI.tab()) W = Math.min(W, innerWidth > innerHeight ? 560 : 620); // v24: a tablet: wide keys, but the squares stay square and leave the keys some height
     // v07f (CD-25: 1.5.2.3–4): the glass panel spans the keyboard's width; inside it, the > column (left) and the ✕ column
     // (right) are equal, so the squares sit centered.
     const g = R.len >= 7 ? 5 : 6, P = 8; // P: the glass panel's padding
@@ -306,7 +307,7 @@
     // v08: the board is sized for the keyboard at its normal height, so a taller keyboard (grab handle) only fills the
     // free space between the buttons and the keyboard and never shrinks the squares
     const kbNormal = $('#vtKb').offsetHeight - 3 * (kbNow - KB_MIN);
-    const low = UI.low(); // v22a: a phone held sideways: the board has the left half to itself
+    const low = UI.low(); kbLow(); // v22a: a phone held sideways: the board has the left half to itself
     if (low) W = Math.min($('#vtWrap').clientWidth, 520);
     const used = low ? 12 + 2 * P : $('#vtInfo').offsetHeight + $('.vt-acts').offsetHeight + kbNormal + 3 * 10 + 20 + 2 * P;
     const avail = (low ? innerHeight : main.clientHeight) - used;
@@ -328,7 +329,8 @@
   // twice normal (100 px). The ⇕ handle at the right end of the button row lowers them (drag down) or raises them back
   // (drag up); double-click or double-tap = tallest again. The choice is kept as a share of the free space (vs.kbFit,
   // 1 = tallest), so it follows the grid when the number of guesses changes. Remembered on this device.
-  const KB_MIN = 48, KB_CAP = 100;                     // normal and tallest key heights (px)
+  let KB_MIN = 48; const KB_CAP = 100;                 // normal and tallest key heights (px); v24: lower on a phone held sideways (kbLow)
+  const kbLow = () => { KB_MIN = UI.low() ? Math.max(26, Math.min(48, Math.floor((innerHeight - 118) / 3))) : 48; };
   let kbNow = KB_MIN;                                  // the key height on screen now
   const kbFit = () => { const f = vs.kbFit; return typeof f === 'number' && f >= 0 && f <= 1 ? f : 1; };
   // the tallest keys that still fit: the keyboard may grow into the gap between the buttons and itself

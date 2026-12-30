@@ -3207,7 +3207,7 @@ html[data-screen="night"] .hk-key { filter: brightness(.82); }
 .hps-r { display: block; width: 100%; text-align: left; padding: 8px 10px; margin: 0 0 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); font: inherit; font-size: 13.5px; line-height: 1.4; cursor: pointer; }
 .hps-r:hover, .hps-r:focus-visible { border-color: var(--you); }
 .hps-r b { display: block; font-size: 12px; color: var(--you); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
-.hps-r mark, mark.hps-m { background: #ffe066; color: #000; border-radius: 3px; padding: 0 1px; }
+.hps-r mark, mark.hps-m { background: #00e676; color: #000; font-weight: 800; border-radius: 3px; padding: 0 1px; }
 .sheet li.hps-hit, .sheet p.hps-hit { animation: helpflash 2.4s ease-out; border-radius: 6px; }
 
 /* ---------- v13f KeyRing (CD-150) ---------- */
@@ -4858,8 +4858,8 @@ html[data-screen="night"] #topikeys :is(.btn.go.yes, .btn.coinbtn.done) { filter
    ===================================================================== */
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 479.9px) {
   @media (max-width: 880px) { #keyplus.kp-side.kp-low .kc-top { grid-template-columns: auto minmax(0, 1fr) repeat(4, auto); gap: 4px; } #keyplus.kp-side.kp-low .kc-top .ck-ico { display: none; } #keyplus.kp-side.kp-low .kc-top .icon-btn { width: 32px; } #keyplus.kp-side.kp-low .kc-top .ck-title { font-size: 16px; } }
-  :is(#keycubes:has(#kcPlay:not([hidden])), #hiddenkeys:has(#hkPlay:not([hidden])), #keycode:has(#kdPlay:not([hidden])), #keymates:has(#kmPlay:not([hidden])), #keysteps:has(#ksPlay:not([hidden]))) { --rw: 48vw; --kh: clamp(24px, calc((100vh - 196px) / 3), 44px); }
-  #keycubes, #hiddenkeys { --rw: calc(100vw - min(100vh - 14px, 50vw) - 26px) !important; }
+  :is(#keycubes:has(#kcPlay:not([hidden])), #hiddenkeys:has(#hkPlay:not([hidden])), #keycode:has(#kdPlay:not([hidden])), #keymates:has(#kmPlay:not([hidden])), #keysteps:has(#ksPlay:not([hidden]))) { --rw: 48vw; --kh: clamp(24px, calc((var(--ih, 100vh) - 196px) / 3), 44px); }
+  #keycubes, #hiddenkeys { --rw: calc(100vw - min(var(--ih, 100vh) - 14px, 50vw) - 26px) !important; }
   #keymates { --rw: 47vw !important; }
   #keycode { --rw: 45vw !important; }
   :is(#keycubes:has(#kcPlay:not([hidden])), #hiddenkeys:has(#hkPlay:not([hidden])), #keycode:has(#kdPlay:not([hidden])), #keymates:has(#kmPlay:not([hidden])), #keysteps:has(#ksPlay:not([hidden]))) > header.kc-top {
@@ -4919,9 +4919,9 @@ html[data-screen="night"] #topikeys :is(.btn.go.yes, .btn.coinbtn.done) { filter
   #vault .vt-info { grid-area: info; } #vault .vt-boardwrap { grid-area: wrap; width: 100%; display: grid; place-items: center; } #vault .vt-play > :is(.vt-acts, .overbar) { grid-area: acts; } #vault .vt-kb { grid-area: kb; margin: 0; }
   #vault .vt-grip { display: none; }
   /* CrossKeys: the grid on the left; the scores, the hand and the buttons on the right */
-  #game:not([hidden]) { --rw: max(46vw, calc(100vw - 118vh)); display: grid; grid-template-columns: minmax(0, 1fr) var(--rw); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "grid top" "grid warn" "grid dock"; }
+  #game:not([hidden]) { --rw: max(46vw, calc(100vw - var(--ih, 100vh) * 1.18)); display: grid; grid-template-columns: minmax(0, 1fr) var(--rw); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "grid top" "grid warn" "grid dock"; }
   #game > .topbar { grid-area: top; } #game > .passwarn.bar { grid-area: warn; }
-  #game > .sheetbar { position: absolute; z-index: 30; top: 0; left: 0; width: calc(100vw - var(--rw)); max-height: 100vh; overflow: auto; }
+  #game > .sheetbar { position: absolute; z-index: 30; top: 0; left: 0; width: calc(100vw - var(--rw)); max-height: var(--ih, 100vh); overflow: auto; }
   #game > .mainrow, #game > .mainrow > .midcol { display: contents; }
   #game .boardwrap { grid-area: grid; padding: 4px; }
   #game .dock { grid-area: dock; flex-direction: column; justify-content: space-evenly; padding: 4px 8px 6px; min-height: 0; }
@@ -4931,7 +4931,7 @@ html[data-screen="night"] #topikeys :is(.btn.go.yes, .btn.coinbtn.done) { filter
   #game .dock .act span:not(.timer) { display: inline; }
   /* the messages float under the buttons on the right, so they never cover the grid */
   #game .dock { padding-bottom: 46px; } #game.is-over .dock { padding-bottom: 6px; }
-  body:has(#game:not([hidden])) #toasts { left: auto; right: 0; top: auto !important; bottom: 4px !important; width: max(46vw, calc(100vw - 118vh)); }
+  body:has(#game:not([hidden])) #toasts { left: auto; right: 0; top: auto !important; bottom: 4px !important; width: max(46vw, calc(100vw - var(--ih, 100vh) * 1.18)); }
 }
 
 /* v23 (JM CD-217, edit 2: "sec" instead of "s" everywhere): the longer +30 sec keeps inside its button on narrow phones */
@@ -4959,3 +4959,95 @@ html[data-screen="night"] #topikeys :is(.btn.go.yes, .btn.coinbtn.done) { filter
   @media (max-width: 720px) { #game > .topbar.topbar.topbar .hub .gameinfo.bar { flex-direction: column; gap: 1px; } #game > .topbar.topbar.topbar .hub .gameinfo.bar .ib-t { flex-direction: row; font-size: 8.8px; letter-spacing: -.01em; } #game > .topbar.topbar.topbar .hub .gameinfo.bar .ib-t > span + span::before { content: ' · '; } }
   @media (max-width: 600px) { #game > .topbar.topbar.topbar .hub .gameinfo.bar .ib-t { font-size: 8.5px; } }
 }
+
+/* =====================================================================
+   v24 (JM CD-216: 1.1.1): A PHONE HELD SIDEWAYS IN THE BROWSER, where the address bar leaves only about 250–340 px of height.
+   --ih = the height really visible (app.js sets it: 100vh counts the part behind the address bar); html.mk-vlow = lower than 345 px.
+   ===================================================================== */
+html.mk-vlow :is(#keyclues:has(#clPlay:not([hidden])), #alphakeys:has(#akPlay:not([hidden])), #topikeys:has(#tkPlay:not([hidden]))).clu-side { --kh: clamp(21px, calc((var(--ih, 100vh) - 164px) / 3), 36px); }
+html.mk-vlow :is(#keyclues:has(#clPlay:not([hidden])), #alphakeys:has(#akPlay:not([hidden])), #topikeys:has(#tkPlay:not([hidden]))).clu-side > header.kc-top { position: absolute; top: env(safe-area-inset-top); right: env(safe-area-inset-right); left: auto; width: calc(50vw - 5px); height: 36px; box-sizing: border-box; padding: 2px 8px 0 0; gap: 4px; z-index: 5; grid-template-columns: auto minmax(0, 1fr) repeat(4, auto); }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side > header.kc-top .ck-ico { display: none; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side > header.kc-top .icon-btn { width: 32px; height: 32px; min-height: 0; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side > header.kc-top .ck-title { font-size: 17px; line-height: 1; min-width: 0; } html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side > header.kc-top .ck-title small { display: block; font-size: 9px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side .clu-main { max-width: none; gap: 4px 10px; padding: 4px 8px 5px; grid-template-rows: 33px auto auto auto minmax(0, 1fr); grid-template-areas: "board ." "board bar" "board msg" "board btns" "board kb"; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side .clu-msg { height: 22px; min-height: 0; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side .kc-side { padding: 1px 6px; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side .kc-mid { flex-direction: row; gap: 4px; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side :is(.btn.coinbtn:not(.mk-bsmp), .clu-btns .go) { height: 34px; min-height: 0; }
+html.mk-vlow :is(#keyclues, #alphakeys, #topikeys).clu-side .clu-kb { gap: 3px; }
+html.mk-vlow #hiddenkeys .hk-main { row-gap: 3px; } html.mk-vlow #hiddenkeys .hk-main .hk-msg { height: 32px; min-height: 32px; } html.mk-vlow #hiddenkeys .hk-btns .btn.coinbtn { height: 32px !important; }
+html.mk-vlow #hiddenkeys .hk-keysw { padding: 3px 8px 4px; } html.mk-vlow #hiddenkeys .hk-card { min-height: 38px; } html.mk-vlow #hiddenkeys .hk-chips { gap: 3px; } html.mk-vlow #hiddenkeys .hk-chips button { height: 25px; min-height: 0; padding: 0; font-size: 13.5px; }
+html.mk-vlow #keycode .kd-main { row-gap: 3px; } html.mk-vlow #keycode .kd-main .kd-msg { min-height: 0; overflow: hidden; } html.mk-vlow #keycode .kd-main .kd-msg .kc-mt { font-size: 11.5px; padding: 1px 8px; }
+html.mk-vlow #keycubes .kc-main { row-gap: 4px; } html.mk-vlow #keycubes .kc-found { min-height: 0; height: 100%; box-sizing: border-box; overflow-y: auto; }
+/* LockWord: the button row is one low line, the keys share what is left */
+html.mk-vlow #vault .vt-play:not([hidden]) { row-gap: 3px; } html.mk-vlow #vault .vt-info { display: none; }
+html.mk-vlow #vault .vt-acts { flex-wrap: nowrap; gap: 5px; align-self: center; } html.mk-vlow #vault .vt-acts > * { margin: 0; } html.mk-vlow #vault .vt-acts button { height: 38px; min-height: 0; padding: 1px 9px; }
+html.mk-vlow #vault .vt-kb { gap: 4px; }
+/* CrossKeys: Pass keeps the width of "Done · 3", so the row never changes during a turn; when the rows don't fit, the buttons get lower
+   (fit1), then the coin buttons go into ⋯ More (compact), so Done is always on the screen */
+html.mk-low #game .dock #doneBtn { min-width: 74px; }
+html.mk-low #game .dock.fit1 { padding: 2px 6px 4px; } html.mk-low #game .dock.fit1 .actions { gap: 5px; } html.mk-low #game .dock.fit1 .more-pop { gap: 5px; }
+html.mk-low #game .dock.fit1 .act { flex-direction: row; gap: 4px; height: 38px; min-height: 0; padding: 2px 8px; border-radius: 12px; } html.mk-low #game .dock.fit1 .act b { font-size: 14px; }
+html.mk-low #game .dock.fit1 .rack { max-width: calc(var(--n, 6) * 56px); }
+
+/* v24: the search (CDUI finder): two tabs, green words, and the Lobby's own box, sticky under the app's title */
+.hps-tabs { display: flex; gap: 6px; margin: 2px 0 8px; } .hps-tabs button { flex: 1 1 0; min-height: 38px; border: 1.5px solid var(--line); border-radius: 11px; background: var(--btn); color: var(--btn-ink); font: 700 14px system-ui, sans-serif; cursor: pointer; }
+.hps-tabs button[aria-selected="true"] { background: #57d06f; border-color: #2f9e48; color: #000; font-weight: 800; }
+.hps-r b i { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+.hps-bar.lob { top: 0; margin: 0; padding: 7px 0; background: var(--bg); z-index: 20; }
+.lobby-wrap .hps-bar.lob .hps-box { height: 44px; box-shadow: var(--shadow); }
+.lobby-wrap.hps-on > :not(.home-icons):not(.brand):not(.hps-bar):not(.hps-res) { display: none; }
+.hps-hit { animation: helpflash 2.4s ease-out; border-radius: 10px; } :is(#home .hps-hit, .field.hps-hit) { animation: none; box-shadow: 0 0 0 3px #00c853; }
+html[data-screen="night"] :is(.hps-tabs button[aria-selected="true"], .hps-box:has(.hps-q.has), .hps-r mark, mark.hps-m) { filter: brightness(.72) saturate(.7); }
+
+/* v24 (JM CD-218: 5.2.1): THE KEYBOARD ON TABLETS (app.js: kbSize): full width, --tk = the key height, ⇕ handle above the keys */
+.kd-kb.rsz { position: relative; max-width: none !important; width: 100%; gap: 8px !important; padding-top: 22px; box-sizing: border-box; align-self: end; }
+.kd-kb.rsz .kd-kr { gap: 6px; }
+.kd-kb.rsz .kd-k { height: var(--tk) !important; font-size: clamp(20px, calc(var(--tk) * .42), 38px); border-radius: 11px; } .kd-kb.rsz .kd-k:is(.wide, .en) { font-size: clamp(16px, calc(var(--tk) * .3), 24px) !important; letter-spacing: 0; }
+.kb-grip { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 150px; height: 24px; display: grid; place-items: center; border-radius: 12px; cursor: ns-resize; touch-action: none; color: var(--muted); font: 800 17px/1 system-ui, sans-serif; }
+.kb-grip::before { content: ''; position: absolute; left: 14px; right: 14px; top: 10px; height: 4px; border-radius: 3px; background: currentColor; opacity: .45; } .kb-grip span { position: relative; padding: 0 8px; background: var(--bg); border-radius: 8px; }
+.kb-grip.on, .kb-grip:hover { color: var(--you); }
+html.mk-tab :is(.clu-main, .ks-main, .xl-main, .kd-main) { max-width: none !important; }
+html.mk-tab :is(#keyclues, #alphakeys, #keysteps).km-wide :is(.clu-main, .ks-main) { gap: 10px 14px; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "board bar" "board msg" "board btns" "board kb"; }
+html.mk-tab :is(#keyclues, #alphakeys, #keysteps).km-wide .kc-msg { height: auto; min-height: 34px; font-size: 18px; } html.mk-tab .ks-tip { display: none !important; }
+html.mk-tab .km-wide :is(.clu-msg, .kc-msg) { align-self: center; }
+html.mk-tab #vault :is(.vt-main:has(#vtPlay:not([hidden])), .vt-play, .vt-kb) { max-width: 780px; } html.mk-tab #vault .vt-play:not([hidden]) { width: 100%; }
+html.mk-tab #vault .vt-kr { gap: 7px; } html.mk-tab #vault .vt-kr .vt-k { max-width: none; font-size: clamp(20px, var(--kf, 17px), 32px); } html.mk-tab #vault .vt-kr .vt-k.wide { font-size: 16px; }
+html.mk-tab .kd-kb.rsz .kd-k { white-space: nowrap; } html.mk-tab .km-wide .kd-kb.rsz .kd-k.en { font-size: 15px !important; }
+html.mk-tab #vault .vt-main:has(#vtPlay:not([hidden])) { margin: 0 auto; width: 100%; box-sizing: border-box; }
+/* CrossKeys on a tablet held upright (under 900 px wide, so without the side wings): the hand gets a row of its own with big tiles, and every button shows under it */
+@media (max-width: 899.9px) {
+  html.mk-tab #game .dock { flex-direction: column; align-items: center; gap: 8px; padding: 6px 12px 12px; }
+  html.mk-tab #game .dock .rackbar { flex: none; width: 100%; } html.mk-tab #game .dock .rack { max-width: calc(var(--n, 6) * 84px); margin: 0 auto; }
+  html.mk-tab #game .dock .actions { width: 100%; justify-content: center; gap: 8px; } html.mk-tab #game .dock:not(.compact) .more-pop { gap: 8px; }
+  html.mk-tab #game .dock .act { min-height: 52px; padding: 5px 10px; } html.mk-tab #game .dock #doneBtn { min-width: 104px; }
+}
+html.mk-low #hiddenkeys .hk-main .hk-msg { font-size: 11.5px; line-height: 1.1; overflow: hidden; }
+/* v24: the line a search leads to gets a green outline (the old yellow flash hid light text in Dark) */
+@keyframes hpsring { 0%, 70% { box-shadow: 0 0 0 3px #00c853; } 100% { box-shadow: 0 0 0 3px rgba(0, 200, 83, 0); } }
+.sheet li.hps-hit, .sheet p.hps-hit, .hps-hit.hps-hit { animation: hpsring 2.5s ease-out; border-radius: 6px; }
+
+/* TopiKeys v24 (JM CD-218: 1.1.1): ✕ in the answer box clears what is typed and not sent yet */
+.tk-r.tk-on { position: relative; } .tk-r.has-x { padding-right: 58px !important; }
+.tk-x { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 44px; height: min(44px, calc(100% - 6px)); min-height: 30px; border: 0; margin: 0; padding: 0; border-radius: 10px; background: linear-gradient(#e25b5b, #a92d2d); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 0 rgba(0, 0, 0, .3); color: #fff; font: 900 19px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tk-x::after { content: ""; position: absolute; inset: -6px; } .tk-x:active { filter: brightness(.85); } @media (hover: hover) { .tk-x:hover { filter: brightness(1.12); } }
+.clu-kb .kd-k.held, .kd-k.held { filter: brightness(1.35); box-shadow: 0 0 0 3px #f5b300; }
+/* Custom Words search: the line above the game's own words */
+.tk-cwh { margin: 10px 0 4px; font-size: 14px; color: var(--muted); text-align: left; } .tk-cwl .r.on b { font-weight: 700; } .tk-cwl .r.on { grid-template-columns: minmax(0, 1fr); }
+/* tablets (JM CD-218: 5.2.1): the card and the rows fill what the shared keyboard (.kd-kb.rsz) leaves */
+html.mk-tab #topikeys .tk-r { max-height: 170px; } html.mk-tab #topikeys .tk-r.tk-on { max-height: 230px; }
+html.mk-tab #topikeys .tk-r .a { line-height: 1.3; font-size: clamp(15px, calc(5px + .29 * var(--h)), 42px); } html.mk-tab #topikeys .tk-r.tk-on .a { font-size: clamp(19px, calc(7px + .38 * var(--h)), 56px); }
+html.mk-tab #topikeys .tk-r .c { line-height: 1.28; font-size: clamp(14px, calc(7px + .16 * var(--h)), 27px); } html.mk-tab #topikeys .tk-r.tk-on .c { font-size: clamp(15px, calc(8px + .19 * var(--h)), 32px); }
+html.mk-tab #topikeys.clu-tab .clu-main { padding: 6px 12px 12px; gap: 9px; }
+html.mk-tab #topikeys.km-wide .clu-main { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+html.mk-tab #topikeys.km-wide .btn.coinbtn:not(.mk-bsmp), html.mk-tab #topikeys.km-wide .clu-btns .go { height: clamp(56px, 8.4vh, 70px); } html.mk-tab #topikeys.km-wide .clu-msg { font-size: clamp(18px, 2.7vh, 24px); }
+/* v24: the shared search box inside Custom Words keeps its own look (the window's input style made it dark on green) */
+.tk-cw .hps-box input.hps-q { background: transparent; border: 0; border-radius: 0; padding: 0; text-transform: none; font: inherit; font-size: 16px; }
+.tk-cw .hps-box input.hps-q.has { color: #000; font-weight: 700; }
+/* v24: CrossLock on a very low screen: smaller keys, buttons and notice line, so the clue keeps its room */
+html.mk-vlow #crosslock.xl-side:not(.xl-big) { --kh: clamp(22px, calc((var(--ih, 100vh) - 178px) / 3), 29px); }
+html.mk-vlow #crosslock.xl-side:not(.xl-big) .xl-cb { --nh: 15px; } html.mk-vlow #crosslock.xl-side:not(.xl-big) :is(.xl-note, .xl-note .kc-mt) { font-size: 11px; line-height: 1.15; }
+html.mk-vlow #crosslock.xl-side:not(.xl-big) .xl-main .btn.coinbtn { height: 32px; min-height: 0; }
+html.mk-vlow #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip { min-height: 0; padding-top: 2px; padding-bottom: 2px; max-height: 36px; box-sizing: border-box; overflow: hidden; } html.mk-vlow #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .lng { display: none; } html.mk-vlow #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .tx { font-size: 11.5px; }
+html.mk-vlow #crosslock.xl-th.xl-side:not(.xl-big) .kc-side { min-height: 0; }
+@media (max-width: 630px) { html.mk-vlow #crosslock.xl-th.xl-side:not(.xl-big) .xl-strip .tx { font-size: 10px; line-height: 1.05; } }

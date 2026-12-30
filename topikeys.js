@@ -1,11 +1,11 @@
-/* Master Keys — TopiKeys (v23, Game Plan C09; JM CD-217: "2", Go with comments). Plan: planning/scatterkeys-plan.md. Built under the working name
+/* Master Keys — TopiKeys (v23, Game Plan C09; JM CD-217: "2", Go with comments; v24: JM CD-218). Plan: planning/scatterkeys-plan.md. Built under the working name
    ScatterKeys; the name on screen lives in names.js (topi).
    One Key Letter, five categories: name one thing for each category that starts with the letter. Three rounds, three letters.
    Play: 🧩 Solo · ⚔ Duel (the Player and the Bot work on the same list at the same time) · 🔄 Rally (JM CD-217, edit 1.2: one letter and one category;
    the two sides take turns until one runs dry; first to three rounds).
    ✋ Your Call: an answer that is not on the list counts if the Player says so (JM CD-217: 1.1); it then joins the TopiKeys Custom Words and is accepted
    from then on (1.1.1).
-   Data: topikeys-data.js (80 categories, built by tools/build-topikeys-data.js). Real words = lockwords.js; block list = KR_DATA.block.
+   Data: topikeys-data.js (87 categories, built by tools/build-topikeys-data.js). Real words = lockwords.js; block list = KR_DATA.block.
    Storage: settings 'cd.tk.settings', stats 'cd.tk.stats', the unfinished game 'cd.tk.save', letter + category pairs played 'cd.tk.recent',
    the Player's own words 'cd.tk.words' = { category: [[WORD, time], …] }. */
 'use strict';
@@ -66,10 +66,10 @@
   const say1 = w => NICE[w] || w.replace(/_S(?=_|$)/g, '\'S').replace(/_/g, ' '), ABBR = /^(USB|CPU|RAM|ROM|URL|SUV|ATV|UFO|DNA|RNA|USA|UK|BBQ|LED|ID|IO|MRI|ICU|AM|AD|OK|UV|PE|EMT|CEO|AC|AA|IPA)$/, cap = s => s.split(' ').map(w => ABBR.test(w) || (/^[A-Z]{2,5}$/.test(w) && !/[AEIOUY]/.test(w)) ? w : w.toLowerCase().replace(/(^|-)\S/g, c => c.toUpperCase())).join(' ');
 
   // Categories whose answers overlap never stand in one round, and no more than two of one kind (two about food, two about animals…)
-  const GROUP = {}, CLASH = new Set(); [['ani', 'animals birds sea bugs pets reptiles farm'], ['eat', 'produce food dessert drinks spice bakery meat cooking taste grocery kitchen'], ['home', 'kitchen house rooms bath tools electric containers baby garden'], ['geo', 'places cities capitals usa waters landforms languages nations'], ['out', 'camping beach travel'], ['wear', 'wear jewelry fabrics'], ['green', 'plants trees flowers garden produce'], ['sci', 'science subjects shapes units computer'], ['art', 'music musicwords dances theater hobbies art'], ['fun', 'fair party toys baby holidays'], ['desk', 'office school reading subjects'], ['self', 'feelings people names'], ['road', 'vehicles ships car travel street']].forEach(([g, s]) => s.split(' ').forEach(c => (GROUP[c] = GROUP[c] || []).push(g)));
-  'animals birds|animals sea|animals bugs|animals pets|animals reptiles|animals farm|pets birds|pets reptiles|food produce|food dessert|food bakery|food meat|food grocery|food drinks|food spice|grocery produce|grocery dessert|grocery drinks|grocery spice|grocery bakery|grocery meat|dessert bakery|produce spice|cooking taste|cooking kitchen|cooking food|cooking meat|taste food|taste dessert|taste spice|kitchen house|house rooms|house bath|house electric|tools garden|tools school|places cities|places capitals|places nations|places languages|places usa|cities capitals|cities usa|capitals usa|nations languages|waters landforms|camping beach|camping travel|beach travel|wear jewelry|wear fabrics|plants trees|plants flowers|plants garden|plants produce|trees flowers|trees garden|flowers garden|science subjects|shapes units|time units|music musicwords|music theater|musicwords dances|dances movement|movement sounds|dances theater|hobbies art|hobbies camping|fair party|party holidays|toys baby|toys fair|office school|office computer|school reading|school subjects|school art|feelings people|vehicles ships|vehicles car|vehicles travel|car street|town street|town rooms|body health|bath health|space weather|space science|electric computer|gems jewelry|gems landforms'.split('|').forEach(p => { const [a, b] = p.split(' '); CLASH.add(a + b); CLASH.add(b + a); });
+  const GROUP = {}, CLASH = new Set(); [['ani', 'animals birds sea bugs pets reptiles farm'], ['eat', 'produce food dessert drinks spice bakery meat cooking taste grocery kitchen'], ['home', 'kitchen house rooms bath tools electric containers baby garden'], ['geo', 'places cities capitals usa waters landforms languages nations taiwan landmarks'], ['who', 'names famous heroes people history'], ['out', 'camping beach travel'], ['wear', 'wear jewelry fabrics'], ['green', 'plants trees flowers garden produce'], ['sci', 'science subjects shapes units computer'], ['art', 'music musicwords dances theater hobbies art'], ['fun', 'fair party toys baby holidays'], ['desk', 'office school reading subjects'], ['self', 'feelings people names mind'], ['road', 'vehicles ships car travel street']].forEach(([g, s]) => s.split(' ').forEach(c => (GROUP[c] = GROUP[c] || []).push(g)));
+  'animals birds|animals sea|animals bugs|animals pets|animals reptiles|animals farm|pets birds|pets reptiles|food produce|food dessert|food bakery|food meat|food grocery|food drinks|food spice|grocery produce|grocery dessert|grocery drinks|grocery spice|grocery bakery|grocery meat|dessert bakery|produce spice|cooking taste|cooking kitchen|cooking food|cooking meat|taste food|taste dessert|taste spice|kitchen house|house rooms|house bath|house electric|tools garden|tools school|places cities|places capitals|places nations|places languages|places usa|cities capitals|cities usa|capitals usa|nations languages|waters landforms|camping beach|camping travel|beach travel|wear jewelry|wear fabrics|plants trees|plants flowers|plants garden|plants produce|trees flowers|trees garden|flowers garden|science subjects|shapes units|time units|music musicwords|music theater|musicwords dances|dances movement|movement sounds|dances theater|hobbies art|hobbies camping|fair party|party holidays|toys baby|toys fair|office school|office computer|school reading|school subjects|school art|feelings people|vehicles ships|vehicles car|vehicles travel|car street|town street|town rooms|body health|bath health|space weather|space science|electric computer|gems jewelry|gems landforms|taiwan places|taiwan cities|taiwan capitals|taiwan nations|taiwan landmarks|taiwan food|landmarks places|landmarks cities|landmarks capitals|landmarks usa|landmarks town|landmarks waters|landmarks landforms|landmarks history|history famous|history nations|history time|history heroes|famous names|famous heroes|famous reading|famous jobs|heroes fantasy|heroes reading|heroes theater|heroes names|inventions electric|inventions tools|inventions computer|inventions kitchen|inventions science|inventions vehicles|inventions history|inventions office|mind feelings|mind people|mind subjects|mind health'.split('|').forEach(p => { const [a, b] = p.split(' '); CLASH.add(a + b); CLASH.add(b + a); });
   const near2 = (a, b) => CLASH.has(a + b), fits = (id, out) => !out.some(o => near2(id, o)) && !(GROUP[id] || []).some(g => out.filter(o => (GROUP[o] || []).includes(g)).length > 1);
-  const ALSO = { food: ['produce', 'dessert', 'drinks', 'bakery', 'meat'], plants: ['produce', 'trees', 'flowers'], grocery: ['food', 'produce', 'dessert', 'drinks', 'bakery', 'meat', 'spice'], animals: ['birds', 'sea', 'bugs', 'reptiles'], cities: ['capitals'], music: [], wear: ['jewelry'], vehicles: ['ships'], colors: [], musicwords: ['music'], garden: ['flowers', 'trees'], beach: [], jewelry: [], house: [], electric: [] }; // a list that also counts here: every fruit is a food and a plant too
+  const ALSO = { food: ['produce', 'dessert', 'drinks', 'bakery', 'meat'], plants: ['produce', 'trees', 'flowers'], grocery: ['food', 'produce', 'dessert', 'drinks', 'bakery', 'meat', 'spice'], animals: ['birds', 'sea', 'bugs', 'reptiles'], cities: ['capitals'], music: [], wear: ['jewelry'], vehicles: ['ships'], colors: [], musicwords: ['music'], garden: ['flowers', 'trees'], beach: [], jewelry: [], house: [], electric: [], inventions: ['electric', 'tools', 'computer'], mind: ['feelings'], landmarks: ['waters', 'landforms'] }; // a list that also counts here: every fruit is a food and a plant too
 
   let CATS = null, HOME = null, IDS = [], REAL = null, BLOCK = null;
   function builder() { // the lists are unpacked once, at the first game
@@ -227,6 +227,8 @@
   function typeL(c) { if (!canType() || M.typed.length >= 29) return; M.typed += c; disarmAll(); snd('key'); paintCur(); paintKeys(); }
   function back() { if (canType() && M.typed) { M.typed = M.typed.slice(0, -1); paintCur(); paintKeys(); } }
   function clearT() { if (canType() && M.typed) { M.typed = ''; snd('key'); paintCur(); paintKeys(); } }
+  function wipe() { if (!M || M.phase !== 'play' || !live()) return; if (M.call) rule(false); if (M.typed) clearT(); }
+  const live0 = () => M.phase === 'play' && myTurn();
   const shown = () => { const t = M.typed, l = R().l; return !t ? '' : t[0] === l ? t : l + t; }; // the Key Letter is there already; typing it again does no harm
   function go(i) { if (rally() || !live() || M.phase !== 'play' || M.call || i === M.a) return; M.a = i; M.typed = ''; disarmAll(); render(); }
   function step(d) { if (rally()) return; const cs5 = R().cats, all = cs5.every(c => c.me); let i = M.a; for (let n = 0; n < NC; n++) { i = (i + d + NC) % NC; if (all || !cs5[i].me) break; } snd('key'); go(i); }
@@ -296,6 +298,8 @@
     $('#tkHR').innerHTML = `Round<br>${ry ? M.i + 1 : `${M.i + 1} of ${NR}`}`;
     paintRows(); paintBar(); paintBtns(); paintKeys(); if (M.call) say(askText(), 'dup', 0);
   }
+  // ✕ (v24, JM CD-218: 1.1.1): clears what is typed but not sent yet; on a ✋ question it answers "no" and clears
+  const xBtn = () => M.typed && live0() ? '<button class="tk-x" type="button" tabindex="-1" data-x aria-label="Clear what you typed" title="Clear">✕</button>' : '';
   const ptTxt = p => p ? '+' + p : '0';
   const hintTxt = h => `<span class="hint">💡 ${say1(h.w).split('').map((x, k) => /[A-ZÀ-Ý]/.test(x) ? (h.w.replace(/_/g, ' ').slice(0, k + 1).replace(/[^A-Z]/g, '').length <= h.n ? x : '·') : x).join('')}</span>`;
   function more(l, id, no, n) { const used = no.map(same), t = CATS[id].L[l] || [[], [], []]; return [...t[0], ...t[1], ...t[2]].filter((w, i, a) => !used.includes(same(w)) && w.length < 15 && a.findIndex(x => same(x) === same(w)) === i).slice(0, n); }
@@ -305,14 +309,14 @@
       const o = i < M.open, p = r.pts.rows[i], cell = (a, q, who) => `<span class="${who} ${p.same ? 'same' : ''} ${o ? i === M.open - 1 ? 'shw' : '' : 'hid'}">${duel() ? `<span class="e">${who === 'me' ? UI.meWin().av || '🙂' : botAv()}</span>` : ''}${a ? `<span class="wd ${duel() && a.w.length > 15 ? 'lg' : ''}">${say1(a.w)}</span>` : '<span class="none">no answer</span>'}<span class="p">${a && a.call ? '✋ ' : ''}${q > PTS ? '💎 ' : ''}${ptTxt(q)}</span></span>`;
       const ex = more(r.l, c.id, [c.me, c.bot].filter(Boolean).map(a => a.w).concat(c.taken), 3); return `<div class="tk-r"><div class="c"><span>${nm}</span>${tk}</div><div class="tk-v ${duel() ? 'two' : ''}">${cell(c.me, p.me, 'me')}${duel() ? cell(c.bot, p.bot, 'bt') : ''}</div>${ex.length ? `<div class="al">Also: ${ex.map(w => cap(say1(w))).join(', ')}</div>` : ''}</div>`;
     }
-    const act = i === M.a, t = act ? shown() : '', h = M.hint[i];
-    return `<button type="button" tabindex="-1" class="tk-r ${act ? 'tk-on' : ''} ${c.me ? c.me.call ? 'call' : 'ok' : ''}" data-i="${i}"><div class="c"><span>${nm}</span>${tk}</div><div class="a"><span class="w">${t ? `${t}<i class="cu"></i>` : c.me ? say1(c.me.w) : `<span class="gh">${r.l}</span>${act ? '<i class="cu"></i>' : '<span class="gh"> …</span>'}`}</span>${h && !c.me ? hintTxt(h) : ''}${c.me && !t ? `<span class="e">${c.me.call ? '✋' : c.me.t === 2 ? '💎' : '✓'}</span>` : ''}</div></button>`;
+    const act = i === M.a, t = act ? shown() : '', h = M.hint[i], x = act ? xBtn() : '', tag = act ? 'div' : 'button';
+    return `<${tag}${act ? '' : ' type="button" tabindex="-1"'} class="tk-r ${act ? 'tk-on' : ''}${x ? ' has-x' : ''} ${c.me ? c.me.call ? 'call' : 'ok' : ''}" data-i="${i}"><div class="c"><span>${nm}</span>${tk}</div><div class="a"><span class="w">${t ? `${t}<i class="cu"></i>` : c.me ? say1(c.me.w) : `<span class="gh">${r.l}</span>${act ? '<i class="cu"></i>' : '<span class="gh"> …</span>'}`}</span>${h && !c.me ? hintTxt(h) : ''}${c.me && !t ? `<span class="e">${c.me.call ? '✋' : c.me.t === 2 ? '💎' : '✓'}</span>` : ''}</div>${x}</${tag}>`;
   }
   function rallyHtml() {
     const r = R(), rev = M.phase === 'reveal', chip = (t, i) => `<span class="ch ${t.by === 'me' ? 'me' : 'bt'}${!rev && i === r.turns.length - 1 ? ' new' : ''}"><span class="e">${t.by === 'me' ? t.call ? '✋' : UI.meWin().av || '🙂' : botAv()}</span>${say1(t.w)}</span>`;
     const ex = rev ? more(r.l, r.id, r.turns.map(t => t.w).concat(r.taken), 14) : [], me = r.who === 'me', t = shown(), h = M.hint[0];
     return `<div class="tk-chips" id="tkChips">${r.turns.map(chip).join('') || `<span class="none">${me ? 'You name the first one' : `${esc(botFirst())} names the first one`}</span>`}${ex.length ? `<span class="al">Also on the list: <b>${ex.map(w => cap(say1(w))).join(', ')}</b></span>` : ''}</div>`
-      + (rev ? '' : `<div class="tk-r tk-on${me ? '' : ' wait'}"><div class="c"><span>${me ? 'Your turn' : `${esc(botFirst())}'s turn`}</span><span class="tk2">${plural(r.turns.length, 'answer')} so far</span></div><div class="a"><span class="w">${me ? `${t || `<span class="gh">${r.l}</span>`}<i class="cu"></i>` : `<span class="e">${botAv()}</span> <span class="gh">…</span>`}</span>${h && me ? hintTxt(h) : ''}</div></div>`);
+      + (rev ? '' : `<div class="tk-r tk-on${me ? '' : ' wait'}${me && xBtn() ? ' has-x' : ''}"><div class="c"><span>${me ? 'Your turn' : `${esc(botFirst())}'s turn`}</span><span class="tk2">${plural(r.turns.length, 'answer')} so far</span></div><div class="a"><span class="w">${me ? `${t || `<span class="gh">${r.l}</span>`}<i class="cu"></i>` : `<span class="e">${botAv()}</span> <span class="gh">…</span>`}</span>${h && me ? hintTxt(h) : ''}</div>${me ? xBtn() : ''}</div>`);
   }
   function paintRows() { const e = $('#tkRows'); e.classList.toggle('ry', rally()); e.innerHTML = rally() ? rallyHtml() : R().cats.map(rowHtml).join(''); fitRows(); const c = $('#tkChips'); if (c) c.scrollTop = M.phase === 'reveal' ? 0 : c.scrollHeight; }
   function paintCur() { if (rally()) { paintRows(); return; } const e = $$('#tkRows .tk-r')[M.a], d = document.createElement('div'); d.innerHTML = rowHtml(R().cats[M.a], M.a); e.replaceWith(d.firstElementChild); fitRows(); }
@@ -378,9 +382,25 @@
     render(); say(`${esc(catName(old))} is now ${esc(catName(id))}`, 'info', 2400); save();
   });
   function bought(p) { M.hints++; M.spent += p; M.coins -= p; }
-  $('#tkRows').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
-  $('#tkKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', '⌫ZXCVBNM✓'].map(r => `<div class="kd-kr">${[...r].map(c => c === '✓' ? '<button class="kd-k en" type="button" tabindex="-1" data-k="✓">ENTER</button>' : `<button class="kd-k${c === '⌫' ? ' wide' : ''}" type="button" tabindex="-1" data-k="${c}"${c === '⌫' ? ' aria-label="Backspace"' : ''}>${c}</button>`).join('')}</div>`).join('');
+  $('#tkRows').addEventListener('click', e => { if (e.target.closest('[data-x]')) { wipe(); return; } const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+  $('#tkKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', '⌫ZXCVBNM✓'].map(r => `<div class="kd-kr">${[...r].map(c => c === '✓' ? '<button class="kd-k en" type="button" tabindex="-1" data-k="✓">ENTER</button>' : `<button class="kd-k${c === '⌫' ? ' wide' : ''}" type="button" tabindex="-1" data-k="${c}"${c === '⌫' ? ' aria-label="Backspace; hold to clear" title="Hold to clear the whole word"' : ''}>${c}</button>`).join('')}</div>`).join('');
   $('#tkKb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; if (k.dataset.k === '⌫') back(); else if (k.dataset.k === '✓') submit(); else typeL(k.dataset.k); });
+  // hold ⌫ to clear the whole entry (v24, JM CD-218: 1.1.2). One small helper for every game's keyboard:
+  //   TopiKeys._holdClear(el, clearFn[, sel])   el = the ⌫ key, or the keyboard with sel = its ⌫ key ('[data-k="⌫"]')
+  // A short tap works as before. After half a second clearFn runs, the key shows .held, and the click that follows is swallowed.
+  function holdClear(el, clearFn, sel) {
+    let t = 0, done = false, key = null, x = 0, y = 0; const stop = () => { clearTimeout(t); t = 0; if (key) key.classList.remove('held'); key = null; };
+    el.style.webkitTouchCallout = 'none'; el.style.webkitUserSelect = el.style.userSelect = 'none';
+    el.addEventListener('pointerdown', e => {
+      stop(); done = false; const k = sel ? e.target.closest(sel) : el; if (!k || (e.button !== undefined && e.button > 0) || e.isPrimary === false) return; key = k; x = e.clientX; y = e.clientY;
+      t = setTimeout(() => { t = 0; done = true; if (key) key.classList.add('held'); try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) { /* not allowed */ } clearFn(); }, 500);
+    });
+    el.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x, e.clientY - y) > 24) stop(); });
+    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(n, stop);
+    el.addEventListener('contextmenu', e => { if (key || done) e.preventDefault(); });
+    el.addEventListener('click', e => { if (!done) return; done = false; if (sel ? e.target.closest(sel) : true) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+  holdClear($('#tkKb'), wipe, '[data-k="⌫"]');
   function paintKeys() { $('#tkKb').classList.toggle('wait', M.phase !== 'play' || !!M.call || !myTurn()); $('#tkKb .en').classList.toggle('lit', !!M.typed || (!rally() && !openN())); }
   const shake = () => { const e = rally() ? $('#tkRows .tk-r') : $$('#tkRows .tk-r')[M.a]; if (e) { e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); } };
 
@@ -493,33 +513,60 @@
   // =====================================================================
   // TOPIKEYS CUSTOM WORDS (JM CD-217: 1.1.1): every ✋ word, to look over, change, move, delete or add
   // =====================================================================
+  // the search (v24, JM CD-218: 3.1.1–3.1.2) is the shared one (UI.finder: 📑 Sections, 🔎 Instances, green words). The old box looked only at the words the
+  // Player had let in, so a word from the game's own lists found nothing. Now it reads your words and, between games, the game's lists too
+  const typedOnly = v => { // how many words fit that count when typed but are never shown (the finder can't know them)
+    const s = v.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), whole = /^["“”].*["“”]$/.test(s.trim()), t = s.replace(/[^A-Z?*]/g, ''); if (t.replace(/[?*]/g, '').length < 2) return 0;
+    const re = new RegExp((whole ? '^' : '') + t.replace(/\*+/g, '.*').replace(/\?/g, '.') + (whole ? '$' : '')), shown = new Set(), out = new Set();
+    for (const id of IDS) for (const l in CATS[id].L) CATS[id].L[l].forEach((a, i) => a.forEach(w => { const k = norm(w); if (re.test(k)) (i > 2 ? out : shown).add(k); })); for (const k of shown) out.delete(k); for (const id in MY) for (const x of MY[id]) out.delete(norm(x[0])); return out.size;
+  };
+  const inGame = () => !!M && !M.done && playOn(), LIST_MAX = 80;
   const day = t => new Date(t).toISOString().slice(0, 10);
   function customWords() {
     try { builder(); } catch (e) { notReady(); return; }
-    const byName = IDS.slice().sort((a, b) => catName(a).localeCompare(catName(b))), opts = (sel, all) => (all ? `<option value="">ANY CATEGORY</option>` : '') + byName.map(id => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(catName(id))}</option>`).join(''); let q = '', cat = '', ed = null, del = '';
-    openModal(`<h2>📖 ${NM.topi} Custom Words</h2><p class="help-note">The words you let in with ✋. Every game accepts them from now on, in their category. Change, move or delete them here.</p>
-      <div class="tk-cwt"><span class="tk-cwq"><input type="text" id="tkCwQ" placeholder="🔎 Search" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" id="tkCwX" aria-label="Clear the search" hidden>✕</button></span><select id="tkCwC" aria-label="Category">${opts('', true)}</select></div>
+    const byName = IDS.slice().sort((a, b) => catName(a).localeCompare(catName(b))), opts = (sel, all) => (all ? `<option value="">ANY CATEGORY</option>` : '') + byName.map(id => `<option value="${id}"${id === sel ? ' selected' : ''}>${esc(catName(id))}</option>`).join(''); let cat = '', ed = null, del = '', view = null;
+    openModal(`<h2>📖 ${NM.topi} Custom Words</h2><p class="help-note">The words you let in with ✋. Every game accepts them from now on, in their category. Change, move or delete them here. The search reads the game's own lists too.</p>
+      <div class="tk-cwt" style="grid-template-columns:minmax(0,1fr)"><select id="tkCwC" aria-label="Category">${opts('', true)}</select></div>
       <div class="tk-cwn" id="tkCwN"></div><div class="tk-cwl" id="tkCwL"></div>
       <div class="tk-cwa"><input type="text" id="tkCwW" placeholder="Add a word" maxlength="28" autocomplete="off" autocapitalize="characters" spellcheck="false"><select id="tkCwK" aria-label="Category of the new word">${opts('')}</select><button class="btn" type="button" data-a="add">➕ Add</button></div><p class="tk-cwm" id="tkCwM" aria-live="polite"></p>
       <div class="row"><button class="btn" type="button" data-a="copy">📋 Copy for Claude</button><button class="btn primary" type="button" data-a="close">Close</button></div>`, 'tk-cw', { close: () => { if (screenOn() && !$('#tkSetup').hidden) paintSetup(); } });
     const msg = (t, bad) => { $('#tkCwM').textContent = t; $('#tkCwM').classList.toggle('bad', !!bad); };
     const clean = s => String(s).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]S\b/g, '_S').replace(/['’.]/g, '').replace(/[^A-Z]+/g, '_').replace(/^_+|_+$/g, '');
     const check = (w, id, skip) => norm(w).length < 3 ? 'Three letters or more, please' : BLOCK.has(norm(w)) ? 'That word has no place in this game' : CATS[id].m.has(key(w)) ? `${say1(w)} is on the ${catName(id)} list already` : (MY[id] || []).some(x => x !== skip && key(x[0]) === key(w)) ? `${say1(w)} is one of your words already` : '';
+    const green = (t, re) => { let o = '', a = 0; re.lastIndex = 0; for (const m of t.matchAll(re)) { if (!m[0]) continue; o += esc(t.slice(a, m.index)) + '<mark class="hps-m">' + esc(m[0]) + '</mark>'; a = m.index + m[0].length; } return o + esc(t.slice(a)); };
+    const shownOf = id => Object.keys(CATS[id].L).sort().flatMap(l => CATS[id].L[l].slice(0, 3).flat().map(say1).sort());
+    const listHtml = () => { // a category of the game's lists, opened from the search: the words that fit, or all of them
+      const fits = t => { view.re.lastIndex = 0; return view.re.test(t); }, all = shownOf(view.id), hit = fits(catName(view.id)) ? [] : all.filter(fits), // found by the category's name: all its words
+         ws = hit.length ? hit : all, more = ws.length - LIST_MAX;
+      return `<div id="tkCwV" style="margin:0 4px"><p class="tk-cwh"><b>${esc(catName(view.id))}, on the game's lists: ${plural(ws.length, 'word')}${hit.length ? ' found' : ''}</b> (always accepted; no need to add them)</p><p class="tk-cwh">${ws.slice(0, LIST_MAX).map(w => green(w, view.re)).join(' · ')}${more > 0 ? ` … and ${UI.fmtN(more)} more` : ''}</p></div>`;
+    };
     const paint = () => {
-      const rows = byName.filter(id => !cat || id === cat).flatMap(id => (MY[id] || []).map((x, i) => ({ id, i, x }))).filter(r => !q || say1(r.x[0]).includes(q) || norm(r.x[0]).includes(norm(q) || '~')).sort((a, b) => a.x[0].localeCompare(b.x[0])); const n = myN();
+      const rows = byName.filter(id => !cat || id === cat).flatMap(id => (MY[id] || []).map((x, i) => ({ id, i, x }))).sort((a, b) => a.x[0].localeCompare(b.x[0])); const n = myN();
       $('#tkCwN').textContent = n ? (rows.length === n ? plural(n, 'word') : `${rows.length} of ${plural(n, 'word')}`) : 'No custom words yet. Say "✋ It counts" in a game, or add one below.';
       $('#tkCwL').innerHTML = rows.map(r => { const k = r.id + '|' + r.x[0]; return ed === k ? `<div class="r ed" data-k="${esc(k)}"><input type="text" id="tkCwE" value="${esc(say1(r.x[0]))}" maxlength="28" autocomplete="off" autocapitalize="characters" spellcheck="false"><select id="tkCwEc">${opts(r.id)}</select><button class="btn" type="button" data-a="save">✓ Save</button><button class="btn" type="button" data-a="cancel">✕</button></div>`
-        : `<div class="r" data-k="${esc(k)}"><b>${esc(say1(r.x[0]))}</b><span>${esc(catName(r.id))} · ${day(r.x[1])}</span><button class="btn" type="button" data-a="edit" aria-label="Edit ${esc(say1(r.x[0]))}">✎</button><button class="btn${del === k ? ' sure' : ''}" type="button" data-a="del" aria-label="Delete ${esc(say1(r.x[0]))}">${del === k ? 'Delete?' : '🗑'}</button></div>`; }).join('');
+        : `<div class="r" data-k="${esc(k)}"><b>${esc(say1(r.x[0]))}</b><span>${esc(catName(r.id))} · ${day(r.x[1])}</span><button class="btn" type="button" data-a="edit" aria-label="Edit ${esc(say1(r.x[0]))}">✎</button><button class="btn${del === k ? ' sure' : ''}" type="button" data-a="del" aria-label="Delete ${esc(say1(r.x[0]))}">${del === k ? 'Delete?' : '🗑'}</button></div>`; }).join('') + (view ? listHtml() : '');
     };
-    paint(); $('#tkCwQ').addEventListener('input', e => { q = e.target.value.trim().toUpperCase(); e.target.classList.toggle('on', !!q); $('#tkCwX').hidden = !q; paint(); }); $('#tkCwX').addEventListener('click', () => { const e = $('#tkCwQ'); e.value = ''; e.dispatchEvent(new Event('input')); e.focus(); });
+    const flash = el => { if (!el) return; el.scrollIntoView({ block: 'center' }); el.classList.remove('hps-hit'); void el.offsetWidth; el.classList.add('hps-hit'); setTimeout(() => el.classList.remove('hps-hit'), 2600); };
+    const words = () => byName.flatMap(id => (MY[id] || []).slice().sort((a, b) => a[0].localeCompare(b[0])).map(x => ({ g: 'cw', gh: '✋ Your Custom Words', s: id, title: catName(id), t: say1(x[0]), solo: 1,
+      go: z => { cat = ''; $('#tkCwC').value = ''; $('#tkCwC').classList.remove('on'); ed = null; view = null; paint(); const el = [...$('#tkCwL').querySelectorAll('.r')].find(r => r.dataset.k === id + '|' + x[0]); if (el) { const t = el.querySelector('b'); t.innerHTML = green(t.textContent, z.re); } flash(el); } })));
+    const lists = () => inGame() ? [] : byName.flatMap(id => Object.keys(CATS[id].L).sort().map(l => ({ g: 'li', gh: "📖 On the game's lists", s: id, title: catName(id), t: CATS[id].L[l].slice(0, 3).flat().map(say1).join(' · '), // no peeking at answers during a game
+      go: z => { view = { id, re: z.re }; paint(); flash($('#tkCwV')); } })).filter(r => r.t));
+    const fnd = UI.finder({ host: $('#sheet'), scroll: $('#sheet'), after: $('#sheet h2'), ph: 'Search Custom Words', rows: () => [...words(), ...lists()] }), fq = fnd.bar.querySelector('.hps-q'), res = fnd.bar.nextElementSibling;
+    Object.assign(fq.style, { border: '0', background: 'transparent', padding: '0', borderRadius: '0' }); // not this window's own look for a text box
+    const note = () => { // what the finder can't say itself
+      const o = res.querySelector('.tk-cwh'); if (o) o.remove(); if (res.hidden) { if (!fq.value.trim() && view) { view = null; paint(); } return; } const n = inGame() ? 0 : typedOnly(fq.value), p = document.createElement('p'); p.className = 'tk-cwh';
+      p.textContent = inGame() ? "The game's own lists can be searched between games." : n ? `${plural(n, 'less common name')} not shown here also ${n === 1 ? 'fits' : 'fit'}. ${n === 1 ? 'It counts' : 'They count'} when typed.` : ''; if (p.textContent) res.appendChild(p);
+    };
+    for (const [el, ev] of [[fq, 'input'], [fq, 'keydown'], [res, 'click'], [fnd.bar, 'click']]) el.addEventListener(ev, () => setTimeout(note, 0), true);
+    paint();
     $('#tkCwC').addEventListener('change', e => { cat = e.target.value; e.target.classList.toggle('on', !!cat); if (cat) $('#tkCwK').value = cat; paint(); });
-    const add = () => { const w = clean($('#tkCwW').value), id = $('#tkCwK').value, bad = check(w, id); if (bad) { msg(bad, 1); return; } (MY[id] = MY[id] || []).push([w, Date.now()]); saveMy(); $('#tkCwW').value = ''; msg(`${say1(w)} added to ${catName(id)}`); paint(); };
-    const saveE = () => { const [id, w0] = ed.split('|'), x = MY[id].find(a => a[0] === w0), w = clean($('#tkCwE').value), to = $('#tkCwEc').value, bad = check(w, to, x); if (bad) { msg(bad, 1); return; } MY[id] = MY[id].filter(a => a !== x); (MY[to] = MY[to] || []).push([w, x[1]]); saveMy(); ed = null; msg(`Saved: ${say1(w)}, ${catName(to)}`); paint(); };
+    const add = () => { const w = clean($('#tkCwW').value), id = $('#tkCwK').value, bad = check(w, id); if (bad) { msg(bad, 1); return; } (MY[id] = MY[id] || []).push([w, Date.now()]); saveMy(); fnd.fresh(); $('#tkCwW').value = ''; msg(`${say1(w)} added to ${catName(id)}`); paint(); };
+    const saveE = () => { const [id, w0] = ed.split('|'), x = MY[id].find(a => a[0] === w0), w = clean($('#tkCwE').value), to = $('#tkCwEc').value, bad = check(w, to, x); if (bad) { msg(bad, 1); return; } MY[id] = MY[id].filter(a => a !== x); (MY[to] = MY[to] || []).push([w, x[1]]); saveMy(); fnd.fresh(); ed = null; msg(`Saved: ${say1(w)}, ${catName(to)}`); paint(); };
     $('#sheet').onkeydown = e => { if (e.key !== 'Enter' || !e.target.id) return; if (e.target.id === 'tkCwW') { e.preventDefault(); e.stopPropagation(); add(); } else if (e.target.id === 'tkCwE') { e.preventDefault(); e.stopPropagation(); saveE(); } };
     $('#sheet').onclick = e => {
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, r = b.closest('.r'), k = r && r.dataset.k; if (a !== 'del') del = '';
       if (a === 'close') { closeModal(); $('#sheet').onkeydown = null; if (screenOn() && !$('#tkSetup').hidden) paintSetup(); } else if (a === 'add') add(); else if (a === 'edit') { ed = k; paint(); $('#tkCwE').focus(); } else if (a === 'cancel') { ed = null; paint(); } else if (a === 'save') saveE();
-      else if (a === 'del') { if (del !== k) { del = k; paint(); return; } const [id, w] = k.split('|'); MY[id] = MY[id].filter(x => x[0] !== w); saveMy(); del = ''; msg(`${say1(w)} deleted`); paint(); }
+      else if (a === 'del') { if (del !== k) { del = k; paint(); return; } const [id, w] = k.split('|'); MY[id] = MY[id].filter(x => x[0] !== w); saveMy(); fnd.fresh(); del = ''; msg(`${say1(w)} deleted`); paint(); }
       else if (a === 'copy') { const t = `${NM.topi.toUpperCase()} CUSTOM WORDS (${plural(myN(), 'word')})\n` + byName.filter(id => (MY[id] || []).length).map(id => `${catName(id)}: ${MY[id].map(x => say1(x[0])).join(', ')}`).join('\n'); copy(t).then(ok => msg(ok ? '✓ Copied: paste it in the chat' : 'The browser blocked copying', !ok)); }
     };
   }
@@ -609,7 +656,7 @@
   const shrink = (e, min) => { e.style.fontSize = ''; let f = parseFloat(getComputedStyle(e).fontSize), n = 0; while (e.scrollWidth > e.clientWidth + .5 && f > min && n++ < 80) { f -= .5; e.style.fontSize = f + 'px'; } };
   function fitRows() {
     if (!M || !playOn()) return; const box = $('#tkRows'), H = box.clientHeight, n = M.phase === 'reveal' ? NC : NC + .5, h = rally() ? clamp(H * .3, 40, 84) : (H - 4 * parseFloat(getComputedStyle(box).rowGap || 5)) / n, big = innerWidth >= 700 && !side(); // the text follows the height of a row
-    box.style.setProperty('--h', clamp(h, 26, big ? 96 : 76) + 'px'); box.classList.toggle('noal', M.phase === 'reveal' && !rally() && h < 47);
+    box.style.setProperty('--h', clamp(h, 26, document.documentElement.classList.contains('mk-tab') ? 150 : big ? 96 : 76) + 'px'); box.classList.toggle('noal', M.phase === 'reveal' && !rally() && h < 47);
     $$('#tkRows .c').forEach(e => shrink(e, 8)); $$('#tkRows .a').forEach(e => shrink(e, 9)); $$('#tkRows .tk-v > span').forEach(e => shrink(e, 7)); $$('#tkRows .tk-r .al').forEach(e => shrink(e, 8.5)); ['#tkHT', '#tkHS'].forEach(q => shrink($(q), 9));
   }
   function fit() {
@@ -629,10 +676,11 @@
         <li>Open ${NM.topi} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li>The gold edge marks the category you are answering. Tap another one to go there, or <b>⏭ Skip</b> to the next open one. You can change an answer: tap its category and type another.</li>
         <li><b>✓ Done</b> ends the round early. With open categories it asks for a second tap.</li>
-        <li>There are 80 categories. A letter and a category come back together only after about 60 games.</li>`)}
+        <li>There are 87 categories, Taiwan and World History among them. A letter and a category come back together only after about 60 games.</li>`)}
       ${sec('Typing', `
         <li>The Key Letter is there already. Type the rest, or the whole word: both work. Leave out spaces, hyphens and apostrophes. <b>ENTER</b> sends the answer.</li>
         <li>One slip in a longer word is fine: GIRAFE is read as GIRAFFE.</li>
+        <li><b>✕</b> in the answer box clears everything you typed and haven't sent. So does <b>holding ⌫</b> for half a second.</li>
         <li><b>On a computer:</b> <kbd>Enter</kbd> answers, <kbd>↓</kbd> <kbd>↑</kbd> change the category, <kbd>Esc</kbd> clears, <kbd>Space</kbd> pauses, and <kbd>Enter</kbd> twice is Done or Next. On a ✋ question: <kbd>Y</kbd> or <kbd>N</kbd>.</li>`)}
       ${sec('Scoring', `
         <li>An answer pays <b>${PTS} points</b>. A <b>💎 rare find</b>, one of the less common answers, pays <b>${PTS + RARE}</b>.</li>
@@ -672,7 +720,7 @@
   }
 
   window.TopiKeys = {
-    setup: showSetup, newGame, help, words: customWords,
+    setup: showSetup, newGame, help, words: customWords, _holdClear: holdClear,
     lobby: () => ({ games: st.games, played: st.matches + st.rallies, pct: st.matches + st.rallies ? Math.round(100 * (st.won + st.rwon) / (st.matches + st.rallies)) + '%' : '–', best: st.best || '–', unf: unfinished() ? unfText() : '', last: st.games ? lastLine() : '', fresh: !st.games && !M }),
     _t: { get M() { return M; }, set M(v) { M = v; }, get CATS() { return builder(); }, LV, cs, st, MY: () => MY, judge, judgeRow, deal, dealRally, pairsOf, playable, rallyOk, botPlan, roundPts, dayOf, rallyN, rallyLeft, shownPool, obvious, takenOf, key, same, near, near2, fits, look, say1, tick, bell, typeL, submit, rule, go, step, finish, next, start, newMatch, showPlay, showRes, showSetup, setPause, render, fit, builder, hush: v => { hush = v; } }
   };

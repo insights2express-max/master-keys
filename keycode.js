@@ -827,7 +827,7 @@
       // kd-d3) until the cells are a good size; on a small phone the cells may then get narrower, but stay tall enough to tap.
       const low = UI.low(), ph = W < 500 || low, short = H < 700, good = ph ? 25 : wd ? 34 : 34, kh = low ? Array(5).fill(Math.max(24, Math.min(44, Math.floor((H - 196) / 3)))) : [wd ? (short ? 40 : 46) : ph ? (short ? 38 : 42) : short ? 44 : 54, ph ? 40 : short ? 40 : 46, ph ? 38 : 40, ph ? 36 : 36, 36];
       const min = ph ? 19 : 24, Lmax = Math.max(...R.pairs.flatMap(p => p.c.split(' ').map(w => w.length).concat([p.a.length + 1.4])));
-      const key = [W, H, R.p.join('')].join('|'), step = d => { for (let i = 1; i < 5; i++) SEC.classList.toggle('kd-d' + i, d >= i); if (d < 4) peek(false); SEC.classList.toggle('kc-slim', d >= 2); $('#kdKb').style.setProperty('--kh', Math.min(kh[0], kh[d]) + 'px'); };
+      const key = [W, H, R.p.join(''), UI.tab && UI.tab() ? $('#kdKb').style.getPropertyValue('--tk') : ''].join('|'), step = d => { for (let i = 1; i < 5; i++) SEC.classList.toggle('kd-d' + i, d >= i); if (d < 4) peek(false); SEC.classList.toggle('kc-slim', d >= 2); $('#kdKb').style.setProperty('--kh', Math.min(kh[0], kh[d]) + 'px'); };
       const size = lo => { // the largest cells at this step that show every pair, or 0
         const top = Math.max(lo, Math.min(low ? 34 : wd ? 46 : ph ? 32 : 48, Math.floor((bd.clientWidth - 18) / (Lmax * 1.12))));
         for (let cw = top; cw >= lo; cw--) { bd.style.setProperty('--cw', cw + 'px'); bd.style.setProperty('--ch', Math.max(cw, ph ? (fitTry > 3 ? 22 : 24) : 0) + 'px'); if (bd.scrollHeight <= bd.clientHeight + 1 && bd.scrollWidth <= bd.clientWidth + 1) return cw; }

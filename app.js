@@ -15,7 +15,8 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v23b'; // Project CP: shown as a pill beside the title and in the browser tab
+  window.addEventListener('resize', () => setIh()); // v24: first in line, before every game's own fitting
+  const APP_VER = 'v24'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg', topi: 'icons/topikeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -733,11 +734,21 @@
   setLook($('#game'), settings.btn); setLook($('#ckSetup .mk-looks'), settings.btn);
   // v10 (JM CD-79: 1.3): Screen lives in ⚙ Master Keys settings in the Lobby (it changes every game); ⚙ in CrossKeys keeps a copy
   const SCREEN_OPTS = '<option value="auto">Auto (follows your device)</option><option value="light">Light</option><option value="dark">Dark</option><option value="night">Night (dimmest)</option>';
+  // v24 (JM CD-216: 1.2): an installed copy keeps the old "upright only" rule until Android refreshes it. In full screen the page may choose the
+  // direction itself (Android only: iPhone and iPad offer neither, so the button is not shown there).
+  const canTurn = () => !!(document.fullscreenEnabled && screen.orientation && screen.orientation.lock && matchMedia('(pointer: coarse)').matches);
+  async function turnScreen() {
+    if (document.fullscreenElement) { try { screen.orientation.unlock(); } catch (e) { /* nothing to undo */ } document.exitFullscreen().catch(() => {}); return; }
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { toast('Full screen is not allowed here', 'bad', 2600); return; }
+    try { await screen.orientation.lock('landscape'); } catch (e) { toast('Full screen is on: now turn your device', 'you', 2800); }
+  }
   function suiteSettings() {
     openModal(`<h2>⚙ ${NM.suite} settings</h2>
       <label class="field"><span class="lbl">Screen</span><select id="mkScreen">${SCREEN_OPTS}</select></label>
       <p class="help-note"><b>Auto</b> follows your device's light or dark setting; <b>Light</b> and <b>Dark</b> stay put; <b>Night</b> is the dimmest look, for playing in the dark. It changes every game at once.</p>
       <label class="field mk-vib"><input type="checkbox" id="mkVib"${buzzOn() ? ' checked' : ''}> <span>📳 <b>Buzz</b> on each letter you swipe (KeyCubes, Hidden Keys, KeyRing; Android phones: iPhone and iPad don't allow it)</span></label>
+      ${canTurn() ? `<div class="row mk-turn"><button class="btn" data-k="turn" type="button">${document.fullscreenElement ? '✕ Leave full screen' : '⛶ Full screen, sideways'}</button></div>
+      <p class="help-note">Turns the screen on its side and hides the browser's and the phone's bars, so a game gets the whole screen. It works even when the app itself does not turn yet. Android's Back button (or this button) ends it.</p>` : ''}
       <h3 class="res-h">💾 Your progress</h3>
       <p class="help-note">Kept on this device since <b>${esc(sinceTxt())}</b>: your 🪙 ${fmtN(coins.bal)} coins, bests, stats, History, settings and unfinished games. The app keeps a <b>second copy</b> by itself and puts it back if the first is ever lost. (Deleting the app's icon on an iPad or iPhone deletes both.)</p>
       <div class="row mk-upd"><button class="btn" data-k="update" type="button">🔄 Check for updates</button><span id="mkUpd" role="status">${APP_VER}</span></div>
@@ -754,6 +765,7 @@
       if (e.target.closest('[data-a]')) return closeModal();
       const k = e.target.closest('[data-k]'); if (!k) return;
       const box = $('.mk-bkbox'), ta = $('#mkBkTxt');
+      if (k.dataset.k === 'turn') { turnScreen(); closeModal(); return; }
       if (k.dataset.k === 'update') {
         const out = $('#mkUpd'); out.textContent = 'Looking…';
         checkUpdate(true).then(r => { out.textContent = r === 'new' ? 'A new version is ready: tap the bar below' : r === 'none' ? `${APP_VER} is the latest version` : r === 'off' ? 'No connection: try again later' : 'This copy does not update by itself'; });
@@ -1412,7 +1424,7 @@
     if (!G || $('#game').hidden) return;
     placeControls(); // v08p
     const dock = $('#dock');
-    dock.classList.remove('compact');
+    dock.classList.remove('compact', 'fit1');
     const n = G.settings.hand, cs = getComputedStyle(dock);
     // (40 px spare: "Pass" grows to "Done · 3" during a turn)
     // v08q (CD-59: 1.4a): on upright tablets DONE sits under the hand, so the hand gets the full width, tiles up to grid size
@@ -1420,7 +1432,13 @@
     const cel = $('#board .cell');
     dock.style.setProperty('--tcell', Math.max(40, (cel && cel.offsetWidth) || ui.cell) + 'px');
     const avail = dock.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (below ? 0 : $('#actions').offsetWidth + 40);
-    const compact = (avail - 6 * (n - 1)) / n < 40;
+    let compact = (avail - 6 * (n - 1)) / n < 40;
+    // v24 (JM CD-216: 1.1.1.2): a phone held sideways: Done is always on the screen. The rows are measured; too tall = lower buttons, then ⋯ More
+    if (low()) {
+      const over = () => { const d = dock.getBoundingClientRect(), k = $('#rack').getBoundingClientRect(), b = $('#actions').getBoundingClientRect(); return b.bottom > Math.min(innerHeight, d.bottom) - 2 || k.top < d.top - 1; };
+      if (over()) dock.classList.add('fit1');
+      if (!compact && over()) compact = true;
+    }
     dock.classList.toggle('compact', compact);
     $('#game').classList.toggle('compact', compact);
     if (!compact) setMore(false);
@@ -2278,7 +2296,64 @@
   // v13g (JM CD-150: 2.6.1; CD-151: 2.1a, 2.2: the standard for any word list): on a computer ↑ / ↓ scroll a word list one
   // row at a time (hold to keep going), Page Up / Page Down a screenful. It scrolls whichever box around the list scrolls.
   // Returns true when it took the key. (CrossKeys keeps ↑ / ↓ for zoom, CD-54.)
+  // v24: --ih = the height really visible (100vh also counts what is behind a phone browser's address bar); mk-low / mk-vlow = a phone held
+  // sideways / one with less than 345 px of height. This listener is the first, so every game's own fitting sees the new values.
+  function setIh() { const r = document.documentElement; r.style.setProperty('--ih', innerHeight + 'px'); r.classList.toggle('mk-low', low()); r.classList.toggle('mk-vlow', low() && innerHeight < 345); r.classList.toggle('mk-tab', tab()); }
+  const tab = () => Math.min(innerWidth, innerHeight) >= 600 && matchMedia('(pointer: coarse)').matches; // v24: a tablet (touch, not a mouse)
   const low = () => innerHeight < 480 && innerWidth > innerHeight && innerWidth >= 540; // v22a (JM CD-215: 4.1.2): a phone held sideways (style.css: the same numbers)
+  setIh();
+
+  // v24 (JM CD-218: 5.2.1): THE KEYBOARD ON TABLETS, one part for every game with one (LockWord has had its own ⇕ since v08). It takes the full
+  // width of its column, its keys grow into the free space, and the ⇕ handle above it makes them taller (drag up) or shorter (drag down);
+  // two taps on the handle = back to the usual size. One size for every game, kept on this device ('cd.kbSize': 0 = lowest, 1 = tallest).
+  const KBR = { lo: 44, def: .8 };
+  const kbShare = () => { const f = store.get('cd.kbSize', KBR.def); return typeof f === 'number' && f >= 0 && f <= 1 ? f : KBR.def; };
+  // the tallest keys: at most 1.3 × as tall as wide (1.65 beside the board), the board keeps 40% of the screen when it is above the keys, and all stays on the screen
+  function kbMax(kb) {
+    const k = kb.querySelector('.kd-k'), main = kb.parentElement, bd = main.children[1], side = bd && bd.getBoundingClientRect().left < kb.getBoundingClientRect().left - 60;
+    const w = k ? k.offsetWidth : 60, extra = kb.offsetHeight - 3 * (parseFloat(kb.style.getPropertyValue('--tk')) || KBR.lo);
+    let room; const box = kb.getBoundingClientRect(), mb = main.getBoundingClientRect(), pb = parseFloat(getComputedStyle(main).paddingBottom) || 0;
+    if (side) { const above = [...main.children].filter(e => e !== kb && e !== bd && e.offsetParent && e.getBoundingClientRect().left > box.left - 30 && !e.classList.contains('kc-tip')); room = mb.height - pb - 8 - above.reduce((s, e) => s + (e.classList.contains('kc-msg') || /msg/.test(e.className) ? 46 : e.offsetHeight) + 14, 0) - extra; }
+    else room = innerHeight * .4 - extra;
+    return Math.max(KBR.lo, Math.min(110, Math.round(w * (side ? 1.65 : 1.3)), Math.floor(room / 3)));
+  }
+  let kbBusy = false;
+  function kbSize(kb, share) {
+    if (!kb.querySelector('.kb-grip')) { const g = document.createElement('div'); g.className = 'kb-grip'; g.title = 'Key size: drag up for taller keys, down for shorter; two taps = the usual size'; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<span>⇕</span>'; kb.appendChild(g); }
+    kb.classList.add('rsz'); if (!kb.style.getPropertyValue('--tk')) kb.style.setProperty('--tk', KBR.lo + 'px');
+    const mx = kbMax(kb), n = Math.round(KBR.lo + share * (mx - KBR.lo)); kb._mx = mx;
+    if (Math.abs(n - parseFloat(kb.style.getPropertyValue('--tk'))) < 1) return false;
+    kb.style.setProperty('--tk', n + 'px'); return true;
+  }
+  function kbFitAll() {
+    if (kbBusy) return; const on = tab(); let ch = false;
+    document.querySelectorAll('.kd-kb').forEach(kb => {
+      if (!on) { if (kb.classList.contains('rsz')) { kb.classList.remove('rsz'); kb.style.removeProperty('--tk'); const g = kb.querySelector('.kb-grip'); if (g) g.remove(); ch = true; } return; }
+      if (kb.offsetParent && kbSize(kb, kbShare())) ch = true;
+    });
+    if (ch) { kbBusy = true; window.dispatchEvent(new Event('resize')); kbBusy = false; } // the games fit their boards to what is left
+  }
+  window.addEventListener('load', () => {
+    window.addEventListener('resize', () => { if (!kbBusy) requestAnimationFrame(kbFitAll); });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!kbBusy) requestAnimationFrame(kbFitAll); }); document.querySelectorAll('.kd-kb').forEach(k => ro.observe(k)); }
+    kbFitAll();
+  });
+  // v24 (JM CD-218: 1.1.2): hold ⌫ for half a second = the whole entry goes, in every game where you type a word (TopiKeys has its own).
+  // It simply taps ⌫ until the entry is empty; the tap that ends the hold does nothing more.
+  { let t = 0, held = false, key = null; const SEL = ':is(#akKb, #clKb, #kpKb, #xlKb) [data-k="⌫"], #vtKb [data-k="Backspace"]';
+    const stop = () => { clearTimeout(t); t = 0; };
+    document.addEventListener('pointerdown', e => { stop(); held = false; key = e.target.closest ? e.target.closest(SEL) : null; if (!key) return; const k = key.dataset.k, kb = key.closest('[id]').id; t = setTimeout(() => { for (let i = 0; i < 16; i++) { const b = document.querySelector('#' + kb + ' [data-k="' + k + '"]'); if (b) b.click(); } held = true; buzz(); }, 500); }, true);
+    document.addEventListener('pointerup', stop, true); document.addEventListener('pointercancel', stop, true);
+    document.addEventListener('click', e => { if (held && e.isTrusted && e.target.closest && e.target.closest(SEL)) { e.preventDefault(); e.stopPropagation(); } if (e.isTrusted) held = false; }, true);
+    document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest(SEL)) e.preventDefault(); }, true);
+  }
+  { let dg = null;
+    document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('.kb-grip'); if (!g) return; e.preventDefault(); e.stopPropagation(); const kb = g.parentElement; dg = { g, kb, y: e.clientY, h: parseFloat(kb.style.getPropertyValue('--tk')) || KBR.lo, moved: false }; try { g.setPointerCapture(e.pointerId); } catch (x) { /* a nicety */ } g.classList.add('on'); }, true);
+    document.addEventListener('pointermove', e => { if (!dg) return; const mx = dg.kb._mx || KBR.lo + 1, h = Math.max(KBR.lo, Math.min(mx, dg.h + (dg.y - e.clientY) / 3)); if (Math.abs(e.clientY - dg.y) > 4) dg.moved = true; if (!dg.moved || mx <= KBR.lo) return;
+      store.set('cd.kbSize', Math.round(100 * (h - KBR.lo) / (mx - KBR.lo)) / 100); dg.kb.style.setProperty('--tk', Math.round(h) + 'px'); kbBusy = true; window.dispatchEvent(new Event('resize')); kbBusy = false; }, true);
+    const end = () => { if (!dg) return; const d = dg; dg = null; d.g.classList.remove('on'); if (d.moved) return; const now = Date.now(); if (now - (KBR.tap || 0) < 400) { store.set('cd.kbSize', KBR.def); KBR.tap = 0; kbFitAll(); } else KBR.tap = now; };
+    document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+  }
   function fitText(max, min, set, fits) { let f = max; for (set(f); f > min && !fits(); set(f)) f = Math.max(min, f - 1); return f; } // v21a (JM): clue text as large as its card allows, shared by the side-by-side games
   function scrollList(e, el) {
     if (!el || !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -2458,7 +2533,8 @@
       ${sec('The Lobby', `
         <li>The Lobby is the first screen: the ${NM.suite} title, ${go('You')}, your ${go('Coins', 'coins')}, and one card per game.</li>
         <li>The small buttons in the top corner: the speaker ${go('Sound')}, 📜 ${go('Game History')}, ⚙ ${go(NM.suite + ' Settings')} and ? (this window).</li>
-        <li><b>🔎 Search</b>: the box at the top of every How To Play window searches <b>every game's</b> How To Play at once. Type a word or two (in any order; put "quotes" around a phrase). Results come grouped by window, this one first; tap one to open its window at that line, which flashes with your words marked. <b>◂ Results</b> takes you back to the list, and ✕ clears the search.</li>
+        <li><b>🔎 Search</b>: the box under the title in the Lobby searches the games, the Lobby's buttons, the settings, every game's Setup choices and <b>every game's</b> How To Play. The box at the top of each How To Play window searches all of them, that window first. <b>📑 Sections</b> lists the parts that hold your words; <b>🔎 Instances</b> lists every match, one line each. Your words show in <b>green</b>. Tap a result to go there; <b>◂ Results</b> brings the list back; ✕ clears the search.</li>
+        <li>Words can come in any order. <b>?</b> stands for one letter, <b>*</b> for any letters, and <b>"quotes"</b> find whole words only.</li>
         <li><b>A–Z</b> / <b>Z–A</b> beside "Games" (with the number of games in parentheses) sorts the game cards by name (A–Z is the standard; your choice is remembered). <b>Manual</b> is your own order: drag a card by its <b>⠿</b> handle (on a touch screen you can also hold the card for a moment, then drag). Dragging a card switches to Manual by itself.</li>
         <li><b>☆ Favorites:</b> tap the star below a card's blue chevron. Starred games move to their own <b>★ Favorites</b> section above the others; tap the star again to take one out. The sort buttons work in both sections, and you can drag a card from one section to the other.</li>
         <li><b>☰</b> in every game takes you back to the Lobby. An unfinished game is kept, ready to resume.</li>`)}
@@ -2477,7 +2553,11 @@
       ${sec(NM.suite + ' Settings', `
         <li><b>⚙</b> in the Lobby's top corner holds the settings that change every game.</li>
         <li><b>Screen</b>: <b>Auto</b> follows your device's light or dark setting; <b>Light</b> and <b>Dark</b> stay put; <b>Night</b> is the dimmest look (charcoal grays) for playing in the dark. ⚙ inside ${NM.cross} changes it too.</li>
+        <li><b>⛶ Full screen, sideways</b> (Android): turns the screen on its side and hides the phone's bars, so a game gets the whole screen. The Back button ends it.</li>
         <li>Each game's own settings are on its Setup screen and in the ⚙ inside the game.</li>`)}
+      ${sec('The Keyboard', `
+        <li><b>Hold ⌫</b> for half a second to erase the whole word you're typing.</li>
+        <li><b>Key size on a tablet:</b> drag the <b>⇕</b> handle above the keys up for taller keys, down for shorter ones. Two taps on it bring back the usual size. The size is remembered, and it's the same in every game except ${NM.lock}, which has its own ⇕ beside its buttons.</li>`)}
       ${sec('Coins', `
         <li><b>🪙 Coins</b> are one currency shared by every game. You start with <b>${COIN.start}</b>. Your balance shows in the Lobby and inside each game; tap it for details and your latest coins.</li>
         <li>You earn coins by playing well (finishing turns quickly in timed ${NM.cross} games, winning, solving ${NM.lock} words, clearing ${NM.ring} Rings and finding bonus words, winning ${NM.cubes || 'KeyCubes'}, ${NM.hidden || 'Hidden Keys'} and ${NM.code || 'KeyCode'} rounds and ${NM.mates || 'KeyMates'}, ${NM.steps || 'KeySteps'}, ${NM.xl || 'CrossLock'}, ${NM.clues || 'PassKeys'}, ${NM.alpha || 'AlphaKeys'} and ${NM.topi || 'TopiKeys'} Duels) and spend them on help like hints. Coin buttons are <b>blue</b> and take <b>two taps</b>, so you never spend by accident. Each game's How To Play has the details.</li>`)}
@@ -2506,7 +2586,7 @@
     const R = E.RULES;
     const hintC = R.hintCost, wrongMin = R.wrongPenalty;
     const idOf = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const sec = (title, body) => { return `<section class="help-sec" data-sec="${idOf(title)}"><button class="help-h" type="button" aria-expanded="false">${title}<span class="hc" aria-hidden="true">▸</span></button><div class="help-b"><div><ul>${body}</ul></div></div></section>`; };
+    const sec = (title, body) => { return `<section class="help-sec" data-sec="${idOf(title)}"><button class="help-h" type="button" aria-expanded="false"><span class="hh">${title}</span><span class="hc" aria-hidden="true">▸</span></button><div class="help-b"><div><ul>${body}</ul></div></div></section>`; };
     // a link to another section: opens it (closing the others) and scrolls to it
     const go = (title, label) => `<a class="help-link" href="#" data-go="${idOf(title)}">${label || title}</a>`;
     const chip = k => (k === cur ? ' <span class="chip">this game</span>' : '');
@@ -2681,7 +2761,7 @@
   // v08f (JM CD-37: 5.1): How To Play sections, shared with LockWord. helpSec() draws one closed section;
   // helpClick() opens a tapped heading (closing the others) or follows a link to a section. Returns true if it acted.
   const helpId = title => title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const helpSec = (title, body) => `<section class="help-sec" data-sec="${helpId(title)}"><button class="help-h" type="button" aria-expanded="false">${title}<span class="hc" aria-hidden="true">▸</span></button><div class="help-b"><div><ul>${body}</ul></div></div></section>`;
+  const helpSec = (title, body) => `<section class="help-sec" data-sec="${helpId(title)}"><button class="help-h" type="button" aria-expanded="false"><span class="hh">${title}</span><span class="hc" aria-hidden="true">▸</span></button><div class="help-b"><div><ul>${body}</ul></div></div></section>`;
   function helpClick(e) {
     const sheet = $('#sheet');
     const openSec = (s, open) => {
@@ -2749,84 +2829,147 @@
     sh.onclick = keep; // reading a window set its tap handler: put this window's back
     return out;
   }
-  const helpTerms = q => (String(q).toLowerCase().match(/"[^"]+"|\S+/g) || []).map(t => t.replace(/"/g, '').trim()).filter(Boolean);
-  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // marks the search words in escaped HTML text (never inside a tag)
-  const markTerms = (html, terms) => !terms.length ? html : html.replace(new RegExp(`(${terms.map(reEsc).join('|')})(?![^<]*>)`, 'gi'), '<mark>$1</mark>');
-  function helpSnip(t, terms) {
-    const lo = t.toLowerCase(), at = Math.max(0, Math.min(...terms.map(x => { const i = lo.indexOf(x); return i < 0 ? 1e9 : i; })));
-    let a = 0, b = t.length;
-    if (t.length > 170) { a = Math.max(0, at - 60); b = Math.min(t.length, a + 170); }
-    return (a > 0 ? '…' : '') + markTerms(esc(t.slice(a, b)), terms) + (b < t.length ? '…' : '');
+  // v24 (JM CD-218, additional edits 1.1–1.2; the pattern of JM's Cortex app): ONE SEARCH for the Lobby and every How To Play, with two
+  // tabs: 📑 Sections (the parts that hold the words) and 🔎 Instances (every match, one line each), the words in green.
+  // ? = one letter, * = any letters, "quotes" = whole words; words can come in any order. fndTerms() gives one pattern per word.
+  const FND_LB = (() => { try { return !!new RegExp('(?<!a)b', 'u'); } catch (e) { return false; } })(); // older iPads can't look behind
+  const fndTerms = q => (String(q).match(/"[^"]+"|[^\s"]+/g) || []).map(t => {
+    const whole = t[0] === '"', x = whole ? t.slice(1, -1).trim() : (/[^*?]/.test(t) ? t : '');
+    if (!x) return '';
+    const p = x.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+').replace(/['’]/g, "['’]").replace(/\*/g, "[\\p{L}\\p{N}'’-]*").replace(/\?/g, '\\p{L}');
+    return whole ? (FND_LB ? '(?<![\\p{L}\\p{N}])' : '') + p + '(?![\\p{L}\\p{N}])' : p;
+  }).filter(Boolean);
+  const fndRe = terms => new RegExp(terms.join('|'), 'giu');
+  const fndHas = (t, res) => res.every(r => r.test(t));
+  const fndCount = (t, re) => { re.lastIndex = 0; let n = 0, m; while ((m = re.exec(t))) { if (!m[0]) { re.lastIndex++; continue; } n++; } return n; };
+  const fndMark = (t, re) => { re.lastIndex = 0; let o = '', a = 0, m; while ((m = re.exec(t))) { if (!m[0]) { re.lastIndex++; continue; } o += esc(t.slice(a, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; a = m.index + m[0].length; } return o + esc(t.slice(a)); };
+  function fndSnip(t, re) {
+    re.lastIndex = 0; const m = re.exec(t), at = m ? m.index : 0; let a = 0, b = t.length;
+    if (t.length > 190) { a = Math.max(0, at - 70); b = Math.min(t.length, a + 190); if (a) { const sp = t.indexOf(' ', a); if (sp > 0 && sp < at) a = sp + 1; } }
+    return (a > 0 ? '… ' : '') + fndMark(t.slice(a, b), re) + (b < t.length ? '…' : '');
   }
-  function helpSearchBar(sh) {
-    const here = helpKeyOf(sh), h2 = $('h2', sh);
+  // marks the words in an element's own text (links and icons stay as they are); fndClear takes the marks out again
+  function fndPaint(el, re) {
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; while (tw.nextNode()) if (!tw.currentNode.parentElement.closest('select, option, textarea')) nodes.push(tw.currentNode);
+    nodes.forEach(n => {
+      const t = n.nodeValue; if (!fndCount(t, re)) return;
+      const f = document.createDocumentFragment(); let a = 0, m; re.lastIndex = 0;
+      while ((m = re.exec(t))) { if (!m[0]) { re.lastIndex++; continue; } f.append(t.slice(a, m.index)); const mk = document.createElement('mark'); mk.className = 'hps-m'; mk.textContent = m[0]; f.append(mk); a = m.index + m[0].length; }
+      f.append(t.slice(a)); n.replaceWith(f);
+    });
+  }
+  const fndClear = root => { root.querySelectorAll('mark.hps-m').forEach(m => { const p = m.parentNode; m.replaceWith(m.textContent); p.normalize(); }); root.querySelectorAll('.hps-hit').forEach(o => o.classList.remove('hps-hit')); };
+  const fndFlash = el => { el.classList.remove('hps-hit'); void el.offsetWidth; el.classList.add('hps-hit'); setTimeout(() => el.classList.remove('hps-hit'), 2600); };
+  // The search box and its results. o: host (what the results replace), scroll (what scrolls), after (the box goes after it), ph (the grey
+  // text), rows() → [{ g group, gh its heading (HTML), s section, title, t text, go(res) }], in the order they are listed.
+  // go() opens the place found; it gets { v, re } and may close this window. Returns { set(v), close() }.
+  let fndTab = 'sec';
+  function finder(o) {
     const bar = document.createElement('div'); bar.className = 'hps-bar';
-    bar.innerHTML = `<label class="hps-box"><span class="hps-ico" aria-hidden="true">🔎</span><input type="search" class="hps-q" enterkeyhint="search" autocomplete="off" placeholder="Search How To Play (every game)" aria-label="Search How To Play in every game"><button type="button" class="hps-x" aria-label="Clear the search" title="Clear the search" hidden>✕</button></label><button type="button" class="btn hps-back" hidden>◂ Results</button>`;
+    bar.innerHTML = `<label class="hps-box"><span class="hps-ico" aria-hidden="true">🔎</span><input type="search" class="hps-q" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="${esc(o.ph)}" aria-label="${esc(o.ph)}"><button type="button" class="hps-x" aria-label="Clear the search" title="Clear the search" hidden>✕</button></label><button type="button" class="btn hps-back" hidden>◂ Results</button>`;
     const res = document.createElement('div'); res.className = 'hps-res'; res.setAttribute('aria-live', 'polite'); res.hidden = true;
-    (h2 || sh.firstChild).after(bar); bar.after(res);
+    o.after.after(bar); bar.after(res);
     const q = $('.hps-q', bar), x = $('.hps-x', bar), back = $('.hps-back', bar);
-    let idx = null, hits = [];
-    const show = on => { sh.classList.toggle('hps-on', on); res.hidden = !on; back.hidden = on || !q.value.trim(); if (on) sh.scrollTop = 0; };
+    let idx = null, secs = [], hits = [], re = null;
+    const face = () => { const v = q.value.trim(); q.classList.toggle('has', !!v); x.hidden = !v; };
+    const show = on => { o.host.classList.toggle('hps-on', on); res.hidden = !on; back.hidden = on || !q.value.trim(); if (on) o.scroll.scrollTop = 0; };
+    function draw() {
+      const list = fndTab === 'sec' ? secs : hits, n = hits.reduce((s, r) => s + r.n, 0); let g = null, h = '';
+      res.innerHTML = `<div class="hps-tabs" role="tablist"><button type="button" role="tab" data-t="sec" aria-selected="${fndTab === 'sec'}">📑 Sections (${secs.length})</button><button type="button" role="tab" data-t="ins" aria-selected="${fndTab !== 'sec'}">🔎 Instances (${n})</button></div>`
+        + list.map((r, i) => {
+          h = r.g !== g ? `<h3 class="hps-g">${r.gh}<span class="hps-c">${list.filter(z => z.g === r.g).reduce((s, z) => s + (fndTab === 'sec' ? 1 : z.n), 0)}</span></h3>` : ''; g = r.g;
+          return h + `<button type="button" class="hps-r" data-i="${i}"><b>${fndMark(r.title, re)}${r.n > 1 ? ` <i>${r.n} matches</i>` : ''}</b><span>${fndSnip(r.t, re)}</span></button>`;
+        }).join('');
+    }
     function run() {
-      const v = q.value.trim(); q.classList.toggle('has', !!v); x.hidden = !v;
-      if (v.length < 2) { show(false); back.hidden = true; return; }
-      const terms = helpTerms(v);
-      idx = idx || helpIndex();
-      hits = idx.filter(r => { const t = r.t.toLowerCase(); return terms.every(w => t.includes(w)); });
-      const order = [here, 'suite'].concat(helpWins().filter(w => w.k !== here && w.k !== 'suite').sort((a, b) => a.nm.localeCompare(b.nm)).map(w => w.k));
-      const groups = order.map(k => ({ k, rows: hits.filter(r => r.k === k) })).filter(g => g.rows.length);
-      res.innerHTML = !hits.length ? `<p class="hps-none">No matches for <b>${esc(v)}</b>. Try fewer or shorter words.</p>`
-        : `<p class="hps-n">${hits.length} match${hits.length === 1 ? '' : 'es'} in ${groups.length} How To Play window${groups.length === 1 ? '' : 's'}</p>` + groups.map(g => `<h3 class="hps-g">${g.k === 'suite' ? '<img class="gi" src="icons/icon.svg" alt="">' : gimg(g.k)}How To Play ${esc(g.rows[0].nm)}${g.k === here ? ' <span class="chip">this window</span>' : ''}<span class="hps-c">${g.rows.length}</span></h3>`
-          + g.rows.map(r => `<button type="button" class="hps-r" data-i="${hits.indexOf(r)}"><b>${esc(r.title)}</b><span>${helpSnip(r.t, terms)}</span></button>`).join('')).join('');
+      const v = q.value.trim(); face(); fndClear(o.host);
+      const terms = fndTerms(v);
+      if (v.replace(/["*?\s]/g, '').length < 2 || !terms.length) { show(false); back.hidden = true; return; }
+      let one; try { re = fndRe(terms); one = terms.map(t => new RegExp(t, 'iu')); } catch (err) { return; }
+      idx = idx || o.rows();
+      hits = idx.filter(r => fndHas(r.title + ' ' + r.t, one)).map(r => Object.assign({}, r, { n: Math.max(1, fndCount(r.t, re) + (r.solo ? fndCount(r.title, re) : 0)) }));
+      const by = new Map(); hits.forEach(r => { const k = r.g + '|' + r.s, z = by.get(k); if (z) z.n += r.n; else by.set(k, Object.assign({}, r)); }); secs = [...by.values()];
+      if (!hits.length) res.innerHTML = `<p class="hps-none">Nothing found for <b>${esc(v)}</b>. Try fewer or shorter words. <b>?</b> = one letter, <b>*</b> = any letters, <b>"quotes"</b> = whole words.</p>`; else draw();
       show(true);
     }
     q.addEventListener('input', run);
     q.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && q.value) { e.preventDefault(); e.stopPropagation(); q.value = ''; run(); }
-      else if (e.key === 'Enter') { e.preventDefault(); const f = $('.hps-r', res); if (f) f.click(); }
+      e.stopPropagation(); // a game's or the Lobby's own keys stay out of the search box
+      if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; run(); }
+      else if (e.key === 'Enter') { e.preventDefault(); q.blur(); }
     });
     x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); q.value = ''; run(); q.focus(); });
     back.addEventListener('click', e => { e.stopPropagation(); run(); });
     res.addEventListener('click', e => {
+      const t = e.target.closest('[data-t]'); if (t) { e.stopPropagation(); fndTab = t.dataset.t; draw(); return; }
       const b = e.target.closest('.hps-r'); if (!b) return;
       e.stopPropagation();
-      const r = hits[+b.dataset.i], terms = helpTerms(q.value), v = q.value;
-      if (r.k !== here) { const w = helpWins().find(w2 => w2.k === r.k); w.open(); }
-      helpJump($('#sheet'), r, terms, v);
+      const r = (fndTab === 'sec' ? secs : hits)[+b.dataset.i]; if (!r.stay) show(false);
+      r.go({ v: q.value, re });
     });
+    return { set(v) { q.value = v; face(); show(false); }, bar, fresh() { idx = null; } };
   }
-  // opens a window's section at the line found, marks the words and flashes the line; the search stays in the box
-  function helpJump(sh, r, terms, v) {
-    const bar = $('.hps-bar', sh);
-    if (bar) { const q = $('.hps-q', bar); q.value = v; q.classList.toggle('has', !!v); $('.hps-x', bar).hidden = !v; $('.hps-back', bar).hidden = !v; sh.classList.remove('hps-on'); $('.hps-res', sh).hidden = true; }
+  // the rows of every How To Play, the window you are in first, then Master Keys, then the games A–Z
+  function helpRows(here) {
+    const ord = [here, 'suite'].concat(helpWins().filter(w => w.k !== here && w.k !== 'suite').sort((a, b) => a.nm.localeCompare(b.nm)).map(w => w.k)), all = helpIndex();
+    return ord.filter((k, i) => k && ord.indexOf(k) === i).flatMap(k => all.filter(r => r.k === k).map(r => ({
+      g: 'h-' + k, gh: `${k === 'suite' ? '<img class="gi" src="icons/icon.svg" alt="">' : gimg(k)}How To Play ${esc(r.nm)}${k === here ? ' <span class="chip">this window</span>' : ''}`, s: r.sec, title: r.title, t: r.t,
+      go: z => { if (k !== here) helpWins().find(w => w.k === k).open(); helpJump($('#sheet'), r, z); } })));
+  }
+  function helpSearchBar(sh) {
+    const h2 = $('h2', sh); let here = helpKeyOf(sh);
+    sh._fnd = finder({ host: sh, scroll: sh, after: h2 || sh.firstChild, ph: 'Search all How To Plays', rows: () => helpRows(here) });
+  }
+  // opens a window's section at the line found, with every match in that section in green; the line flashes. The search stays in the box
+  function helpJump(sh, r, z) {
+    const bar = $('.hps-bar', sh); if (sh._fnd) sh._fnd.set(z.v);
+    fndClear(sh);
     let el;
     if (r.sec) {
       const s = sh.querySelector(`.help-sec[data-sec="${r.sec}"]`); if (!s) return;
       sh.querySelectorAll('.help-sec.open').forEach(o => { o.classList.remove('open'); o.querySelector('.help-h').setAttribute('aria-expanded', 'false'); });
       s.classList.add('open'); s.querySelector('.help-h').setAttribute('aria-expanded', 'true');
-      el = s.querySelectorAll('li')[r.j];
-    } else el = sh.querySelectorAll(':scope > p:not(.help-note)')[r.j];
+      el = s.querySelectorAll('li')[r.j]; fndPaint(s, z.re);
+    } else { el = sh.querySelectorAll(':scope > p:not(.help-note)')[r.j]; if (el) fndPaint(el, z.re); }
     if (!el) return;
-    sh.querySelectorAll('.hps-hit').forEach(o => { o.classList.remove('hps-hit'); o.querySelectorAll('mark.hps-m').forEach(m => m.replaceWith(m.textContent)); });
-    // mark the words in the line's own text (its links and icons stay as they are)
-    const re = terms.length ? new RegExp(terms.map(reEsc).join('|'), 'gi') : null;
-    if (re) {
-      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
-      while (tw.nextNode()) nodes.push(tw.currentNode);
-      nodes.forEach(n => {
-        const t = n.nodeValue; if (!re.test(t)) return; re.lastIndex = 0;
-        const f = document.createDocumentFragment(); let a = 0, m;
-        while ((m = re.exec(t))) { f.append(t.slice(a, m.index)); const mk = document.createElement('mark'); mk.className = 'hps-m'; mk.textContent = m[0]; f.append(mk); a = m.index + m[0].length; }
-        f.append(t.slice(a)); n.replaceWith(f);
-      });
-    }
     sh.classList.add('help-jump');
-    const bh = bar ? bar.offsetHeight : 0;
-    sh.scrollTop = el.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop - bh - 12;
+    sh.scrollTop = el.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop - (bar ? bar.offsetHeight : 0) - 12;
     void sh.offsetHeight; sh.classList.remove('help-jump');
-    el.classList.remove('hps-hit'); void el.offsetWidth; el.classList.add('hps-hit');
+    fndFlash(el);
   }
+  // THE LOBBY'S SEARCH (sticky, under the app's title): the games, the Lobby's own buttons, ⚙ Master Keys settings, every game's Setup
+  // choices and every How To Play.
+  const SETUPS = { cross: 'ckSetup', lock: 'vault', ring: 'keyring', cubes: 'keycubes', hidden: 'hiddenkeys', code: 'keycode', mates: 'keymates', steps: 'keysteps', xl: 'crosslock', clues: 'keyclues', alpha: 'alphakeys', topi: 'topikeys' };
+  function lobbyRows() {
+    const out = [], one = (e) => e.textContent.replace(/\s+/g, ' ').trim(), lobby = $('#home .lobby-wrap'), ico = '<img class="gi" src="icons/icon.svg" alt="">';
+    const at = (el, z) => { const f = lobby._fnd; if (f) f.set(z.v); fndClear(lobby); fndPaint(el, z.re); el.scrollIntoView({ block: 'center' }); fndFlash(el); };
+    const cards = [...document.querySelectorAll('#home .gcard')].filter(c => $('.gname', c) && $('.gpitch', c));
+    const nameOf = c => (NM[c.dataset.g] || one($('.gname', c)).replace(/\s*NEW$/, ''));
+    cards.slice().sort((a, b) => nameOf(a).localeCompare(nameOf(b))).forEach(c => out.push({ g: 'games', gh: '🎮 Games', s: c.dataset.g, title: nameOf(c), solo: 1, t: $('.gpitch', c).dataset.pitch || one($('.gpitch', c)), go: z => at(c, z) }));
+    [['histBtn', 'Game History', 'Your finished games, newest first, with scores and results.'], ['mkSetBtn', NM.suite + ' settings', 'Screen (light or dark), Buzz, your progress, backup and updates.'], ['howBtn', 'How To Play', 'The rules of every game, coins, levels and saving.'], ['myAv', 'Your name and avatar', 'Tap your avatar to change it; type your name beside it.'], ['lobbySort', 'Sort the games', 'A–Z, Z–A or your own order; ☆ keeps your favorites on top.']]
+      .forEach(([id, title, t]) => { const b = $('#' + id); if (b) out.push({ g: 'lobby', gh: ico + 'Lobby', s: id, title, solo: 1, t, go: z => at(b, z) }); });
+    // ⚙ Master Keys settings: read from the window itself, so a new setting is found by itself
+    helpCap = ''; try { suiteSettings(); } catch (e) { /* only its text is wanted */ } const html = helpCap; helpCap = null;
+    if (html) {
+      const d = document.createElement('div'); d.innerHTML = html; d.querySelectorAll('select, .mk-bkbox').forEach(s => s.remove());
+      const pick = root => [...root.querySelectorAll('.field, .help-note, .res-h, .mk-upd button, .mk-turn button, summary, .mk-bk button')];
+      pick(d).forEach((e, i) => { const t = one(e); if (t) out.push({ g: 'set', gh: '⚙ ' + esc(NM.suite) + ' settings', s: 'set', title: 'Settings', t, go: z => {
+        suiteSettings(); const sh = $('#sheet'), tmp = [...sh.querySelectorAll('.field, .help-note, .res-h, .mk-upd button, .mk-turn button, summary, .mk-bk button')], el = tmp[i]; if (!el) return;
+        const dt = el.closest('details'); if (dt) dt.open = true; fndPaint(el, z.re); el.scrollIntoView({ block: 'center' }); fndFlash(el); } }); });
+    }
+    // every game's Setup choices, by their labels
+    Object.entries(SETUPS).map(([k, id]) => ({ k, sec: document.getElementById(id), nm: NM[k] || k })).filter(w => w.sec).sort((a, b) => a.nm.localeCompare(b.nm)).forEach(w => {
+      const card = cards.find(c => c.dataset.g === w.k), btn = card && [...card.querySelectorAll('.gbtns button')].pop(); if (!btn) return;
+      const seen = new Set();
+      w.sec.querySelectorAll('.field > .lbl, .field > span.lbl').forEach(l => { const t = one(l); if (!t || seen.has(t)) return; seen.add(t);
+        const sel = l.parentElement.querySelector('select'), ch = sel ? [...sel.options].map(x => one(x)).filter(Boolean) : [...l.parentElement.querySelectorAll('.seg button')].map(one);
+        const kp = w.k === 'clues' && l.closest('.kp-only'), nm = kp ? NM.plus || 'KeyPlus' : w.nm; // KeyPlus shares PassKeys' Setup screen
+        out.push({ g: 's-' + (kp ? 'plus' : w.k), gh: gimg(kp && GI.plus ? 'plus' : w.k) + esc(nm) + ' Setup', s: t, title: t, solo: 1, t: ch.length ? ch.slice(0, 14).join(' · ') : 'Opens this choice in ' + nm + ' Setup', go: z => {
+          btn.click(); setTimeout(() => { const same = [...w.sec.querySelectorAll('.field > .lbl, .field > span.lbl')].filter(x => one(x) === t); same.forEach(x => { const d2 = x.closest('details'); if (d2 && d2.offsetParent) d2.open = true; }); const f = (same.find(x => x.offsetParent) || l).parentElement; const dt = f.closest('details'); if (dt) dt.open = true; for (const b of w.sec.querySelectorAll('.rk-mode button')) { if (f.offsetParent) break; b.click(); } if (!f.offsetParent) return; f.scrollIntoView({ block: 'center' }); fndFlash(f); }, 60); } }); });
+    });
+    return out.concat(helpRows(''));
+  }
+  (() => { const w = $('#home .lobby-wrap'), hd = w && $('.brand', w); if (!hd) return; w._fnd = finder({ host: w, scroll: $('#home'), after: hd, ph: 'Search games, settings and rules', rows: lobbyRows }); w._fnd.bar.classList.add('lob'); })();
   $('#helpBtn').addEventListener('click', () => { if (G && !G.over && E.timerOf(G.settings.timer).kind !== 'none') setPaused(true); showHelp(); });
   // v06c (CD-18: 3.1a): the phone copies of ☰ and ? in the Scoreboard row do exactly what the top-bar buttons do
   $('#helpBtn2').addEventListener('click', () => $('#helpBtn').click());
@@ -4202,6 +4345,7 @@
     $, esc, store, toast, openModal, closeModal, APP_VER, AVATARS, coins, coinPill, coinBal, COIN, // v08: coins shared with LockWord
     OPP, // v12d (JM CD-119 add. 2.3.1): the rivals, one per Challenge Level, shared with KeyCubes
     armTap, armEnter, scrollList, fitText, low, buzz, history: hist, // v08c: two-tap coin buttons; Game History shared with LockWord
+    tab, kbFitAll, finder, // v24: a tablet? · the tablets' keyboard · the search with Sections / Instances
     helpSec, helpClick, // v08f: How To Play sections shared with LockWord
     showScreen, goHome: () => { showScreen('home'); renderHome(); }, lobby: () => renderHome(), // v10: the Lobby (refreshed once LockWord has loaded)
     settings: () => settings,
