@@ -370,9 +370,10 @@
   }
   function fitMsg() {
     const m = $('#rkMsg'), s = m.firstChild; if (!s) return;
-    const maxW = Math.max(120, Math.min(rs + 40, m.clientWidth || rs)); let f = Math.round(Math.min(30, Math.max(17, rs * 0.066)));
+    const low = main.classList.contains('rk-short') && !main.classList.contains('rk-big'); // v23a: a phone on its side: the whole width of the column, so the line stays on one row above the Ring
+    const maxW = Math.max(120, low ? m.clientWidth || rs : Math.min(rs + 40, m.clientWidth || rs)); let f = Math.round(Math.min(30, Math.max(17, rs * 0.066)));
     s.style.maxWidth = maxW + 'px'; s.style.whiteSpace = 'nowrap'; s.style.fontSize = f + 'px';
-    if (s.scrollWidth > maxW) { f = Math.max(14, Math.floor(f * maxW / s.scrollWidth)); s.style.fontSize = f + 'px'; }
+    if (s.scrollWidth > maxW) { f = Math.max(low ? 11 : 14, Math.floor(f * maxW / s.scrollWidth)); s.style.fontSize = f + 'px'; }
     if (s.scrollWidth > maxW) s.style.whiteSpace = 'normal';
   }
   function nudge(t, kind) { msg(t, kind || 'bad', 2400); snd('bounce'); for (const el of [$('#rkMsg'), $('#rkBoxes')]) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }

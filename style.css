@@ -4937,3 +4937,9 @@ html[data-screen="night"] #topikeys :is(.btn.go.yes, .btn.coinbtn.done) { filter
 /* v23 (JM CD-217, edit 2: "sec" instead of "s" everywhere): the longer +30 sec keeps inside its button on narrow phones */
 @media (max-width: 379px) { #game #timeBtn > span { font-size: 10px; letter-spacing: -.02em; } }
 @media (max-width: 340px) { #game #timeBtn > span { font-size: 8.8px; letter-spacing: -.03em; } }
+/* v23a: a phone held sideways, with a hand of 7 or 8 tiles (or a very small phone): the More pop-up stays on the screen (its top row was
+   above the edge) and its buttons are as wide as their words, so "+30 sec" fits */
+@media (orientation: landscape) and (min-width: 540px) and (max-height: 479.9px) {
+  #game .dock.compact.more-open .more-pop { position: fixed; top: 6px; bottom: auto; right: 6px; left: auto; width: calc(var(--rw) - 12px); box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; }
+  #game .dock.compact .more-pop .act { padding: 5px 8px; }
+}

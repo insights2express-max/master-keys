@@ -690,7 +690,7 @@
     document.body.appendChild(ov);
     setTimeout(() => ov.remove(), 2000);
   }
-  const fmt = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} sec` : `${Math.floor(s / 60)} min ${s % 60} sec`; };
+  const fmt = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s}\u00a0sec` : `${Math.floor(s / 60)}\u00a0min ${s % 60}\u00a0sec`; };
   // v08b (CD-27: 2.4.1): coins on the result get their own table: earned rows, then spent rows, then the balance
   function coinTable(earned) {
     const rows = (earned ? earned.rows.map(r => [r[0], r[1]]) : []);
