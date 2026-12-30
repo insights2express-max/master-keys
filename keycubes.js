@@ -58,7 +58,7 @@
   const st = Object.assign(blankSt(), store.get('cd.kc.stats', {}));
   const saveSt = () => store.set('cd.kc.stats', st);
   const SAVE_KEY = 'cd.kc.save';
-  const TIMERS = [[30, '30 s Blitz'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [240, '4 min'], [300, '5 min'], [0, 'Untimed']];
+  const TIMERS = [[30, '30 sec Blitz'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [240, '4 min'], [300, '5 min'], [0, 'Untimed']];
   const timerName = t => (TIMERS.find(x => x[0] === +t) || TIMERS[2])[1];
   const CUBE_LOOKS = [['cream', 'Cream'], ['ink', 'Inked'], ['blue', 'Inked Blue'], ['steel', 'Steel'], ['sky', 'Sky'], ['candy', 'Candy (a color per letter)'],
     ['navy', 'Navy & gold'], ['onyx', 'Onyx (black & white)'], ['ruby', 'Ruby (red & white)']]; // v12d (CD-119 add. 2.1): + Sky, Candy, Onyx, Ruby
@@ -74,7 +74,7 @@
   // v12e (CD-122: 1.1–1.3): Solo bests start fresh in st.sb. Untimed keeps the best RATE (points per second, 2 decimals) per
   // grid size; a round counts only after 1 minute of play AND 10 words. Timed keeps the best score per grid size and timer.
   const RATE_MIN_MS = 60000, RATE_MIN_W = 10;
-  const tShort = t => t < 60 ? `${t}s` : `${t / 60}m`;
+  const tShort = t => t < 60 ? `${t} sec` : `${t / 60} min`;
   // v13o (CD-164: 3.1): separate bests for each Repeat Words setting; the bests from before are Count Once's (their old keys)
   const sbKey = (n, t, rep) => (t ? `${n}_${t}` : `${n}u`) + (rep && rep !== 'once' ? '_' + rep : '');
   const sbGet = (n, t, rep) => (st.sb || {})[sbKey(n, t, rep)];
@@ -857,7 +857,7 @@
       : [R.earn ? `New best +${R.earn}` : '', R.hintCoins ? `Hints −${R.hintCoins}` : ''].filter(Boolean).join(' · ') || (M.sHint === 'paid' ? 'No coins this round' : 'Solo: no coins');
     $('#kcSum').innerHTML = `<span class="kc-pill"><span class="e">🙂</span> ${UI.fmtN(myW)} of ${UI.fmtN(all)} words (${pct}%)</span>`
       + (repOf() === 'once' ? '' : `<span class="kc-pill" title="Repeat Words (Setup): which versions of a word count"><span class="e">🔁</span> ${REPS[repOf()]}${R.mine.length > myW ? `: +${plural(R.mine.length - myW, 'repeat')}` : ''}</span>`)
-      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(botW, 'word')}</span><span class="kc-pill shared">✕ ${R.shared} shared: 0 pts</span>` : (M.timer ? '' : `<span class="kc-pill" title="A round counts toward your best rate after 1 minute of play and ${RATE_MIN_W} words"><span class="e">⏱</span> Your rate: ${(R.rate || 0).toFixed(2)} pts/sec${R.rateOk ? '' : ` (a best needs 1m and ${RATE_MIN_W} words)`}</span>`)
+      + (duel ? `<span class="kc-pill"><span class="e">${botAv()}</span> ${plural(botW, 'word')}</span><span class="kc-pill shared">✕ ${R.shared} shared: 0 pts</span>` : (M.timer ? '' : `<span class="kc-pill" title="A round counts toward your best rate after 1 minute of play and ${RATE_MIN_W} words"><span class="e">⏱</span> Your rate: ${(R.rate || 0).toFixed(2)} pts/sec${R.rateOk ? '' : ` (a best needs 1 min and ${RATE_MIN_W} words)`}</span>`)
         + `<span class="kc-pill"><span class="e">🎯</span> ${sbLab(M.n, M.timer, repOf())}: ${sbVal(M.n, M.timer, repOf())}</span>`)
       + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal(); // v13n (CD-162: 1.2.1)
     const tabs = duel ? [['me', `Your words (${myW})`], ['bot', `${esc(botFirst())}'s words (${botW})`], ['all', `All words (${UI.fmtN(all)})`]]
@@ -990,7 +990,7 @@
         <li><b>⚔ Duel</b>: a Bot rival hunts the same grid at the same time. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10, as in CrossKeys), shown with its level in a red pill. Its word count shows under its score; its words stay hidden until the end. A version you <b>both</b> find (the same word on the same cubes) scores for <b>nobody</b>; with Count Once, the whole word does. The Bot follows your Repeat Words setting, and finds more versions at higher Challenge Levels.</li>
         <li>A match is <b>1 to 5 rounds</b> (3 is the standard), each on a fresh grid. The higher <b>total</b> over the rounds wins the match. The next round starts when you tap <b>▶ Next round</b> (or press <b>Enter twice</b>).</li>
         <li><b>Challenge Level</b> (1–10, default 3): at low levels the Bot knows only everyday words; at 9–10 it knows rare ones too, and it finds more of the words it knows as the level rises. The higher the level, the more often it also spells a word its <b>highest-scoring way</b> (through Bonus cubes): never at 1, always at 10. Level 3 is the standard; 5–7 are a step up, not a wall.</li>
-        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your best <b>rate</b> in points per second for each grid size (2 decimals; a round counts after <b>1 minute</b> of play and <b>10 words</b>). <b>Timed</b>: beat your best score for each grid size and timer ("Best 4×4 in 2m"). Each Repeat Words setting keeps its own bests.</li>`)}
+        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your best <b>rate</b> in points per second for each grid size (2 decimals; a round counts after <b>1 minute</b> of play and <b>10 words</b>). <b>Timed</b>: beat your best score for each grid size and timer ("Best 4×4 in 2 min"). Each Repeat Words setting keeps its own bests.</li>`)}
       ${sec('Repeat Words', `
         <li>The same word can often be joined in more than one way. Each way that uses <b>at least one different cube</b> is a <b>version</b>; going back over the same cubes (NOON, EVE) is not.</li>
         <li><b>Count All</b> (the standard): every version you find scores, in any order.</li>
@@ -1020,7 +1020,7 @@
         <li>The score card shows the <b>game totals</b> big, then each round with the running total; the higher score of each round is <b style="color:#12a03c">green</b> (both on a tie). Below it: your words out of every word in the grid, the shared words and your coins.</li>
         <li>Tabs: <b>Your words</b>, <b>Bot's words</b> and <b>All words</b> (every word in the grid, found or missed). Words <b>only you</b> found are <b style="color:#12a03c">green</b>; <b>shared</b> words are <b style="color:#e01e1e">red</b> and score 0; <b>You + Bot</b> = you each scored a different version. A word with more than one version has a button for each. Tap a word to see its path on a small grid (blue = the first cube; the way it was played, or for a missed word its highest-scoring way), how its points add up (with any bonus), and its <b>📖 clue</b> when it's a Lexicon word.</li>`)}
       ${sec('Setup', `
-        <li><b>Play</b>: Duel or Solo. <b>Grid</b>: 4×4 or 5×5. <b>Timer</b>: 30 s Blitz, 1, 2 (standard), 3, 4 or 5 min; Untimed in Solo. <b>Challenge Level</b> 1–10.</li>
+        <li><b>Play</b>: Duel or Solo. <b>Grid</b>: 4×4 or 5×5. <b>Timer</b>: 30 sec Blitz, 1, 2 (standard), 3, 4 or 5 min; Untimed in Solo. <b>Challenge Level</b> 1–10.</li>
         <li>Right under the preview: <b>Cube Colors</b> (Cream, Inked, Inked Blue, Steel, Sky, Candy, Navy &amp; gold, Onyx, Ruby) and <b>Button Colors</b> (Steel, Sapphire, Navy &amp; gold, Ruby, Emerald, Onyx; the preview shows both), easy to change mid-game. Under <b>▸ More options</b>: Shortest word, Rounds per match, Scoring, <b>Bonus cubes</b> (On / Off) and, for Solo, Hints (free or paid, 3 per round or no limit).</li>
         <li>Every grid is rolled fresh from ${NM.cubes}' own cubes; a grid with too few words is rolled again.</li>`)}
       ${sec('Your Stats', `

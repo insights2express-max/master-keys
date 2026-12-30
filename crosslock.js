@@ -555,7 +555,7 @@
     const what = th ? `${tt.n + tt.ff} rows, ${tt.n} letters in the lock · ${['well-known facts', 'well-known and less common facts', 'harder facts'][tt.e - 1]}${tt.ff ? ' · one 🚩 false flag row' : ''} · ${plural(locksOf(xs), 'lock')}`
       : `${t.rows} rows · ${t.len[0]}–${t.len[1]} letters · ${KIND[xs.lv - 1]} · ${plural(locksOf(xs), 'lock')}`;
     $('#xlDesc').innerHTML = duel
-      ? `<span class="km-rv">${o.a}</span> Challenge Level ${xs.lv}: <b>${esc(o.n)}</b> takes a row every ${bs[0]} to ${bs[1]} s (+${BOT_PTS} each)${t.bl ? ' and may open the lock near the end' : ''}. ${what}.`
+      ? `<span class="km-rv">${o.a}</span> Challenge Level ${xs.lv}: <b>${esc(o.n)}</b> takes a row every ${bs[0]} to ${bs[1]} sec (+${BOT_PTS} each)${t.bl ? ' and may open the lock near the end' : ''}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${xs.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
     $('#xlOptsSum').textContent = `Lock clue: ${{ half: 'halfway', start: 'from the start', end: 'at the end' }[xs.clue]} · Lent: ${lent}` + (duel ? '' : ' · Hints: ' + (xs.sHint === 'free' ? 'Free' : 'Paid'));
     const unf = unfinished();
@@ -829,7 +829,7 @@
         if (R.newBest && M.sHint === 'paid') { R.earn = SOLO_BEST; if (UI.coins) UI.coins.add(SOLO_BEST, `${NM.xl}: Solo new best`); }
       }
     }
-    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.xl}: speed (${rem} s left)`);
+    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.xl}: speed (${rem} sec left)`);
     M.coins += R.earn + R.speed;
     saveSt(); history(); save(); UI.lobby();
     const won = duel ? (M.done ? M.me > M.bot : R.win > 0) : R.all;

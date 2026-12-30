@@ -15,10 +15,10 @@
    v08j: grid colors, final-play view, clock-out final turn, menu defaults, phone two-finger drag) */
 'use strict';
 (() => {
-  const APP_VER = 'v22a'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v23'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
-  const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
+  const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg', topi: 'icons/topikeys.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
   const gimg = (k, cls = 'gi') => `<img class="${cls}" src="${GI[k]}" alt="">`;
   const E = window.Engine;
   const $ = (s, el = document) => el.querySelector(s);
@@ -278,10 +278,10 @@
   function coinWindow() {
     const when = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
     openModal(`<h2>🪙 Coins: ${fmtN(coinData.bal)}</h2>
-      <p class="help-note">One currency for ${NM.cross}, ${NM.lock}, ${NM.ring}, ${NM.cubes || 'KeyCubes'}, ${NM.hidden || 'Hidden Keys'}, ${NM.code || 'KeyCode'}, ${NM.mates || 'KeyMates'}, ${NM.steps || 'KeySteps'}, ${NM.xl || 'CrossLock'}, ${NM.clues || 'PassKeys'} (with ${NM.plus || 'KeyPlus'}) and ${NM.alpha || 'AlphaKeys'}. Earned ${coinData.earned} · spent ${coinData.spent} on this device.</p>
+      <p class="help-note">One currency for ${NM.cross}, ${NM.lock}, ${NM.ring}, ${NM.cubes || 'KeyCubes'}, ${NM.hidden || 'Hidden Keys'}, ${NM.code || 'KeyCode'}, ${NM.mates || 'KeyMates'}, ${NM.steps || 'KeySteps'}, ${NM.xl || 'CrossLock'}, ${NM.clues || 'PassKeys'} (with ${NM.plus || 'KeyPlus'}), ${NM.alpha || 'AlphaKeys'} and ${NM.topi || 'TopiKeys'}. Earned ${coinData.earned} · spent ${coinData.spent} on this device.</p>
       <ul class="coin-how">
-        <li><b>Spend:</b> 💡 Hint ${E.RULES.hintCost}, 🔦 Scan ${SCAN_PER_TILE} per tile, 🎯 Place = twice the tile's value, ☑️ Check ${E.RULES.checkBase} + ${E.RULES.checkPerWrong} per wrong tile, ⏱️ +30s ${E.RULES.timeCost} (${NM.cross}); 🔎 Hint 10, 💡 Reveal 80 ÷ letters (${NM.lock}); 💡 Hint = the slot's letters × (100 ÷ the Ring's letters), 🔑 Key Drop = 100 ÷ the Ring's letters, ⏱ +30s 10 (${NM.ring}).</li>
-        <li><b>Speed coins:</b> in timed games, 1 coin for every second left on your clock when you end a turn that placed tiles. Up to ${COIN.perTile} per tile placed (no tile cap when you place every tile in your hand), and never more than ${COIN.speedPerMin} per minute of the clock. Untimed games pay no speed coins; time bought with +30s doesn't count. The same ${COIN.speedPerMin}-per-minute limit applies in every game.</li>
+        <li><b>Spend:</b> 💡 Hint ${E.RULES.hintCost}, 🔦 Scan ${SCAN_PER_TILE} per tile, 🎯 Place = twice the tile's value, ☑️ Check ${E.RULES.checkBase} + ${E.RULES.checkPerWrong} per wrong tile, ⏱️ +30 sec ${E.RULES.timeCost} (${NM.cross}); 🔎 Hint 10, 💡 Reveal 80 ÷ letters (${NM.lock}); 💡 Hint = the slot's letters × (100 ÷ the Ring's letters), 🔑 Key Drop = 100 ÷ the Ring's letters, ⏱ +30 sec 10 (${NM.ring}).</li>
+        <li><b>Speed coins:</b> in timed games, 1 coin for every second left on your clock when you end a turn that placed tiles. Up to ${COIN.perTile} per tile placed (no tile cap when you place every tile in your hand), and never more than ${COIN.speedPerMin} per minute of the clock. Untimed games pay no speed coins; time bought with +30 sec doesn't count. The same ${COIN.speedPerMin}-per-minute limit applies in every game.</li>
         <li><b>Whole-game clocks</b> pay at the end: your clock is shared evenly among your turns, and each turn pays the seconds it saved from its share, by the rule above.</li>
         <li><b>Win a ${NM.cross} game:</b> +${COIN.win}.</li>
         <li><b>Clear a ${NM.ring} Ring:</b> up to 10 (shared over the Key Word letters you played yourself; Key Drop letters don't pay), plus 1 for every bonus word and speed coins in timed Rings.</li>
@@ -295,6 +295,7 @@
         <li><b>${NM.clues || 'PassKeys'}:</b> a Duel won 20, a draw 10; Solo pays 1 for every 2 points (25 a game at most); plus speed coins on a timer when you solve every word (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
         <li><b>${NM.plus || 'KeyPlus'}</b> (in ${NM.clues || 'PassKeys'}): a Duel won 20, a draw 10; Solo pays 1 for every 4 points (25 a game at most); plus speed coins on a timer when you solve the puzzle (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more early on and at higher levels).</li>
         <li><b>${NM.alpha || 'AlphaKeys'}:</b> a Duel won 30, a draw 10; Solo and One Guess pay 1 for every 4 points (25 a game at most); plus speed coins on a timer when you solve all ten words (10 a game at most). Hint: 🔤 Letter 10 to 50 (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
+        <li><b>${NM.topi || 'TopiKeys'}:</b> a Duel or a Rally game won 20, a drawn Duel 10; Solo pays 1 for every 10 points (25 a game at most); plus speed coins for Full Lists before the clock runs out (10 a game at most). Hints: 🔤 Letter 10 to 50, 🔁 Swap 12 to 36.</li>
         <li><b>Solve a ${NM.lock} word:</b> ${COIN.vaultLetter} per letter, ${COIN.vaultSpare} per guess to spare, plus speed coins in timed rounds (up to ${COIN.speedPerMin} per minute of the clock).</li>
       </ul>
       ${coinData.log.length ? `<h3>Latest</h3><table class="score-table coin-log">${coinData.log.map(([t, n, w]) => `<tr><td>${esc(newName(w))}<small> · ${when(t)}</small></td><td class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? '−' + -n : '+' + n}</td></tr>`).join('')}</table>` : ''}
@@ -540,6 +541,15 @@
       $('#akLast').textContent = `🆕 New Game uses your last settings: ${AK.last}`;
       $('#akNewB').hidden = !AK.fresh;
     }
+    // v23: the TopiKeys card (topikeys.js fills it in once it has loaded; NEW until the first game is played)
+    const TK = window.TopiKeys && window.TopiKeys.lobby ? window.TopiKeys.lobby() : null;
+    if (TK) {
+      $('#tkRec').innerHTML = recBoxes([[fmtN(TK.games), 'Games'], [TK.pct, 'Bot games won'], [TK.best ? fmtN(TK.best) : '–', 'Best Solo']]);
+      $('#tkResumeBtn').hidden = !TK.unf; $('#tkUnf').hidden = !TK.unf; $('#tkUnf').textContent = TK.unf;
+      $('#tkNewBtn').classList.toggle('primary', !TK.unf);
+      $('#tkLast').textContent = `🆕 New Game uses your last settings: ${TK.last}`;
+      $('#tkNewB').hidden = !TK.fresh;
+    }
     // v10a (CD-83: 3.1.1): a collapsed card says "⏸ Unfinished …" under its name instead of its one-line pitch
     lobbyPitch('#ckCard', unf ? '⏸ ' + ut : '');
     lobbyPitch('#lwCard', L && L.unf ? '⏸ ' + L.unf : '');
@@ -552,6 +562,7 @@
     if (XL) lobbyPitch('#xlCard', XL.unf ? '⏸ ' + XL.unf : '');
     if (CL) lobbyPitch('#clCard', CL.unf ? '⏸ ' + CL.unf : '');
     if (AK) lobbyPitch('#akCard', AK.unf ? '⏸ ' + AK.unf : '');
+    if (TK) lobbyPitch('#tkCard', TK.unf ? '⏸ ' + TK.unf : '');
     const co = store.get('cd.cardsOpen', {}) || {};
     for (const c of document.querySelectorAll('.gcard[data-g]')) setCardOpen(c, !!co[c.dataset.g]);
     sortGames();
@@ -966,6 +977,7 @@
     if ($('#keyclues')) $('#keyclues').hidden = id !== 'keyclues'; // v19: PassKeys (Setup, a word, the results)
     if ($('#keyplus')) $('#keyplus').hidden = id !== 'keyplus'; // v22: KeyPlus (a game, the results; Setup is PassKeys')
     if ($('#alphakeys')) $('#alphakeys').hidden = id !== 'alphakeys'; // v20: AlphaKeys (Setup, a game, the results)
+    if ($('#topikeys')) $('#topikeys').hidden = id !== 'topikeys'; // v23: TopiKeys (Setup, a game, the results)
     if (id === 'home') { const vs = store.get('cd.vault.settings', {}); { const n = (vs.name || '').trim(); $('#vaultBtnName').textContent = n && n !== 'Word Vault' ? n : NM.lock; } const ico = $('#vaultBtnIco'); if (vs.icon === 'custom' && vs.custom) ico.innerHTML = `<img src="${vs.custom}" alt="">`; else { const ic = vs.icon && !(vs.icon === '🔐' && !vs.lwIco) ? vs.icon : 'lw'; if (ic === 'lw') ico.innerHTML = gimg('lock', ''); else ico.textContent = ic; } /* v09a: the LockWord icon is the default (the old default 🔐 moves to it once) */ fitOpts(); }
   }
 
@@ -1714,7 +1726,7 @@
   // Round · Bag · mode (JM, CD-5: 1.2)
   function timerLabel() {
     const t = E.timerOf(G.settings.timer);
-    if (t.kind === 'turn') return t.secs === 30 ? 'Blitz · 30 s per TURN' : `${t.secs / 60} min per TURN`; // v08b: always "per"
+    if (t.kind === 'turn') return t.secs === 30 ? 'Blitz · 30 sec per TURN' : `${t.secs / 60} min per TURN`; // v08b: always "per"
     if (t.kind === 'game') return `${t.secs / 60} min each (whole game)`; // v08o (CD-52: 5.3)
     return 'Untimed';
   }
@@ -2010,7 +2022,7 @@
     const name = p === 0 ? myName() : opp().n, av = p === 0 ? myAv() : opp().a;
     const rows = (G.log || []).filter(e => e.p === p);
     let h = `<div class="ss-head"><span class="av">${av}</span><span class="nm">${esc(name)}</span><span class="tt">${G.scores[p]}</span></div>`;
-    h += '<table class="ss"><thead><tr><th title="Round">Rd</th><th title="Letter points">Ltr</th><th title="Word points">Wd</th><th title="Bonuses: 2×, +5, +2, Full Hand">Bon</th><th title="Penalties: Wrong Cells (Hint, Place and +30s cost coins, not points)">Pen</th><th title="Turn subtotal">Turn</th></tr></thead><tbody>';
+    h += '<table class="ss"><thead><tr><th title="Round">Rd</th><th title="Letter points">Ltr</th><th title="Word points">Wd</th><th title="Bonuses: 2×, +5, +2, Full Hand">Bon</th><th title="Penalties: Wrong Cells (Hint, Place and +30 sec cost coins, not points)">Pen</th><th title="Turn subtotal">Turn</th></tr></thead><tbody>';
     for (const e of rows) {
       const cls = win.get(e.r) === p ? ' class="win"' : '';
       const pen = e.pen ? '−' + e.pen : '';
@@ -2120,10 +2132,10 @@
     grp('wrong', xs => '✗ ' + (xs.length > 1 ? 'Wrong Cells' : 'Wrong Cell') + (xs.some(x => x.ch) ? ' ' + xs.map(x => x.ch).filter(Boolean).join(', ') : ''));
     grp('hint', xs => 'Hint' + xn(xs.length));
     grp('place', xs => 'Place ' + xs.map(x => x.ch).join(', '));
-    grp('time', xs => '+30s' + xn(xs.length));
+    grp('time', xs => '+30 sec' + xn(xs.length));
     if (!items.length && e.pen) add('Penalties', -e.pen);
     // v08: coins spent and earned this turn, on their own line under the points (they never change the score)
-    const LBL = { hint: 'Hint', scan: 'Scan', place: 'Place', check: 'Check', time: '+30s', speed: 'Speed' };
+    const LBL = { hint: 'Hint', scan: 'Scan', place: 'Place', check: 'Check', time: '+30 sec', speed: 'Speed' };
     const cs = {};
     for (const x of items) if (x.c) cs[x.k] = (cs[x.k] || 0) + x.c;
     const coinTxt = Object.keys(cs).map(k => `${LBL[k] || k} ${cs[k] < 0 ? '−' + -cs[k] : '+' + cs[k]}`).join(' · ');
@@ -2313,7 +2325,7 @@
   const when = t => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   // v13a (JM CD-132: 6.3.2): Game History picks a game from a dropdown (the row of game buttons scrolled sideways and
   // dragged the whole window with it); "All" stays a button on its left. One list for every game, A–Z (v13b, JM CD-134: 3.1.1).
-  const HIST_GAMES = [['duel', NM.cross, 'cross'], ['vault', NM.lock, 'lock'], ['ring', NM.ring, 'ring'], ['cubes', NM.cubes || 'KeyCubes', 'cubes'], ['hidden', NM.hidden || 'Hidden Keys', 'hidden'], ['code', NM.code || 'KeyCode', 'code'], ['mates', NM.mates || 'KeyMates', 'mates'], ['steps', NM.steps || 'KeySteps', 'steps'], ['xl', NM.xl || 'CrossLock', 'xl'], ['clues', NM.clues || 'PassKeys', 'clues'], ['plus', NM.plus || 'KeyPlus', 'clues'], ['alpha', NM.alpha || 'AlphaKeys', 'alpha']]
+  const HIST_GAMES = [['duel', NM.cross, 'cross'], ['vault', NM.lock, 'lock'], ['ring', NM.ring, 'ring'], ['cubes', NM.cubes || 'KeyCubes', 'cubes'], ['hidden', NM.hidden || 'Hidden Keys', 'hidden'], ['code', NM.code || 'KeyCode', 'code'], ['mates', NM.mates || 'KeyMates', 'mates'], ['steps', NM.steps || 'KeySteps', 'steps'], ['xl', NM.xl || 'CrossLock', 'xl'], ['clues', NM.clues || 'PassKeys', 'clues'], ['plus', NM.plus || 'KeyPlus', 'clues'], ['alpha', NM.alpha || 'AlphaKeys', 'alpha'], ['topi', NM.topi || 'TopiKeys', 'topi']]
     .sort((a, b) => a[1].localeCompare(b[1]));
   // v13c (JM CD-136: 3.2.1): Game History gets a multi-choice game list (checkboxes; "All" stays on its left), a Sort
   // (Date, Points, Coins, Game; newest / highest first, or the other way) and Filters (Result: Win / Loss / Tie, a date range,
@@ -2440,8 +2452,8 @@
     const sec = helpSec, go = (t, l) => `<a class="help-link" href="#" data-go="${helpId(t)}">${l || t}</a>`;
     openModal(`
       <h2 class="mk-title">How To Play ${NM.suite} <span class="chip">${APP_VER}</span></h2>
-      <p>${NM.suite} is a set of word games. <b>${gimg('cross')} ${NM.cross}</b>: you and the Bot (a computer player) take turns filling the same crossword with letter tiles. <b>${gimg('lock')} ${NM.lock}</b>: crack a hidden word in a few guesses. <b>${gimg('ring')} ${NM.ring}</b>: spell words from a ring of letters to fill every slot, or play <b>${NM.rekey || 'ReKey'}</b>, its fast one-word-per-clue mode. <b>${gimg('cubes')} ${NM.cubes || 'KeyCubes'}</b>: trace words through a grid of letter cubes, against the Bot or solo. <b>${gimg('hidden')} ${NM.hidden || 'Hidden Keys'}</b>: find words hidden in a grid of letters from their clues, against the Bot or solo. <b>${gimg('code')} ${NM.code || 'KeyCode'}</b>: crack a secret code of clues and their answers, solo or racing the Bot. <b>${gimg('mates')} ${NM.mates || 'KeyMates'}</b>: line up words with their mates, or pick the meaning that fits, solo or racing the Bot. <b>${gimg('steps')} ${NM.steps || 'KeySteps'}</b>: climb a word ladder, one letter per step, from clues or with any words you know, solo or racing the Bot. <b>${gimg('xl')} ${NM.xl || 'CrossLock'}</b>: solve rows of clued words that open a lock with a secret word, solo or racing the Bot. <b>${gimg('clues')} ${NM.clues || 'PassKeys'}</b>: guess a hidden word from as few one-word clues as you can, solo or taking turns with the Bot; or play <b>${NM.plus || 'KeyPlus'}</b>, where five such words point to one puzzle. <b>${gimg('alpha')} ${NM.alpha || 'AlphaKeys'}</b>: solve ten words in alphabetical order from one-word clues, solo or racing the Bot for the letters. Each game has its own How To Play: tap a button here, or the <b>?</b> inside the game.</p>
-      <div class="row help-games"><button class="btn" type="button" data-h="cross">${gimg('cross')} How To Play ${NM.cross}</button><button class="btn" type="button" data-h="lock">${gimg('lock')} How To Play ${NM.lock}</button><button class="btn" type="button" data-h="ring">${gimg('ring')} How To Play ${NM.ring}</button><button class="btn" type="button" data-h="cubes">${gimg('cubes')} How To Play ${NM.cubes || 'KeyCubes'}</button><button class="btn" type="button" data-h="hidden">${gimg('hidden')} How To Play ${NM.hidden || 'Hidden Keys'}</button><button class="btn" type="button" data-h="code">${gimg('code')} How To Play ${NM.code || 'KeyCode'}</button><button class="btn" type="button" data-h="mates">${gimg('mates')} How To Play ${NM.mates || 'KeyMates'}</button><button class="btn" type="button" data-h="steps">${gimg('steps')} How To Play ${NM.steps || 'KeySteps'}</button><button class="btn" type="button" data-h="xl">${gimg('xl')} How To Play ${NM.xl || 'CrossLock'}</button><button class="btn" type="button" data-h="clues">${gimg('clues')} How To Play ${NM.clues || 'PassKeys'}</button><button class="btn" type="button" data-h="plus">${gimg('clues')} How To Play ${NM.plus || 'KeyPlus'}</button><button class="btn" type="button" data-h="alpha">${gimg('alpha')} How To Play ${NM.alpha || 'AlphaKeys'}</button></div>
+      <p>${NM.suite} is a set of word games. <b>${gimg('cross')} ${NM.cross}</b>: you and the Bot (a computer player) take turns filling the same crossword with letter tiles. <b>${gimg('lock')} ${NM.lock}</b>: crack a hidden word in a few guesses. <b>${gimg('ring')} ${NM.ring}</b>: spell words from a ring of letters to fill every slot, or play <b>${NM.rekey || 'ReKey'}</b>, its fast one-word-per-clue mode. <b>${gimg('cubes')} ${NM.cubes || 'KeyCubes'}</b>: trace words through a grid of letter cubes, against the Bot or solo. <b>${gimg('hidden')} ${NM.hidden || 'Hidden Keys'}</b>: find words hidden in a grid of letters from their clues, against the Bot or solo. <b>${gimg('code')} ${NM.code || 'KeyCode'}</b>: crack a secret code of clues and their answers, solo or racing the Bot. <b>${gimg('mates')} ${NM.mates || 'KeyMates'}</b>: line up words with their mates, or pick the meaning that fits, solo or racing the Bot. <b>${gimg('steps')} ${NM.steps || 'KeySteps'}</b>: climb a word ladder, one letter per step, from clues or with any words you know, solo or racing the Bot. <b>${gimg('xl')} ${NM.xl || 'CrossLock'}</b>: solve rows of clued words that open a lock with a secret word, solo or racing the Bot. <b>${gimg('clues')} ${NM.clues || 'PassKeys'}</b>: guess a hidden word from as few one-word clues as you can, solo or taking turns with the Bot; or play <b>${NM.plus || 'KeyPlus'}</b>, where five such words point to one puzzle. <b>${gimg('alpha')} ${NM.alpha || 'AlphaKeys'}</b>: solve ten words in alphabetical order from one-word clues, solo or racing the Bot for the letters. <b>${gimg('topi')} ${NM.topi || 'TopiKeys'}</b>: one letter and five categories, name something for each, solo, against the Bot, or taking turns in a Rally. Each game has its own How To Play: tap a button here, or the <b>?</b> inside the game.</p>
+      <div class="row help-games"><button class="btn" type="button" data-h="cross">${gimg('cross')} How To Play ${NM.cross}</button><button class="btn" type="button" data-h="lock">${gimg('lock')} How To Play ${NM.lock}</button><button class="btn" type="button" data-h="ring">${gimg('ring')} How To Play ${NM.ring}</button><button class="btn" type="button" data-h="cubes">${gimg('cubes')} How To Play ${NM.cubes || 'KeyCubes'}</button><button class="btn" type="button" data-h="hidden">${gimg('hidden')} How To Play ${NM.hidden || 'Hidden Keys'}</button><button class="btn" type="button" data-h="code">${gimg('code')} How To Play ${NM.code || 'KeyCode'}</button><button class="btn" type="button" data-h="mates">${gimg('mates')} How To Play ${NM.mates || 'KeyMates'}</button><button class="btn" type="button" data-h="steps">${gimg('steps')} How To Play ${NM.steps || 'KeySteps'}</button><button class="btn" type="button" data-h="xl">${gimg('xl')} How To Play ${NM.xl || 'CrossLock'}</button><button class="btn" type="button" data-h="clues">${gimg('clues')} How To Play ${NM.clues || 'PassKeys'}</button><button class="btn" type="button" data-h="plus">${gimg('clues')} How To Play ${NM.plus || 'KeyPlus'}</button><button class="btn" type="button" data-h="alpha">${gimg('alpha')} How To Play ${NM.alpha || 'AlphaKeys'}</button><button class="btn" type="button" data-h="topi">${gimg('topi')} How To Play ${NM.topi || 'TopiKeys'}</button></div>
       <p class="help-note">Tap a heading to open it. Underlined names open their section.</p>
       ${sec('The Lobby', `
         <li>The Lobby is the first screen: the ${NM.suite} title, ${go('You')}, your ${go('Coins', 'coins')}, and one card per game.</li>
@@ -2468,7 +2480,7 @@
         <li>Each game's own settings are on its Setup screen and in the ⚙ inside the game.</li>`)}
       ${sec('Coins', `
         <li><b>🪙 Coins</b> are one currency shared by every game. You start with <b>${COIN.start}</b>. Your balance shows in the Lobby and inside each game; tap it for details and your latest coins.</li>
-        <li>You earn coins by playing well (finishing turns quickly in timed ${NM.cross} games, winning, solving ${NM.lock} words, clearing ${NM.ring} Rings and finding bonus words, winning ${NM.cubes || 'KeyCubes'}, ${NM.hidden || 'Hidden Keys'} and ${NM.code || 'KeyCode'} rounds and ${NM.mates || 'KeyMates'}, ${NM.steps || 'KeySteps'}, ${NM.xl || 'CrossLock'}, ${NM.clues || 'PassKeys'} and ${NM.alpha || 'AlphaKeys'} Duels) and spend them on help like hints. Coin buttons are <b>blue</b> and take <b>two taps</b>, so you never spend by accident. Each game's How To Play has the details.</li>`)}
+        <li>You earn coins by playing well (finishing turns quickly in timed ${NM.cross} games, winning, solving ${NM.lock} words, clearing ${NM.ring} Rings and finding bonus words, winning ${NM.cubes || 'KeyCubes'}, ${NM.hidden || 'Hidden Keys'} and ${NM.code || 'KeyCode'} rounds and ${NM.mates || 'KeyMates'}, ${NM.steps || 'KeySteps'}, ${NM.xl || 'CrossLock'}, ${NM.clues || 'PassKeys'}, ${NM.alpha || 'AlphaKeys'} and ${NM.topi || 'TopiKeys'} Duels) and spend them on help like hints. Coin buttons are <b>blue</b> and take <b>two taps</b>, so you never spend by accident. Each game's How To Play has the details.</li>`)}
       ${sec('Game History', `
         <li><b>📜 Game History</b> (top corner of the Lobby) lists your last 100 results from every game, newest first: the date, the settings, the score and the coins won or spent. A green edge marks a win, a red edge a loss.</li>
         <li>Tap <b>All</b> for every game, or open <b>Games ▾</b> beside it and tick one or more games (A–Z), and tap any result to see its full result window again; ◂ History goes back to the list (your choices stay while the app is open).</li>
@@ -2483,7 +2495,7 @@
     $('#sheet').onclick = e => {
       if (helpClick(e)) return;
       const h = e.target.closest('[data-h]');
-      if (h) { if (h.dataset.h === 'cross') showHelp('cross'); else if (h.dataset.h === 'ring') { if (window.KeyRing) window.KeyRing.help(); } else if (h.dataset.h === 'cubes') { if (window.KeyCubes) window.KeyCubes.help(); } else if (h.dataset.h === 'hidden') { if (window.HiddenKeys) window.HiddenKeys.help(); } else if (h.dataset.h === 'code') { if (window.KeyCode) window.KeyCode.help(); } else if (h.dataset.h === 'mates') { if (window.KeyMates) window.KeyMates.help(); } else if (h.dataset.h === 'steps') { if (window.KeySteps) window.KeySteps.help(); } else if (h.dataset.h === 'xl') { if (window.CrossLock) window.CrossLock.help(); } else if (h.dataset.h === 'clues') { if (window.KeyClues) window.KeyClues.help(); } else if (h.dataset.h === 'plus') { if (window.KeyPlus) window.KeyPlus.help(); } else if (h.dataset.h === 'alpha') { if (window.AlphaKeys) window.AlphaKeys.help(); } else if (window.WordVault) window.WordVault.help(); return; }
+      if (h) { if (h.dataset.h === 'cross') showHelp('cross'); else if (h.dataset.h === 'ring') { if (window.KeyRing) window.KeyRing.help(); } else if (h.dataset.h === 'cubes') { if (window.KeyCubes) window.KeyCubes.help(); } else if (h.dataset.h === 'hidden') { if (window.HiddenKeys) window.HiddenKeys.help(); } else if (h.dataset.h === 'code') { if (window.KeyCode) window.KeyCode.help(); } else if (h.dataset.h === 'mates') { if (window.KeyMates) window.KeyMates.help(); } else if (h.dataset.h === 'steps') { if (window.KeySteps) window.KeySteps.help(); } else if (h.dataset.h === 'xl') { if (window.CrossLock) window.CrossLock.help(); } else if (h.dataset.h === 'clues') { if (window.KeyClues) window.KeyClues.help(); } else if (h.dataset.h === 'plus') { if (window.KeyPlus) window.KeyPlus.help(); } else if (h.dataset.h === 'alpha') { if (window.AlphaKeys) window.AlphaKeys.help(); } else if (h.dataset.h === 'topi') { if (window.TopiKeys) window.TopiKeys.help(); } else if (window.WordVault) window.WordVault.help(); return; }
       if (e.target.closest('[data-a]')) closeModal();
     };
   }
@@ -2556,7 +2568,7 @@
         <li><span class="chip x2">2×</span> cells double the turn's points from tiles and words (see ${go('Bonuses')}).</li>
         <li><b>Full Hand</b>: <b>+${R.fullHandPerTile}</b> points per tile in your Letters in Hand setting (4 letters = +8 … 8 letters = +16).</li>
         <li><b>Wrong Cell</b>: each tile still in a wrong cell when you tap Done costs <b>${wrongMin} points</b>, or the tile's value if that is more. In Classic a wrong Q or Z costs 10 and a wrong E costs 2.</li>
-        <li><b>Hint</b>, <b>Place</b>, <b>Check</b> and <b>+30s</b> cost <b>coins</b>, not points (see ${go('Coins')}).</li>
+        <li><b>Hint</b>, <b>Place</b>, <b>Check</b> and <b>+30 sec</b> cost <b>coins</b>, not points (see ${go('Coins')}).</li>
         <li>When the game ends, the tiles still in each hand are taken off that player's score (see ${go('The End')}).</li>
         ${modeH('classic')}
         <li>Each tile scores its letter value, shown on the tile: common letters like E and T are worth 1; Q and Z are worth 10.</li>
@@ -2580,7 +2592,7 @@
         <li>Rare letters cut both ways: a J left in your hand at the end costs you 6, and a J in a wrong cell costs 6.</li>`)}
       ${sec('Timer', `
         <li><b>Untimed</b>: take as long as you like.</li>
-        <li><b>Per turn</b> (Blitz · 30 s per TURN, or 1 to 5 min per TURN): when it runs out, your turn ends and the tiles you penciled in are checked, as if you had tapped Done.</li>
+        <li><b>Per turn</b> (Blitz · 30 sec per TURN, or 1 to 5 min per TURN): when it runs out, your turn ends and the tiles you penciled in are checked, as if you had tapped Done.</li>
         <li><b>Whole game</b> (2 to 15 min <b>each</b>): you and the Bot each have your own clock of the same length, and each runs only on its own turns. The Bot's clock (beside its name) counts down while it plays: higher levels think faster, and at lower levels it sometimes runs out.</li>
         <li>When a side's clock reaches zero, tiles it hasn't confirmed with <b>Done</b> don't count, and it <b>stops</b>, and tiles left in its hand count against it. If <b>your</b> clock runs out, the Bot places all the tiles it can (from its hand and the bag) in <b>one quick 2-second sweep</b>, and the game ends. If <b>the Bot's</b> clock runs out, you <b>play on alone</b>, turn after turn, until your hand and the bag are empty, the grid is full, you pass 3 times in a row, or your own clock runs out. The red notice stays until you tap.</li>
         <li>Clocks never run while a ${go('Turn Reports and The Scoreboard', 'turn report')} is waiting for your tap, or while the game is paused.</li>
@@ -2618,12 +2630,12 @@
         <li><b>🔦 Scan (🪙${SCAN_PER_TILE} per tile)</b>: stripes one empty cell for <b>each</b> tile still in your hand (tiles you have already penciled in don't count), so 5 tiles cost 🪙${5 * SCAN_PER_TILE}: cheaper than a Hint per tile. Only the cells are striped; you work out which tile goes where. Once per turn.</li>
         <li><b>🎯 Place (🪙?)</b>: puts one random tile from your hand into a cell where it fits. It costs twice that tile's value in coins (2 in modes without tile values), then scores like any tile you place. It's marked ✓ (known to fit).</li>
         <li><b>☑️ Check (🪙${R.checkBase}+)</b>: tests the tiles you've penciled in this turn. It costs ${R.checkBase} coins, plus ${R.checkPerWrong} for each wrong tile it finds. Wrong tiles go back to your hand with <b>no point penalty</b>; right ones get a ✓ (move one and it's unchecked again). Check needs <b>🪙${R.checkBase + R.checkPerWrong}</b> to start, then checks your tiles in the order you placed them. If it finds more wrong tiles than you can pay for, it takes your last coins for that tile and stops; any later tiles stay penciled in, unchecked.</li>
-        <li>The coin buttons (💡 Hint, 🎯 Place, ☑️ Check, ⏱️ +30s) are <b>blue</b> (each icon on a navy circle) and sit together; on a phone they're the top row of ⋯ More.</li>
+        <li>The coin buttons (💡 Hint, 🎯 Place, ☑️ Check, ⏱️ +30 sec) are <b>blue</b> (each icon on a navy circle) and sit together; on a phone they're the top row of ⋯ More.</li>
         <li>The game buttons (🔄 Swap, 🔀 Shuffle and the ⏸️ clock) are <b>gray and rounded</b>, as in ${NM.lock}.</li>
         <li><b>🔄 Swap</b>: trade some or all of your tiles for new ones from the bag. It ends your turn and counts as a pass.</li>
         <li><b>🔀 Shuffle</b>: mixes the order of your hand.</li>
         <li><b>⏸️ Pause</b> (or the P key) shows your clock in timed games. On a phone, tapping the clock under your score also pauses (and resumes) the game. It stops every clock and hides the grid, clues and hand; tap the PLAY PAUSED panel, ▶️, or P to resume. The game also pauses when you switch to another tab or app.</li>
-        <li><b>⏱️ +30s (🪙${R.timeCost})</b> (timed games only): adds 30 seconds to your clock for ${R.timeCost} coins. Use it as often as you like. Bought time never pays speed coins.</li>
+        <li><b>⏱️ +30 sec (🪙${R.timeCost})</b> (timed games only): adds 30 seconds to your clock for ${R.timeCost} coins. Use it as often as you like. Bought time never pays speed coins.</li>
         <li><b>✓ Done</b> (green) checks and banks this turn's tiles. It shows how many are penciled in, like <b>Done · 3</b> (not the points, which would give away which tiles are right). With nothing placed it turns <b>orange</b> and reads <b>⏭ Pass</b>: orange means "think first", since a pass is sometimes needed but never a gain.</li>
         <li><b>Keyboard</b> (computers): <b>Enter</b> is ✓ Done. With nothing placed, press Enter <b>twice</b> within 3 seconds to pass (the button reads "Enter again to pass"). Enter also closes a waiting turn report or LAST CHANCE notice. After the game, Enter opens Results and lights its <b>New Game</b> ("Enter again"); a second Enter within 3 seconds starts it. <b>P</b> or <b>Space</b> pauses (press again to resume). <b>Z</b> is 🔍 zoom; <b>+</b> or <b>↑</b> zooms in, <b>−</b> or <b>↓</b> zooms out, <b>←</b> and <b>→</b> (or <b>Shift + ↑</b> and <b>Shift + ↓</b>) slide a zoomed grid, and <b>Esc</b> shows the whole grid again.</li>
         <li><b>🔍 Zoom</b> (among the buttons between the two scores): tap it, then tap the part of the grid you want; it fills the view. Tap 🔍 again for the whole grid, and twice more to go back to your last view. You can also pinch the grid (phones) or hold Ctrl and roll the mouse wheel (computers). Zoomed, drag the grid to slide it, use the arrows at its edges, or tap the small map in the corner to jump.</li>`)}
@@ -2647,9 +2659,9 @@
         <li>Every window closes the same way: ✕ in its top-right corner, a tap outside it, or its <b>Close</b> button.</li>`)}
       ${sec('Coins', `
         <li><b>🪙 Coins</b> are one currency shared by ${NM.cross} and ${NM.lock}. You start with <b>${COIN.start}</b>. Your balance shows in the Lobby, in the game's info line and above the ${NM.lock} grid; tap it for details and your latest coins.</li>
-        <li><b>Spend them on</b> 💡 Hint (${hintC}), 🔦 Scan (${SCAN_PER_TILE} per tile), 🎯 Place (the tile's value), ☑️ Check (${R.checkBase} + ${R.checkPerWrong} per wrong tile) and ⏱️ +30s (${R.timeCost}) in ${NM.cross}, and 🔎 Hint (10) and 💡 Reveal (80 ÷ the word's letters) in ${NM.lock}. These cost coins, not points. Coin buttons are <b>blue</b>. Without enough coins the button is dimmed, and a tap tells you what it costs.</li>
+        <li><b>Spend them on</b> 💡 Hint (${hintC}), 🔦 Scan (${SCAN_PER_TILE} per tile), 🎯 Place (the tile's value), ☑️ Check (${R.checkBase} + ${R.checkPerWrong} per wrong tile) and ⏱️ +30 sec (${R.timeCost}) in ${NM.cross}, and 🔎 Hint (10) and 💡 Reveal (80 ÷ the word's letters) in ${NM.lock}. These cost coins, not points. Coin buttons are <b>blue</b>. Without enough coins the button is dimmed, and a tap tells you what it costs.</li>
         <li><b>Two taps to buy:</b> the first tap on a coin button lights it up and shows "Tap again · 🪙N" (for Place, the price of the tile it found; for Check, 🪙5+) for 3 seconds; the second tap buys. Tapping anywhere else, or waiting, cancels it. This stops accidental spending.</li>
-        <li><b>Speed coins</b> (timed games only): end a turn that placed tiles and earn <b>1 coin for every second left</b> on your clock. A 1-minute turn finished in 35 seconds would pay 25, but speed coins never exceed <b>${COIN.speedPerMin} per minute</b> of the clock, so it pays 10. A turn also pays at most ${COIN.perTile} per tile placed (no tile cap when you place every tile in your hand). Time bought with +30s doesn't count.</li>
+        <li><b>Speed coins</b> (timed games only): end a turn that placed tiles and earn <b>1 coin for every second left</b> on your clock. A 1-minute turn finished in 35 seconds would pay 25, but speed coins never exceed <b>${COIN.speedPerMin} per minute</b> of the clock, so it pays 10. A turn also pays at most ${COIN.perTile} per tile placed (no tile cap when you place every tile in your hand). Time bought with +30 sec doesn't count.</li>
         <li>With a <b>whole-game</b> clock, speed coins are paid once, when the game ends. Your clock is <b>shared evenly among your turns</b>: a 5-minute game in which you took 6 turns gives each turn 50 seconds. Each turn then pays like a per-turn game: the seconds it saved from its 50, up to ${COIN.perTile} per tile it placed (no cap if it emptied your hand); passes and swaps pay nothing. The total is never more than the time left on your clock, and nothing is paid if your clock runs out. <i>Example:</i> a turn that took 20 seconds and placed 2 tiles saved 30 seconds and pays 30 (its cap is 40).</li>
         <li><b>Untimed games</b> pay no speed coins.</li>
         <li><b>Winning</b> a game pays <b>+${COIN.win}</b>.</li>
@@ -2714,7 +2726,8 @@
     { k: 'xl', nm: NM.xl || 'CrossLock', open: () => window.CrossLock && window.CrossLock.help() },
     { k: 'clues', nm: NM.clues || 'PassKeys', open: () => window.KeyClues && window.KeyClues.help() },
     { k: 'plus', nm: NM.plus || 'KeyPlus', open: () => window.KeyPlus && window.KeyPlus.help() },
-    { k: 'alpha', nm: NM.alpha || 'AlphaKeys', open: () => window.AlphaKeys && window.AlphaKeys.help() }
+    { k: 'alpha', nm: NM.alpha || 'AlphaKeys', open: () => window.AlphaKeys && window.AlphaKeys.help() },
+    { k: 'topi', nm: NM.topi || 'TopiKeys', open: () => window.TopiKeys && window.TopiKeys.help() }
   ];
   // which window is open: the game named in its title (Master Keys when none is)
   const helpKeyOf = sh => { const t = ($('h2', sh) || {}).textContent || ''; const g = helpWins().find(w => w.k !== 'suite' && t.includes(w.nm)); return g ? g.k : 'suite'; };
@@ -3821,11 +3834,11 @@
     const tm = E.timerOf(G.settings.timer);
     if (tm.kind === 'none') return;
     if (coins.bal >= E.RULES.timeCost && !armTap($('#timeBtn'), E.RULES.timeCost)) return; // v08c: second tap buys
-    if (!coins.spend(E.RULES.timeCost, '+30s')) return; // v08: coins, not points
+    if (!coins.spend(E.RULES.timeCost, '+30 sec')) return; // v08: coins, not points
     coinItem('time', -E.RULES.timeCost);
     if (tm.kind === 'turn') { ui.left += E.RULES.timeAdd; ui.bought = (ui.bought || 0) + E.RULES.timeAdd; }
     else { G.clock += E.RULES.timeAdd; G.boughtMs = (G.boughtMs || 0) + E.RULES.timeAdd; }
-    toast(`+30 s · 🪙−${E.RULES.timeCost}`);
+    toast(`+30 sec · 🪙−${E.RULES.timeCost}`);
     save();
     render();
   });
@@ -4040,7 +4053,7 @@
       G.coinsPaid = true;
       if (E.timerOf(G.settings.timer).kind === 'game' && st.placed[0] > 0 && r.reason !== 'clock') {
         const gs = gameSpeedCoins();
-        if (gs.total > 0) { coins.add(gs.total, 'Speed coins (game clock)'); endCoins.push([gs.turns ? `Speed, game clock (${gs.share} s per turn × ${gs.turns})` : 'Speed, game clock', gs.total]); }
+        if (gs.total > 0) { coins.add(gs.total, 'Speed coins (game clock)'); endCoins.push([gs.turns ? `Speed, game clock (${gs.share} sec per turn × ${gs.turns})` : 'Speed, game clock', gs.total]); }
       }
       if (r.winner === 0) { coins.add(COIN.win, NM.cross + ' win'); endCoins.push(['Win', COIN.win]); }
     }
@@ -4053,7 +4066,7 @@
     if (cs.hint) coinRows.push([`Hint ×${st.hints[0]}`, cs.hint]);
     if (cs.scan) coinRows.push([`Scan ×${(G.log || []).reduce((a, e) => a + (e.p === 0 ? (e.items || []).filter(x => x.k === 'scan' && x.c).length : 0), 0)}`, cs.scan]); // v08L
     if (cs.place) coinRows.push([`Place ×${(st.places || [0])[0]}`, cs.place]);
-    if (cs.time) coinRows.push([`+30s ×${(st.time || [0])[0]}`, cs.time]);
+    if (cs.time) coinRows.push([`+30 sec ×${(st.time || [0])[0]}`, cs.time]);
     // v08e: ☑️ Check was missing from this table (and from "This game"); its count comes from the turn log
     if (cs.check) coinRows.push([`Check ×${(G.log || []).reduce((a, e) => a + (e.p === 0 ? (e.items || []).filter(x => x.k === 'check' && x.c).length : 0), 0)}`, cs.check]);
     const net = coinRows.reduce((a, x) => a + x[1], 0);
@@ -4133,7 +4146,7 @@
   // v13g (JM CD-151: 1.1–1.2): TWO Enters everywhere (armEnter: the first lights the button "Enter again", the second
   // presses it within 3 s). The one exception: a "Start new" window you opened yourself confirms on ONE Enter.
   const NEW_RE = /New Game|^Start new$|^Next word$/i;
-  const ENTER_OWN = ['game', 'keycubes', 'hiddenkeys', 'keycode', 'keymates', 'keysteps', 'crosslock', 'keyclues', 'keyplus', 'alphakeys']; // screens whose own code already takes Enter on the game-over screen
+  const ENTER_OWN = ['game', 'keycubes', 'hiddenkeys', 'keycode', 'keymates', 'keysteps', 'crosslock', 'keyclues', 'keyplus', 'alphakeys', 'topikeys']; // screens whose own code already takes Enter on the game-over screen
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     if (e.target && e.target.closest && e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
@@ -4156,7 +4169,7 @@
   // v12d (JM CD-119 add. 1.1.4.3): while a game is paused, a tap anywhere on its screen (outside its header) resumes play,
   // as in LockWord (lockword.js closes its overlay the same way). v20a: only while the pause panel is really on
   // view: after pausing a game and opening its Setup, the first tap there was lost
-  const PZ_PANELS = [['#game', '#pauseOv'], ['#keyring', '#krPz'], ['#keyring', '#rkPz'], ['#keycubes', '#kcPz'], ['#hiddenkeys', '#hkPz'], ['#keycode', '#kdPz'], ['#keymates', '#kmPz'], ['#keysteps', '#ksPz'], ['#crosslock', '#xlPz'], ['#keyclues', '#clPz'], ['#keyplus', '#kpPz'], ['#alphakeys', '#akPz']];
+  const PZ_PANELS = [['#game', '#pauseOv'], ['#keyring', '#krPz'], ['#keyring', '#rkPz'], ['#keycubes', '#kcPz'], ['#hiddenkeys', '#hkPz'], ['#keycode', '#kdPz'], ['#keymates', '#kmPz'], ['#keysteps', '#ksPz'], ['#crosslock', '#xlPz'], ['#keyclues', '#clPz'], ['#keyplus', '#kpPz'], ['#alphakeys', '#akPz'], ['#topikeys', '#tkPz']];
   document.addEventListener('click', e => {
     const m = $('#modal'); if (m && !m.hidden) return;
     for (const [s, p] of PZ_PANELS) {

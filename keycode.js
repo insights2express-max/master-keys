@@ -696,7 +696,7 @@
         if (T && R.cracked && rem > 0) R.speed = Math.min(rem, speedCap);
       }
     }
-    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.code}: speed (${rem} s left)`);
+    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.code}: speed (${rem} sec left)`);
     M.coins += R.earn + R.matchEarn + R.speed;
     saveSt(); history(); save(); UI.lobby();
     const won = duel ? (M.done ? M.me > M.bot : R.me > R.bot) : R.cracked;

@@ -445,8 +445,8 @@
     const what = pairs ? `${plural(pairsOf(ks), 'pair')} a round${ffT} · ${LV_KIND[ks.lv - 1]} · ${plural(checksOf(ks), 'Check')} · ${plural(roundsOf(ks), 'round')}`
       : groups ? `${boardTier(ks.lv)} boards${ffT} · ${plural(missOf(ks), 'mistake')} allowed · ${plural(roundsOf(ks), 'board')} a game`
       : `${wordsOf(ks)} words · wrong meanings from words of a similar level`;
-    const pace = pairs ? `claims a pair about every ${BOT_PAIR[ks.lv - 1]} s (+${BOT_PTS} each)` : groups ? `finds a group about every ${BOT_GROUP[ks.lv - 1]} s, easiest first`
-      : `answers in about ${BOT_MEAN[ks.lv - 1]} s and is right ${Math.round(BOT_RIGHT[ks.lv - 1] * 100)}% of the time`;
+    const pace = pairs ? `claims a pair about every ${BOT_PAIR[ks.lv - 1]} sec (+${BOT_PTS} each)` : groups ? `finds a group about every ${BOT_GROUP[ks.lv - 1]} sec, easiest first`
+      : `answers in about ${BOT_MEAN[ks.lv - 1]} sec and is right ${Math.round(BOT_RIGHT[ks.lv - 1] * 100)}% of the time`;
     $('#kmDesc').innerHTML = duel
       ? `<span class="km-rv">${o.a}</span> Challenge Level ${ks.lv}: <b>${esc(o.n)}</b> ${pace}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${ks.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
@@ -934,7 +934,7 @@
         if (R.newBest && M.sHint === 'paid') { R.earn = SOLO_BEST; if (UI.coins) UI.coins.add(SOLO_BEST, `${NM.mates}: Solo new best`); }
       }
     }
-    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.mates}: speed (${rem} s left)`);
+    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.mates}: speed (${rem} sec left)`);
     M.coins += R.earn + R.speed;
     saveSt(); history(); save(); UI.lobby();
     const won = duel ? (M.done ? M.me > M.bot : R.me > R.bot) : R.all;

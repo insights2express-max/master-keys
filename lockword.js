@@ -133,7 +133,7 @@
 
   // ---------- Setting choices ----------
   // v08 (JM, CD-26: 2.1): every timer says "per"; v08b (CD-27: 3.3.1): GUESS and WORD in capitals, so they stand apart
-  const TIMERS = [['0', 'Untimed'], ['t30', 'Blitz · 30s per GUESS'], ['t60', '1 min per GUESS'], ['t120', '2 min per GUESS'], ['t180', '3 min per GUESS'],
+  const TIMERS = [['0', 'Untimed'], ['t30', 'Blitz · 30 sec per GUESS'], ['t60', '1 min per GUESS'], ['t120', '2 min per GUESS'], ['t180', '3 min per GUESS'],
     ['t300', '5 min per GUESS'], ['g120', '2 min per WORD'], ['g180', '3 min per WORD'], ['g300', '5 min per WORD'], ['g600', '10 min per WORD'], ['g900', '15 min per WORD']];
   const OPTS = {
     level: Array.from({ length: 10 }, (_, i) => [i + 1, i === 0 ? '1 · Apprentice' : i === 9 ? '10 · Master' : String(i + 1)]),
@@ -638,7 +638,7 @@
     if (spare) rows.push([`Guesses to spare ×${spare}`, 5 * spare]);
     const tm = timerOf(R.timer);
     // v08: the time left when the winning guess went in (with a per-guess clock, R.left has already been reset)
-    if (tm.kind !== 'none') { const tb = Math.min(30, Math.floor(R.lastLeft / 5000)); if (tb) rows.push(['Time bonus (1 per 5 s left)', tb]); }
+    if (tm.kind !== 'none') { const tb = Math.min(30, Math.floor(R.lastLeft / 5000)); if (tb) rows.push(['Time bonus (1 per 5 sec left)', tb]); }
     // v08b: Reveal costs coins now, not points
     return { total: Math.max(0, rows.reduce((a, r) => a + r[1], 0)), rows };
   }
@@ -690,7 +690,7 @@
     document.body.appendChild(ov);
     setTimeout(() => ov.remove(), 2000);
   }
-  const fmt = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`; };
+  const fmt = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} sec` : `${Math.floor(s / 60)} min ${s % 60} sec`; };
   // v08b (CD-27: 2.4.1): coins on the result get their own table: earned rows, then spent rows, then the balance
   function coinTable(earned) {
     const rows = (earned ? earned.rows.map(r => [r[0], r[1]]) : []);

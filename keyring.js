@@ -331,7 +331,7 @@
       return `<span class="kr-cp ${cls}"><svg class="kr-cps" viewBox="0 0 ${s} ${s}"><path class="e" d="${d}" transform="translate(0 ${depth})"/><path class="b" d="${d}"/><path class="g" d="${d}"/><path class="r" d="${d}"/></svg>${inner}</span>`;
     };
     // v18a (JM CD-192: 5.3): with 🔄 ReKey on, the sample shows ReKey's own buttons
-    const [l, r] = inRk() ? window.ReKey.sample() : ['<span class="lab">★ BONUS</span><span class="num">7</span>', '<span class="lab">+30s</span><span class="cost">🪙<b>10</b></span>'];
+    const [l, r] = inRk() ? window.ReKey.sample() : ['<span class="lab">★ BONUS</span><span class="num">7</span>', '<span class="lab">+30 sec</span><span class="cost">🪙<b>10</b></span>'];
     box.innerHTML = piece('kr-bonus', 0, `<span class="kr-cpc tl">${l}</span>`) + piece('kr-time', 1, `<span class="kr-cpc tr">${r}</span>`);
   }
   function paintSetup() {
@@ -847,7 +847,7 @@
     $('#krHint').title = `Hint: show a slot's clue (🪙${hp})`;
     $('#krDrop').title = `Key Drop: drop one letter into a slot (🪙${dropCost()})`;
     $('#krTimeCp').textContent = TIME_COST;
-    $('#krTime').title = `+30s: 30 more seconds on the clock (🪙${TIME_COST}); after the Ring ends, 30 seconds more to hunt bonus words`;
+    $('#krTime').title = `+30 sec: 30 more seconds on the clock (🪙${TIME_COST}); after the Ring ends, 30 seconds more to hunt bonus words`;
   }
   function arm(btn, price) {
     if (!UI.armTap) return true;
@@ -909,10 +909,10 @@
   // extra time counts as cleared. Two taps, 🪙10 each time.
   $('#krTime').addEventListener('click', () => {
     if (!R || R.paused) return;
-    if (!R.over && !R.timer) { msg(`Untimed Ring: no clock to add to. Once the Ring ends, ⏱ +30s gives you 30 seconds more to hunt bonus words`, 'clue', 5000); return; }
+    if (!R.over && !R.timer) { msg(`Untimed Ring: no clock to add to. Once the Ring ends, ⏱ +30 sec gives you 30 seconds more to hunt bonus words`, 'clue', 5000); return; }
     const btn = $('#krTime');
     if (!btn.classList.contains('armed')) {
-      if (UI.coins && UI.coins.bal < TIME_COST) { UI.coins.spend(TIME_COST, `${NM.ring} +30s`); return; }
+      if (UI.coins && UI.coins.bal < TIME_COST) { UI.coins.spend(TIME_COST, `${NM.ring} +30 sec`); return; }
       arm(btn, TIME_COST);
       return;
     }
@@ -920,7 +920,7 @@
     buyTime();
   });
   function buyTime() {
-    if (UI.coins && !UI.coins.spend(TIME_COST, `${NM.ring} +30s`)) return false;
+    if (UI.coins && !UI.coins.spend(TIME_COST, `${NM.ring} +30 sec`)) return false;
     R.ext++; R.timeCoins += TIME_COST;
     const sec = Math.floor(R.el / 1000);
     if (R.over) {
@@ -929,10 +929,10 @@
       R.over = false;
       if (!$('#modal').hidden) closeModal();
       paintOver(); fit();
-      msg(R.found.size === R.words.length ? '⏱ +30s: hunt for more bonus words' : '⏱ +30s: keep going', 'clue', 2600);
+      msg(R.found.size === R.words.length ? '⏱ +30 sec: hunt for more bonus words' : '⏱ +30 sec: keep going', 'clue', 2600);
     } else {
       R.timer += TIME_ADD;
-      msg('⏱ +30s on the clock', 'clue', 1600);
+      msg('⏱ +30 sec on the clock', 'clue', 1600);
     }
     lastSec = -1; tick(0); paintBtns(); paintPause(); save();
     return true;
@@ -1028,7 +1028,7 @@
     // (seconds bought with ⏱ +30s never pay); untimed Rings pay no speed coins
     if (newlyCleared && R.timer0) {
       const speed = Math.min(Math.round(SPEED_PER_MIN * R.timer0 / 60), Math.max(0, Math.floor(R.timer0 - R.el / 1000))); // v12a (CD-111: 1.4.1): capped at 10 per minute on the clock
-      if (speed) { R.speedCoins += speed; if (UI.coins) UI.coins.add(speed, `${NM.ring}: speed (${speed} s left)`); }
+      if (speed) { R.speedCoins += speed; if (UI.coins) UI.coins.add(speed, `${NM.ring}: speed (${speed} sec left)`); }
     }
     if (first) { R.streak0 = st.streak; st.played++; }
     if (newlyCleared) {
@@ -1060,7 +1060,7 @@
       + (R.noBonus ? '' : row(`★ Bonus words: ${R.bonus.length} (1 coin / each)`, R.bonusCoins))
       + (R.hints ? row(`💡 Hint × ${R.hints}`, -R.hintCoins) : '')
       + (R.drops ? row(`🔑 Key Drop × ${R.drops}`, -R.dropCoins) : '')
-      + (R.ext ? row(`⏱ +30s × ${R.ext}`, -R.timeCoins) : '')
+      + (R.ext ? row(`⏱ +30 sec × ${R.ext}`, -R.timeCoins) : '')
       + UI.coinTotal("This ring's total earned coins:", net) + '</table>';
     const pct = st.played ? Math.round(100 * st.cleared / st.played) : 0;
     const stats = `<h3 class="res-h">📊 Your stats</h3><div class="vt-res-stats">
@@ -1068,7 +1068,7 @@
       <div><b>${st.best}</b><span>Best streak</span></div><div><b>${UI.fmtN(st.bonus)}</b><span>Bonus words</span></div><div><b>${st.fastest[R.n] ? fmt(Math.floor(st.fastest[R.n] / 1000)) : '–'}</b><span>Fastest ${R.n}-letter</span></div></div>`;
     const body = `<div class="res-top kr-rtop"><span class="res-face">${face}</span><span class="res-title">${head}</span><span class="kr-rtime">${tShow}</span></div>
       ${groups}
-      ${!cleared ? '<p class="help-note kr-note">Your bonus coins are yours to keep. ⏱ +30s opens the Ring again.</p>' : ''}
+      ${!cleared ? '<p class="help-note kr-note">Your bonus coins are yours to keep. ⏱ +30 sec opens the Ring again.</p>' : ''}
       <div class="res-cols"><section>${coinTbl}</section><section>${stats}</section></div>`;
     if (UI.history) {
       const entry = {
@@ -1094,13 +1094,13 @@
   function openResult() {
     if (!R || !R.resHtml) return;
     openModal(`${R.resHtml}<div class="row res-bar kr-resbar"><button class="btn" data-a="setup">⚙ Setup</button><button class="btn" data-a="menu">☰ Lobby</button>`
-      + `<button class="btn coinbtn kr-more" data-a="more" title="30 seconds more on this Ring (🪙${TIME_COST})"><b>⏱</b> +30s 🪙${TIME_COST}</button>`
+      + `<button class="btn coinbtn kr-more" data-a="more" title="30 seconds more on this Ring (🪙${TIME_COST})"><b>⏱</b> +30 sec 🪙${TIME_COST}</button>`
       + `<button class="btn primary" data-a="next">🆕 New Game</button></div>`, 'res', { close: () => { if (playOn()) msg('Ring over: 📊 Results reopens the result', '', 5000); } });
     $('#sheet').onclick = e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
       if (b.dataset.a === 'more') {
         // two taps, like every coin button; the second buys and opens the Ring again
-        if (!b.classList.contains('armed') && UI.coins && UI.coins.bal < TIME_COST) { UI.coins.spend(TIME_COST, `${NM.ring} +30s`); return; }
+        if (!b.classList.contains('armed') && UI.coins && UI.coins.bal < TIME_COST) { UI.coins.spend(TIME_COST, `${NM.ring} +30 sec`); return; }
         if (!arm(b, TIME_COST)) return;
         closeModal(); buyTime();
         return;
@@ -1142,7 +1142,7 @@
       ${sec('Spell a Word', `
         <li><b>Swipe</b> (touch) or <b>drag</b> (mouse) across the letters, then let go. Slide back one letter to undo it.</li>
         <li>Or <b>tap</b> the letters one by one, then tap the last one again (or tap the letters above the Ring).</li>
-        <li>Or <b>type</b> it on a keyboard and press <b>Enter</b>: <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> shuffles, and <b>Tab</b> moves an outline around the Ring's buttons (BONUS, 💡 Hint, 🔑 Drop, ⏱ +30s, then round again; <b>Shift+Tab</b> goes back); <b>Enter</b> presses the outlined button when no letters are typed.</li>
+        <li>Or <b>type</b> it on a keyboard and press <b>Enter</b>: <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> shuffles, and <b>Tab</b> moves an outline around the Ring's buttons (BONUS, 💡 Hint, 🔑 Drop, ⏱ +30 sec, then round again; <b>Shift+Tab</b> goes back); <b>Enter</b> presses the outlined button when no letters are typed.</li>
         <li>The pill above the Ring shows the word you're spelling, then what happened: <b>bright green</b> = a new Key word, <b>purple</b> = a bonus word, <b>bright orange</b> = already found, <b>bright red</b> = not a word, <b>blue</b> = a clue.</li>`)}
       ${sec('Bonus Words', `
         <li>Any other real word you spell from the Ring (at least 3 letters) is a <b>bonus word</b>. Each new one pays <b>🪙1</b>, with no limit. The purple <b>BONUS</b> piece in the Ring's top-left corner counts them and pulses when you find one; tap it to see the list.</li>
@@ -1152,15 +1152,15 @@
         <li><b>💡 Hint</b> (bottom-left corner) shows the clue for one empty slot: the slot you picked (tap a slot; it glows blue), or else a random one, which lights up when you tap Hint. It's a signal, not a solve: no letters are given (a word like JUMPING shows the clue for JUMP, with the ending to add; an everyday word with no clue yet is never a Hint target). The slot keeps a 💡 mark; tap it to read the clue again, free.</li>
         <li>${UI.clueIcons('⏪ ')}<b>Reverse clue</b> (Challenge Levels 1–3): a clue that starts with the orange <b>rewind</b> icon is the answer <b>spelled backward</b>, so ${UI.clueIcons('⏪ ')}POT means TOP.</li>
         <li><b>🔑 Key Drop</b> (bottom-right corner) drops <b>one letter</b> into an empty square: in the slot you picked, or anywhere. Dropped letters are light blue. A slot it completes counts as found.</li>
-        <li><b>⏱ +30s</b> (top-right corner, 🪙${TIME_COST}) adds 30 seconds to a timed Ring. Once any Ring ends (cleared or out of time, timed or not), it opens the Ring again for 30 seconds more, to hunt bonus words or to finish it; a Ring finished in extra time counts as cleared. It's in the result window too.</li>
+        <li><b>⏱ +30 sec</b> (top-right corner, 🪙${TIME_COST}) adds 30 seconds to a timed Ring. Once any Ring ends (cleared or out of time, timed or not), it opens the Ring again for 30 seconds more, to hunt bonus words or to finish it; a Ring finished in extra time counts as cleared. It's in the result window too.</li>
         <li><b>⏸ Pause</b> (beside the clock, or tap the clock) stops the clock and hides the Ring and the Key grid; tap <b>▶</b> or the clock to go on.</li>
         <li>In the last 10 seconds of a timed Ring, the Ring flashes every second: <b>yellow</b> from 10 to 6, <b>red</b> from 5 to 1, with a tick each second.</li>
         <li>The coin buttons sit in the Ring's corners, shaped to follow it. They take <b>two taps</b>: the first darkens the button and shows its price, the second buys. <b>Ring Button Colors</b> (⚙ Setup › More options) picks their look: Steel (the default), Sapphire, Navy &amp; gold, Ruby, Emerald or Onyx.</li>`)}
       ${sec('Coins', `
         <li>Help is priced by the Ring's size: one letter's worth is 100 ÷ the Ring's letters (with 50 letters, 🪙2).</li>
-        <li><b>💡 Hint</b> costs one letter's worth for each letter in its slot (a 5-letter slot at 🪙2 a letter = 🪙10). <b>🔑 Key Drop</b> costs one letter's worth. <b>⏱ +30s</b> costs 🪙${TIME_COST}.</li>
+        <li><b>💡 Hint</b> costs one letter's worth for each letter in its slot (a 5-letter slot at 🪙2 a letter = 🪙10). <b>🔑 Key Drop</b> costs one letter's worth. <b>⏱ +30 sec</b> costs 🪙${TIME_COST}.</li>
         <li><b>Ring cleared:</b> up to <b>🪙10</b>, shared over the Key Word letters you played yourself (Key Drop letters don't pay). Hints don't lower it (they cost coins already).</li>
-        <li><b>Speed:</b> a timed Ring cleared before the clock runs out pays <b>🪙1 for every second left</b> on its own clock, up to <b>🪙10 per minute</b> on that clock (1 min: 10; 2 min: 20; 3 min: 30; 5 min: 50). Seconds bought with ⏱ +30s don't pay; untimed Rings pay no speed coins.</li>
+        <li><b>Speed:</b> a timed Ring cleared before the clock runs out pays <b>🪙1 for every second left</b> on its own clock, up to <b>🪙10 per minute</b> on that clock (1 min: 10; 2 min: 20; 3 min: 30; 5 min: 50). Seconds bought with ⏱ +30 sec don't pay; untimed Rings pay no speed coins.</li>
         <li><b>Bonus words:</b> 🪙1 each. When time runs out, you keep your bonus coins; the Ring itself pays nothing, unless <b>Time's up pays for your letters</b> is on in Setup (then one letter's worth for each letter you filled).</li>
         <li>The result window shows your balance beside <b>Coins</b>, and the Ring's total at the bottom. Coins are shared by every ${NM.suite} game; tap your balance for the details.</li>`)}
       ${sec('Setup', `

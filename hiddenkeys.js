@@ -93,7 +93,7 @@
   // v13c (JM CD-136 add. 1): Solo bests. Untimed: the fastest clear (as before) and the best SPEED, words per minute (wpm) and
   // letters per second (lps), which count once a round has run 1 minute and found 5 words. Timed: the best score for each grid
   // size, timer and Key list ("Best 10×10 in 3m · Clues"), as KeyCubes does.
-  const tShort = t => t < 60 ? `${t}s` : `${t / 60}m`;
+  const tShort = t => t < 60 ? `${t} sec` : `${t / 60} min`;
   const sbKey = (n, l, t) => t ? `${n}_${t}_${l}` : `${n}_${l}`;
   const sbLab = (n, l, t) => t ? `Best ${n}×${n} in ${tShort(t)} · ${listName(l)}` : `Best ${n}×${n} · ${listName(l)}`;
   const sbVal = (n, l, t) => { const b = (st.sb || {})[sbKey(n, l, t)]; return b == null ? '–' : t ? UI.fmtN(b) : fmt(b); };
@@ -904,7 +904,7 @@
         if (T && R.cleared && rem > 0) R.speed = Math.min(rem, speedCap);
       }
     }
-    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.hidden}: speed (${rem} s left)`);
+    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.hidden}: speed (${rem} sec left)`);
     R.newBest = newBest; R.time = sec;
     M.coins += R.earn + R.matchEarn + R.speed;
     saveSt(); history(); save(); UI.lobby();
@@ -1148,7 +1148,7 @@
         <li><b>⚔ Duel</b>: a Bot rival hunts the same grid at the same time. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10, as in every ${NM.suite} game), shown with its level in a red pill. Each word goes to <b>whoever finds it first</b>.</li>
         <li>A round ends when every list word has been found, or when the clock runs out. A match is <b>1 to 5 rounds</b> (3 is the standard), each on a fresh grid; the higher <b>total</b> wins. Tap <b>▶ Next round</b> (or press <b>Enter twice</b>).</li>
         <li><b>Challenge Level</b> (1–10, default 3) sets how fast the Bot finds words, and how hard the words and clues are (in Solo too): everyday words at 1–2, a wider vocabulary from 6, and from 6 up the clues are often indirect (a link, not a definition). The Bot is slower with Clues, on bigger grids and with harder directions, as you are.</li>
-        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your <b>fastest clear</b> (every list word found) and your best <b>speed</b>: <b>wpm</b> (words per minute) and <b>lps</b> (letters per second). Your running speed shows live under your score (from 10 seconds in), and a round counts toward the speed bests once it has run <b>1 minute</b> and found <b>5 words</b>. <b>Timed</b>: beat your best <b>score</b> for each grid size and timer ("Best 10×10 in 3m"). Every best is kept for each grid size and Key list.</li>`)}
+        <li><b>🎯 Solo</b>: no Bot. Untimed (the clock counts up) or timed; <b>🏁 Done</b> ends the round. <b>Untimed</b>: beat your <b>fastest clear</b> (every list word found) and your best <b>speed</b>: <b>wpm</b> (words per minute) and <b>lps</b> (letters per second). Your running speed shows live under your score (from 10 seconds in), and a round counts toward the speed bests once it has run <b>1 minute</b> and found <b>5 words</b>. <b>Timed</b>: beat your best <b>score</b> for each grid size and timer ("Best 10×10 in 3 min"). Every best is kept for each grid size and Key list.</li>`)}
       ${sec('★ Bonus Keys', `
         <li>Swipe any <b>other real word of ${BK_MIN} or more letters</b> in a straight line (either way), and it is a <b>★ Bonus Key</b>: a purple message, a thin dotted band, and <b>🪙1</b>. It uses the same word list as ${NM.cubes || 'KeyCubes'}.</li>
         <li>Bonus Keys score <b>no points</b>, and only you can find them. Each word counts <b>once per round</b>; <b>★</b> and a number in the Key list heading count them. Swipe them: typed words are only checked against the Key list.</li>

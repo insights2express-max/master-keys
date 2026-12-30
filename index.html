@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v22a</title>
+  <title>Master Keys · v23</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v22a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v23</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -224,6 +224,20 @@
             <p class="glast" id="akLast"></p>
           </div></div>
         </div>
+        <!-- v23: TopiKeys (Game Plan C09; JM CD-217): one letter, five categories; Solo, Duel and Rally -->
+        <div class="gcard" id="tkCard" data-g="topi">
+          <div class="ghead"><img class="gico" src="icons/topikeys.svg" alt=""><div><p class="gname"><span data-mk="topi">TopiKeys</span><span class="newb" id="tkNewB">NEW</span></p><p class="gpitch" data-pitch="One letter, five categories: name something for each. Go solo, race the Bot, or take turns until one side runs dry.">One letter, five categories: name something for each. Go solo, race the Bot, or take turns until one side runs dry.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show TopiKeys details" data-mk-aria="Show {topi} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="tkRec"></div>
+            <div class="gres" id="tkUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="tkResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="tkNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="tkSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="tkLast"></p>
+          </div></div>
+        </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
     </div>
   </section>
@@ -339,7 +353,7 @@
           <select id="timerSel">
             <option value="0">Untimed</option>
             <optgroup label="Per turn">
-              <option value="t30">Blitz · 30 s per TURN</option>
+              <option value="t30">Blitz · 30 sec per TURN</option>
               <option value="t60">1 min per TURN</option>
               <option value="t120">2 min per TURN</option>
               <option value="t180">3 min per TURN</option>
@@ -551,7 +565,7 @@
             </div>
             <!-- v11d (CD-98 add. 2.1-2.4; CD-100: 2.1.2): corner pieces, shaped by keyring.js to follow the Ring -->
             <button class="btn kr-cp kr-bonus" id="krTag" type="button" title="Bonus words: tap for the list" aria-label="Bonus words: tap for the list"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc tl"><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.4 7 .7-5.3 4.7 1.6 6.9L12 17.3l-6.2 3.6 1.6-6.9L2.1 9.3l7-.7z"/></svg>BONUS</span><b class="num" id="krTagN">0</b></span></button>
-            <button class="btn coinbtn kr-cp kr-time" id="krTime" type="button" aria-label="+30 seconds"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc tr"><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.4h6v2.3H9zM18.9 6.3l1.7-1.7 1.5 1.5-1.7 1.7z"/><path fill-rule="evenodd" d="M12 4.6a8.7 8.7 0 1 1 0 17.4 8.7 8.7 0 0 1 0-17.4zm0 2.5a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z"/><path d="M10.9 8.6h2.2v4.7l3.1 1.9-1.1 1.8-4.2-2.5z"/></svg>+30s</span><span class="cost">🪙<b id="krTimeCp">10</b></span></span></button>
+            <button class="btn coinbtn kr-cp kr-time" id="krTime" type="button" aria-label="+30 seconds"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc tr"><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 1.4h6v2.3H9zM18.9 6.3l1.7-1.7 1.5 1.5-1.7 1.7z"/><path fill-rule="evenodd" d="M12 4.6a8.7 8.7 0 1 1 0 17.4 8.7 8.7 0 0 1 0-17.4zm0 2.5a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z"/><path d="M10.9 8.6h2.2v4.7l3.1 1.9-1.1 1.8-4.2-2.5z"/></svg>+30 sec</span><span class="cost">🪙<b id="krTimeCp">10</b></span></span></button>
             <button class="btn coinbtn kr-cp kr-hint" id="krHint" type="button" aria-label="Hint: show a slot's clue"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc bl"><span class="cost">🪙<b id="krHintCp"></b></span><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6a7.3 7.3 0 0 0-4.4 13.1c.7.5 1.1 1.3 1.1 2.2v.7h6.6v-.7c0-.9.4-1.7 1.1-2.2A7.3 7.3 0 0 0 12 1.6z"/><path d="M8.7 19.1h6.6v1.1a2.2 2.2 0 0 1-2.2 2.2h-2.2a2.2 2.2 0 0 1-2.2-2.2z"/></svg>Hint</span></span></button>
             <button class="btn coinbtn kr-cp kr-drop" id="krDrop" type="button" aria-label="Key Drop: drop one letter into a slot"><svg class="kr-cps" aria-hidden="true"></svg><span class="kr-cpc br"><span class="cost">🪙<b id="krDropCp"></b></span><span class="lab"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.4 6.3a5.7 5.7 0 1 1-5.3 7.8 5.7 5.7 0 0 1 5.3-7.8zm0 3.3a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"/><path d="M12.4 10.6h10.2v3.4h-1.4v3h-2.6v-3h-1.2v2.2h-2.6V14h-2.4z"/></svg>Drop</span></span></button>
           </div>
@@ -1282,6 +1296,73 @@
     </div>
   </section>
 
+  <!-- ===== v23: TopiKeys (topikeys.js): Setup, a round (one Key Letter, five categories) or a Rally, the results. It borrows PassKeys' board and
+       buttons (clu-*), KeyCubes' glass bar, clock and results and KeyCode's drawn keyboard ===== -->
+  <section id="topikeys" class="screen" hidden>
+    <header class="vt-top kc-top clu-top">
+      <button class="icon-btn" id="tkMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/topikeys.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="topi">TopiKeys</span><small id="tkSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="tkNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="tkSet" type="button" aria-label="TopiKeys Setup" data-mk-aria="{topi} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="tkHelp" type="button" aria-label="How To Play TopiKeys" data-mk-aria="How To Play {topi}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="tkSetup">
+      <div class="unfin" id="tkSetUnf" hidden><span id="tkSetUnfTxt"></span><button class="btn primary" id="tkSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Play</span>
+        <div class="seg kc-seg ak-plays" id="tkPlayS"><button type="button" data-v="solo">🧩 Solo<small>fill the list</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button><button type="button" data-v="rally">🔄 Rally<small>take turns</small></button></div>
+      </div>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="tkTs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="tkBs"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field"><span class="lbl" id="tkTmL">Timer per round</span><select id="tkTm"></select></label>
+        <label class="field"><span class="lbl">Challenge Level</span><select id="tkLv"></select></label>
+      </div>
+      <p class="opt-desc" id="tkDesc"></p>
+      <button class="btn primary big" id="tkStart" type="button">▶ Start TopiKeys</button>
+      <details class="opts" id="tkOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="tkOptsSum"></span></summary>
+        <div class="opts-body">
+          <label class="field"><span class="lbl">✋ Words you let in</span><select id="tkKeep"><option value="y">Accept them in later games too (default)</option><option value="n">Count them for one game only</option></select></label>
+          <button class="btn" id="tkCwB" type="button" data-cw>📖 TopiKeys Custom Words</button>
+        </div>
+      </details>
+      <div class="vt-stats" id="tkStats"></div>
+    </div>
+    <div class="kc-play" id="tkPlay" hidden>
+      <div class="clu-main" id="tkMain">
+        <div class="kc-bar" id="tkBar">
+          <div class="kc-side me" id="tkMeBox"><span class="av" id="tkMeAv">🙂</span><span class="nm" id="tkMeNm">You</span><span class="sc" id="tkMeSc">0</span><span class="plus" id="tkMePlus"></span><span class="tk-pp" id="tkMePp" aria-hidden="true"></span></div>
+          <div class="kc-mid"><button class="kc-clock" id="tkClock" type="button" title="Pause"><span class="e" id="tkClkIco">⏸️</span><span id="tkClk">0:00</span></button><span class="kc-bal" data-kc-bal></span></div>
+          <div class="kc-side bot" id="tkBot"><span class="av" id="tkBotAv">🤖</span><span class="nm" id="tkBotNm">Bot</span><span class="sc" id="tkBotSc">0</span><span class="plus" id="tkBotPlus"></span><span class="tk-pp" id="tkBotPp" aria-hidden="true"></span></div>
+        </div>
+        <div class="clu-board" id="tkBoard">
+          <div class="clu-in">
+            <div class="tk-h"><span class="tk-L" id="tkL"></span><div class="t"><b id="tkHT"></b><span id="tkHS"></span></div><span class="r" id="tkHR"></span></div>
+            <div class="tk-rows" id="tkRows"></div>
+          </div>
+          <button class="kc-pz" id="tkPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="clu-msg" id="tkMsg" aria-live="polite"></div>
+        <div class="clu-btns" id="tkBtns"></div>
+        <div class="kd-kb clu-kb" id="tkKb"></div>
+      </div>
+    </div>
+    <div class="kc-res" id="tkRes" hidden>
+      <div class="km-rmain" id="tkRMain">
+        <div class="overbar kc-win" id="tkWin"></div>
+        <div class="kc-sum km-sum" id="tkSum"></div>
+        <div id="tkMine"></div>
+        <div class="km-rlist" id="tkRList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="tkResLobby" type="button">☰ Lobby</button><button class="btn" id="tkResSetup" type="button">⚙ Setup</button><button class="btn primary" id="tkNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+  </section>
+
+
 
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
@@ -1346,7 +1427,7 @@
           <button class="btn act coinbtn" id="scanBtn" type="button"><b>🔦</b><span id="scanTxt">Scan 🪙2</span></button>
           <button class="btn act coinbtn" id="placeBtn" type="button" title="Place one of your tiles in a cell where it fits. Costs that tile's value in coins."><b>🎯</b><span>Place 🪙?</span></button>
           <button class="btn act coinbtn" id="checkBtn" type="button" title="Check the tiles you've penciled in this turn. Costs 5 coins, plus 5 for each wrong tile; wrong tiles go back to your hand with no point penalty."><b>☑️</b><span>Check 🪙5+</span></button>
-          <button class="btn act coinbtn" id="timeBtn" type="button" title="Add 30 seconds to your clock. Costs 5 coins each time." hidden><b>⏱️</b><span>+30s 🪙5</span></button>
+          <button class="btn act coinbtn" id="timeBtn" type="button" title="Add 30 seconds to your clock. Costs 5 coins each time." hidden><b>⏱️</b><span>+30 sec 🪙5</span></button>
           <!-- v08f (JM CD-37: 4.2, 4.4): gray rounded game controls, as LockWord's; Pause is the clock pill (⏸️ + time) -->
           <button class="btn act ctlbtn" id="swapBtn" type="button"><b>🔄</b><span>Swap</span></button>
           <button class="btn act ctlbtn" id="mixBtn" type="button"><b>🔀</b><span>Shuffle</span></button>
@@ -1404,5 +1485,7 @@
   <script src="keyplus-data.js"></script><!-- v22: the KeyPlus puzzles (generated by tools/build-keyplus-data.js from wordlists/keyplus.txt) -->
   <script src="keyplus.js"></script><!-- v22: KeyPlus, PassKeys' second game: five words that point to one puzzle -->
   <script src="alphakeys.js"></script><!-- v20: AlphaKeys, ten words in alphabetical order (words from keyclues-data.js) -->
+  <script src="topikeys-data.js"></script><!-- v23: 80 categories, built by tools/build-topikeys-data.js -->
+  <script src="topikeys.js"></script><!-- v23: TopiKeys, one letter and five categories -->
 </body>
 </html>

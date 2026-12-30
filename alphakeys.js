@@ -33,7 +33,7 @@
   if (!PLAYS[cs.play]) cs.play = 'solo';
   // the timers: g… = one clock for the whole game (seconds), c… = a clock per clue, 0 = Untimed; then the seconds between two clues
   const TIMERS = [['g60', '1 min per GAME', 3], ['g120', '2 min per GAME', 4], ['g180', '3 min per GAME', 5], ['g300', '5 min per GAME', 7],
-    ['c2', '2 s per CLUE', 2], ['c5', '5 s per CLUE', 5], ['c10', '10 s per CLUE', 10], ['c15', '15 s per CLUE', 15], ['c20', '20 s per CLUE', 20], ['c30', '30 s per CLUE', 30], ['0', 'Untimed', 6]];
+    ['c2', '2 sec per CLUE', 2], ['c5', '5 sec per CLUE', 5], ['c10', '10 sec per CLUE', 10], ['c15', '15 sec per CLUE', 15], ['c20', '20 sec per CLUE', 20], ['c30', '30 sec per CLUE', 30], ['0', 'Untimed', 6]];
   const timerOf = t => TIMERS.find(x => x[0] === t) || TIMERS[1], timerName = t => timerOf(t)[1], perOf = t => timerOf(t)[2] * 1000;
   if (!TIMERS.some(t => t[0] === cs.timer)) cs.timer = DEF.timer;
   // the Challenge Level table (plan § 5): from = the first of the five clues used (of ten, the hardest first) · hid = hidden first letters · last = tries
@@ -185,7 +185,7 @@
     r.tries.push(w); const bad = (t, ms) => { flashW(w, 'no', 600); say(t, 'bad', ms || 2600); save(); };
     if (duel()) {
       const s = lockS(M.lv); if (!s) { bad(`${w} isn't it`); return; }
-      r.lock = r.lockN = s * 1000; bad(`🔒 ${w} isn't it. Wait ${s.toFixed(1)} s, or try another letter`, Math.max(r.lock, 2200)); paintLock(); return;
+      r.lock = r.lockN = s * 1000; bad(`🔒 ${w} isn't it. Wait ${s.toFixed(1)} sec, or try another letter`, Math.max(r.lock, 2200)); paintLock(); return;
     }
     if (r.k < NC) { flashW(w, 'no', 600); nextClue(); say(`${w} isn't it · −${STEP} points, new clue`, 'bad', 2600); save(); return; }
     r.last--; if (r.last < 1) { lose(`${w} isn't it`); return; }
@@ -489,7 +489,7 @@
     if (!B) setTimeout(() => { if (B) return; try { builder(); } catch (e) { return; } if (screenOn() && !$('#akSetup').hidden) paintSetup(); }, 60); // the screen first, then the words and their count
     $('#akTm').value = cs.timer; $('#akLv').value = String(cs.lv); $('#akBs').value = cs.bs; $('#akTs').value = cs.ts; $('#akWb').value = cs.wb;
     const l = LV[cs.lv], o = rival(cs.lv), T = cs.timer, s = perOf(T) / 1000, pc = T[0] === 'c';
-    const pace = pc ? `${s} s for each clue.` : cs.play === 'one' || (cs.play === 'solo' && T === '0') ? 'New clues only when you ask, or after a wrong word.' : `A new clue every ${s} s.`;
+    const pace = pc ? `${s} sec for each clue.` : cs.play === 'one' || (cs.play === 'solo' && T === '0') ? 'New clues only when you ask, or after a wrong word.' : `A new clue every ${s} sec.`;
     const what = `${B ? UI.fmtN(pool(cs.lv).length) + ' ' + CAPS[l.cap] : 'Ten words'}. ${hidN(cs.lv) ? `${hidN(cs.lv)} first letters hidden.` : straight(cs.lv) ? 'Ten letters in a row.' : 'All first letters shown.'} ${pace}`;
     $('#akDesc').innerHTML = cs.play === 'duel' ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> races you for the ten letters. ${what}` : cs.play === 'one' ? `<span class="km-rv">🎯</span> One Guess: one guess for every clue. ${what}` : `<span class="km-rv">🧩</span> Solo: ten letters for as many points as you can. ${what}`;
     $('#akOptsSum').textContent = `Duel: most ${cs.wb === 'p' ? 'points' : 'letters'} win`;
@@ -595,7 +595,7 @@
         <li>There are always at least three possible letters.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Per GAME</b> (1, 2, 3 or 5 min; 2 is the default): one clock for all ten words. New clues come every 3, 4, 5 or 7 seconds. It stands still while a finished word shows.</li>
-        <li><b>Per CLUE</b> (2, 5, 10, 15, 20 or 30 s): when a clue's time is up, the next clue turns up. After the last clue the word is lost; in a Duel you move on instead, and the word stays open for both sides. In One Guess it works the same way.</li>
+        <li><b>Per CLUE</b> (2, 5, 10, 15, 20 or 30 sec): when a clue's time is up, the next clue turns up. After the last clue the word is lost; in a Duel you move on instead, and the word stays open for both sides. In One Guess it works the same way.</li>
         <li><b>Untimed:</b> no clock. After each word, <b>▶ Next word</b> goes on. In a Duel a new clue still comes every ${perOf('0') / 1000} seconds.</li>
         <li>In the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1); with 10 or 15 seconds per clue only the last 5 flash, with 5 seconds the last 3, with 2 seconds none.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the game. Tap anywhere on the board to resume.</li>`)}

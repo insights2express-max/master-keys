@@ -169,7 +169,7 @@
     seg('rkWay', ks.way); $('#rkLv').value = ks.lv; $('#rkTm').value = ks.timer; $('#rkCl').value = ks.clue; $('#rkFf').value = ks.ff;
     const surv = ks.way === 'surv', L = LENS[ks.lv - 1], len = L.length > 1 ? `${L[0]}–${L[1]}` : L[0], fl = flagN(ks.ff, ks.lv, L[0]), fl2 = flagN(ks.ff, ks.lv, L[L.length - 1]);
     $('#rkTmF').hidden = surv;
-    $('#rkDesc').textContent = (surv ? `${SURV_START} seconds to start; each solved word adds ${ADD[ks.lv - 1]} s, 1 s less after every ${STEP} words (never under ${ADD_MIN} s). A skip takes ${SKIP_S} s. How many words can you last?` : `${ROUNDS} words, up to 3 points each: 3 with no help, 2 after one hint, 1 after more.`)
+    $('#rkDesc').textContent = (surv ? `${SURV_START} seconds to start; each solved word adds ${ADD[ks.lv - 1]} sec, 1 sec less after every ${STEP} words (never under ${ADD_MIN} sec). A skip takes ${SKIP_S} sec. How many words can you last?` : `${ROUNDS} words, up to 3 points each: 3 with no help, 2 after one hint, 1 after more.`)
       + ` Level ${ks.lv}: answers of ${len} letters${fl ? `, plus ${fl === fl2 ? fl : `${Math.min(fl, fl2)}–${Math.max(fl, fl2)}`} false-flag letter${Math.max(fl, fl2) > 1 ? 's' : ''}` : ''}, ${hiddenClue(ks.clue, ks.lv) ? 'the clue hidden (💡 Clue shows it)' : 'the clue shown'}.`;
     $('#rkOptsSum').textContent = `Clue: ${{ auto: 'Auto', always: 'Always shown', hint: 'As a hint' }[ks.clue] || 'Auto'} · False flags: ${ks.ff === 'off' ? 'Off' : +ks.ff || 'Auto'}`;
     X.paintBsPrev();
@@ -278,7 +278,7 @@
     sk.title = `Skip: show the answer and go on (${surv ? `takes ${SKIP_S} seconds off the clock` : 'free'})`; sk.setAttribute('aria-label', surv ? `Skip this word: ${SKIP_S} seconds off the clock` : 'Skip this word');
     if (kf >= 0 && $(CYC[kf]).hidden) setKf(-1);
   }
-  const skipCost = surv => surv ? `−${SKIP_S} s` : 'free';
+  const skipCost = surv => surv ? `−${SKIP_S} sec` : 'free';
   function drawLine() {
     const pl = document.querySelector('#rkLine polyline'); if (!pl) return;
     const p = trace.map(i => pos(T[i])); if (dragging && ptr && trace.length) p.push(ptr);
@@ -393,10 +393,10 @@
     R.wait = true;
     if (by === 'me') {
       st.words++; saveSt(); snd('word');
-      if (R.way === 'surv') { const a = addFor(R.lv, solved() - 1); R.lim += a; msg(`✓ ${q.w} · +${a} s`, 'key'); } else msg(`✓ ${q.w} · +${p}`, 'key');
+      if (R.way === 'surv') { const a = addFor(R.lv, solved() - 1); R.lim += a; msg(`✓ ${q.w} · +${a} sec`, 'key'); } else msg(`✓ ${q.w} · +${p}`, 'key');
     } else {
       snd('draw'); if (R.way === 'surv') R.lim = Math.max(R.el / 1000, R.lim - SKIP_S); // at 0 the game ends once the answer has shown
-      msg(`The answer was ${q.w}${R.way === 'surv' ? ` · −${SKIP_S} s` : ''}`, 'clue');
+      msg(`The answer was ${q.w}${R.way === 'surv' ? ` · −${SKIP_S} sec` : ''}`, 'clue');
     }
     paintQ(); tick(0); save();
     later(() => { if (!R.over) nextRound(); }, by === 'me' ? 950 : 1900);
@@ -431,7 +431,7 @@
   $('#rkSkip').addEventListener('click', () => {
     if (!canPlay()) return; const b = $('#rkSkip');
     if (UI.armTap(b, 0)) { endRound('skip'); return; }
-    const l = b.querySelector('.arm-lab .al'); if (l) l.textContent = R.way === 'surv' ? `Tap again\n−${SKIP_S} s` : 'Tap again\nto skip';
+    const l = b.querySelector('.arm-lab .al'); if (l) l.textContent = R.way === 'surv' ? `Tap again\n−${SKIP_S} sec` : 'Tap again\nto skip';
   });
 
   // ---------- pause and the clock ----------
@@ -468,7 +468,7 @@
     const pay = surv ? Math.min(SURV_MAX, n) : Math.round(pts / 3);
     const speed = all && R.timer ? Math.min(Math.round(SPEED_PER_MIN * R.timer / 60), Math.max(0, R.timer - sec)) : 0;
     if (UI.coins && pay) UI.coins.add(pay, `${NM.rekey}: ${surv ? plural(n, 'word') : `${pts} of 30 points`}`);
-    if (UI.coins && speed) UI.coins.add(speed, `${NM.rekey}: speed (${speed} s)`);
+    if (UI.coins && speed) UI.coins.add(speed, `${NM.rekey}: speed (${speed} sec)`);
     let best = false; const old = surv ? st.surv[R.lv] : st.ten[R.lv];
     if (surv) { st.nSurv++; if (ok && R.r2 && n && (old == null || n > old)) /* r2: started in v18a or later */ { st.surv[R.lv] = n; best = true; } }
     else { st.nTen++; if (ok && how === 'done' && pts && (!old || pts > old.p || (pts === old.p && sec < old.t))) { st.ten[R.lv] = { p: pts, t: sec }; best = true; } }
@@ -507,7 +507,7 @@
         <li><b>${NM.rekey}</b> is ${NM.ring}'s fast mode: one clue, one scrambled word on the Ring. Put the letters in order and the next round starts at once. Switch between <b>⭕ Rings</b> and <b>🔄 ${NM.rekey}</b> at the top of ⚙ Setup. Each keeps its own unfinished game, so starting one never erases the other.</li>
         <li><b>Answer:</b> swipe the letters in order and let go; or tap them one by one (tap the last one again to take it back); or type them (<b>⌫</b> takes one back, <b>Esc</b> clears, <b>Space</b> shuffles). The boxes show how long the answer is. It is checked at its last letter. Wrong tries cost nothing.</li>
         <li><b>🔟 Ten Rounds:</b> ${ROUNDS} words, up to 30 points: <b>3</b> for a word with no help, <b>2</b> after one hint, <b>1</b> after more, 0 if you skip it. Untimed as standard, or one clock for the whole game.</li>
-        <li><b>⏳ Survival:</b> ${SURV_START} seconds to start. A solved word adds time: ${ADD[0]} s at level 1, down to ${ADD[9]} s at level 10. After every ${STEP} words you solve, a word adds 1 s less, but never under ${ADD_MIN} s. The game ends when the clock runs out.</li>
+        <li><b>⏳ Survival:</b> ${SURV_START} seconds to start. A solved word adds time: ${ADD[0]} sec at level 1, down to ${ADD[9]} sec at level 10. After every ${STEP} words you solve, a word adds 1 sec less, but never under ${ADD_MIN} sec. The game ends when the clock runs out.</li>
         <li><b>🚩 False flags:</b> from level 4 the Ring also holds letters that are <b>not</b> in the answer: one at levels 4–7, two at level 8, one or two at 9–10. Under ▸ More options you can pick <b>1, 2 or 3</b> for every level, or switch them off.</li>
         <li><b>The clue</b> shows from the start at levels 1–6. At levels 7–10 it is hidden, and <b>💡 Clue</b> shows it. ▸ More options can keep it always shown, or always as a hint.</li>
         <li><b>The corner buttons</b> take two taps. <b>💡 Clue</b>, <b>🔑 Letter</b> (puts the next right letter in its box; never the last one) and <b>🚩 Flag</b> (takes one false flag off the Ring) cost 🪙1 each and count as hints. <b>⏭ Skip</b> shows the answer and pays 0. It is free in Ten Rounds and takes ${SKIP_S} seconds off the clock in Survival.</li>

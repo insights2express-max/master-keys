@@ -484,15 +484,15 @@
     $('#ksStp').innerHTML = `<option value="auto">Auto: ${range(auto(stepsOf))} steps</option>` + [4, 5, 6, 7].map(v => `<option value="${v}">${v} steps</option>`).join('');
     $('#ksLad').innerHTML = `<option value="auto">Auto: ${plural(auto(ladsOf), 'ladder')}</option>` + [1, 3, 5].map(v => `<option value="${v}">${plural(v, 'ladder')}</option>`).join('');
     const fm = fadeMs(ks.lv);
-    $('#ksMk').innerHTML = `<option value="auto">Auto: ${ks.lv <= MARK_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="fade">Fading marks: ${fm ? (fm === 1000 ? '1 s' : '0.25 s') : 'stay on'} at level ${ks.lv}</option><option value="off">Off</option>`;
-    $('#ksFr').innerHTML = `<option value="off">Off (default)</option><option value="on">On: a rung every ${FIRE[ks.lv - 1]} s</option>`; $('#ksFr').value = ks.fire; $('#ksFrF').hidden = !clue;
+    $('#ksMk').innerHTML = `<option value="auto">Auto: ${ks.lv <= MARK_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="fade">Fading marks: ${fm ? (fm === 1000 ? '1 sec' : '0.25 sec') : 'stay on'} at level ${ks.lv}</option><option value="off">Off</option>`;
+    $('#ksFr').innerHTML = `<option value="off">Off (default)</option><option value="on">On: a rung every ${FIRE[ks.lv - 1]} sec</option>`; $('#ksFr').value = ks.fire; $('#ksFrF').hidden = !clue;
     $('#ksTg').innerHTML = `<option value="auto">Auto: ${ks.lv <= TOGO_TO ? 'on' : 'off'}</option><option value="on">On</option><option value="off">Off</option>`;
     $('#ksLen').value = String(ks.len); $('#ksStp').value = String(ks.steps); $('#ksLad').value = String(ks.lads); $('#ksMk').value = ks.mark; $('#ksTg').value = ks.togo; $('#ksSh').value = ks.sHint;
     $('#ksMkF').hidden = !clue; $('#ksTgF').hidden = clue; $('#ksShF').hidden = duel;
     $('#ksStpL').textContent = clue ? 'Steps per ladder' : 'Par (steps)';
     const o = rival(ks.lv), size = `${range(lensOf(ks))} letters · ${clue ? '' : 'par '}${range(stepsOf(ks))}${clue ? ' steps' : ''}`;
-    const what = `${size}${clue ? ` · ${LV_KIND[ks.lv - 1]}` : ''} · ${plural(ladsOf(ks), 'ladder')}${fireOn(ks) ? ` · 🔥 the fire climbs a rung every ${FIRE[ks.lv - 1]} s` : ''}`;
-    const pace = clue ? `climbs down from the goal, a rung about every ${BOT_CLUE[ks.lv - 1]} s (+${BOT_PTS} each)` : `makes a step about every ${BOT_OPEN[ks.lv - 1]} s and ${BOT_OVER[ks.lv - 1] ? `needs up to ${BOT_OVER[ks.lv - 1]} over par` : 'always makes par'}`;
+    const what = `${size}${clue ? ` · ${LV_KIND[ks.lv - 1]}` : ''} · ${plural(ladsOf(ks), 'ladder')}${fireOn(ks) ? ` · 🔥 the fire climbs a rung every ${FIRE[ks.lv - 1]} sec` : ''}`;
+    const pace = clue ? `climbs down from the goal, a rung about every ${BOT_CLUE[ks.lv - 1]} sec (+${BOT_PTS} each)` : `makes a step about every ${BOT_OPEN[ks.lv - 1]} sec and ${BOT_OVER[ks.lv - 1] ? `needs up to ${BOT_OVER[ks.lv - 1]} over par` : 'always makes par'}`;
     $('#ksDesc').innerHTML = duel
       ? `<span class="km-rv">${o.a}</span> Challenge Level ${ks.lv}: <b>${esc(o.n)}</b> ${pace}. ${what}.`
       : `<span class="km-rv">🧩</span> Solo: no Bot, at your own pace. ${what}. Hints ${ks.sHint === 'free' ? 'are free' : `cost coins (a new best pays 🪙${SOLO_BEST})`}.`;
@@ -771,7 +771,7 @@
         if (R.newBest && M.sHint === 'paid') { R.earn = SOLO_BEST; if (UI.coins) UI.coins.add(SOLO_BEST, `${NM.steps}: Solo new best`); }
       }
     }
-    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.steps}: speed (${rem} s left)`);
+    if (R.speed && UI.coins) UI.coins.add(R.speed, `${NM.steps}: speed (${rem} sec left)`);
     M.coins += R.earn + R.speed;
     saveSt(); history(); save(); UI.lobby();
     const won = duel ? (M.done ? M.me > M.bot : R.win > 0) : R.all;
@@ -962,7 +962,7 @@
       ${sec('🔥 Burning ladder', `
         <li>An extra challenge for the Clue Ladder (Setup, Off by default): a <b>fire climbs from the start</b>, one rung at a time. The orange line under a rung fills as the fire comes closer.</li>
         <li>A solved rung is <b>fireproof</b>: the fire just passes it. An empty rung it reaches <b>burns</b>: its word shows, and it scores nothing.</li>
-        <li>The first rung gets half as much time again. The higher the Challenge Level, the faster the fire: a rung every ${FIRE[0]} s at level 1, ${FIRE[4]} s at level 5, ${FIRE[9]} s at level 10. Pause stops it.</li>
+        <li>The first rung gets half as much time again. The higher the Challenge Level, the faster the fire: a rung every ${FIRE[0]} sec at level 1, ${FIRE[4]} sec at level 5, ${FIRE[9]} sec at level 10. Pause stops it.</li>
         <li>Solo: a ladder with nothing burned pays <b>+${FIRE_BONUS} points</b> (Fire beaten!), and burning games have their own Solo bests. In a Duel, the Bot's rungs hold the fire too.</li>`)}
       ${sec('🪜 Open Ladder', `
         <li>No clues: <b>any real word</b> is a step, but no word twice on one ladder. Reach the goal in as few steps as you can (${MAX_STEPS} at most).</li>

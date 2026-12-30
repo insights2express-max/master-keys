@@ -33,7 +33,7 @@
   const st = Object.assign(blankSt(), store.get('cd.cl.stats', {}));
   const saveSt = () => store.set('cd.cl.stats', st);
   const SAVE_KEY = 'cd.cl.save', RECENT_KEY = 'cd.cl.recent';
-  const TIMERS = [['0', 'Untimed'], ['c5', '5 s per CLUE'], ['c10', '10 s per CLUE'], ['c15', '15 s per CLUE'], ['c20', '20 s per CLUE'], ['c30', '30 s per CLUE'], ['c60', '1 min per CLUE'], ['w60', '1 min per WORD'], ['w120', '2 min per WORD'], ['w180', '3 min per WORD']];
+  const TIMERS = [['0', 'Untimed'], ['c5', '5 sec per CLUE'], ['c10', '10 sec per CLUE'], ['c15', '15 sec per CLUE'], ['c20', '20 sec per CLUE'], ['c30', '30 sec per CLUE'], ['c60', '1 min per CLUE'], ['w60', '1 min per WORD'], ['w120', '2 min per WORD'], ['w180', '3 min per WORD']];
   if (!TIMERS.some(t => t[0] === cs.timer)) cs.timer = '0';
   const timerName = t => (TIMERS.find(x => x[0] === t) || TIMERS[0])[1];
   const LENS = { any: ['Any length', 4, 8], s: ['4 or 5 letters', 4, 5], m: ['6 letters', 6, 6], l: ['7 or 8 letters', 7, 8] };
@@ -632,7 +632,7 @@
         <li><b>What they cost:</b> 🪙${HINT_MIN} to 🪙${HINT_MAX}, always shown on the button. The price goes up with every clue, with every letter already in place, for shorter words and at higher Challenge Levels. Each Letter you buy for the same word adds a quarter of the base price to the next one. You need the coins to buy one: they come from every game in ${NM.suite || 'Master Keys'}.</li>
         <li><b>⏭ Skip</b> (Solo, two taps) gives up the word for 0 points.</li>`)}
       ${sec('Timer and Pause', `
-        <li><b>Untimed</b> by default (the clock counts up). <b>Per CLUE</b> (5, 10, 15, 20 or 30 s, or 1 min): when time runs out, the next clue turns up. <b>Per WORD</b> (1, 2 or 3 min): when time runs out, the word is lost. In a Duel the clock runs only on your turn.</li>
+        <li><b>Untimed</b> by default (the clock counts up). <b>Per CLUE</b> (5, 10, 15, 20 or 30 sec, or 1 min): when time runs out, the next clue turns up. <b>Per WORD</b> (1, 2 or 3 min): when time runs out, the word is lost. In a Duel the clock runs only on your turn.</li>
         <li>In the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1); on the 10- and 15-second clocks only the last 5 flash, on the 5-second clock the last 3.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the clues. Tap anywhere on the board to resume.</li>`)}
       ${sec('Coins', `
