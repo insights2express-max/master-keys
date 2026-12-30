@@ -6,7 +6,7 @@
      points (CD-109: 8.1); the next round starts on a tap (8.2); an unfinished match is saved and resumes (8.3).
    - Solo (CD-109: 9.1–9.2.1): no Bot, Untimed by default, 🏁 Done ends the round, best rate (Untimed) or best score per timer (v12e) per grid size.
      Solo Hints: Free or Paid, and 3 per round or no limit (two Setup choices).
-   - Timer (CD-109: 2.1–2.3): 30 s Blitz, 1, 2 (default), 3, 4 or 5 min; Untimed in Solo only. The last 10 seconds flash
+   - Timer (CD-109: 2.1–2.3): 30 s Blitz, 1, 2 (default), 3, 4 or 5 min; Untimed in Solo only. The last 15 seconds flash
      yellow then red with ticks. No speed coins (a word hunt always runs the full clock).
    - Scoring (CD-109: 4.1–4.3, both as a Setup choice): letter points (from our Lexicon's letter counts, on each cube) + a length
      bonus, or word length only. Qu is one cube, two letters, Q's 10 points (5.2).
@@ -724,13 +724,13 @@
     const sec = Math.floor(R.el / 1000), T = M.timer, rem = T ? Math.max(0, T - sec) : sec;
     if (!playOn()) return;
     const ck = $('#kcClk'), ft = fmt(rem); if (ck.textContent !== ft) ck.textContent = ft; // v13i: only when the second changes (4 ticks a second)
-    const c = $('#kcClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
+    const c = $('#kcClock'); c.classList.toggle('y', !!T && rem <= 15 && rem > 10 && !R.over); c.classList.toggle('r', !!T && rem <= 10 && !R.over);
     if (M.mode === 'duel' && !R.over) {
       let got = false;
       while (R.botN < R.bot.length && R.bot[R.botN].t * 1000 <= R.el) { R.botN++; got = true; }
       if (got) { paintScores(); const p = $('#kcBotPlus'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go'); }
     }
-    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt && !R.paused) snd(rem <= 5 ? 'tock' : 'tick');
+    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 15 && dt && !R.paused) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(T && !R.over && !R.paused ? rem : 0);
     lastSec = rem;
     if (T && rem <= 0 && !R.over) { setFlash(0); endRound(); }
@@ -739,7 +739,7 @@
     if (s === flashSec) return;
     flashSec = s;
     tray.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) { void tray.offsetWidth; tray.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1 && s <= 15) { void tray.offsetWidth; tray.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
   let saveT = 0;
@@ -1008,7 +1008,7 @@
         <li><b>Left</b>, under your words, counts the words you haven't found yet, by length. Free.</li>
         <li><b>🔄 Rotate</b> gives the grid a quarter turn, which helps you see new words. Free.</li>
         <li>Tap the <b>clock</b> to pause (its ⏸ turns to ▶): it stops (with the Bot) and the cubes are hidden. Tap anywhere to resume play.</li>
-        <li>In the last 10 seconds the grid flashes every second: <b>yellow</b> from 10 to 6, <b>red</b> from 5 to 1, with a tick each second.</li>`)}
+        <li>In the last 15 seconds the grid flashes every second: <b>yellow</b> from 15 to 11, <b>red</b> from 10 to 1, with a tick each second.</li>`)}
       ${sec('Coins', `
         <li>In a Duel: a round won pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b>, and a match won <b>🪙${MATCH}</b> more. Hints cost 🪙1 per letter; Next cube 🪙1.</li>
         <li>Solo: with free Hints, no coins. With <b>Paid</b> Hints, any new best (a rate or a timed score) pays <b>🪙${SOLO_BEST}</b>.</li>

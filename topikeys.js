@@ -246,7 +246,7 @@
   const askText = () => M.call.home && CATS[M.call.home] ? `${M.call.w}? I know it from ${catName(M.call.home)}. Does it count here?` : `${M.call.w} isn't on my list. Does it count?`;
   function rule(yes) { // ✋ the Player decides
     if (!M || !M.call || !live()) return; const w = M.call.w, bell = M.bell; M.call = null; M.hold = 0; M.bell = false;
-    if (!yes) { snd('key'); if (bell) { M.typed = ''; timeUp(); return; } say('Change it, or try another word', 'info', 1800); render(); return; }
+    if (!yes) { snd('key'); if (bell) { M.typed = ''; timeUp(); return; } M.typed = ''; say('Cleared: type another answer', 'info', 1800); render(); return; } // v25 (JM CD-220, edit 1.3): Change it empties the answer box
     const id = rally() ? R().id : row().id; M.calls++; const kept = cs.keep && addMine(id, w); accept({ w, t: 1, call: true }, `✋ Your call: ${w} counts${kept ? ', now and in later games' : ''}`); if (bell && !rally()) timeUp();
   }
   function accept(a, t) {
@@ -415,7 +415,7 @@
   }
   function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 
-  // ---------- ⏸ Pause (in the clock, as in every game), the clocks and the last-10-seconds flash ----------
+  // ---------- ⏸ Pause (in the clock, as in every game), the clocks and the last-15-seconds flash ----------
   function setPause(on) { if (!M || M.done || M.phase !== 'play') return; paused = !!on; if (on) { disarmAll(); setFlash(0); save(); } paintPause(); }
   function paintPause() {
     boardEl.classList.toggle('paused', paused); $('#tkPz').hidden = !paused; $('#tkClkIco').textContent = paused ? '▶️' : '⏸️';
@@ -446,13 +446,13 @@
     if (M.call) { M.bell = true; render(); return; } M.typed = ''; timeUp();
   }
   function paintClock(run) {
-    const T = M.T, ms = rally() ? (M.phase === 'play' ? R().left[R().who] : 0) : T - M.el, rem = T ? Math.ceil(Math.max(0, ms) / 1000) : Math.floor((rally() ? M.time : M.el) / 1000), c = $('#tkClock'), h = run && T && rem <= 10 && myTurn();
-    $('#tkClk').textContent = fmt(rem); c.classList.toggle('y', !!h && rem > 5); c.classList.toggle('r', !!h && rem <= 5);
-    if (h && rem !== lastSec && rem > 0) snd(rem <= 5 ? 'tock' : 'tick'); setFlash(h ? rem : 0); lastSec = rem;
+    const T = M.T, ms = rally() ? (M.phase === 'play' ? R().left[R().who] : 0) : T - M.el, rem = T ? Math.ceil(Math.max(0, ms) / 1000) : Math.floor((rally() ? M.time : M.el) / 1000), c = $('#tkClock'), h = run && T && rem <= 15 && myTurn();
+    $('#tkClk').textContent = fmt(rem); c.classList.toggle('y', !!h && rem > 10); c.classList.toggle('r', !!h && rem <= 10);
+    if (h && rem !== lastSec && rem > 0) snd(rem <= 10 ? 'tock' : 'tick'); setFlash(h ? rem : 0); lastSec = rem;
   }
   function setFlash(s) {
     if (s === flashSec) return; flashSec = s; boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); if (!s) $('#tkClock').classList.remove('y', 'r');
-    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   let hush = false; // for checks only: stops the real clock
   setInterval(() => { const now = performance.now(), d = Math.min(1000, now - lastT); lastT = now; if (!hush) tick(d); }, 100);
@@ -688,7 +688,7 @@
         <li><b>🗝️ Full List:</b> all five categories filled pays <b>${FULL}</b> more.</li>
         <li>A Solo record counts per Challenge Level and timer, for games without hints and without ✋ calls.</li>`)}
       ${sec('✋ Your Call and Custom Words', `
-        <li>No list knows everything. If your answer isn't on it, the game asks: <b>does it count? You decide.</b> The clock waits up to 5 seconds, and if time runs out meanwhile, the question stays until you answer.</li>
+        <li>No list knows everything. If your answer isn't on it, the game asks: <b>does it count? You decide.</b> The clock waits up to 5 seconds, and if time runs out meanwhile, the question stays until you answer. <b>✎ Change it</b> empties the box, ready for another answer.</li>
         <li>Your call pays ${PTS} points like any other answer, but it earns no coins in that game.</li>
         <li>The word joins your <b>📖 ${NM.topi} Custom Words</b>, and every later game accepts it like any other word. Look the list over in Setup › More options: you can change, move, delete or add words there, or choose to let your calls count for one game only.</li>`)}
       ${sec('🔒 Taken words', `
@@ -705,7 +705,7 @@
         <li>Afterwards you see more answers from the list.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Per round:</b> 30, 45, 60 or 90 sec (90 is the default), 2, 3 or 4 min, or Untimed.</li>
-        <li>In the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1). A finished word that you haven't sent yet still counts at the bell.</li>
+        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1). A finished word that you haven't sent yet still counts at the bell.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the game. Tap anywhere on the board to resume.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). Higher levels bring taken words, harder letters and a quicker Bot that knows more answers.</li>

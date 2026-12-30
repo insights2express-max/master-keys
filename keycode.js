@@ -647,9 +647,9 @@
     const sec = Math.floor(R.el / 1000), T = M.timer, rem = T ? Math.max(0, T - sec) : sec;
     if (!playOn()) return;
     $('#kdClk').textContent = fmt(rem);
-    const c = $('#kdClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
+    const c = $('#kdClock'); c.classList.toggle('y', !!T && rem <= 15 && rem > 10 && !R.over); c.classList.toggle('r', !!T && rem <= 10 && !R.over);
     if (M.mode === 'duel' && !R.over && !R.paused && R.botNext && R.el / 1000 >= R.botNext) { R.botFrom = R.el / 1000; botCrack(); if (!R.over) R.botNext = R.el / 1000 + botGap(); }
-    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt && !R.paused) snd(rem <= 5 ? 'tock' : 'tick');
+    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 15 && dt && !R.paused) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(T && !R.over && !R.paused ? rem : 0);
     lastSec = rem;
     paintBotBar();
@@ -659,7 +659,7 @@
     if (s === flashSec) return;
     flashSec = s;
     boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1 && s <= 15) { void boardEl.offsetWidth; boardEl.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
   let saveT = 0;
@@ -900,7 +900,7 @@
         <li>An ANSWER's length is a big clue: the gold frame shows it.</li>
         <li>At higher levels, many clues are <b>indirect</b> (a link, not a definition), and a "?" clue is Wordplay.</li>`)}
       ${sec('Timer and Pause', `
-        <li><b>Untimed</b> by default (the clock counts up). Pick 5, 10, 15 or 20 minutes for a challenge: in the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1), with a tick each second. When time runs out, the Code ends.</li>
+        <li><b>Untimed</b> by default (the clock counts up). Pick 5, 10, 15 or 20 minutes for a challenge: in the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1), with a tick each second. When time runs out, the Code ends.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the Code. Tap anywhere to resume.</li>`)}
       ${sec('Coins', `
         <li>In a Duel: a round won pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b>, and a 3-round match won <b>🪙${MATCH}</b> more.</li>

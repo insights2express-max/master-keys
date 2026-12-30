@@ -450,13 +450,13 @@
     if (!on) return;
     const L = limit(), sec = Math.floor(R.el / 1000), rem = L ? Math.max(0, Math.ceil(L - R.el / 1000)) : sec, run = !!L && !R.over;
     $('#rkClk').textContent = fmt(rem); $('#rkClock').classList.toggle('low', run && rem <= 10);
-    if (run && dt && !R.paused && !R.wait && rem !== lastSec && rem > 0 && rem <= 10) snd(rem <= 5 ? 'tock' : 'tick');
+    if (run && dt && !R.paused && !R.wait && rem !== lastSec && rem > 0 && rem <= 15) snd(rem <= 10 ? 'tock' : 'tick');
     lastSec = rem; setFlash(run && !R.paused && !R.wait ? rem : 0);
     if (run && rem <= 0 && !R.wait) { endRound('time'); endGame('time'); }
   }
   function setFlash(s) {
     if (s === flashSec) return; flashSec = s; const b = ring.querySelector('.kr-plat');
-    b.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); if (s >= 1 && s <= 10) b.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
+    b.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); if (s >= 1 && s <= 15) b.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
   setInterval(() => { if (R && !R.over && playOn() && Date.now() - saveT > 4000) { saveT = Date.now(); save(); } }, 1000);

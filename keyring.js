@@ -19,7 +19,7 @@
    for your letters"; a new result window (time beside the heading, Key / Bonus / Missed word groups, the balance beside Coins).
    v11c (JM CD-97): everyday words from SCOWL become Key words (Hint gives the first letter when there is no clue); Key Words
    Quantity adds Most (up to 20) and Bonus Words Quantity (Fewest / Some / Plenty / Any); Key word lengths follow the Challenge
-   Level; stronger Pause hiding; a Word / Letter colors switch in play; the last 10 seconds flash; speed coins (1 per second left).
+   Level; stronger Pause hiding; a Word / Letter colors switch in play; the last 15 seconds flash; speed coins (1 per second left).
    v11d (JM CD-98, CD-100): corner-piece coin buttons and BONUS that follow the Ring (Button style: Sapphire / Steel / Navy & gold),
    gold coins, Hint skips Key words with no clue yet, Most 12–18 on tablets and computers, Bonus Words Quantity Fewest / Some / Many /
    - Any -, the Word / Letter switch in the Key grid's corner, a bigger Pause panel, no second coil on the Ring.
@@ -988,19 +988,19 @@
     const sec = Math.floor(R.el / 1000), rem = R.timer ? Math.max(0, R.timer - sec) : sec;
     $('#krClk').textContent = fmt(rem);
     $('#krClock').classList.toggle('low', !!R.timer && rem <= 10 && !R.over);
-    if (R.timer && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt) snd(rem <= 5 ? 'tock' : 'tick');
+    if (R.timer && !R.over && rem !== lastSec && rem > 0 && rem <= 15 && dt) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(R.timer && !R.over && !R.paused ? rem : 0);
     lastSec = rem;
     if (R.timer && rem <= 0 && !R.over) timeUp();
   }
-  // v11c (JM CD-97 add. 2): as in CrossKeys and LockWord, the last 10 seconds flash once a second: yellow for 10–6, red for 5–1
+  // v11c (JM CD-97 add. 2): as in CrossKeys and LockWord, the last 15 seconds flash once a second: yellow for 15–11, red for 10–1
   let flashSec = 0;
   function setFlash(s) {
     if (s === flashSec) return;
     flashSec = s;
     const b = document.querySelector('#krRing .kr-plat'); if (!b) return;
     b.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) b.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
+    if (s >= 1 && s <= 15) b.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
   }
   setInterval(() => { const now = performance.now(); tick(now - lastT); lastT = now; }, 250);
   let saveT = 0;
@@ -1154,7 +1154,7 @@
         <li><b>🔑 Key Drop</b> (bottom-right corner) drops <b>one letter</b> into an empty square: in the slot you picked, or anywhere. Dropped letters are light blue. A slot it completes counts as found.</li>
         <li><b>⏱ +30 sec</b> (top-right corner, 🪙${TIME_COST}) adds 30 seconds to a timed Ring. Once any Ring ends (cleared or out of time, timed or not), it opens the Ring again for 30 seconds more, to hunt bonus words or to finish it; a Ring finished in extra time counts as cleared. It's in the result window too.</li>
         <li><b>⏸ Pause</b> (beside the clock, or tap the clock) stops the clock and hides the Ring and the Key grid; tap <b>▶</b> or the clock to go on.</li>
-        <li>In the last 10 seconds of a timed Ring, the Ring flashes every second: <b>yellow</b> from 10 to 6, <b>red</b> from 5 to 1, with a tick each second.</li>
+        <li>In the last 15 seconds of a timed Ring, the Ring flashes every second: <b>yellow</b> from 15 to 11, <b>red</b> from 10 to 1, with a tick each second.</li>
         <li>The coin buttons sit in the Ring's corners, shaped to follow it. They take <b>two taps</b>: the first darkens the button and shows its price, the second buys. <b>Ring Button Colors</b> (⚙ Setup › More options) picks their look: Steel (the default), Sapphire, Navy &amp; gold, Ruby, Emerald or Onyx.</li>`)}
       ${sec('Coins', `
         <li>Help is priced by the Ring's size: one letter's worth is 100 ÷ the Ring's letters (with 50 letters, 🪙2).</li>
@@ -1179,7 +1179,7 @@
         <li>Starting a new Ring after you've found a word (or used a coin button) in an unfinished one counts that Ring as not cleared.</li>`)}
       ${window.ReKey ? sec(NM.rekey || 'ReKey', window.ReKey.helpLis()) : ''}
       ${sec('Sound', `
-        <li>Sound effects are <b>off</b> until you tap the speaker in the header (red with a ✕ while muted). You'll hear a click for each letter, a chime for each Key word, a thunk for a word that isn't in the list, a clink for coins, ticks in the last 10 seconds, and a fanfare when the Ring is cleared.</li>`)}
+        <li>Sound effects are <b>off</b> until you tap the speaker in the header (red with a ✕ while muted). You'll hear a click for each letter, a chime for each Key word, a thunk for a word that isn't in the list, a clink for coins, ticks in the last 15 seconds, and a fanfare when the Ring is cleared.</li>`)}
       <div class="row"><button class="btn primary" data-a="ok">Close</button></div>`);
     $('#sheet').onclick = e => { if (UI.helpClick(e)) return; if (e.target.closest('[data-a]')) closeModal(); };
   }

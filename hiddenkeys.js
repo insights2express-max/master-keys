@@ -8,7 +8,7 @@
      grid, won on total points; the next round starts on a tap (or Enter twice); an unfinished match is saved and resumes.
    - Solo: no Bot, Untimed by default, 🏁 Done ends the round; best = your fastest clear for each grid size and Key list.
    - Challenge Level 1–10 (default 3): the Bot's pace, and how hard the words and clues are (both modes).
-   - Timer 1, 2, 3 (default), 5 or 8 min; Untimed in Solo. The last 10 seconds flash yellow then red with ticks.
+   - Timer 1, 2, 3 (default), 5 or 8 min; Untimed in Solo. The last 15 seconds flash yellow then red with ticks.
    - Scoring: 1 point per letter; the Master Key ×3. Speed coins when you win a round (or clear a timed Solo round with Paid
      Hints) before the clock runs out: 1 per second left, never more than 10 per minute of the clock.
    - 💡 Hint (🪙1 per letter, at most 3 per round in a Duel): stripes the FIRST letter of a word (the clue you picked, else
@@ -834,9 +834,9 @@
     const sec = Math.floor(R.el / 1000), T = M.timer, rem = T ? Math.max(0, T - sec) : sec;
     if (!playOn()) return;
     $('#hkClk').textContent = fmt(rem);
-    const c = $('#hkClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
+    const c = $('#hkClock'); c.classList.toggle('y', !!T && rem <= 15 && rem > 10 && !R.over); c.classList.toggle('r', !!T && rem <= 10 && !R.over);
     if (M.mode === 'duel' && !R.over && !R.paused && R.botNext && R.el / 1000 >= R.botNext) { R.botNext = R.el / 1000 + botGap(); botFind(); }
-    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt && !R.paused) snd(rem <= 5 ? 'tock' : 'tick');
+    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 15 && dt && !R.paused) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(T && !R.over && !R.paused ? rem : 0);
     if (rem !== lastSec) paintMeter(); // v13c: the speed heartbeat, once a second
     lastSec = rem;
@@ -846,7 +846,7 @@
     if (s === flashSec) return;
     flashSec = s;
     tray.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) { void tray.offsetWidth; tray.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1 && s <= 15) { void tray.offsetWidth; tray.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
   let saveT = 0;
@@ -1162,7 +1162,7 @@
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the letters. Tap anywhere to resume play.</li>
         <li><b>🔍 Zoom</b> steps 1×, 1.5×, 2×. On a phone, pinch with two fingers (and slide with two fingers); on a computer, Ctrl + mouse wheel or the <b>+</b> / <b>−</b> keys. Zoomed, the grid scrolls in its frame; one finger still picks words. Each round starts with the whole grid.</li>
         <li>While you play, the <b>title bar hides itself</b> to give the grid more room. Tap the small <b>▾</b> tab at the top to bring it back (menu, sound, New Game, Setup, help); it hides again after a few seconds, or when you touch the grid. It stays while paused and after the round.</li>
-        <li>In the last 10 seconds the grid flashes every second: <b>yellow</b> from 10 to 6, <b>red</b> from 5 to 1, with a tick each second.</li>`)}
+        <li>In the last 15 seconds the grid flashes every second: <b>yellow</b> from 15 to 11, <b>red</b> from 10 to 1, with a tick each second.</li>`)}
       ${sec('Coins', `
         <li>In a Duel: a round won pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b>, and a match won <b>🪙${MATCH}</b> more.</li>
         <li><b>Speed coins</b>: win a round by finding the last word before the clock runs out, and every second left pays <b>🪙1</b> (never more than ${SPEED_PER_MIN} per minute of the clock).</li>

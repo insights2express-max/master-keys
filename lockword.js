@@ -617,17 +617,17 @@
     c.disabled = R.over;
     const live = timed && !R.over && !R.paused && !R.gate;
     c.classList.toggle('low', live && s <= 10);
-    setFlash(live && R.left > 0 && s <= 10 ? s : 0);
+    setFlash(live && R.left > 0 && s <= 15 ? s : 0);
   }
-  // Last 10 seconds: the grid's border flashes once a second, yellow for 10–6 and red for 5–1, as in the main game (CD-24: 1.1.1.2)
+  // Last 15 seconds: the grid's border flashes once a second, yellow for 15–11 and red for 10–1, as in the main game (CD-24: 1.1.1.2)
   let flashSec = 0;
   function setFlash(s) {
     if (s === flashSec) return;
     flashSec = s;
-    if (s >= 1 && s <= 10) snd(s > 5 ? 'tick' : 'tock'); // v08h
+    if (s >= 1 && s <= 15) snd(s > 10 ? 'tick' : 'tock'); // v08h
     const b = $('#vtBoard');
     b.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) b.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
+    if (s >= 1 && s <= 15) b.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b');
   }
 
   // ---------- Scoring and the result ----------
@@ -788,7 +788,7 @@
         <li>The Hint follows the <b>Challenge Level</b>: at 1–3 it is direct and simple (mostly one word, like "Froth" for FOAM); at 4–7 you get a mix that grows trickier as the level rises; at 8–10 it is a <b>short, sly</b> hint of one to three words, like "Tree-hanger" for UNAU or "River horse"-style nicknames.</li>
         <li>${UI.clueIcons('⏪ ')}<b>Reverse clue</b> (Challenge Levels 1–3): a clue that starts with the orange <b>rewind</b> icon is the answer <b>spelled backward</b>, so ${UI.clueIcons('⏪ ')}POT means TOP.</li>
         <li><b>🆕 New Game</b> starts a fresh word. <b>🏳️ Give up</b> shows the word. Both ask first while the word is unfinished (for a new word, "Start new" is the main button and Enter confirms it; for Give up, "Keep playing" is). Either one, once you've made a guess or used a Hint or Reveal, counts that word as not solved and breaks your streak. After every New Game, the word that just ended is shown over the new grid until you click or tap anywhere; the new word's clock starts then.</li>
-        <li><b>⏸️ Pause:</b> tap the clock. The grid is hidden until you tap anywhere. The clock counts down in timed games and counts up in untimed ones. In the last 10 seconds the grid's border flashes yellow, then red.</li>`)}
+        <li><b>⏸️ Pause:</b> tap the clock. The grid is hidden until you tap anywhere. The clock counts down in timed games and counts up in untimed ones. In the last 15 seconds the grid's border flashes yellow, then red.</li>`)}
       ${sec('Coins', `
         <li><b>🪙 Coins</b> (one currency with ${NM.cross}; your balance shows beside the line above the grid): every word you solve pays <b>1 per letter</b> and <b>1 per guess to spare</b>. Timed rounds add <b>speed coins</b>: 1 for every second left on the clock when you solve it, up to 20 per letter. Never more than 10 per minute of the clock. Untimed rounds pay no speed coins.</li>`)}
       ${sec('Settings', `
@@ -805,7 +805,7 @@
         <li>Double-click (or double-tap) the title to rename the game, and tap the icon beside it to choose another or to upload your own picture. Both are remembered on this device.</li>`)}
       ${sec('Sound', `
         <li>Sound effects are <b>off</b> until you tap the <b>speaker</b> in the header (red with a ✕ while muted); tap again to mute. The same switch covers ${NM.cross} and the Lobby.</li>
-        <li>You'll hear a soft click for each letter, a short tone when a guess goes in, a thunk for a word that isn't in the list, a clink for coins, a tick each second in the last 10, and a short tune when the word is solved or lost.</li>`)}
+        <li>You'll hear a soft click for each letter, a short tone when a guess goes in, a thunk for a word that isn't in the list, a clink for coins, a tick each second in the last 15, and a short tune when the word is solved or lost.</li>`)}
       </div>
       <div class="row"><button class="btn primary" data-a="ok">Close</button></div>`);
     $('#sheet').onclick = e => { if (UI.helpClick(e)) return; if (e.target.closest('[data-a]')) closeModal(); };

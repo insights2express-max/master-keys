@@ -712,9 +712,9 @@
     if (!playOn()) return;
     if (R.fireAt && !R.over && !R.paused) { if (R.el / 1000 >= R.fireAt) { fireStep(); if (R.over) return; } paintFire(); }
     $('#ksClk').textContent = fmt(rem);
-    const c = $('#ksClock'); c.classList.toggle('y', !!T && rem <= 10 && rem > 5 && !R.over); c.classList.toggle('r', !!T && rem <= 5 && !R.over);
+    const c = $('#ksClock'); c.classList.toggle('y', !!T && rem <= 15 && rem > 10 && !R.over); c.classList.toggle('r', !!T && rem <= 10 && !R.over);
     if (M.mode === 'duel' && !R.over && !R.paused && !R.botEnd && R.botNext && R.el / 1000 >= R.botNext) { botMove(); if (!R.over && !R.botEnd) botSchedule(); }
-    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 10 && dt && !R.paused) snd(rem <= 5 ? 'tock' : 'tick');
+    if (T && !R.over && rem !== lastSec && rem > 0 && rem <= 15 && dt && !R.paused) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(T && !R.over && !R.paused ? rem : 0);
     lastSec = rem;
     paintBotBar();
@@ -724,7 +724,7 @@
     if (s === flashSec) return;
     flashSec = s;
     boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1 && s <= 10) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1 && s <= 15) { void boardEl.offsetWidth; boardEl.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; if (playOn()) fadeTick(); }, 250);
   let saveT = 0;
@@ -991,7 +991,7 @@
         <li><b>🔑 Rung</b> (🪙${PRICE.rung}, Clue Ladder) places the word. <b>🔑 Step</b> (🪙${PRICE.step}, Open Ladder) makes the next good step.</li>
         <li>A Duel allows <b>${HINT_CAP_DUEL} hints per ladder</b>. In Solo, hints are <b>free</b> (Setup › More options › Solo Hints: Paid makes them cost coins).</li>`)}
       ${sec('Timer and Pause', `
-        <li><b>Untimed</b> by default (the clock counts up). Pick 1, 2, 3 or 5 minutes per ladder for a challenge: in the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1), with a tick each second. When time runs out, the ladder ends.</li>
+        <li><b>Untimed</b> by default (the clock counts up). Pick 1, 2, 3 or 5 minutes per ladder for a challenge: in the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1), with a tick each second. When time runs out, the ladder ends.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the ladder. Tap anywhere on the board to resume.</li>`)}
       ${sec('Coins', `
         <li>In a Duel: a game won pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b>.</li>

@@ -345,7 +345,7 @@
   }
   function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 
-  // ---------- ⏸ Pause (in the clock, as in every game), the clocks and the last-10-seconds flash ----------
+  // ---------- ⏸ Pause (in the clock, as in every game), the clocks and the last-15-seconds flash ----------
   function setPause(on) { if (!M || M.done) return; paused = !!on; if (on) { disarmAll(); setFlash(0); save(); } paintPause(); }
   function paintPause() {
     boardEl.classList.toggle('paused', paused); $('#akPz').hidden = !paused; $('#akClkIco').textContent = paused ? '▶️' : '⏸️';
@@ -354,7 +354,7 @@
   $('#akClock').addEventListener('click', () => setPause(!paused));
   $('#akPz').addEventListener('click', () => setPause(false));
   // the seconds that flash: the last 10 of the game clock; on a clock per clue PassKeys' rule (c5: 3, c10 and c15: 5, else 10), none on 2 s
-  const hotOf = T => ({ c2: 0, c5: 3, c10: 5, c15: 5 })[T] ?? 10;
+  const hotOf = T => ({ c2: 0, c5: 3, c10: 5, c15: 5, c20: 10 })[T] ?? 15;
   let lastT = performance.now(), lastSec = -1, flashSec = 0;
   function tick(dt) {
     if (!M || !playOn()) return; const on = live(), run = on && !M.hold && !R().done;
@@ -377,12 +377,12 @@
   }
   function paintClock(run) {
     const r = R(), T = M.T !== '0', rem = Math.ceil((perGame() ? M.left : perClue() ? Math.max(0, M.per - r.t) : 0) / 1000) || (T ? 0 : Math.floor(M.el / 1000)), hot = hotOf(M.T), c = $('#akClock'), h = run && T && rem <= hot;
-    $('#akClk').textContent = fmt(rem); c.classList.toggle('y', h && rem > 5); c.classList.toggle('r', h && rem <= 5);
-    if (h && rem !== lastSec && rem > 0) snd(rem <= 5 ? 'tock' : 'tick'); setFlash(h ? rem : 0); lastSec = rem;
+    $('#akClk').textContent = fmt(rem); c.classList.toggle('y', h && rem > 10); c.classList.toggle('r', h && rem <= 10);
+    if (h && rem !== lastSec && rem > 0) snd(rem <= 10 ? 'tock' : 'tick'); setFlash(h ? rem : 0); lastSec = rem;
   }
   function setFlash(s) {
     if (s === flashSec) return; flashSec = s; boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   let hush = false; // for checks only: stops the real clock
   setInterval(() => { const now = performance.now(), d = Math.min(1000, now - lastT); lastT = now; if (!hush) tick(d); }, 100);
@@ -597,7 +597,7 @@
         <li><b>Per GAME</b> (1, 2, 3 or 5 min; 2 is the default): one clock for all ten words. New clues come every 3, 4, 5 or 7 seconds. It stands still while a finished word shows.</li>
         <li><b>Per CLUE</b> (2, 5, 10, 15, 20 or 30 sec): when a clue's time is up, the next clue turns up. After the last clue the word is lost; in a Duel you move on instead, and the word stays open for both sides. In One Guess it works the same way.</li>
         <li><b>Untimed:</b> no clock. After each word, <b>▶ Next word</b> goes on. In a Duel a new clue still comes every ${perOf('0') / 1000} seconds.</li>
-        <li>In the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1); with 10 or 15 seconds per clue only the last 5 flash, with 5 seconds the last 3, with 2 seconds none.</li>
+        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1); with 20 seconds per clue only the last 10 flash, with 10 or 15 seconds the last 5, with 5 seconds the last 3, with 2 seconds none.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the game. Tap anywhere on the board to resume.</li>`)}
       ${sec('Challenge Levels', `
         <li><b>1 · Apprentice</b> to <b>10 · Master</b> (3 is the standard). Higher levels start with harder clues, leave the easiest ones out, hide some first letters and bring a quicker Bot.</li>

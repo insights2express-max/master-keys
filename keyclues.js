@@ -380,7 +380,7 @@
   }
   function plus(sel, t) { const e = $(sel); e.textContent = t; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 
-  // ---------- ⏸ Pause (in the clock, as in every game), the clock and the last-10-seconds flash ----------
+  // ---------- ⏸ Pause (in the clock, as in every game), the clock and the last-15-seconds flash ----------
   function setPause(on) { if (!M || M.done) return; paused = !!on; if (on) disarmAll(); paintPause(); }
   function paintPause() {
     boardEl.classList.toggle('paused', paused); $('#clPz').hidden = !paused; $('#clClkIco').textContent = paused ? '▶️' : '⏸️';
@@ -393,9 +393,9 @@
     if (!M || !playOn()) return;
     const r = R(), T = M.T !== '0', on = live() && !document.hidden && !r.done, run = on && T && r.turn === 'me' && !ghost;
     if (dt && on) { M.el += dt; if (run) r.left = Math.max(0, r.left - dt); }
-    const rem = T ? Math.ceil(r.left / 1000) : Math.floor(M.el / 1000), hot = { c5: 3, c10: 5, c15: 5 }[M.T] || 10, c = $('#clClock');
-    $('#clClk').textContent = fmt(rem); c.classList.toggle('y', run && rem <= hot && rem > 5); c.classList.toggle('r', run && rem <= 5);
-    if (run && dt && rem !== lastSec && rem > 0 && rem <= hot) snd(rem <= 5 ? 'tock' : 'tick');
+    const rem = T ? Math.ceil(r.left / 1000) : Math.floor(M.el / 1000), hot = { c5: 3, c10: 5, c15: 5, c20: 10 }[M.T] || 15, c = $('#clClock');
+    $('#clClk').textContent = fmt(rem); c.classList.toggle('y', run && rem <= hot && rem > 10); c.classList.toggle('r', run && rem <= Math.min(hot, 10));
+    if (run && dt && rem !== lastSec && rem > 0 && rem <= hot) snd(rem <= 10 ? 'tock' : 'tick');
     setFlash(run && rem <= hot ? rem : 0); lastSec = rem;
     if (run && dt && r.left <= 0) {
       setFlash(0); r.raw = []; if (M.T[0] === 'w') { lost('time'); return; }
@@ -405,7 +405,7 @@
   }
   function setFlash(s) {
     if (s === flashSec) return; flashSec = s; boardEl.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s >= 1) { void boardEl.offsetWidth; boardEl.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   setInterval(() => { const now = performance.now(); tick(Math.min(1000, now - lastT)); lastT = now; }, 250);
   let saveT = 0;
@@ -633,7 +633,7 @@
         <li><b>⏭ Skip</b> (Solo, two taps) gives up the word for 0 points.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Untimed</b> by default (the clock counts up). <b>Per CLUE</b> (5, 10, 15, 20 or 30 sec, or 1 min): when time runs out, the next clue turns up. <b>Per WORD</b> (1, 2 or 3 min): when time runs out, the word is lost. In a Duel the clock runs only on your turn.</li>
-        <li>In the last 10 seconds the board flashes <b>yellow</b> (10 to 6), then <b>red</b> (5 to 1); on the 10- and 15-second clocks only the last 5 flash, on the 5-second clock the last 3.</li>
+        <li>In the last 15 seconds the board flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1); on the 20-second clock the last 10 flash, on the 10- and 15-second clocks the last 5, on the 5-second clock the last 3.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>) to stop it (and the Bot) and hide the clues. Tap anywhere on the board to resume.</li>`)}
       ${sec('Coins', `
         <li><b>Solo</b> pays <b>🪙1 for every ${PER_COIN} points</b>, ${SOLO_MAX} a game at most.</li>

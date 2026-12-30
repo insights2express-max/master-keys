@@ -355,8 +355,8 @@
   const clockOf = () => G.T === '0' ? null : zOn() ? G.left : G.phase === 'word' ? R().left : null; // while the Bot looks at the puzzle, the time played shows
   function clockTxt() { const c = clockOf(); $('#kpClk').textContent = fmt(c === null ? Math.floor(G.el / 1000) : Math.ceil(c / 1000)); }
   function setFlash(s) {
-    if (s === flashSec) return; flashSec = s; board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); const c = $('#kpClock'); c.classList.toggle('y', s > 5); c.classList.toggle('r', s > 0 && s <= 5);
-    if (s >= 1) { void board.offsetWidth; board.classList.add(s > 5 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s === flashSec) return; flashSec = s; board.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); const c = $('#kpClock'); c.classList.toggle('y', s > 10); c.classList.toggle('r', s > 0 && s <= 10);
+    if (s >= 1) { void board.offsetWidth; board.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
   }
   function tick(dt) {
     if (!live() || document.hidden) return; G.el += dt;
@@ -364,8 +364,8 @@
     if ((G.phase === 'word' && R().turn === 'bot' && !R().done) || (G.phase === 'try' && G.side === 'bot')) { if ((G.botIn -= dt) <= 0) { if (G.phase === 'try') botPuzzle(); else botWord(); } clockTxt(); return; }
     if (G.T === '0') { clockTxt(); return; }
     const z = zOn(), o = z ? G : R(); if (!z && (G.phase !== 'word' || o.done)) return; o.left -= dt;
-    const s = Math.max(0, Math.ceil(o.left / 1000)), hot = z ? 10 : { c5: 3, c10: 5, c15: 5 }[G.T] || 10;
-    if (s !== lastSec) { lastSec = s; if (s > 0 && s <= hot) snd(s <= 5 ? 'tock' : 'tick'); } setFlash(s <= hot ? s : 0); clockTxt();
+    const s = Math.max(0, Math.ceil(o.left / 1000)), hot = z ? 15 : { c5: 3, c10: 5, c15: 5, c20: 10 }[G.T] || 15;
+    if (s !== lastSec) { lastSec = s; if (s > 0 && s <= hot) snd(s <= 10 ? 'tock' : 'tick'); } setFlash(s <= hot ? s : 0); clockTxt();
     if (o.left > 0) return; o.left = 0; setFlash(0); disarmAll(); if (z) { G.z.raw = []; say('⏱ Time for this try is up', 'dup', 1800); trySpent(); return; }
     o.raw = []; if (G.T[0] === 'w') { lost("⏱ Time's up. "); return; } if (o.k < o.n) { say('⏱ Time: the next clue', 'dup', 1600); nextClue(); } else lastGone();
   }
@@ -552,7 +552,7 @@
         <li><b>⏭ Skip</b> (Solo, two taps) gives up the word for 0 points.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Untimed</b> by default. <b>Per CLUE:</b> when time runs out, the next clue turns up. <b>Per WORD:</b> when time runs out, the word is lost. With any timer, each puzzle try has <b>${TRY_S} seconds</b>. In a Duel the clock runs only on your turn.</li>
-        <li>In the last 10 seconds the cards flash <b>yellow</b>, then <b>red</b> (on the short clocks only the last 5 or 3).</li>
+        <li>In the last 15 seconds the cards flash <b>yellow</b>, then <b>red</b> (on the 20-second clock only the last 10, on the shorter ones the last 5 or 3).</li>
         <li><b>⏸ Pause lives in the clock</b>: tap the clock (or press <b>Space</b>). Tap anywhere on the board to resume.</li>`)}
       ${sec('Coins', `
         <li><b>Solo</b> pays <b>🪙1 for every ${PER_COIN} points</b>, ${SOLO_MAX} a game at most. <b>Duel:</b> a win pays <b>🪙${WIN}</b>, a draw <b>🪙${DRAW}</b> (0–0 pays nothing).</li>

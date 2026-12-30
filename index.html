@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v24</title>
+  <title>Master Keys · v25</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v24</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v25</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -236,6 +236,20 @@
               <button class="btn big" id="tkSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="tkLast"></p>
+          </div></div>
+        </div>
+        <!-- v25: KeyStax (Game Plan J1; JM CD-220): words that stack up, 2 to 6 Players on one device -->
+        <div class="gcard" id="kxCard" data-g="stax">
+          <div class="ghead"><img class="gico" src="icons/keystax.svg" alt=""><div><p class="gname"><span data-mk="stax">KeyStax</span><span class="newb" id="kxNewB">NEW</span></p><p class="gpitch" data-pitch="For 2 to 6 Players on one device: build words, then build on top of them.">For 2 to 6 Players on one device: build words, then build on top of them.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show KeyStax details" data-mk-aria="Show {stax} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="kxRec"></div>
+            <div class="gres" id="kxUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="kxResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="kxNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="kxSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="kxLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -1364,6 +1378,75 @@
 
 
 
+  <!-- ===== v25: KeyStax (keystax.js, rules in keystax-rules.js): Setup, a game (grid, points flyout, hand, cover), the results ===== -->
+  <section id="keystax" class="screen" hidden>
+    <header class="vt-top kc-top kx-top">
+      <button class="icon-btn" id="kxMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/keystax.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="stax">KeyStax</span><small id="kxSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="kxNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="kxSet" type="button" aria-label="KeyStax Setup" data-mk-aria="{stax} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="kxHelp" type="button" aria-label="How To Play KeyStax" data-mk-aria="How To Play {stax}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="kxSetup">
+      <div class="unfin" id="kxSetUnf" hidden><span id="kxSetUnfTxt"></span><button class="btn primary" id="kxSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Players</span><div class="seg one" id="kxNp"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
+      <div class="kx-names" id="kxNames"></div>
+      <label class="field" id="kxSeatF"><span class="lbl">Seats</span><select id="kxSeat"><option value="pass">Pass it around (default)</option><option value="face">Face to face: the device flat between you</option></select></label>
+      <div class="field"><span class="lbl">Grid Size</span><div class="seg one" id="kxSize"><button type="button" data-v="S">Small<small></small></button><button type="button" data-v="M">Medium<small></small></button><button type="button" data-v="L">Large<small></small></button><button type="button" data-v="X">X-Large<small></small></button></div></div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Game Length</span><select id="kxLen"></select></label>
+        <label class="field"><span class="lbl">Timer</span><select id="kxTm"></select></label>
+      </div>
+      <label class="field" id="kxPerF" hidden><span class="lbl">Tiles for each Player: <b id="kxPerN">40</b></span><input type="range" id="kxPer" min="20" max="100" step="1"></label>
+      <p class="opt-desc" id="kxDesc"></p>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kxTs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">🔀</span></span><select id="kxBs"></select></label>
+      </div>
+      <label class="field"><span class="lbl">Grid Colors</span><span class="kx-gcp"><select id="kxGc"></select><span class="kx-gsm" aria-hidden="true"><i></i><i class="x2">2×</i><i class="p5">+5</i><i class="mid"></i></span></span></label>
+      <button class="btn primary big" id="kxStart" type="button">▶ Start KeyStax</button>
+      <details class="opts" id="kxOpts">
+        <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="kxOptsSum"></span></summary>
+        <div class="opts-body">
+          <div class="pair">
+            <label class="field"><span class="lbl">Letters in Hand</span><select id="kxHand"></select></label>
+            <label class="field"><span class="lbl">Bonus Squares</span><select id="kxBonus"></select></label>
+          </div>
+          <label class="field"><span class="lbl">Scoring</span><select id="kxMode"></select></label>
+          <span class="opt-desc" id="kxModeD"></span>
+          <label class="field"><span class="lbl">A word that is not on the list</span><select id="kxVote"><option value="vote">The table decides (default)</option><option value="list">The list decides</option></select></label>
+          <label class="field"><span class="lbl">A tie at the end</span><select id="kxTies"><option value="break">Tie-breakers: best word, longest word, … (default)</option><option value="share">Share the win</option></select></label>
+          <label class="field"><span class="lbl">Levelizer</span><select id="kxFair"><option value="on">On: the same number of turns for everybody (default)</option><option value="off">Off: the game stops at the first empty hand</option></select></label>
+          <button class="btn" id="kxWordsB" type="button">✋ Words the table let in</button>
+          <div class="def-row"><button class="btn" id="kxDefS" type="button" title="Keep these settings as your defaults">⭐ Save as my defaults</button><button class="btn" id="kxDefR" type="button" title="Bring back your saved defaults (or the app's, if you haven't saved any)">↺ Defaults</button></div>
+        </div>
+      </details>
+      <div class="vt-stats" id="kxStats"></div>
+    </div>
+    <div class="kx-play" id="kxPlay" hidden>
+      <div class="kx-pls" id="kxPls"></div>
+      <div class="kx-bdw" id="kxBdw"><div class="kx-bd" id="kxBd"></div><div class="kx-zoom" id="kxZoom" hidden></div>
+        <button class="kc-pz" id="kxPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button></div>
+      <div class="kx-low" id="kxLow">
+        <div class="kx-info"><div class="kx-meta"><button class="kc-clock" id="kxClock" type="button" title="Pause"><span class="e" id="kxClkIco">⏸️</span><span id="kxClk">0:00</span></button><span class="kx-bag" id="kxBag"></span></div><div class="kx-pts" id="kxPts" aria-live="polite"></div></div>
+        <div class="kx-rack" id="kxRack"></div>
+        <div class="kx-acts"><button class="btn coinbtn" id="kxBack" type="button" title="Bring all your tiles back"><span class="ic">↩️</span><span class="nm">Recall</span></button><button class="btn coinbtn" id="kxMix" type="button"><span class="ic">🔀</span><span class="nm">Mix</span></button><button class="btn coinbtn" id="kxSwap" type="button"><span class="ic">🔄</span><span class="nm">Swap</span></button><button class="btn coinbtn" id="kxPass" type="button"><span class="ic">⏭️</span><span class="nm">Pass</span></button><button class="btn kx-done" id="kxDone" type="button">Done</button></div>
+        <button class="kx-cover" id="kxCover" type="button" hidden></button>
+      </div>
+    </div>
+    <div class="kc-res" id="kxRes" hidden>
+      <div class="km-rmain kx-rmain" id="kxResMain">
+        <div class="overbar kc-win" id="kxWin"></div>
+        <div class="kc-sum km-sum" id="kxSum"></div>
+        <div class="kx-list" id="kxList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="kxResLobby" type="button">☰ Lobby</button><button class="btn" id="kxResSetup" type="button">⚙ Setup</button><button class="btn primary" id="kxNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
+    <div class="kx-m" id="kxM" hidden><div class="kx-box" id="kxBox" role="dialog" aria-modal="true"></div></div>
+  </section>
+
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
          with its clock toward the center; the hub between them holds coins · Round · bag, this game's settings (wide
          screens) and ☰ 🔍 🔇 ⚙ ?. Turn messages float over the grid (#toasts). -->
@@ -1486,6 +1569,9 @@
   <script src="keyplus.js"></script><!-- v22: KeyPlus, PassKeys' second game: five words that point to one puzzle -->
   <script src="alphakeys.js"></script><!-- v20: AlphaKeys, ten words in alphabetical order (words from keyclues-data.js) -->
   <script src="topikeys-data.js"></script><!-- v23: 80 categories, built by tools/build-topikeys-data.js -->
+  <script src="keystax-rules.js"></script><!-- v25: KeyStax rules, words and screens -->
+  <script src="keystax-words.js"></script>
+  <script src="keystax.js"></script>
   <script src="topikeys.js"></script><!-- v23: TopiKeys, one letter and five categories -->
 </body>
 </html>
