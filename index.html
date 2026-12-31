@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v25a</title>
+  <title>Master Keys · v26</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v25a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v26</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -226,7 +226,7 @@
         </div>
         <!-- v23: TopiKeys (Game Plan C09; JM CD-217): one letter, five categories; Solo, Duel and Rally -->
         <div class="gcard" id="tkCard" data-g="topi">
-          <div class="ghead"><img class="gico" src="icons/topikeys.svg" alt=""><div><p class="gname"><span data-mk="topi">TopiKeys</span><span class="newb" id="tkNewB">NEW</span></p><p class="gpitch" data-pitch="One letter, five categories: name something for each. Go solo, race the Bot, or take turns until one side runs dry.">One letter, five categories: name something for each. Go solo, race the Bot, or take turns until one side runs dry.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show TopiKeys details" data-mk-aria="Show {topi} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="ghead"><img class="gico" src="icons/topikeys.svg" alt=""><div><p class="gname"><span data-mk="topi">TopiKeys</span><span class="newb" id="tkNewB">NEW</span></p><p class="gpitch" data-pitch="One letter, five categories: name something for each. Go solo, race the Bot, or play with 2 to 6 Players on one device.">One letter, five categories: name something for each. Go solo, race the Bot, or play with 2 to 6 Players on one device.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show TopiKeys details" data-mk-aria="Show {topi} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="gbody"><div>
             <div class="grec" id="tkRec"></div>
             <div class="gres" id="tkUnf" hidden></div>
@@ -1325,14 +1325,21 @@
     <div class="home-wrap ck-wrap kc-setup" id="tkSetup">
       <div class="unfin" id="tkSetUnf" hidden><span id="tkSetUnfTxt"></span><button class="btn primary" id="tkSetResume" type="button">▶ Resume</button></div>
       <div class="field"><span class="lbl">Play</span>
-        <div class="seg kc-seg ak-plays" id="tkPlayS"><button type="button" data-v="solo">🧩 Solo<small>fill the list</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button><button type="button" data-v="rally">🔄 Rally<small>take turns</small></button></div>
+        <div class="seg kc-seg ak-plays" id="tkPlayS"><button type="button" data-v="solo">🧩 Solo<small>fill the list</small></button><button type="button" data-v="duel">⚔ Duel<small>race the Bot</small></button><button type="button" data-v="rally">🔄 Rally<small>take turns</small></button><button type="button" data-v="table">👥 2 to 6 Players<small>on one device</small></button></div>
+      </div>
+      <!-- v26 (JM CD-222): 2 to 6 Players on one device (topikeys-mp.js) -->
+      <div id="tmF" class="tm-f" hidden>
+        <div class="field"><span class="lbl">Game</span><div class="tm-modes" id="tmModes"></div></div>
+        <div class="field"><span class="lbl">Players</span><div class="seg" id="tmNp"></div></div>
+        <div class="kx-names tm-names" id="tmNames"></div>
+        <div class="pair"><label class="field"><span class="lbl" id="tmLnL">Length</span><select id="tmLn"></select></label><label class="field" id="tmSecF"><span class="lbl" id="tmSecL">Clock</span><select id="tmSec"></select></label></div>
       </div>
       <div class="pair mk-looks">
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="tkTs"></select></label>
         <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">💡</span></span><select id="tkBs"></select></label>
       </div>
       <div class="pair">
-        <label class="field"><span class="lbl" id="tkTmL">Timer per round</span><select id="tkTm"></select></label>
+        <label class="field" id="tkTmF"><span class="lbl" id="tkTmL">Timer per round</span><select id="tkTm"></select></label>
         <label class="field"><span class="lbl">Challenge Level</span><select id="tkLv"></select></label>
       </div>
       <p class="opt-desc" id="tkDesc"></p>
@@ -1340,6 +1347,7 @@
       <details class="opts" id="tkOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="tkOptsSum"></span></summary>
         <div class="opts-body">
+          <div class="pair" id="tmO"><label class="field" id="tmSameF"><span class="lbl">The same answer twice</span><select id="tmSame"><option value="half">5 points each (default)</option><option value="none">Nothing for either</option></select></label><label class="field"><span class="lbl">💡 Hints</span><select id="tmHints"><option value="on">On: they cost coins (default)</option><option value="off">Off</option></select></label></div>
           <label class="field"><span class="lbl">✋ Words you let in</span><select id="tkKeep"><option value="y">Accept them in later games too (default)</option><option value="n">Count them for one game only</option></select></label>
           <button class="btn" id="tkCwB" type="button" data-cw>📖 TopiKeys Custom Words</button>
         </div>
@@ -1361,8 +1369,31 @@
           <button class="kc-pz" id="tkPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
         </div>
         <div class="clu-msg" id="tkMsg" aria-live="polite"></div>
+        <div class="tk-echo" id="tkEcho" aria-hidden="true"></div>
         <div class="clu-btns" id="tkBtns"></div>
         <div class="kd-kb clu-kb" id="tkKb"></div>
+      </div>
+    </div>
+    <!-- v26: 2 to 6 Players: the cover, a list, a Rally, a vote, Buzz (topikeys-mp.js) -->
+    <div class="kc-play" id="tmPlay" hidden>
+      <div class="clu-main tm-main" id="tmMain">
+        <div class="tm-pls" id="tmPls"></div>
+        <div class="clu-board" id="tmBoard">
+          <div class="clu-in tm-in" id="tmBd"></div>
+          <button class="kc-pz" id="tmPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button>
+        </div>
+        <div class="clu-msg" id="tmMsg" aria-live="polite"></div>
+        <div class="tk-echo" id="tmEcho" aria-hidden="true"></div>
+        <div class="clu-btns" id="tmBtns"></div>
+        <div class="kd-kb clu-kb" id="tmKb"></div>
+      </div>
+    </div>
+    <div class="kc-res" id="tmRes" hidden>
+      <div class="km-rmain" id="tmRMain">
+        <div class="overbar kc-win" id="tmWin"></div>
+        <div class="kc-sum km-sum" id="tmSum"></div>
+        <div class="tm-list" id="tmList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="tmResLobby" type="button">☰ Lobby</button><button class="btn" id="tmResSetup" type="button">⚙ Setup</button><button class="btn primary" id="tmNext" type="button">🆕 New Game</button></div>
       </div>
     </div>
     <div class="kc-res" id="tkRes" hidden>
@@ -1394,7 +1425,7 @@
       <div class="field"><span class="lbl">Players</span><div class="seg one" id="kxNp"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
       <div class="kx-names" id="kxNames"></div>
       <label class="field" id="kxSeatF"><span class="lbl">Seats</span><select id="kxSeat"><option value="pass">Pass it around (default)</option><option value="face">Face to face: the device flat between you</option></select></label>
-      <div class="field"><span class="lbl">Grid Size</span><div class="seg one" id="kxSize"><button type="button" data-v="S">Small<small></small></button><button type="button" data-v="M">Medium<small></small></button><button type="button" data-v="L">Large<small></small></button><button type="button" data-v="X">X-Large<small></small></button></div></div>
+      <div class="field"><span class="lbl">Grid Size</span><div class="seg one" id="kxSize"><button type="button" data-v="S">Small<small></small></button><button type="button" data-v="M">Medium<small></small></button><button type="button" data-v="L">Large<small></small></button><button type="button" data-v="X">X-Large<small></small></button><button type="button" data-v="Z">Max<small></small></button></div></div>
       <div class="pair">
         <label class="field"><span class="lbl">Game Length</span><select id="kxLen"></select></label>
         <label class="field"><span class="lbl">Timer</span><select id="kxTm"></select></label>
@@ -1412,9 +1443,17 @@
         <div class="opts-body">
           <div class="pair">
             <label class="field"><span class="lbl">Letters in Hand</span><select id="kxHand"></select></label>
-            <label class="field"><span class="lbl">Bonus Squares</span><select id="kxBonus"></select></label>
+            <label class="field"><span class="lbl">Stack Floors</span><select id="kxFloors"></select></label>
           </div>
-          <label class="field"><span class="lbl">Free Keys in the bag</span><select id="kxFree"></select></label>
+          <div class="pair">
+            <label class="field"><span class="lbl">Bonus Squares</span><select id="kxBonus"></select></label>
+            <label class="field"><span class="lbl">How Many</span><select id="kxQty"></select></label>
+          </div>
+          <span class="opt-desc" id="kxBonD"></span>
+          <div class="pair">
+            <label class="field"><span class="lbl">Free Keys in the bag</span><select id="kxFree"></select></label>
+            <label class="field"><span class="lbl">💡 Hints</span><select id="kxHints"><option value="on">On: they cost coins (default)</option><option value="off">Off</option></select></label>
+          </div>
           <span class="opt-desc" id="kxFreeD"></span>
           <label class="field"><span class="lbl">Scoring</span><select id="kxMode"></select></label>
           <span class="opt-desc" id="kxModeD"></span>
@@ -1429,12 +1468,12 @@
     </div>
     <div class="kx-play" id="kxPlay" hidden>
       <div class="kx-pls" id="kxPls"></div>
-      <div class="kx-bdw" id="kxBdw"><div class="kx-bd" id="kxBd"></div><div class="kx-zoom" id="kxZoom" hidden></div>
+      <div class="kx-bdw" id="kxBdw"><div class="kx-bd" id="kxBd"></div><div class="kx-btw" id="kxBtw" hidden></div><div class="kx-zoom" id="kxZoom" hidden></div>
         <button class="kc-pz" id="kxPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button></div>
       <div class="kx-low" id="kxLow">
         <div class="kx-info"><div class="kx-meta"><button class="kc-clock" id="kxClock" type="button" title="Pause"><span class="e" id="kxClkIco">⏸️</span><span id="kxClk">0:00</span></button><span class="kx-bag" id="kxBag"></span></div><div class="kx-pts" id="kxPts" aria-live="polite"></div></div>
         <div class="kx-rack" id="kxRack"></div>
-        <div class="kx-acts"><button class="btn coinbtn" id="kxBack" type="button" title="Bring all your tiles back"><span class="ic">↩️</span><span class="nm">Recall</span></button><button class="btn coinbtn" id="kxMix" type="button"><span class="ic">🔀</span><span class="nm">Mix</span></button><button class="btn coinbtn" id="kxSwap" type="button"><span class="ic">🔄</span><span class="nm">Swap</span></button><button class="btn coinbtn" id="kxPass" type="button"><span class="ic">⏭️</span><span class="nm">Pass</span></button><button class="btn kx-done" id="kxDone" type="button">Done</button></div>
+        <div class="kx-acts"><button class="btn coinbtn" id="kxBack" type="button" title="Bring all your tiles back"><span class="ic">↩️</span><span class="nm">Recall</span></button><button class="btn coinbtn" id="kxMix" type="button"><span class="ic">🔀</span><span class="nm">Mix</span></button><button class="btn coinbtn" id="kxSwap" type="button"><span class="ic">🔄</span><span class="nm">Swap</span></button><button class="btn coinbtn" id="kxPass" type="button"><span class="ic">⏭️</span><span class="nm">Pass</span></button><button class="btn coinbtn" id="kxHint" type="button"><span class="ic">💡</span><span class="nm">Hint</span></button><button class="btn kx-done" id="kxDone" type="button">Done</button></div>
         <button class="kx-cover" id="kxCover" type="button" hidden></button>
       </div>
     </div>
@@ -1575,5 +1614,7 @@
   <script src="keystax-words.js"></script>
   <script src="keystax.js"></script>
   <script src="topikeys.js"></script><!-- v23: TopiKeys, one letter and five categories -->
+  <script src="topikeys-mp-rules.js"></script><!-- v26: TopiKeys for 2 to 6 Players: the rules -->
+  <script src="topikeys-mp.js"></script><!-- v26: TopiKeys for 2 to 6 Players -->
 </body>
 </html>

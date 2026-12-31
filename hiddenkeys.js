@@ -1,7 +1,7 @@
 /* Master Keys — Hidden Keys (G3, v13; JM CD-130: 1.1.1): the clue word search.
    Words from our own Lexicon are hidden in a grid of letters, in straight lines. The Key list shows each word's CLUE and
    its length (Clues, the standard) or the words themselves (Words, the classic list). Drag (or tap the first and the last
-   letter) across a word to claim it. One extra word, the 🗝 Master Key, is hidden too: it is never on the list, only its
+   letter) across a word to claim it. One extra word, the 🗝 Gold Key, is hidden too: it is never on the list, only its
    gold clue, and it scores ×3, but only until the last list word is claimed.
    - Duel (the main game): a named Bot rival per Challenge Level hunts the same grid at the same time. Each word goes to
      whoever finds it first (blue band = yours, red band = the Bot's). A match is 1–5 rounds (3 standard), each on a fresh
@@ -9,7 +9,7 @@
    - Solo: no Bot, Untimed by default, 🏁 Done ends the round; best = your fastest clear for each grid size and Key list.
    - Challenge Level 1–10 (default 3): the Bot's pace, and how hard the words and clues are (both modes).
    - Timer 1, 2, 3 (default), 5 or 8 min; Untimed in Solo. The last 15 seconds flash yellow then red with ticks.
-   - Scoring: 1 point per letter; the Master Key ×3. Speed coins when you win a round (or clear a timed Solo round with Paid
+   - Scoring: 1 point per letter; the Gold Key ×3. Speed coins when you win a round (or clear a timed Solo round with Paid
      Hints) before the clock runs out: 1 per second left, never more than 10 per minute of the clock.
    - 💡 Hint (🪙1 per letter, at most 3 per round in a Duel): stripes the FIRST letter of a word (the clue you picked, else
      one of the Bot's choosing): a signal, not a solve (CD-85). While that word is unfound, 💡 Next stripes its next letter (🪙1).
@@ -129,7 +129,7 @@
   // filler letters, by how often they turn up in English (no Q, few rare letters)
   const FILL = 'EEEEEEEEEEEETTTTTTTTTAAAAAAAAOOOOOOOIIIIIIINNNNNNNSSSSSSRRRRRRHHHHHLLLLLDDDDCCCUUUMMMFFPPGGWWYYBBVKXJZ';
 
-  // build a grid: n×n letters, the list words + the Master Key in straight lines, the rest filled
+  // build a grid: n×n letters, the list words + the Gold Key in straight lines, the rest filled
   // v13a: count = list words wanted; lens = [shortest, longest] (the Word length setting; Auto keeps words shorter than the
   // grid, so none fills a whole row); minC = the fewest list words accepted if the grid is too crowded for count
   function build(n, lv, dirKey, count, lens, minC) {
@@ -173,8 +173,8 @@
         placed.push({ w, e, cells, m: !!master }); used.add(w);
         return true;
       };
-      // the Master Key first (5–8 letters, an easier word), then the list: a spread of lengths, longest placed first
-      // (the Master Key: 5–8 letters where the Word length allows, else the nearest lengths it allows)
+      // the Gold Key first (5–8 letters, an easier word), then the list: a spread of lengths, longest placed first
+      // (the Gold Key: 5–8 letters where the Word length allows, else the nearest lengths it allows)
       const mkLo = Math.max(lo, Math.min(5, maxL)), mkHi = Math.max(mkLo, Math.min(8, maxL));
       let mkC = cand.filter(e => e.w.length >= mkLo && e.w.length <= mkHi && e.l <= Math.max(2, cap));
       if (!mkC.length) mkC = cand.filter(e => e.w.length >= mkLo && e.w.length <= mkHi);
@@ -220,7 +220,7 @@
     return w.length === 1 ? c / 8 : (rev(w) === w ? c / 2 : c);
   }
   // v13c (JM CD-136: 2.4 N): in a Duel that started with Clues, a word you find while the list shows the words scores half
-  // (rounded up); the Master Key is never shown as a word, so it keeps its ×3
+  // (rounded up); the Gold Key is never shown as a word, so it keeps its ×3
   const ptsOf = x => { const p = x.w.length * (x.m ? MASTER_X : 1); return x.half ? Math.ceil(p / 2) : p; };
 
   // ---------- the match and the round ----------
@@ -265,7 +265,7 @@
     if (!open.length) return;
     const mk = masterW(), done = listWords().length - open.length;
     let x;
-    // the Master Key: from level 5 up, once half the list is gone, now and then
+    // the Gold Key: from level 5 up, once half the list is gone, now and then
     if (mk && !mk.by && M.lv >= 5 && done >= listWords().length / 2 && Math.random() < (M.lv - 4) / 10) x = mk;
     else { // longer words are easier to spot
       const wt = open.map(o => Math.pow(o.w.length, 1.5)); let s = wt.reduce((a, b) => a + b, 0) * Math.random();
@@ -322,7 +322,7 @@
     for (const [v] of GRID_LOOKS) SEC.classList.toggle('hk-gs-' + v, v === hs.gs);
     if (UI.setSample) UI.setSample($('#hkSmp'), hs.gs); // v17b (JM CD-189: 2.1.1)
   }
-  // the Setup preview: a small grid in your Grid Colors with one of your bands, one of the Bot's and the gold Master Key
+  // the Setup preview: a small grid in your Grid Colors with one of your bands, one of the Bot's and the Gold Key
   function paintPreview() {
     const n = 6, g = Array.from({ length: n * n }, () => FILL[Math.floor(Math.random() * FILL.length)]);
     const put = (w, r, c, d) => { for (let k = 0; k < w.length; k++) g[(r + d[0] * k) * n + c + d[1] * k] = w[k]; return [r, c, r + d[0] * (w.length - 1), c + d[1] * (w.length - 1)]; };
@@ -363,7 +363,7 @@
     $('#hkStart').classList.toggle('primary', !unf);
     const pct = st.matches ? Math.round(100 * st.won / st.matches) + '%' : '–';
     $('#hkStats').innerHTML = st.matches || st.soloN
-      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [UI.fmtN(st.keys), 'Master Keys'], [UI.fmtN(st.bonus || 0), 'Bonus Keys'], [sbVal(hs.n, hs.list, hs.sTimer) + (hs.sTimer && sbVal(hs.n, hs.list, hs.sTimer) !== '–' ? ' pts' : ''), `Solo ${sbLab(hs.n, hs.list, hs.sTimer)}`]].concat(hs.sTimer ? [] : [[rateTxt(srGet(hs.n, hs.list).wpm, srGet(hs.n, hs.list).lps), 'Solo best speed']]).map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
+      ? [[UI.fmtN(st.matches), 'Matches'], [pct, 'Won'], [UI.fmtN(st.words), 'Words'], [UI.fmtN(st.keys), 'Gold Keys'], [UI.fmtN(st.bonus || 0), 'Bonus Keys'], [sbVal(hs.n, hs.list, hs.sTimer) + (hs.sTimer && sbVal(hs.n, hs.list, hs.sTimer) !== '–' ? ' pts' : ''), `Solo ${sbLab(hs.n, hs.list, hs.sTimer)}`]].concat(hs.sTimer ? [] : [[rateTxt(srGet(hs.n, hs.list).wpm, srGet(hs.n, hs.list).lps), 'Solo best speed']]).map(([v, l]) => `<div class="vt-st"><b>${v}</b><span>${l}</span></div>`).join('')
       : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
@@ -460,7 +460,7 @@
     }
   }
   const hd = x => !!(R && R.hinted && R.hinted[x.w]);
-  // the order of the list: the Master Key first; Clues by length (so the order gives nothing away); Words A–Z
+  // the order of the list: the Gold Key first; Clues by length (so the order gives nothing away); Words A–Z
   function keyOrder() {
     const idx = R.words.map((x, i) => i);
     return idx.sort((a, b) => { const x = R.words[a], y = R.words[b]; return (y.m - x.m) || (view() === 'word' ? x.w.localeCompare(y.w) : x.w.length - y.w.length || x.clue.localeCompare(y.clue)); });
@@ -470,7 +470,7 @@
     const showW = x.by || res || (view() === 'word' && !x.m);
     const ans = showW ? `<span class="hk-ans">${hd(x) ? '<i class="hm" title="A Hint helped">💡</i>' : ''}${x.w}</span>` : `<span class="hk-ans blank" aria-label="${x.w.length} letters">${'<u></u>'.repeat(x.w.length)}</span>`;
     const tag = x.by === 'me' ? `<span class="hk-by">${UI.meWin().av || '🙂'}</span>` : x.by === 'bot' ? `<span class="hk-by">${botAv()}</span>` : '';
-    const clue = view() === 'clue' || x.m || res ? `<span class="hk-cl">${x.m ? '<b class="hk-mkl">🗝 Master Key ×3</b> ' : ''}${clueHtml(x.clue)}</span>` : '';
+    const clue = view() === 'clue' || x.m || res ? `<span class="hk-cl">${x.m ? '<b class="hk-mkl">🗝 Gold Key ×3</b> ' : ''}${clueHtml(x.clue)}</span>` : '';
     return `<button type="button" class="hk-key ${who}${x.m ? ' m' : ''}${i === (res ? resSel : R.sel) ? ' sel' : ''}${view() === 'word' && !x.m && !res ? ' wl' : ''}" data-k="${i}">
       <span class="hk-len">${x.w.length}</span>${clue}${ans}${x.by || res ? `<span class="hk-pts"${x.half ? ' title="Half points: found while the words were shown"' : ''}>${x.by ? '+' : ''}${ptsOf(x)}${x.half ? '<span class="hk-half">½</span>' : ''}</span>` : ''}${tag}</button>`;
   }
@@ -499,8 +499,8 @@
     if (cardI >= 0) R.sel = cardI;
     const x = R.words[cardI], cc = $('#hkCc');
     cc.className = 'hk-cc' + (x && x.m ? ' m' : '');
-    cc.innerHTML = x ? `<span class="hk-cct">${clueHtml(x.clue)}</span><span class="hk-ccl">${x.m ? '<b class="hk-mkl">🗝 Master Key ×3</b>' : ''}${hd(x) ? '<i class="hm">💡</i>' : ''}${x.w.length} letters<span class="hk-ans blank" aria-hidden="true">${'<u></u>'.repeat(x.w.length)}</span></span>` : '<span class="hk-cct">All Keys found</span>';
-    $('#hkChips').innerHTML = all.map(i => { const w = R.words[i]; return `<button type="button" data-k="${i}" class="${w.by || ''}${w.m ? ' m' : ''}${i === cardI ? ' on' : ''}" aria-label="${w.by ? w.w + ', found' : `Clue for a ${w.w.length}-letter word${w.m ? ', the Master Key' : ''}`}">${w.by === 'me' ? '✓' : w.by === 'bot' ? botAv() : w.w.length}</button>`; }).join('');
+    cc.innerHTML = x ? `<span class="hk-cct">${clueHtml(x.clue)}</span><span class="hk-ccl">${x.m ? '<b class="hk-mkl">🗝 Gold Key ×3</b>' : ''}${hd(x) ? '<i class="hm">💡</i>' : ''}${x.w.length} letters<span class="hk-ans blank" aria-hidden="true">${'<u></u>'.repeat(x.w.length)}</span></span>` : '<span class="hk-cct">All Keys found</span>';
+    $('#hkChips').innerHTML = all.map(i => { const w = R.words[i]; return `<button type="button" data-k="${i}" class="${w.by || ''}${w.m ? ' m' : ''}${i === cardI ? ' on' : ''}" aria-label="${w.by ? w.w + ', found' : `Clue for a ${w.w.length}-letter word${w.m ? ', the Gold Key' : ''}`}">${w.by === 'me' ? '✓' : w.by === 'bot' ? botAv() : w.w.length}</button>`; }).join('');
     const t = cc.querySelector('.hk-cct'); UI.fitText(innerWidth >= 700 ? 38 : 30, 13, f => { t.style.fontSize = f + 'px'; }, () => cc.scrollHeight <= cc.clientHeight && cc.scrollWidth <= cc.clientWidth);
   }
   $('#hkClueC').addEventListener('click', e => { const b = e.target.closest('.hk-stp'); if (b && canPlay()) stepCard(+b.dataset.s); });
@@ -536,7 +536,7 @@
     const duel = M.mode === 'duel';
     openModal(`<h2>⚠️ Show the words?</h2>
       <p>The Key list will show every hidden word instead of its clue, which makes them much easier to find.</p>
-      <p>${duel ? `<b>In this Duel, each word you find while the words show scores half points</b> (rounded up). The 🗝 Master Key stays a clue and keeps its ×3. ${esc(botNm())} keeps its pace.`
+      <p>${duel ? `<b>In this Duel, each word you find while the words show scores half points</b> (rounded up). The 🗝 Gold Key stays a clue and keeps its ×3. ${esc(botNm())} keeps its pace.`
         : `<b>This Solo round will then count toward your Words bests</b> (time, speed or score), not your Clues bests.`} You can switch back to Clues at any time.</p>
       <div class="row"><button class="btn" data-a="no">Keep clues</button><button class="btn primary" data-a="yes">I agree: show the words</button></div>`);
     $('#sheet').onclick = ev => { const a = ev.target.closest('[data-a]'); if (!a) return; closeModal(); if (a.dataset.a === 'yes') go(); };
@@ -626,11 +626,11 @@
     if (h && !h.by) return `<span class="kc-mt clue">💡 ${h.w.length} letters: ${clueHtml(h.clue)}${(R.hintK || 1) > 1 ? ` <small>(${R.hintK} letters shown)</small>` : ''}</span>`;
     const s = R.words[R.sel];
     if (cardOn) return ''; // v21b: the card shows it, larger
-    if (s && !s.by) return `<span class="kc-mt clue sel">${s.m ? '🗝 Master Key · ' : '📖 '}${s.w.length} letters${view() === 'clue' || s.m ? ': ' + clueHtml(s.clue) : ': ' + s.w}</span>`;
+    if (s && !s.by) return `<span class="kc-mt clue sel">${s.m ? '🗝 Gold Key · ' : '📖 '}${s.w.length} letters${view() === 'clue' || s.m ? ': ' + clueHtml(s.clue) : ': ' + s.w}</span>`;
     return '';
   }
   // v13a (JM CD-132: 6.3.1.1.1): a word shorter or longer than this grid's hidden words gets a reminder of the lengths
-  // v13g (JM CD-150: 2.6.2; CD-151: 2.3): the range is THIS round's real shortest and longest hidden word (the Master Key
+  // v13g (JM CD-150: 2.6.2; CD-151: 2.3): the range is THIS round's real shortest and longest hidden word (the Gold Key
   // too), not the Setup range, in the Key list heading and in the "Too short / Too long" reminder
   function lenRange() {
     const ls = R.words.map(x => x.w.length);
@@ -684,7 +684,7 @@
       msg(`${x.m ? '🗝 MASTER KEY! ' : ''}${x.w} +${p}${x.half ? ' (half: words shown)' : ''}`, 'good', 1600); snd('word'); flashCells(x.cells, 'ok');
       const pl = $('#hkMePlus'); pl.textContent = '+' + p; pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
     } else {
-      msg(`${botAv()} ${esc(botFirst())} found ${x.m ? 'the 🗝 Master Key: ' : ''}${x.w} (+${p})`, 'dup', 1800); snd('oppword'); flashCells(x.cells, 'botf');
+      msg(`${botAv()} ${esc(botFirst())} found ${x.m ? 'the 🗝 Gold Key: ' : ''}${x.w} (+${p})`, 'dup', 1800); snd('oppword'); flashCells(x.cells, 'botf');
       const pl = $('#hkBotPlus'); pl.textContent = '+' + p; pl.classList.remove('go'); void pl.offsetWidth; pl.classList.add('go');
     }
     paintBands(); paintHint(); paintScores(); paintKeys(); paintHintBtn(); save();
@@ -697,7 +697,7 @@
   }
   function submitTyped() {
     const t = typed; typed = ''; if (!t) return;
-    // the highest-scoring hidden word those letters spell (the Master Key ×3 before a list word)
+    // the highest-scoring hidden word those letters spell (the Gold Key ×3 before a list word)
     const hits = R.words.filter(o => o.w === t).sort((a, b) => ptsOf(b) - ptsOf(a));
     const x = hits.find(o => !o.by) || hits[0];
     if (!x && lenNudge(t)) return;
@@ -945,7 +945,7 @@
     const body = `<div class="${midMatch() ? 'kc-hist-over' : 'overbar kc-hist-over'}">${winHtml()}</div>
       <table class="score-table kc-hist-t"><tr><th></th><th>You</th>${duel ? `<th>${esc(botFirst())}</th>` : ''}<th>Your words</th></tr>${rows}
       ${duel && M.rounds > 1 ? `<tr class="total"><td>Match</td><td>${UI.fmtN(M.me)}</td><td>${UI.fmtN(M.bot)}</td><td></td></tr>` : ''}</table>
-      <p class="help-note">Last round, your words: ${R.words.filter(x => x.by === 'me').map(x => `<b>${hd(x) ? '💡' : ''}${x.m ? '🗝' : ''}${x.w}</b> ${ptsOf(x)}`).join(' · ') || 'none'}${mk ? ` · Master Key: <b>${mk.w}</b> (${UI.clueIcons(esc(mk.clue))})` : ''}${bonusL().length ? ` · ★ Bonus Keys: ${[...bonusL()].map(b => b.w).sort().map(w => `<b>${w}</b>`).join(', ')}` : ''}</p>`;
+      <p class="help-note">Last round, your words: ${R.words.filter(x => x.by === 'me').map(x => `<b>${hd(x) ? '💡' : ''}${x.m ? '🗝' : ''}${x.w}</b> ${ptsOf(x)}`).join(' · ') || 'none'}${mk ? ` · Gold Key: <b>${mk.w}</b> (${UI.clueIcons(esc(mk.clue))})` : ''}${bonusL().length ? ` · ★ Bonus Keys: ${[...bonusL()].map(b => b.w).sort().map(w => `<b>${w}</b>`).join(', ')}` : ''}</p>`;
     const entry = {
       g: 'hidden', win: duel ? (M.done ? M.me > M.bot : M.me >= M.bot) : !!(R.cleared || R.newBest), // v13c: a Solo new best counts as a win
       title: `${NM.hidden} · ${duel ? (M.done ? (M.me > M.bot ? 'Match won' : M.me === M.bot ? 'Match drawn' : 'Match lost') : `Round ${M.no} of ${M.rounds}`) : 'Solo'} (${M.n}×${M.n})`,
@@ -975,7 +975,7 @@
         // v13c (CD-136 add. 1): your speed this round, and (Untimed) your best speed for this grid size and Key list
         + `<span class="kc-pill" title="Words per minute · letters per second"><span class="e">⚡</span> ${rateTxt(R.wpm, R.lps)}</span>`
         + (M.timer ? '' : `<span class="kc-pill${R.newWpm || R.newLps ? ' mk' : ''}" title="A round counts toward your best speed after 1 minute and ${RATE_MIN_W} words"><span class="e">🏆</span> Best speed: ${rateTxt(srGet(M.n, bestList()).wpm, srGet(M.n, bestList()).lps)}${R.rateOk ? '' : ` (counts after 1 min + ${RATE_MIN_W} words)`}</span>`))
-      + `<span class="kc-pill mk"><span class="e">🗝</span> Master Key: ${mk && mk.by === 'me' ? 'yours! ×3' : mk && mk.by === 'bot' ? esc(botFirst()) + "'s" : 'not found'}</span>`
+      + `<span class="kc-pill mk"><span class="e">🗝</span> Gold Key: ${mk && mk.by === 'me' ? 'yours! ×3' : mk && mk.by === 'bot' ? esc(botFirst()) + "'s" : 'not found'}</span>`
       + `<span class="kc-pill">🪙 ${coinsTxt}</span>` + UI.coinBal(); // v13n (CD-162: 1.2.1)
     $('#hkNext').textContent = M.done ? '🆕 New Game' : '▶ Next round';
     $('#hkRBoardW').innerHTML = boardHtml('hkRBoard', true);
@@ -1134,16 +1134,16 @@
       ${sec('Find a Word', `
         <li><b>Swipe</b> (touch) or <b>drag</b> (mouse) from the first letter of a word to its last, then let go. The band snaps to the nearest straight line. Either end can come first.</li>
         <li>Or <b>tap</b> the first letter, then the last one. A tap on the same letter again cancels.</li>
-        <li>On a computer, in <b>Clues</b> mode, you can also <b>type the answer</b> to a clue and press <b>Enter</b>: the app finds it in the grid (if the letters spell more than one hidden word, it takes the highest-scoring one, the 🗝 Master Key first). <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> pauses, <b>↑</b> / <b>↓</b> scroll the Key list (<b>Page Up</b> / <b>Page Down</b> a screenful). In <b>Words</b> mode the list already shows the words, so you drag.</li>
+        <li>On a computer, in <b>Clues</b> mode, you can also <b>type the answer</b> to a clue and press <b>Enter</b>: the app finds it in the grid (if the letters spell more than one hidden word, it takes the highest-scoring one, the 🗝 Gold Key first). <b>⌫</b> takes a letter back, <b>Esc</b> clears, <b>Space</b> pauses, <b>↑</b> / <b>↓</b> scroll the Key list (<b>Page Up</b> / <b>Page Down</b> a screenful). In <b>Words</b> mode the list already shows the words, so you drag.</li>
         <li>A swipe, drag or typed word that is <b>shorter or longer</b> than this round's hidden words gets a red reminder of the lengths, e.g. "Too short (3 letters): the hidden words here are 4–7 letters". The Key list heading shows the same range: this round's shortest and longest hidden word.</li>
         <li><b>📖 Clues / 🔤 Words</b> in the Key list's heading switches the list between the clues and the words at any time; it keeps for the rest of the match (a new game starts with your Setup choice). The Bot's pace stays as set in Setup.</li>
-        <li>In a game that started with <b>Clues</b>, switching to <b>Words</b> first shows a <b>warning</b> you must agree to (the clock waits). In a <b>Duel</b>, each word you find while the words show scores <b>half points</b> (rounded up, marked ½); the 🗝 Master Key stays a clue and keeps its ×3. In <b>Solo</b>, a round in which the words were shown counts toward your <b>Words</b> bests.</li>
+        <li>In a game that started with <b>Clues</b>, switching to <b>Words</b> first shows a <b>warning</b> you must agree to (the clock waits). In a <b>Duel</b>, each word you find while the words show scores <b>half points</b> (rounded up, marked ½); the 🗝 Gold Key stays a clue and keeps its ×3. In <b>Solo</b>, a round in which the words were shown counts toward your <b>Words</b> bests.</li>
         <li><b>Small screens:</b> when the clues don't all fit under (or beside) the grid, a card shows <b>one large clue</b>. Step through them with <b>‹ ›</b>, or tap a chip: each chip is one clue, and its number is the word's letters. <b>☰ All clues</b> brings the scrolling list back; <b>▣ One clue</b> returns to the card.</li>
         <li>Tap a clue in the Key list to pick it: it shows big above the grid, and 💡 Hint helps with that word.</li>
         <li>The strip above the grid shows your letters, then what happened: <b>green</b> = a new word and its points, <b>orange</b> = already found (or the Bot just found one), <b>red</b> = not a hidden word, <b>blue</b> = your clue or Hint.</li>`)}
-      ${sec('The 🗝 Master Key', `
-        <li>One extra word is hidden in every grid: the <b>Master Key</b>. It is never written in the list: only its <b>gold clue</b> (also in Words mode).</li>
-        <li>It scores <b>×3</b>. But it can only be found while list words remain: once the last list word is claimed, the round ends and an unfound Master Key is lost.</li>`)}
+      ${sec('The 🗝 Gold Key', `
+        <li>One extra word is hidden in every grid: the <b>Gold Key</b>. It is never written in the list: only its <b>gold clue</b> (also in Words mode).</li>
+        <li>It scores <b>×3</b>. But it can only be found while list words remain: once the last list word is claimed, the round ends and an unfound Gold Key is lost.</li>`)}
       ${sec('Duel and Solo', `
         <li><b>⚔ Duel</b>: a Bot rival hunts the same grid at the same time. Each Challenge Level has its own rival (Benny Bear at 1 … Professor Hoot at 10, as in every ${NM.suite} game), shown with its level in a red pill. Each word goes to <b>whoever finds it first</b>.</li>
         <li>A round ends when every list word has been found, or when the clock runs out. A match is <b>1 to 5 rounds</b> (3 is the standard), each on a fresh grid; the higher <b>total</b> wins. Tap <b>▶ Next round</b> (or press <b>Enter twice</b>).</li>
@@ -1154,7 +1154,7 @@
         <li>Bonus Keys score <b>no points</b>, and only you can find them. Each word counts <b>once per round</b>; <b>★</b> and a number in the Key list heading count them. Swipe them: typed words are only checked against the Key list.</li>
         <li>Turn them off in Setup › More options.</li>`)}
       ${sec('Scoring', `
-        <li>Every word scores <b>1 point per letter</b>; the 🗝 Master Key scores <b>×3</b>. In a Duel that started with Clues, a word found while the words show scores half (see Find a Word).</li>`)}
+        <li>Every word scores <b>1 point per letter</b>; the 🗝 Gold Key scores <b>×3</b>. In a Duel that started with Clues, a word found while the words show scores half (see Find a Word).</li>`)}
       ${sec('The Buttons', `
         <li><b>💡 Hint</b> is a short button: its <b>first tap</b> opens it to show the price and how many are left, the <b>second</b> uses it. It stripes the <b>first letter</b> of a word (the clue you picked, or else any word still open): a signal, not a solve. It costs <b>🪙1 per letter</b> of that word, at most <b>3 per round</b> in a Duel. In Solo, Hints are free or paid, 3 per round or no limit (Setup).</li>
         <li>While your hinted word is still unfound, the button reads <b>💡 Next</b>: each tap stripes its <b>next letter</b> (numbered 1, 2, 3…) for <b>🪙1</b>. It never shows the last letter, and it doesn't count toward the Hint limit.</li>
@@ -1177,7 +1177,7 @@
         <li>Under <b>▸ More options</b>, first: <b>Word count</b>, min and max side by side (Auto follows the grid size and Challenge Level, as in The Basics, and shows its number; each round picks a number in your range), then <b>Word length</b>, min and max (min 3 letters standard; max Auto by grid size and Challenge Level; 12×12 also offers 11-letter words). A min set above the max moves the max along (and the other way round). Then <b>Word directions</b> (Easy → ↓, Standard → ↓ ↘ ↗, Hard: all 8 ways), Rounds per match and, for Solo, Hints (free or paid, 3 per round or no limit).</li>
         <li>Every grid is made fresh from our Lexicon, so every hidden word has a clue.</li>`)}
       ${sec('Your Stats', `
-        <li>Matches, the share won, words found, Master Keys found, Bonus Keys found and your Solo bests (fastest clear, best speed, best timed scores) are kept on this device. Every match (and Solo round) also goes into <b>📜 Game History</b>, where you can sort and filter them.</li>`)}
+        <li>Matches, the share won, words found, Gold Keys found, Bonus Keys found and your Solo bests (fastest clear, best speed, best timed scores) are kept on this device. Every match (and Solo round) also goes into <b>📜 Game History</b>, where you can sort and filter them.</li>`)}
       <div class="row"><button class="btn primary" data-a="close">OK</button></div>`);
     $('#sheet').onclick = e => { if (UI.helpClick && UI.helpClick(e)) return; if (e.target.closest('[data-a="close"]')) closeModal(); };
   }

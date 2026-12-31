@@ -31,8 +31,9 @@
   const st = Object.assign({ games: 0, matches: 0, won: 0, drawn: 0, rallies: 0, rwon: 0, best: 0, full: 0, rare: 0, ans: 0, sb: {} }, store.get('cd.tk.stats', {}));
   const saveSt = () => store.set('cd.tk.stats', st);
   const SAVE_KEY = 'cd.tk.save', RECENT_KEY = 'cd.tk.recent', WORDS_KEY = 'cd.tk.words';
-  const PLAYS = { solo: 'Solo', duel: 'Duel', rally: 'Rally' };
-  if (!PLAYS[cs.play]) cs.play = 'solo';
+  const PLAYS = { solo: 'Solo', duel: 'Duel', rally: 'Rally' }; // cs.play can also be 'table': 2 to 6 Players on one device (v26, topikeys-mp.js)
+  const MP = () => window.TopiKeysMP || null, table = () => cs.play === 'table' && !!MP();
+  if (!PLAYS[cs.play] && cs.play !== 'table') cs.play = 'solo';
   const TIMERS = [['30', '30 sec'], ['45', '45 sec'], ['60', '60 sec'], ['90', '90 sec'], ['120', '2 min'], ['180', '3 min'], ['240', '4 min'], ['0', 'Untimed']]; // JM CD-217, edit 1.1
   if (!TIMERS.some(t => t[0] === cs.timer)) cs.timer = DEF.timer;
   const timerName = t => (TIMERS.find(x => x[0] === String(t)) || TIMERS[3])[1];
@@ -48,7 +49,7 @@
   const lvName = l => ({ 1: '1 · Apprentice', 10: '10 · Master' })[l] || String(l);
   const rival = lv => (UI.OPP && UI.OPP[(lv || 3) - 1]) || { n: 'The Bot', a: '🤖' };
   const botNm = () => rival(M.lv).n, botAv = () => rival(M.lv).a, botFirst = () => botNm().split(' ')[0], botE = () => `<span class="e">${botAv()}</span> `;
-  const lastLine = () => `${PLAYS[cs.play]} · Challenge Level ${cs.lv} · ${timerName(cs.timer)}`;
+  const lastLine = () => table() ? MP().lastLine() : `${PLAYS[cs.play] || 'Solo'} · Challenge Level ${cs.lv} · ${timerName(cs.timer)}`;
 
   // =====================================================================
   // THE WORDS
@@ -206,14 +207,14 @@
     if (g && LV[g.lv] && PLAYS[g.mode] && Array.isArray(g.rs) && g.rs[g.i] && g.rs.every(okR) && /^(play|reveal)$/.test(g.phase)) M = g;
   })();
   const unfinished = () => !!(M && !M.done);
-  function save() { store.set(SAVE_KEY, unfinished() ? { M } : null); }
+  function save() { if (unfinished()) M.at = Date.now(); store.set(SAVE_KEY, unfinished() ? { M } : null); }
   const unfText = () => rally() ? `Unfinished Rally · Round ${M.i + 1} · You ${M.me} – ${botFirst()} ${M.bot}` : `Unfinished ${duel() ? 'Duel' : 'game'} · Round ${M.i + 1} of ${NR} · ` + (duel() ? `You ${M.me} – ${botFirst()} ${M.bot}` : plural(M.me, 'point'));
   const screenOn = () => !SEC.hidden, playOn = () => screenOn() && !$('#tkPlay').hidden;
   const modalOpen = () => { const m = $('#modal'); return m && !m.hidden; };
   const live = () => !!M && !M.done && !paused && playOn() && !modalOpen() && !document.hidden;
 
   function newMatch() {
-    const lv = cs.lv, mode = cs.play;
+    const lv = cs.lv, mode = PLAYS[cs.play] ? cs.play : 'solo';
     M = { mode, lv, T: +cs.timer * 1000, rs: mode === 'rally' ? dealRally(lv) : deal(lv), i: 0, me: 0, bot: 0, bare: 0, bareBot: 0, day: dayOf(lv), time: 0, sp: 0, hints: 0, spent: 0, coins: 0, calls: 0, phase: 'play', a: 0, typed: '', call: null, hold: 0, first: rnd(2) ? 'me' : 'bot', done: false };
     startRound();
   }
@@ -318,8 +319,10 @@
     return `<div class="tk-chips" id="tkChips">${r.turns.map(chip).join('') || `<span class="none">${me ? 'You name the first one' : `${esc(botFirst())} names the first one`}</span>`}${ex.length ? `<span class="al">Also on the list: <b>${ex.map(w => cap(say1(w))).join(', ')}</b></span>` : ''}</div>`
       + (rev ? '' : `<div class="tk-r tk-on${me ? '' : ' wait'}${me && xBtn() ? ' has-x' : ''}"><div class="c"><span>${me ? 'Your turn' : `${esc(botFirst())}'s turn`}</span><span class="tk2">${plural(r.turns.length, 'answer')} so far</span></div><div class="a"><span class="w">${me ? `${t || `<span class="gh">${r.l}</span>`}<i class="cu"></i>` : `<span class="e">${botAv()}</span> <span class="gh">…</span>`}</span>${h && me ? hintTxt(h) : ''}</div>${me ? xBtn() : ''}</div>`);
   }
-  function paintRows() { const e = $('#tkRows'); e.classList.toggle('ry', rally()); e.innerHTML = rally() ? rallyHtml() : R().cats.map(rowHtml).join(''); fitRows(); const c = $('#tkChips'); if (c) c.scrollTop = M.phase === 'reveal' ? 0 : c.scrollHeight; }
-  function paintCur() { if (rally()) { paintRows(); return; } const e = $$('#tkRows .tk-r')[M.a], d = document.createElement('div'); d.innerHTML = rowHtml(R().cats[M.a], M.a); e.replaceWith(d.firstElementChild); fitRows(); }
+  // iPad on its side (JM CD-222, edit 2.1): the answer being typed also stands right above the buttons on top of the keys
+  function echo() { const e = $('#tkEcho'), on = M.phase === 'play' && myTurn(); e.classList.toggle('no', !on); if (!on) { e.innerHTML = ''; return; } const t = shown(), h = M.hint[M.a], me = !rally() && row().me; e.innerHTML = `<span class="c">${esc(catName(rally() ? R().id : row().id))}</span><span class="w">${t ? esc(t) : me ? say1(me.w) : `<span class="gh">${R().l}</span>`}${me && !t ? '' : '<i class="cu"></i>'}${h && !me ? hintTxt(h) : ''}</span>`; $$('#tkEcho > span').forEach(x => shrink(x, 10)); }
+  function paintRows() { echo(); const e = $('#tkRows'); e.classList.toggle('ry', rally()); e.innerHTML = rally() ? rallyHtml() : R().cats.map(rowHtml).join(''); fitRows(); const c = $('#tkChips'); if (c) c.scrollTop = M.phase === 'reveal' ? 0 : c.scrollHeight; }
+  function paintCur() { if (!rally()) echo(); if (rally()) { paintRows(); return; } const e = $$('#tkRows .tk-r')[M.a], d = document.createElement('div'); d.innerHTML = rowHtml(R().cats[M.a], M.a); e.replaceWith(d.firstElementChild); fitRows(); }
   let barKey = '';
   function paintBar() {
     const v = vs(), ry = rally(), r = R(), cats = ry ? [] : r.cats, n = cats.filter(c => c.bot).length, b = !v && st.sb[bestKey(M)], pips = (k, on) => Array.from({ length: k }, (_, i) => `<i class="${on(i)}"></i>`).join('');
@@ -576,21 +579,27 @@
   // SCREENS, SETUP AND THE LOBBY
   // =====================================================================
   function setHead(sub) { $('#tkSub').textContent = sub; document.title = `${NM.topi} · ${NM.suite} ${UI.APP_VER}`; }
-  function part(id) { for (const p of ['tkSetup', 'tkPlay', 'tkRes']) $('#' + p).hidden = p !== id; }
+  function part(id) { if (id !== 'tmPlay' && MP()) MP().leave(); for (const p of ['tkSetup', 'tkPlay', 'tkRes', 'tmPlay', 'tmRes']) { const e = $('#' + p); if (e) e.hidden = p !== id; } }
   function notReady() { openModal(`<h2>${NM.topi} isn't ready</h2><p>Its word data didn't load. Close the app, open it again and try once more.</p><div class="row"><button class="btn primary" data-a="close">OK</button></div>`); $('#sheet').onclick = ev => { if (ev.target.closest('[data-a="close"]')) closeModal(); }; }
   function showSetup() { UI.showScreen('topikeys'); part('tkSetup'); setHead('Setup'); paintSetup(); $('#tkSetup').scrollTop = 0; fit(); }
   function showPlay() {
     if (!M) return; if (M.done) { showRes(); return; } try { builder(); } catch (e) { notReady(); return; }
     if (!M.rs.every(r => rally() ? CATS[r.id] : r.cats.every(c => CATS[c.id]))) { M = null; save(); UI.lobby(); showSetup(); return; } // a category that no longer exists
+    if (cs.play === 'table') { cs.play = M.mode; saveCs(); }
     paused = false; btnKey = ''; barKey = ''; lastSec = -1; UI.showScreen('topikeys'); part('tkPlay'); setHead(`${PLAYS[M.mode]} · ${innerWidth < 340 ? M.lv : innerWidth < 500 ? 'Level ' + M.lv : lvName(M.lv)}`);
     fit(); paintGame(); say(''); render(); if (rally() && M.phase === 'play') sayTurn(); if (M.phase === 'reveal' && !rally() && M.open < NC) revGo(); tick(0); requestAnimationFrame(fit);
   }
-  function goLobby() { setFlash(0); clearTimeout(revT); save(); document.title = `${NM.suite} · ${UI.APP_VER}`; UI.goHome(); }
+  function goLobby() { if (MP()) MP().leave(); setFlash(0); clearTimeout(revT); save(); document.title = `${NM.suite} · ${UI.APP_VER}`; UI.goHome(); }
   function start() {
     openModal('<div class="loading">Picking the letters…</div>', '', { close: false });
     setTimeout(() => { closeModal(); try { builder(); } catch (e) { notReady(); return; } clearTimeout(resT); newMatch(); save(); UI.lobby(); showPlay(); render('new'); if (!rally()) say(LV[M.lv].tk ? 'The 🔒 words are taken: think of others' : `One answer for each, all starting with ${R().l}`, 'info', 3500); }, 30);
   }
+  // a tap on Resume: the game that was played last (a single-player game and a table's game can both wait)
+  const mpUnf = () => !!MP() && MP().unfinished(), mpNewer = () => mpUnf() && (!unfinished() || MP().at() >= (M.at || 0));
+  function resume() { if (mpNewer()) { cs.play = 'table'; saveCs(); MP().showPlay(); } else if (unfinished()) showPlay(); }
+  function resumeHere() { if (table()) { if (mpUnf()) MP().showPlay(); } else if (unfinished()) showPlay(); }
   function newGame() {
+    if (MP() && (MP().on() || (table() && $('#tkPlay').hidden))) { MP().newGame(); return; }
     if (!unfinished()) { start(); return; }
     openModal(`<h2>Start a new ${NM.topi} game?</h2><p>Your unfinished ${rally() ? 'Rally game will end and count as lost' : duel() ? 'Duel will end and count as a Duel lost' : 'game will end'}.</p>
       <div class="row"><button class="btn" data-a="no">Cancel</button><button class="btn primary" data-a="yes">Start new</button></div>`);
@@ -604,22 +613,23 @@
   $('#tkTs').innerHTML = UI.tileOpts();
   function paintLooks() { if (UI.setLook) UI.setLook(SEC, cs.bs); UI.setTiles(SEC, cs.ts); }
   function paintSetup() {
+    const tb = table(); $('#tmF').hidden = !tb; $('#tkTmF').hidden = tb; $('#tmO').hidden = !tb;
     for (const b of $$('#tkPlayS button')) { const on = b.dataset.v === cs.play; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     $('#tkTm').value = cs.timer; $('#tkLv').value = String(cs.lv); $('#tkBs').value = cs.bs; $('#tkTs').value = cs.ts; $('#tkKeep').value = cs.keep ? 'y' : 'n'; $('#tkTmL').textContent = cs.play === 'rally' ? 'Timer per side' : 'Timer per round';
-    const l = LV[cs.lv], o = rival(cs.lv), tk = l.tk ? `${plural(l.tk, 'obvious answer')} ${l.tk > 1 ? 'are' : 'is'} taken in each category.` : 'No taken words.', w = cs.lv < 4 ? 'Easy letters.' : cs.lv < 8 ? 'Everyday and common words.' : 'Harder letters too.';
-    $('#tkDesc').innerHTML = cs.play === 'solo' ? `<span class="km-rv">🧩</span> Solo: three letters, five categories each, for as many points as you can. ${tk} ${w}` : cs.play === 'duel' ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> works on the same list at the same time. ${tk} ${w}` : `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: you and <b>${esc(o.n)}</b> take turns naming answers for one category, until one side runs dry. First to ${RALLY_WIN} rounds. ${tk}${+cs.timer ? ' Your clock runs only on your turns.' : ''}`;
+    if (tb) MP().paintSetup(); const l = LV[cs.lv], o = rival(cs.lv), tk = l.tk ? `${plural(l.tk, 'obvious answer')} ${l.tk > 1 ? 'are' : 'is'} taken in each category.` : 'No taken words.', w = cs.lv < 4 ? 'Easy letters.' : cs.lv < 8 ? 'Everyday and common words.' : 'Harder letters too.';
+    if (!tb) $('#tkDesc').innerHTML = cs.play === 'solo' ? `<span class="km-rv">🧩</span> Solo: three letters, five categories each, for as many points as you can. ${tk} ${w}` : cs.play === 'duel' ? `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: <b>${esc(o.n)}</b> works on the same list at the same time. ${tk} ${w}` : `<span class="km-rv">${o.a}</span> Challenge Level ${cs.lv}: you and <b>${esc(o.n)}</b> take turns naming answers for one category, until one side runs dry. First to ${RALLY_WIN} rounds. ${tk}${+cs.timer ? ' Your clock runs only on your turns.' : ''}`;
     $('#tkOptsSum').textContent = `${plural(myN(), 'custom word')}`; $('#tkCwB').textContent = `📖 ${NM.topi} Custom Words (${UI.fmtN(myN())})`;
-    const unf = unfinished(); $('#tkSetUnf').hidden = !unf; if (unf) $('#tkSetUnfTxt').textContent = unfText(); $('#tkStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.topi}`; $('#tkStart').classList.toggle('primary', !unf);
+    const unf = tb ? mpUnf() : unfinished(); $('#tkSetUnf').hidden = !unf; if (unf) $('#tkSetUnfTxt').textContent = tb ? MP().unfText() : unfText(); $('#tkStart').textContent = unf ? '🆕 New Game' : `▶ Start ${NM.topi}`; $('#tkStart').classList.toggle('primary', !unf);
     const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–', b = st.sb[bestKey(cs)];
     $('#tkStats').innerHTML = st.games ? [[UI.fmtN(st.games), 'Games'], [pct(st.won, st.matches), 'Duels won'], [pct(st.rwon, st.rallies), 'Rally games won'], [st.best ? UI.fmtN(st.best) : '–', 'Best Solo'], [UI.fmtN(st.full), 'Full Lists'], [UI.fmtN(st.rare), 'Rare finds'], ...(cs.play === 'solo' ? [[b ? plural(b.pts, 'pt') : '–', `Best: level ${cs.lv}, ${timerName(cs.timer)}`]] : [])].map(([v, t]) => `<div class="vt-st"><b>${v}</b><span>${t}</span></div>`).join('') : '<p class="vt-none">No games played yet. Pick your settings and start.</p>';
     paintLooks();
   }
-  $('#tkPlayS').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; cs.play = b.dataset.v; saveCs(); paintSetup(); UI.lobby(); });
+  $('#tkPlayS').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || (b.dataset.v === 'table' && !MP())) return; cs.play = b.dataset.v; saveCs(); paintSetup(); UI.lobby(); });
   const onCh = (id, f) => $(id).addEventListener('change', e => { f(e.target.value); saveCs(); paintSetup(); UI.lobby(); });
   onCh('#tkTm', v => { cs.timer = v; }); onCh('#tkLv', v => { cs.lv = +v; }); onCh('#tkBs', v => { cs.bs = v; }); onCh('#tkTs', v => { cs.ts = v; }); onCh('#tkKeep', v => { cs.keep = v === 'y'; });
   SEC.addEventListener('click', e => { if (e.target.closest('[data-cw]')) customWords(); });
   $('#tkStart').addEventListener('click', newGame);
-  $('#tkSetResume').addEventListener('click', () => { if (unfinished()) showPlay(); });
+  $('#tkSetResume').addEventListener('click', resumeHere);
   $('#tkNext').addEventListener('click', start);
   $('#tkResLobby').addEventListener('click', goLobby);
   $('#tkResSetup').addEventListener('click', showSetup);
@@ -628,7 +638,7 @@
   $('#tkSet').addEventListener('click', () => { setFlash(0); save(); showSetup(); });
   $('#tkHelp').addEventListener('click', help);
   $('#tkCard').addEventListener('click', e => { if (!e.target.closest('button')) showSetup(); });
-  $('#tkResumeBtn').addEventListener('click', () => { if (unfinished()) showPlay(); });
+  $('#tkResumeBtn').addEventListener('click', resume);
   $('#tkNewBtn').addEventListener('click', newGame);
   $('#tkSetupBtn').addEventListener('click', showSetup);
   paintLooks();
@@ -662,7 +672,7 @@
   function fit() {
     if (!screenOn()) return; const w = innerWidth, h = innerHeight, sd = side(), wide = w >= 700 && w > h && !sd, t = (c, on) => SEC.classList.toggle(c, on);
     t('km-wide', wide); t('km-phone', w < 500); t('clu-side', sd); t('clu-big', w >= 700 && !sd); t('clu-low', wide && h < 820); t('clu-tab', w >= 700 && !wide && !sd); t('clu-short', h < 700 && !sd); t('clu-xs', h < 600); t('clu-tiny', w < 340); t('tk-vlow', sd && h < 345);
-    if (!$('#tkPlay').hidden && M) fitRows(); if (!$('#tkRes').hidden && M && M.done) UI.fitOver($('#tkWin'));
+    if (MP() && MP().on()) MP()._t.fit(); if (!$('#tkPlay').hidden && M) fitRows(); if (!$('#tkRes').hidden && M && M.done) UI.fitOver($('#tkWin'));
   }
   window.addEventListener('resize', fit);
 
@@ -671,6 +681,7 @@
     const sec = UI.helpSec, p = LV.slice(1).map(v => v.tk);
     openModal(`<h2 class="mk-title">How To Play ${NM.topi} <span class="chip">${UI.APP_VER}</span></h2>
       <p>You get one <b>Key Letter</b> and five categories. Name <b>one thing for each category</b> that starts with the letter: for K and Animals, KOALA. A game has three rounds with three different letters.</p>
+      <p>Play alone, against the Bot, or with <b>2 to 6 Players on one device</b>.</p>
       <p class="help-note">Tap a heading to open it.</p>
       ${sec('The Basics', `
         <li>Open ${NM.topi} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
@@ -715,13 +726,17 @@
         <li><b>A Duel or a Rally game won pays 🪙${WIN}</b>, a drawn Duel 🪙${DRAW}. Solo pays 🪙1 for every ${PER_COIN} points, ${SOLO_MAX} at most.</li>
         <li><b>Speed coins:</b> a Full List before the clock runs out adds 🪙1 for every 6 seconds left, ${SPEED_MAX} a game at most (in a Duel only if you win).</li>
         <li>If only your ✋ calls made the difference, the win counts, but it pays no win coins.</li>`)}
+      ${MP() ? MP().help(sec) : ''}
       <div class="row"><button class="btn primary" type="button" data-a="close">Close</button></div>`, 'help');
     $('#sheet').onclick = e => { if (UI.helpClick && UI.helpClick(e)) return; if (e.target.closest('[data-a="close"]')) closeModal(); };
   }
 
   window.TopiKeys = {
     setup: showSetup, newGame, help, words: customWords, _holdClear: holdClear,
-    lobby: () => ({ games: st.games, played: st.matches + st.rallies, pct: st.matches + st.rallies ? Math.round(100 * (st.won + st.rwon) / (st.matches + st.rallies)) + '%' : '–', best: st.best || '–', unf: unfinished() ? unfText() : '', last: st.games ? lastLine() : '', fresh: !st.games && !M }),
+    lobby: () => ({ games: st.games + (MP() ? MP().games() : 0), played: st.matches + st.rallies, pct: st.matches + st.rallies ? Math.round(100 * (st.won + st.rwon) / (st.matches + st.rallies)) + '%' : '–', best: st.best || '–', unf: mpNewer() ? MP().unfText() : unfinished() ? unfText() : '', last: st.games || (MP() && MP().games()) ? lastLine() : '', fresh: !st.games && !M && !(MP() && (MP().games() || MP().unfinished())) }),
+    // for topikeys-mp.js: the lists and the answer checker, and this section's frame
+    _x: { deal: (...a) => { builder(); return deal(...a); }, dealRally: (...a) => { builder(); return dealRally(...a); }, judge, same, pool: shownPool, catName, say1, cap: w => cap(w), more, addMine },
+    _head: setHead, _part: part, _fit: fit, _paint: paintSetup, _lobbyGo: goLobby, _ready: () => { try { builder(); return true; } catch (e) { notReady(); return false; } },
     _t: { get M() { return M; }, set M(v) { M = v; }, get CATS() { return builder(); }, LV, cs, st, MY: () => MY, judge, judgeRow, deal, dealRally, pairsOf, playable, rallyOk, botPlan, roundPts, dayOf, rallyN, rallyLeft, shownPool, obvious, takenOf, key, same, near, near2, fits, look, say1, tick, bell, typeL, submit, rule, go, step, finish, next, start, newMatch, showPlay, showRes, showSetup, setPause, render, fit, builder, hush: v => { hush = v; } }
   };
   UI.lobby();

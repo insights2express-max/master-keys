@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v25a-1'; // v25a-1: KeyStax rounds, avatars, Free Keys, 12 x 13 on phones; no flashing warning on clocks under 30 seconds
+const CACHE = 'master-keys-v26-1'; // v26: TopiKeys for 2 to 6 Players; KeyStax: easier placing, five hints, floors, moving bonus squares
 const ASSETS = [
   './',
   'index.html',
@@ -31,6 +31,7 @@ const ASSETS = [
   'alphakeys.js',
   'topikeys-data.js',
   'topikeys.js',
+  'topikeys-mp-rules.js', 'topikeys-mp.js',
   'keystax-rules.js',
   'keystax-words.js',
   'keystax.js',
