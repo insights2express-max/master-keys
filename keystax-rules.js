@@ -1,4 +1,4 @@
-/* Master Keys — KeyStax rules (v25, Game Plan J1; JM CD-220; v25a CD-221: Free Keys, 12 x 13 on phones, rounds; v26 CD-222: floors 2 to 10 or no limit, bonus squares by the turn or the round, their number, the word finder; v26a CD-223: the bonus squares keep their distance from the words, 3x squares, KeyGems). No screen code here, so Node can test it: planning/proto/keystax/test.js.
+/* Master Keys — KeyStax rules (v25, Game Plan J1; JM CD-220; v25a CD-221: Free Keys, 12 x 13 on phones, rounds; v26 CD-222: floors 2 to 10 or no limit, bonus squares by the turn or the round, their number, the word finder; v26a CD-223: the bonus squares keep their distance from the words, 3x squares, KeyGems; v27 CD-224: how many 3x squares, by the grid and by how full it is, each in a straight open line with a played letter). No screen code here, so Node can test it: planning/proto/keystax/test.js.
    Board: R rows x C columns; a square is a list of tiles from the ground up: [{ ch, wild, id }]. Our own scoring, letters and grids. */
 (function (root) {
   'use strict';
@@ -35,16 +35,20 @@
     return shuffle(all, rng);
   }
   // the bonus squares: the color class, what it does, and how far from the played tiles the moving ones land (JM CD-223: 2.1.4 and 2.1.5)
-  const SQ = { p5: { plus: P5, mul: 1, txt: '+5', z: [1, 2] }, x2: { plus: 0, mul: 2, txt: '2×', z: [2, 4] }, x3: { plus: 0, mul: 3, txt: '3×', z: [4, 5] } }, N3 = 2;
+  const SQ = { p5: { plus: P5, mul: 1, txt: '+5', z: [1, 2] }, x2: { plus: 0, mul: 2, txt: '2×', z: [2, 4] }, x3: { plus: 0, mul: 3, txt: '3×', z: [3, 4] } };
+  // JM CD-224: C2.1.1: how many 3x squares: by the size of the grid, and fewer as it fills: over 75% empty = all of them, 50 to 75% = 1 fewer, 25 to 49% = 2 fewer, under 25% = none
+  const TRI = { S: 0, M: 1, L: 2, X: 3, Z: 4 }, sizeOf = g => g.size || ['sq', 'ph'].map(f => Object.keys(GRIDS[f]).find(k => GRIDS[f][k][0] === g.R && GRIDS[f][k][1] === g.C)).find(Boolean) || (g.R * g.C > 150 ? 'Z' : g.R * g.C > 110 ? 'X' : 'L');
+  const empty = g => g.b.filter(s => !s.length).length / g.b.length, triples = g => { const e = empty(g), n = TRI[sizeOf(g)]; return e > .75 ? n : e >= .5 ? Math.max(0, n - 1) : e >= .25 ? Math.max(0, n - 2) : 0; };
+  const corners = (R, C) => [0, R * C - 1, C - 1, R * C - C]; // the 3x squares of a Fixed grid: the first ones of these four; the other corners are 2x
   const midOf = (R, C) => Math.floor((R - 1) / 2) * C + Math.floor((C - 1) / 2);
-  // the fixed bonus squares, the same on all four sides: x2 = the word counts double, x3 = three times (two opposite corners), p5 = +5 points
+  // the fixed bonus squares, the same on all four sides: x2 = the word counts double, x3 = three times (corners: see paintTri), p5 = +5 points
   function bonusMap(R, C) {
     const m = {}, put = (r, c, k) => [[r, c], [r, C - 1 - c], [R - 1 - r, c], [R - 1 - r, C - 1 - c]].forEach(([a, b]) => { m[a * C + b] = k; });
     const a = Math.floor(R / 4), b = Math.floor(C / 4), mr = Math.floor((R - 1) / 2), mc = Math.floor((C - 1) / 2);
     put(0, mc, 'p5'); put(mr, 0, 'p5');
     if (a > 1 && b > 1) { put(a - 1, b, 'p5'); put(a, b - 1, 'p5'); put(a, b, 'x2'); } else { put(1, 1, 'p5'); if (C > 6) put(2, 2, 'x2'); }
     if (R > 10 && C > 8) put(R > C ? 5 : 3, R > C ? 2 : 3, 'p5');
-    put(0, 0, 'x2'); m[0] = m[R * C - 1] = 'x3';
+    put(0, 0, 'x2');
     const M = midOf(R, C); [M - C, M - 1, M + C, M + 1].forEach(i => { m[i] = 'p5'; }); delete m[M];
     return m;
   }
@@ -120,7 +124,7 @@
   /* o = { names, grid: [rows, cols], tiles, hand, mode, bonus, first, head (points for each later seat), clock (sec, whole game), rng } */
   function newGame(o) {
     const [R, C] = o.grid, bag = makeBag(o.tiles, o.rng, o.free), n = o.names.length, first = o.first || 0;
-    const g = { v: 1, R, C, mid: midOf(R, C), b: Array.from({ length: R * C }, () => []), bag, tiles: bag.length, hand: o.hand || 7, mode: MODES[o.mode] ? o.mode : 'classic', bonus: BONUS[o.bonus] ? o.bonus : 'turn', qty: o.qty || 'auto', maxH: o.floors || 0, fb: {}, spots: null, spotR: 0, num: 0, numR: 0, equal: o.equal !== false, first, turn: first, turnNo: 1, round: 1, passes: 0, log: [], over: false, last: false };
+    const g = { v: 1, R, C, mid: midOf(R, C), b: Array.from({ length: R * C }, () => []), bag, tiles: bag.length, size: o.size, hand: o.hand || 7, mode: MODES[o.mode] ? o.mode : 'classic', bonus: BONUS[o.bonus] ? o.bonus : 'turn', qty: o.qty || 'auto', maxH: o.floors || 0, fb: {}, spots: null, spotR: 0, num: 0, numR: 0, equal: o.equal !== false, first, turn: first, turnNo: 1, round: 1, passes: 0, log: [], over: false, last: false };
     g.val = values(g.mode, bag); g.bmap = g.bonus === 'both' || (g.bonus === 'fixed' && g.qty === 'auto') ? bonusMap(R, C) : {};
     g.players = o.names.map((name, k) => { const seat = (k - first + n) % n, head = Math.round((o.head || 0) * seat); return { name, seat, head, score: head, rack: [], best: null, long: '', turns: 0, plays: 0, laid: 0, toss: 0, ms: (o.clock || 0) * 1000, out: false }; });
     g.players.forEach(p => draw(g, p)); roll(g, o.rng);
@@ -128,7 +132,7 @@
   }
   const draw = (g, p) => { while (p.rack.length < g.hand && g.bag.length) p.rack.push(g.bag.pop()); };
   /* THE BONUS SQUARES THAT MOVE (JM CD-222, edits 1.1.1 to 1.1.3; CD-223: 2.1.4 and 2.1.5). Each kind keeps its distance from the played tiles: +5 is 1 or 2 squares
-     away, 2x is 2 to 4, and two 3x squares, always there, are 4 or 5 away. Turn Floating: every turn all of them land somewhere new. Round Floating: they stay for the
+     away, 2x is 2 to 4. A 3x square (how many: triples) is 3 or 4 away IN A STRAIGHT, OPEN LINE with a played letter (JM CD-224: 1.3.1), so a word through that letter can reach it. Turn Floating: every turn all of them land somewhere new. Round Floating: they stay for the
      round, and after each turn only the ones that lost their distance (or were covered) move. Fixed with a number: that many of the fixed places, drawn once.
      A square that one straight line of tiles can reach comes first. When no square at the right distance is left, a 2x or 3x lands nearer
      (a 3x farther away, if need be); a +5 or 2x never lands too far away: then there are fewer of them. */
@@ -137,33 +141,47 @@
     for (let k = 0; k < q.length; k++) { const i = q[k], c = i % C; for (const j of [i >= C ? i - C : -1, i + C < N ? i + C : -1, c ? i - 1 : -1, c < C - 1 ? i + 1 : -1]) if (j >= 0 && d[j] > d[i] + 1) { d[j] = d[i] + 1; q.push(j); } }
     return d;
   }
+  /* is this square in line with a played letter, with nothing in the way? k = how many tiles the line needs (99 = no line), cost = 0 when a new word through that one letter
+     can run straight to the square: no tile beside the way, none behind the square, and the letter doesn't already belong to a word in that direction.
+     Measured with the word finder: such a square 3 or 4 away can be reached in 5 to 8 turns out of 10; any other square at that distance in about 3. */
+  function inLine(g, i) {
+    const { R, C, b } = g, r = Math.floor(i / C), c = i % C, any = b.some(s => s.length), T = (y, x) => y >= 0 && x >= 0 && y < R && x < C && (any ? b[y * C + x].length > 0 : y * C + x === g.mid); let best = { k: 99, cost: 9 };
+    if (T(r, c)) return best;
+    for (const [a, e] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      let k = 1; while (k < 9 && !T(r + a * k, c + e * k) && r + a * k >= 0 && c + e * k >= 0 && r + a * k < R && c + e * k < C) k++; if (!T(r + a * k, c + e * k)) continue;
+      let cost = T(r - a, c - e) ? 1 : 0; for (let j = 0; j < k; j++) if (T(r + a * j + e, c + e * j + a) || T(r + a * j - e, c + e * j - a)) { cost++; break; } if (T(r + a * (k + 1), c + e * (k + 1))) cost += .5;
+      const far = k < 3 ? 3 - k : k > 4 ? k - 4 : 0, v = { k, cost: cost + far * .6 }; if (v.cost < best.cost || (v.cost === best.cost && v.k < best.k)) best = v;
+    }
+    return best;
+  }
   function lineTo(g, i, d) { // how many tiles a straight line needs that covers this square and joins the played tiles (99 = no such line)
     const { R, C, b } = g, any = b.some(s => s.length), r = Math.floor(i / C), c = i % C; let best = 99;
     for (const [a, e] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) for (let k = 0; k < 9; k++) { const y = r + a * k, x = c + e * k; if (y < 0 || x < 0 || y >= R || x >= C) break; const j = y * C + x; if (any ? d[j] === 1 : j === g.mid) { best = Math.min(best, k + 1); break; } if (any && b[j].length) break; }
     return best;
   }
   function spots(g, num, keep, rng) {
-    const { C, b } = g, N = b.length, any = b.some(s => s.length), d = distances(g), off = (i, k) => { const [lo, hi] = SQ[k].z; return d[i] < lo ? lo - d[i] : d[i] > hi ? d[i] - hi : 0; };
+    const { C, b } = g, N = b.length, any = b.some(s => s.length), d = distances(g), off = (i, k) => { if (k === 'x3') return inLine(g, i).cost; const [lo, hi] = SQ[k].z; return d[i] < lo ? lo - d[i] : d[i] > hi ? d[i] - hi : 0; };
     const out = [], used = new Set(), free = i => !b[i].length && !g.bmap[i] && !used.has(i) && (any || i !== g.mid), near = (i, j) => Math.abs(Math.floor(i / C) - Math.floor(j / C)) + Math.abs(i % C - j % C) < 2;
-    const n2 = Math.round(num / 3), want = { x3: N3, x2: n2, p5: num - n2 }, all = shuffle(Array.from({ length: N }, (_, i) => i), rng), ln = new Map(all.filter(free).map(i => [i, lineTo(g, i, d)]));
+    const n2 = Math.round(num / 3), want = { x3: triples(g), x2: n2, p5: num - n2 }, all = shuffle(Array.from({ length: N }, (_, i) => i), rng), ln = new Map(all.filter(free).map(i => [i, lineTo(g, i, d)]));
     const take = (i, k) => { out.push([i, k]); used.add(i); want[k]--; };
     let open = all.filter(i => free(i) && d[i] === 1).length; // two places beside the words always stay open for the gem square, even if that means a square fewer
     if (keep) keep.forEach(([i, k]) => { if (want[k] > 0 && free(i) && !off(i, k) && (d[i] > 1 || open > 2)) { take(i, k); if (d[i] === 1) open--; } });
     for (const k of ['x3', 'x2', 'p5']) {
       // at most about half of the +5 squares stand right beside a tile, and some places there stay open for the gem square
       let by = k === 'p5' ? Math.min(Math.ceil((num - n2) / 2) - out.filter(x => x[1] === 'p5' && d[x[0]] === 1).length, all.filter(i => free(i) && d[i] === 1).length - 3) : 99;
-      while (want[k] > 0) { let pick = -1, low = 1e9; for (const i of all) { if (!free(i) || (d[i] === 1 && open < 3) || (k !== 'x3' && d[i] > SQ[k].z[1])) continue; const s = off(i, k) * 100 + (ln.get(i) > g.hand ? 20 : ln.get(i) > SQ[k].z[1] + 1 ? 5 : 0) + (d[i] === 1 && by < 1 ? 60 : 0) + (out.some(x => near(x[0], i)) ? 4 : 0); if (s < low) { low = s; pick = i; } } if (pick < 0) break; if (d[pick] === 1) { by--; open--; } take(pick, k); }
+      while (want[k] > 0) { let pick = -1, low = 1e9; for (const i of all) { if (!free(i) || (d[i] === 1 && open < 3) || (k !== 'x3' && d[i] > SQ[k].z[1])) continue; const s = off(i, k) * 100 + (ln.get(i) > g.hand ? 20 : ln.get(i) > SQ[k].z[1] + 1 ? 5 : 0) + (d[i] === 1 && by < 1 ? 60 : 0) + (out.some(x => near(x[0], i)) ? 4 : 0); if (s < low) { low = s; pick = i; } } if (pick < 0 || (k === 'x3' && off(pick, k) > 3)) break; if (d[pick] === 1) { by--; open--; } take(pick, k); }
     }
     return out;
   }
   function roll(g, rng = Math.random) {
     if (g.bonus === 'floating') g.bonus = 'turn'; if (g.qty === undefined) g.qty = 'auto'; // a game saved before v26
-    if (g.bonus === 'off' || (g.bonus === 'fixed' && g.qty === 'auto')) { g.fb = {}; return; }
+    const tri = () => { const n = triples(g), all = TRI[sizeOf(g)]; return corners(g.R, g.C).slice(0, all).map((i, k) => [i, k < n ? 'x3' : 'x2']); };
+    if (g.bonus === 'off') { g.fb = {}; return; } if (g.bonus === 'both') corners(g.R, g.C).forEach(i => { g.bmap[i] = 'x2'; }); if (g.bonus === 'fixed' && g.qty === 'auto') { tri().forEach(([i, k]) => { g.bmap[i] = k; }); g.fb = {}; return; }
     const newR = g.spotR !== g.round, q = String(g.qty), rand = /^[tr]\d/.test(q), auto = g.bonus === 'both' ? 2 : autoN(g.R, g.C);
     if (!rand) g.num = q === 'auto' ? auto : +q; else if (q[0] === 't' || g.numR !== g.round) g.num = Math.floor(rng() * (+q.slice(1) + 1)); g.numR = g.round;
-    if (g.bonus === 'fixed') { if (!g.spots) { const m = bonusMap(g.R, g.C), l = shuffle(Object.keys(m).map(i => [+i, m[i]]), rng); g.spots = [...l.filter(x => x[1] === 'x3'), ...l.filter(x => x[1] !== 'x3')]; } }
+    if (g.bonus === 'fixed') { if (!g.spots) { const m = bonusMap(g.R, g.C), own = tri().map(x => x[0]); g.spots = shuffle(Object.keys(m).map(i => [+i, m[i]]), rng).filter(x => !own.includes(x[0])); } }
     else g.spots = spots(g, g.num, g.bonus === 'round' && !newR ? g.spots : null, rng);
-    g.spotR = g.round; g.fb = {}; (g.bonus === 'fixed' ? g.spots.slice(0, g.num + N3) : g.spots).forEach(([i, k]) => { g.fb[i] = { b: k }; });
+    g.spotR = g.round; g.fb = {}; (g.bonus === 'fixed' ? [...g.spots.filter(x => x[1] !== 'x3').slice(0, g.num), ...tri()] : g.spots).forEach(([i, k]) => { g.fb[i] = { b: k }; });
   }
   // the next turn. LEVELIZER (JM CD-220, edit 1.4): everybody gets the same number of turns: when one hand is empty, the round is played to its end
   function next(g) {
@@ -264,6 +282,6 @@
     const mine = new Set(m.pl.map(p => p.i)), main = m.r.words.find(x => x.w === m.w && x.cells[0] === m.at) || m.r.words[0], kept = main.cells.filter(i => !mine.has(i)); if (kept.length) return kept[Math.floor(kept.length / 2)];
     const on = m.pl.find(p => g.b[p.i].length); if (on) return on.i; const by = m.r.words.flatMap(x => x.cells).find(i => !mine.has(i)); return by === undefined ? g.mid : by;
   }
-  const KX = { SQ, GEM, earn, gemNew, gemSpot, hintPrice, HINTMAX, distances, lineTo, FULLISH, FLOORS, capOf, BONUS, QTY, autoN, index, lines, look, hook, FLOOR, P5, FULL, L, VAL, GRIDS, gridFor, FREE, freeFor, seatOf, LENS, MODES, tilesFor, roomFor, makeBag, bonusMap, midOf, top, tileVal, showsVal, leftCost, bonusAt, judge, newGame, play, pass, swap, finish, rank, coins, shuffle, roll };
+  const KX = { TRI, triples, empty, inLine, SQ, GEM, earn, gemNew, gemSpot, hintPrice, HINTMAX, distances, lineTo, FULLISH, FLOORS, capOf, BONUS, QTY, autoN, index, lines, look, hook, FLOOR, P5, FULL, L, VAL, GRIDS, gridFor, FREE, freeFor, seatOf, LENS, MODES, tilesFor, roomFor, makeBag, bonusMap, midOf, top, tileVal, showsVal, leftCost, bonusAt, judge, newGame, play, pass, swap, finish, rank, coins, shuffle, roll };
   if (typeof module !== 'undefined' && module.exports) module.exports = KX; else root.KX = KX;
 })(typeof self !== 'undefined' ? self : this);

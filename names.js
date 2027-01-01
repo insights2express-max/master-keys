@@ -20,13 +20,14 @@ window.MK_NAMES = {
   plus: 'KeyPlus',      // v22: PassKeys' second game, five words that point to one puzzle (Game Plan G8; JM CD-212)
   alpha: 'AlphaKeys',   // v20: ten words in alphabetical order against one clock (Game Plan G7; JM CD-202)
   topi: 'TopiKeys',     // v23: one letter, five categories (Game Plan C09; JM CD-217: 5.1). Its working name was ScatterKeys
-  stax: 'KeyStax'       // v25: build words and stack them, 2 to 6 Players on one device (Game Plan J1; JM CD-220: 3.1.1). Its working name was KeyStack
+  stax: 'KeyStax',      // v25: build words and stack them, 2 to 6 Players on one device (Game Plan J1; JM CD-220: 3.1.1). Its working name was KeyStack
+  bluff: 'BluffKeys'    // v27: a rare word, made-up meanings and one real one, 1 to 6 Players on one device (JM CD-223: AP1, CD-224: AP1)
 };
-// Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" / "clues" / "plus" / "alpha" / "topi" / "stax" with its name (the static HTML holds the same text),
+// Fills every element marked data-mk="suite" / "cross" / "lock" / "ring" / "cubes" / "hidden" / "code" / "mates" / "steps" / "xl" / "clues" / "plus" / "alpha" / "topi" / "stax" / "bluff" with its name (the static HTML holds the same text),
 // plus aria-label / title text marked data-mk-aria="…{cross}…". This file loads first, at the end of <body>, so the
 // page is already there; app.js and lockword.js then add the player's own LockWord name, if one was set.
 (function () {
-  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl|rekey|clues|plus|alpha|topi|stax)\}/g, (m, k) => N[k]);
+  const N = window.MK_NAMES, put = s => s.replace(/\{(suite|cross|lock|ring|cubes|hidden|code|mates|steps|xl|rekey|clues|plus|alpha|topi|stax|bluff)\}/g, (m, k) => N[k]);
   document.querySelectorAll('[data-mk]').forEach(el => { const n = N[el.dataset.mk]; if (n) el.textContent = n; });
   document.querySelectorAll('[data-mk-aria]').forEach(el => { const s = put(el.dataset.mkAria); el.setAttribute('aria-label', s); });
   document.title = document.title.replace(/^[^·]*·/, N.suite + ' ·');

@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v26a-1'; // v26a: KeyStax: fast drawing, bonus squares that keep their distance, KeyGems; TopiKeys: Last Player Standing, one more chance in Buzz
+const CACHE = 'master-keys-v27-1'; // v27: BluffKeys; KeyStax: calmer bonus squares, 3× by grid size and lined up; TopiKeys: every Player's own KeyPearls
 const ASSETS = [
   './',
   'index.html',
@@ -35,6 +35,7 @@ const ASSETS = [
   'keystax-rules.js',
   'keystax-words.js',
   'keystax.js',
+  'bluffkeys-rules.js', 'bluffkeys-data.js', 'bluffkeys.js',
   'engine.js',
   'app.js',
   'manifest.webmanifest',
@@ -52,6 +53,7 @@ const ASSETS = [
   'icons/alphakeys.svg',
   'icons/topikeys.svg',
   'icons/keystax.svg',
+  'icons/bluffkeys.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',

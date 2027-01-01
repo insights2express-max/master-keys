@@ -1,4 +1,4 @@
-/* Master Keys — TopiKeys for 2 to 6 Players on one device (v26, Game Plan C09-MP; JM CD-222: 2.1–2.6, edits 2.1–2.3). Plan: planning/topikeys-mp-plan.md
+/* Master Keys — TopiKeys for 2 to 6 Players on one device (v26, Game Plan C09-MP; JM CD-222: 2.1–2.6, edits 2.1–2.3; v27 CD-224: C3.3: hints cost KeyPearls from each Player's own vault, no longer the device owner's coins). Plan: planning/topikeys-mp-plan.md
    Three games: 📝 Lists (everybody fills the same list in secret, then the answers are compared) · 🏆 Last Player Standing (around the table until one Player is left; called Rally in v26, and still 'rally' in the code) ·
    🛎️ Buzz (the device lies flat; first to tap says a word aloud). Rules: topikeys-mp-rules.js. Word lists and answer checker: topikeys.js (TopiKeys._x).
    Storage: settings 'cd.tk.tset', the unfinished game 'cd.tk.table', the Players' own pictures 'cd.tk.pics', games played 'cd.tk.tst'. */
@@ -10,6 +10,7 @@
   const $$ = s => [...document.querySelectorAll(s)], snd = n => { if (UI.sound) UI.sound.play(n); }, plural = (n, w) => `${UI.fmtN(n)} ${w}${n === 1 ? '' : 's'}`, W = w => X.say1(w), cap = w => X.cap(X.say1(w));
   const night = () => document.documentElement.dataset.screen === 'night', reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const SEC = $('#topikeys'), bd = $('#tmBd'), low = $('#tmBtns'), kbEl = $('#tmKb'), NC = TM.NC;
+  const PRL = '<i class="tm-prl" aria-hidden="true"></i>'; // the KeyPearl
   const COL = ['#2f7bf0', '#e8661c', '#1c9a4b', '#8a55dd', '#b98f00', '#d8366f'], DOT = ['🔵', '🟠', '🟢', '🟣', '🟡', '🔴'];
 
   // ---------- settings ----------
@@ -36,7 +37,7 @@
   let S = null, msg = ['', ''], paused = false, votes = null, hush = false, lastFirst = store.get('cd.tk.tfirst', -1);
   (function load() { // a turn that was running comes back behind a cover, so nobody sees the letters by accident
     const s = store.get('cd.tk.table', null); if (!s || !s.g || !MODES[s.g.mode] || !Array.isArray(s.g.rs) || !s.g.rs[s.g.i] || !Array.isArray(s.g.players) || s.done) return;
-    S = s; park();
+    s.g.players.forEach(p => { if (p.pl == null) p.pl = TM.VAULT.start; }); S = s; park();
   })();
   function park() { paused = false; votes = null; if (!S) return; if (S.ph === 'write') { S.ph = 'cover'; S.back = true; } else if (S.ph === 'turn') paused = true; else if (['count', 'open', 'say'].includes(S.ph)) { S.ph = 'ready'; S.bz = null; } }
   const g = () => S.g, R = () => S.g.rs[S.g.i], P = i => S.g.players[i], pAv = (i, plain) => avHtml((S.avs || [])[i] || avOf(i), i, plain), AV = i => `<span class="av" aria-hidden="true">${pAv(i)}</span>`, nm = i => esc(P(i).name);
@@ -91,9 +92,9 @@
   const HN = { let: ['🔤', 'Letter'], shape: ['📏', 'Length'], ans: ['✅', 'Answer'] };
   const disarm = () => $$('#tmPlay .btn.armed').forEach(b => UI.armTap(b, 0));
   function buy(kind, b) {
-    const h = S.ph === 'open' ? S.bzh : hint(); if (!h || !live()) return; const p = kind === 'buzz' ? TM.letters(h.w).length : TM.price(kind, h);
-    if (UI.coins && UI.coins.bal < p) { disarm(); say(`That hint costs 🪙${p}, and you have 🪙${UI.fmtN(UI.coins.bal)}`, 'dup'); render(); return; }
-    if (!UI.armTap(b, p)) return; if (UI.coins && !UI.coins.spend(p, `${NM.topi}: hint`)) return; S.spent += p; snd('coin');
+    const h = S.ph === 'open' ? S.bzh : hint(); if (!h || !live()) return; const p = kind === 'buzz' ? 1 : TM.price(kind, h), who = P(g().turn);
+    if (kind !== 'buzz' && !TM.has(who, p)) { disarm(); say(`That hint costs ${PRL}${p}, and you have ${PRL}${who.pl}`, 'dup'); snd('bounce'); render(); return; }
+    if (!UI.armTap(b, p, PRL)) return; if (kind === 'buzz' ? !TM.payAll(g()) : !TM.pay(who, p)) return; snd('coin');
     if (kind === 'buzz') { h.shape = true; S.bzN = (S.bzN || 0) + 1; render(); return; } P(g().turn).hints++;
     if (kind === 'let') h.n++; else if (kind === 'shape') h.shape = true;
     else { const w = h.w; if (S.ph === 'write') { const j = TM.answer(g(), g().turn, S.act, w); if (j.r === 'ok') { const a = R().ans[g().turn][S.act]; a.hint = true; a.t = 1; put(j); return; } } else { S.hand = 0; took({ w, t: 1, hint: true }); return; } }
@@ -105,15 +106,16 @@
   // ---------- drawing ----------
   const letter = l => `<span class="tk-L" style="${UI.tileSt(TK._t.cs.ts, l)}">${l}</span>`, takenH = t => t.length ? ` <span class="tk">🔒 <s>${t.map(W).join('</s>, <s>')}</s></span>` : '', shown = l => !S.typed ? '' : S.typed[0] === l ? S.typed : l + S.typed;
   const scoreNow = i => { const p = P(i), q = S.ph === 'show' && S.rev < NC && R().pts; return q ? p.score - q.sum[i] + q.rows.slice(0, S.rev + 1).reduce((a, x) => a + x[i].p, 0) : p.score; }; // the cards count up with the answers
+  const vault = p => S.hintsOn ? `<span class="tm-v" title="KeyPearls: they buy hints">${PRL}${p.pl}</span>` : '';
   function cards() {
     const G = g(), lists = G.mode === 'lists', rally = G.mode === 'rally', first = TM.starter(G), outs = rally ? R().out.map(x => x.i) : [], e = $('#tmPls'); e.className = 'tm-pls n' + G.players.length;
     e.innerHTML = G.players.map((p, i) => {
       const cur = ['cover', 'write', 'turn'].includes(S.ph) && i === G.turn, pos = (i - first + G.players.length) % G.players.length;
-      const t = lists ? S.ph === 'cover' || S.ph === 'write' ? pos < S.k ? '✓ done' : cur ? S.ph === 'write' ? 'writing' : 'next' : 'waiting' : plural(p.ans, 'answer') : outs.includes(i) && S.ph !== 'topicEnd' ? 'out' : `⏱ ${Math.ceil(R().left[i] / 1000)}`;
+      const t = lists ? S.ph === 'cover' || S.ph === 'write' ? pos < S.k ? '✓ done' : cur ? vault(p) || (S.ph === 'write' ? 'writing' : 'next') : 'waiting' : plural(p.ans, 'answer') : outs.includes(i) && S.ph !== 'topicEnd' ? 'out' : cur && vault(p) ? vault(p) : `⏱ ${Math.ceil(R().left[i] / 1000)}`;
       return `<div class="kx-pl${cur ? ' on' : ''}${rally && outs.includes(i) && S.ph === 'turn' ? ' gone' : ''}" style="--c:${COL[i]}"${cur ? ' aria-current="true"' : ''}><span class="nm">${i === first ? '<b class="st" title="Starts this round">★</b>' : ''}${AV(i)}<span class="nt">${nm(i)}</span></span><span class="sc">${scoreNow(i)}</span><span class="tm-st">${t}</span></div>`;
     }).join('');
   }
-  const HB = (k, p, off) => `<button class="btn coinbtn${off ? ' off' : ''}" type="button" data-h="${k}"${off ? ' disabled' : ''}><span class="ic">${HN[k][0]}</span><span class="nm">${HN[k][1]}</span><span class="cp">🪙${p}</span></button>`;
+  const HB = (k, p, off) => `<button class="btn coinbtn${off ? ' off' : ''}" type="button" data-h="${k}"${off ? ' disabled' : ''}><span class="ic">${HN[k][0]}</span><span class="nm">${HN[k][1]}</span><span class="cp">${PRL}${p}</span></button>`;
   const big = (a, t, c = 'primary') => `<button class="btn ${c} go" type="button" data-a="${a}">${t}</button>`;
   let btnKey = '';
   function hintBtns(last) { // the row is drawn anew only when something on it changes, so a first tap (armed) stays
@@ -179,13 +181,13 @@
   // ---------- 🛎️ Buzz ----------
   function buzzView() {
     const G = g(), r = R(), np = G.players.length, nt = Math.floor(np / 2), lock = r.locked || [], who = S.ph === 'say' ? S.bz.who : null, ids = G.players.map((p, i) => i);
-    const pad = i => `<button class="tm-pad${r.win === i || who === i ? ' won' : ''}${lock.includes(i) ? ' off' : ''}" type="button" data-p="${i}" style="--c:${COL[i]}" aria-label="${nm(i)}, ${P(i).score} points">${AV(i)}<span class="nn">${nm(i)}</span><span class="sc">${P(i).score}</span>${lock.includes(i) ? '<i class="xx" aria-hidden="true">✕</i>' : ''}</button>`, last = lock.length ? `${AV(lock[0])} <b>${nm(lock[0])}</b> ${S.bz && S.bz.why === 'time' ? 'ran out of time' : 'got it wrong'}. <b>Everybody else: one more chance!</b>` : '', h = S.bzh, hint1 = h && h.shape ? `<div class="tm-who">💡 ${r.l}${'<i class="us">_</i>'.repeat(TM.letters(h.w).length - 1)} · ${TM.letters(h.w).length} letters</div>` : '', line = c => `<div class="ln ${c}">${letter(r.l)}<span><b>${esc(X.catName(r.id))}</b>${hint1}</span></div>`;
+    const pad = i => `<button class="tm-pad${r.win === i || who === i ? ' won' : ''}${lock.includes(i) ? ' off' : ''}" type="button" data-p="${i}" style="--c:${COL[i]}" aria-label="${nm(i)}, ${P(i).score} points">${AV(i)}<span class="nn">${nm(i)}</span><span class="sc">${P(i).score}</span>${vault(P(i))}${lock.includes(i) ? '<i class="xx" aria-hidden="true">✕</i>' : ''}</button>`, last = lock.length ? `${AV(lock[0])} <b>${nm(lock[0])}</b> ${S.bz && S.bz.why === 'time' ? 'ran out of time' : 'got it wrong'}. <b>Everybody else: one more chance!</b>` : '', h = S.bzh, hint1 = h && h.shape ? `<div class="tm-who">💡 ${r.l}${'<i class="us">_</i>'.repeat(TM.letters(h.w).length - 1)} · ${TM.letters(h.w).length} letters</div>` : '', line = c => `<div class="ln ${c}">${letter(r.l)}<span><b>${esc(X.catName(r.id))}</b>${hint1}</span></div>`;
     let q; if (S.ph === 'ready') q = `<div class="tm-big">Hands on your keys!</div><div class="tm-who">${G.i ? '' : 'Lay the device flat in the middle of the table.'}</div><button class="btn primary go" type="button" data-a="bzgo">▶ Ready</button>`;
     else if (S.ph === 'count') q = `<span class="num">${Math.ceil(S.bz.ms / 700)}</span>`;
-    else if (S.ph === 'open') q = `${line('t')}<div class="ac">${last ? `<div class="tm-last">⏰ ${last}</div>` : ''}<span class="tm-who">${last ? 'Tap your key' : 'First to tap says a word aloud'} · <b>${Math.ceil(S.bz.ms / 1000)}</b></span>${S.hintsOn && h && !h.shape ? `<button class="btn coinbtn" type="button" data-h="buzz"><span class="ic">📏</span><span class="nm">Length</span><span class="cp">🪙${TM.letters(h.w).length}</span></button>` : ''}</div>${line('')}`;
+    else if (S.ph === 'open') q = `${line('t')}<div class="ac">${last ? `<div class="tm-last">⏰ ${last}</div>` : ''}<span class="tm-who">${last ? 'Tap your key' : 'First to tap says a word aloud'} · <b>${Math.ceil(S.bz.ms / 1000)}</b></span>${S.hintsOn && h && !h.shape && G.players.some(p => TM.has(p, 1)) ? `<button class="btn coinbtn" type="button" data-h="buzz"><span class="ic">📏</span><span class="nm">Length</span><span class="cp">${PRL}1 each</span></button>` : ''}</div>${line('')}`;
     else if (S.ph === 'say') q = `${line('')}<div class="tm-who">${AV(who)} <b>${nm(who)}</b>, say it aloud! <b>${S.bz.ms > 0 ? Math.ceil(S.bz.ms / 1000) : 'Time!'}</b></div>${S.bz.ms > 0 ? '' : `<div class="tm-last">⏰ Did ${nm(who)} say a word in time? Tap ✓ now, or the key is blocked in ${Math.max(1, Math.ceil((S.bz.ms + GRACE) / 1000))}</div>`}<div class="ac"><button class="btn go tm-no" type="button" data-a="bzn">✗ No</button><button class="btn go tm-yes" type="button" data-a="bzy">✓ Right</button></div>`;
     else q = `${line('')}<div class="tm-who">${r.win != null ? `${AV(r.win)} <b>${nm(r.win)} +1</b>` : '<b>Nobody scores</b>'}</div><div class="tm-also">For example: ${more(r.l, r.id, r.taken, 5)}</div><button class="btn primary go" type="button" data-a="bznx">${G.over ? '🏁 Results' : 'Next ▸'}</button>`;
-    const armed = low.querySelector('.armed') || bd.querySelector('.armed'); bd.innerHTML = `<div class="tm-pads t">${ids.slice(np - nt).map(pad).join('')}</div><div class="tm-q" data-fit>${q}</div><div class="tm-pads">${ids.slice(0, np - nt).map(pad).join('')}</div>`; if (armed && S.ph === 'open') { const b = bd.querySelector('[data-h=buzz]'); if (b) UI.armTap(b, TM.letters(S.bzh.w).length); }
+    const armed = low.querySelector('.armed') || bd.querySelector('.armed'); bd.innerHTML = `<div class="tm-pads t">${ids.slice(np - nt).map(pad).join('')}</div><div class="tm-q" data-fit>${q}</div><div class="tm-pads">${ids.slice(0, np - nt).map(pad).join('')}</div>`; if (armed && S.ph === 'open') { const b = bd.querySelector('[data-h=buzz]'); if (b) UI.armTap(b, 1, PRL); }
     kbEl.classList.add('wait'); paintPause(); setFlash(0);
   }
   bd.addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); if (!b || !S || S.ph !== 'open' || paused) return; const i = +b.dataset.p; if ((R().locked || []).includes(i)) return; S.bz = { who: i, ms: 5000, rest: S.bz.ms, why: S.bz.why }; S.ph = 'say'; snd('win'); render(); });
@@ -230,7 +232,7 @@
   const msLeft = () => S.ph === 'write' ? S.left : S.ph === 'turn' ? R().left[g().turn] : 0;
   function clock() {
     const c = $('#tmClock'); if (!c) { setFlash(0); return; } const s = Math.ceil(Math.max(0, msLeft()) / 1000), hot = !paused && s <= UI.warnSecs(g().secs) && s > 0 ? s : 0; $('#tmClk').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; c.classList.toggle('y', hot > 10); c.classList.toggle('r', hot > 0 && hot <= 10);
-    if (hot && live() && s !== lastSec) snd(s <= 10 ? 'tock' : 'tick'); lastSec = s; setFlash(hot && live() ? s : 0); if (S.ph === 'turn') { const e = $('#tmPls .on .tm-st'); if (e) e.textContent = `⏱ ${s}`; }
+    if (hot && live() && s !== lastSec) snd(s <= 10 ? 'tock' : 'tick'); lastSec = s; setFlash(hot && live() ? s : 0); if (S.ph === 'turn' && !S.hintsOn) { const e = $('#tmPls .on .tm-st'); if (e) e.textContent = `⏱ ${s}`; }
   }
   function setFlash(s) { if (s === flash) return; flash = s; const b = $('#tmBoard'); b.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b'); if (s >= 1) { void b.offsetWidth; b.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); } }
   function tick(dt) {
@@ -247,7 +249,7 @@
   const HOW = { rare: 'more rare finds', ans: 'more answers', last: 'more categories won', luck: 'the draw of keys: all else was equal' };
   const tieText = () => { const k = S.rank; return k.how ? `${k.tied.map(i => nm(i)).join(' and ')} tied on ${P(k.order[0]).score}. ${nm(k.order[0])} wins by ${HOW[k.how]}.` : ''; };
   const winHtml = plain => { const k = S.rank, a = k.order[0], b = k.order[1]; return UI.winLine({ av: pAv(a, plain), who: nm(a), score: g().players.length === 2 ? `${P(a).score}–${P(b).score}` : String(P(a).score) }); };
-  const detail = p => (g().mode === 'buzz' ? [plural(p.right, 'right answer')] : [plural(p.ans, 'answer'), p.rare && `💎 ${plural(p.rare, 'rare find')}`, p.full && `🗝️ ${plural(p.full, 'Full List')}`, p.last && `last one standing ${p.last}×`, p.hints && `💡 ${plural(p.hints, 'hint')}`]).filter(Boolean).join(' · ');
+  const detail = p => (g().mode === 'buzz' ? [plural(p.right, 'right answer')] : [plural(p.ans, 'answer'), p.rare && `💎 ${plural(p.rare, 'rare find')}`, p.full && `🗝️ ${plural(p.full, 'Full List')}`, p.last && `last one standing ${p.last}×`, p.hints && `💡 ${plural(p.hints, 'hint')}`, S.hintsOn && p.pl != null && `${PRL}${p.pl} left`]).filter(Boolean).join(' · ');
   function endGame() {
     if (!S || S.done) return; const G = g(); S.done = true; S.ph = 'end'; setFlash(0); S.rank = TM.rank(G); if (G.mode === 'lists') G.rs = G.rs.slice(0, G.i + 1); S.coins = TM.coins(G); if (S.coins && UI.coins) UI.coins.add(S.coins, `${NM.topi}: ${G.players.length} Players, ${MODES[G.mode][1]}`);
     st.games++; store.set('cd.tk.tst', st); save(); history(); UI.lobby(); snd('win'); showRes();
@@ -315,11 +317,13 @@
         <li><b>⏳ +50%</b> beside a name gives that Player half as much time again.</li>
         <li><b>Ties:</b> more rare finds (Last Player Standing: more categories won), then more answers, then a draw of keys.</li>`)
       + sec('💡 Hints for 2 to 6 Players', `
-        <li><b>🔤 Letter</b> opens the next letter of one possible answer: 🪙2, then 4, 6 and so on.</li>
-        <li><b>📏 Length</b> shows how many letters that answer has: 🪙1 for each letter.</li>
-        <li><b>✅ Answer</b> fills it in: 🪙10, the points it is worth, plus 1 for each letter that is still closed.</li>
-        <li><b>Buzz:</b> 📏 <b>Length</b> shows everybody the length of one possible answer: 🪙1 for each letter.</li>
-        <li>Two taps to buy. The clock keeps running. The coins come from this device's purse, whoever asks. Setup can switch the hints off.</li>
+        <li><b>${PRL} KeyPearls</b> buy the hints. Every Player has a vault of their own: <b>${TM.VAULT.start}</b> to start each game. It stands on your card while you play.</li>
+        <li><b>Earn more:</b> ${PRL}${TM.VAULT.own} for every answer from the lists, ${PRL}${TM.VAULT.rare} more for a 💎 rare find, ${PRL}${TM.VAULT.full} for a 🗝️ Full List or for being the last one standing; in Buzz ${PRL}${TM.VAULT.own} for a question won. In Lists they are paid at the end of the round. ✋ words and bought answers earn none.</li>
+        <li><b>🔤 Letter</b> opens the next letter of one possible answer: ${PRL}2, then 4, 6 and so on.</li>
+        <li><b>📏 Length</b> shows how many letters that answer has: ${PRL}1 for each letter.</li>
+        <li><b>✅ Answer</b> fills it in: ${PRL}10, the points it is worth, plus 1 for each letter that is still closed.</li>
+        <li><b>Buzz:</b> 📏 <b>Length</b> shows everybody the length of one possible answer, so everybody pays ${PRL}1.</li>
+        <li>Two taps to buy. The clock keeps running. Hints never cost coins here. Pearls that are left don't move on to the next game. Setup can switch the hints off.</li>
         <li><b>Coins earned:</b> 🪙1 for every 2 answers from the lists (✋ words and bought answers don't count), in Buzz 🪙1 for every question won, 25 a game at most.</li>`);
   }
   window.TopiKeysMP = {

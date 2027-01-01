@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v26a</title>
+  <title>Master Keys · v27</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v26a</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v27</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -250,6 +250,20 @@
               <button class="btn big" id="kxSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
             </div>
             <p class="glast" id="kxLast"></p>
+          </div></div>
+        </div>
+        <!-- v27: BluffKeys (JM CD-224: AP1): rare words and made-up meanings, 1 to 6 Players on one device -->
+        <div class="gcard" id="bkCard" data-g="bluff">
+          <div class="ghead"><img class="gico" src="icons/bluffkeys.svg" alt=""><div><p class="gname"><span data-mk="bluff">BluffKeys</span><span class="newb" id="bkNewB">NEW</span></p><p class="gpitch" data-pitch="Invent a meaning for a rare word, fool the others, and find the real one. For 1 to 6 Players on one device.">Invent a meaning for a rare word, fool the others, and find the real one. For 1 to 6 Players on one device.</p></div><button class="gchev" type="button" aria-expanded="false" aria-label="Show BluffKeys details" data-mk-aria="Show {bluff} details" title="Show details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="gbody"><div>
+            <div class="grec" id="bkRec"></div>
+            <div class="gres" id="bkUnf" hidden></div>
+            <div class="gbtns">
+              <button class="btn primary big" id="bkResumeBtn" type="button" hidden>▶ Resume</button>
+              <button class="btn big" id="bkNewBtn" type="button">🆕 New Game</button>
+              <button class="btn big" id="bkSetupBtn" type="button" aria-label="Setup">⚙<span class="bt"> Setup</span></button>
+            </div>
+            <p class="glast" id="bkLast"></p>
           </div></div>
         </div>
         <div class="gcard soon"><b>🗝️</b>More games on the way</div>      </div>
@@ -1347,7 +1361,7 @@
       <details class="opts" id="tkOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="tkOptsSum"></span></summary>
         <div class="opts-body">
-          <div class="pair" id="tmO"><label class="field" id="tmSameF"><span class="lbl">The same answer twice</span><select id="tmSame"><option value="half">5 points each (default)</option><option value="none">Nothing for either</option></select></label><label class="field"><span class="lbl">💡 Hints</span><select id="tmHints"><option value="on">On: they cost coins (default)</option><option value="off">Off</option></select></label></div>
+          <div class="pair" id="tmO"><label class="field" id="tmSameF"><span class="lbl">The same answer twice</span><select id="tmSame"><option value="half">5 points each (default)</option><option value="none">Nothing for either</option></select></label><label class="field"><span class="lbl">💡 Hints</span><select id="tmHints"><option value="on">On: each Player pays with KeyPearls (default)</option><option value="off">Off</option></select></label></div>
           <label class="field"><span class="lbl">✋ Words you let in</span><select id="tkKeep"><option value="y">Accept them in later games too (default)</option><option value="n">Count them for one game only</option></select></label>
           <button class="btn" id="tkCwB" type="button" data-cw>📖 TopiKeys Custom Words</button>
         </div>
@@ -1447,7 +1461,7 @@
           </div>
           <div class="pair">
             <label class="field"><span class="lbl">Bonus Squares</span><select id="kxBonus"></select></label>
-            <label class="field"><span class="lbl">How Many</span><select id="kxQty"></select></label>
+            <label class="field"><span class="lbl">Bonus Qty</span><select id="kxQty"></select></label>
           </div>
           <span class="opt-desc" id="kxBonD"></span>
           <div class="pair">
@@ -1486,6 +1500,53 @@
       </div>
     </div>
     <div class="kx-m" id="kxM" hidden><div class="kx-box" id="kxBox" role="dialog" aria-modal="true"></div></div>
+  </section>
+
+  <!-- ===== v27: BluffKeys (bluffkeys.js, rules in bluffkeys-rules.js): Setup, a game (the word, covers, writing, voting, the reveal), the results ===== -->
+  <section id="bluffkeys" class="screen" hidden>
+    <header class="vt-top kc-top bk-top">
+      <button class="icon-btn" id="bkMenu" type="button" aria-label="Back to the Lobby" title="Back to the Lobby">☰</button>
+      <img class="ck-ico" src="icons/bluffkeys.svg" alt="">
+      <h2 class="vt-title ck-title"><span data-mk="bluff">BluffKeys</span><small id="bkSub">Setup</small></h2>
+      <button class="icon-btn snd-btn" data-snd type="button">🔇</button>
+      <button class="icon-btn" id="bkNewG" type="button" aria-label="New Game" title="New Game">🆕</button>
+      <button class="icon-btn" id="bkSet" type="button" aria-label="BluffKeys Setup" data-mk-aria="{bluff} Setup" title="Setup">⚙</button>
+      <button class="icon-btn" id="bkHelp" type="button" aria-label="How To Play BluffKeys" data-mk-aria="How To Play {bluff}">?</button>
+    </header>
+    <div class="home-wrap ck-wrap kc-setup" id="bkSetup">
+      <div class="unfin" id="bkSetUnf" hidden><span id="bkSetUnfTxt"></span><button class="btn primary" id="bkSetResume" type="button">▶ Resume</button></div>
+      <div class="field"><span class="lbl">Game</span><div class="tm-modes" id="bkModes"></div></div>
+      <div class="field"><span class="lbl">Players</span><div class="seg one" id="bkNp"></div></div>
+      <div class="kx-names" id="bkNames"></div>
+      <div class="pair">
+        <label class="field"><span class="lbl">Game Length</span><select id="bkLn"></select></label>
+        <label class="field"><span class="lbl">Challenge Level</span><select id="bkLv"></select></label>
+      </div>
+      <div class="pair">
+        <label class="field" id="bkSecF"><span class="lbl">Time to write</span><select id="bkSec"></select></label>
+        <label class="field" id="bkVoteF"><span class="lbl">Voting</span><select id="bkVote"><option value="hands">✌️ Fingers (default)</option><option value="secret">🤫 Secret vote</option></select></label>
+      </div>
+      <p class="opt-desc" id="bkDesc"></p>
+      <div class="pair mk-looks">
+        <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="bkTs"></select></label>
+        <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">🔀</span></span><select id="bkBs"></select></label>
+      </div>
+      <button class="btn primary big" id="bkStart" type="button">▶ Start BluffKeys</button>
+      <div class="vt-stats" id="bkStats"></div>
+    </div>
+    <div class="bk-play" id="bkPlay" hidden>
+      <div class="bk-pls" id="bkPls"></div>
+      <div class="bk-bd" id="bkBoard"><div class="bk-m" id="bkM"></div><button class="kc-pz" id="bkPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button></div>
+      <div class="bk-bar" id="bkBar"></div>
+    </div>
+    <div class="kc-res" id="bkRes" hidden>
+      <div class="km-rmain" id="bkRMain">
+        <div class="overbar kc-win" id="bkWin"></div>
+        <div class="kc-sum km-sum" id="bkSum"></div>
+        <div class="kx-list" id="bkList"></div>
+        <div class="kc-nav km-nav"><button class="btn" id="bkResLobby" type="button">☰ Lobby</button><button class="btn" id="bkResSetup" type="button">⚙ Setup</button><button class="btn primary" id="bkNext" type="button">🆕 New Game</button></div>
+      </div>
+    </div>
   </section>
 
   <section id="game" class="screen" hidden>    <!-- v08p (JM CD-56 add'l 1.1, iPad 1.1–1.4; CD-57: 1.1, 4.2–4.3): no clue bar. Each side: name over avatar + score,
@@ -1616,5 +1677,8 @@
   <script src="topikeys.js"></script><!-- v23: TopiKeys, one letter and five categories -->
   <script src="topikeys-mp-rules.js"></script><!-- v26: TopiKeys for 2 to 6 Players: the rules -->
   <script src="topikeys-mp.js"></script><!-- v26: TopiKeys for 2 to 6 Players -->
+  <script src="bluffkeys-rules.js"></script><!-- v27: BluffKeys rules, words (built by tools/build-bluffkeys-data.js from wordlists/bluffkeys.txt) and screens -->
+  <script src="bluffkeys-data.js"></script>
+  <script src="bluffkeys.js"></script>
 </body>
 </html>

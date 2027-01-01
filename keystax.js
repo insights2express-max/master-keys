@@ -1,4 +1,4 @@
-/* Master Keys — KeyStax (v25a, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments; v25a CD-221: rounds as 3-1, the ★ starter, turn counters, avatars, Free Keys; v26 CD-222: placing by preview and magnifier, Turn / Round Floating, floors, hints; v26a CD-223: fast drawing, bonus squares that keep their distance, KeyGems). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
+/* Master Keys — KeyStax (v25a, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments; v25a CD-221: rounds as 3-1, the ★ starter, turn counters, avatars, Free Keys; v26 CD-222: placing by preview and magnifier, Turn / Round Floating, floors, hints; v26a CD-223: fast drawing, bonus squares that keep their distance, KeyGems; v27 CD-224: 3× squares in line with a letter and by grid size, calmer bonus colors, All Words shows the hand tiles, ✕ on a word that is not on the list). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
    Built under the working name KeyStack; the name on screen lives in names.js (stax).
    Two to six Players share ONE device and one grid. Lay letters beside the words that are there, or stack them on top to turn one word into another. No Bot.
    Rules, scoring, grids and tie-breakers: keystax-rules.js (KX). Words: keystax-words.js (ENABLE, 2 to 13 letters).
@@ -42,7 +42,7 @@
     ['g120', '2 min each (whole game)'], ['g180', '3 min each (whole game)'], ['g300', '5 min each (whole game)'], ['g600', '10 min each (whole game)'], ['g900', '15 min each (whole game)'], ['g1200', '20 min each (whole game)']];
   const timerName = t => (TIMERS.find(x => x[0] === t) || TIMERS[0])[1];
   const GRIDC = [['a', 'Midnight'], ['b', 'Forest'], ['c', 'Walnut'], ['d', 'Plum'], ['e', 'Stone']];
-  const BONUS = KX.BONUS, BONUSD = { turn: 'Every turn, all of them land in new places, always at the right distance from the words.', round: 'They stay for a whole round. After a turn, only the ones that were covered or lost their distance move.', fixed: 'The same places in every game.', both: 'The fixed places, and 4 more that move every turn: two of them 3×.', off: 'No bonus squares.' };
+  const BONUS = KX.BONUS, BONUSD = { turn: 'Every turn, all of them land in new places, always at the right distance from the words.', round: 'They stay for a whole round. After a turn, only the ones that were covered or lost their distance move.', fixed: 'The same places in every game.', both: 'The fixed places, and a few more that move every turn, every 3× among them.', off: 'No bonus squares.' };
   const QTY = { auto: 'Auto', t6: '0–6 every turn', t12: '0–12 every turn', r6: '0–6 every round', r12: '0–12 every round' }, floorName = n => n ? `${n} floors` : 'Unlimited';
   for (const [k, ok] of [['np', v => v >= 2 && v <= 6], ['size', v => SIZES[v]], ['len', v => v === 'pc' || KX.LENS[v]], ['timer', v => TIMERS.some(t => t[0] === v)], ['hand', v => v >= 4 && v <= 8], ['bonus', v => BONUS[v]], ['qty', v => KX.QTY.includes(v)], ['floors', v => KX.FLOORS.includes(v)], ['mode', v => KX.MODES[v]], ['per', v => v >= 20 && v <= 100], ['free', v => v === 'auto' || KX.FREE.includes(v)]]) if (!ok(cs[k])) cs[k] = DEF[k];
   if (!Array.isArray(cs.names) || cs.names.length !== 6) cs.names = DEF.names.slice(); if (!Array.isArray(cs.avs) || cs.avs.length !== 6) cs.avs = DEF.avs.slice();
@@ -91,7 +91,7 @@
   function newMatch() {
     const names = Array.from({ length: cs.np }, (_, i) => nameOf(cs, i)), tiles = Math.min(wantTiles(cs), roomOf(cs));
     lastFirst = lastFirst < 0 || lastFirst >= cs.np ? rnd(cs.np) : (lastFirst + 1) % cs.np; // the start moves on to the next Player with every game
-    const game = KX.newGame({ names, grid: gridOf(cs.size), tiles, hand: cs.hand, mode: cs.mode, bonus: cs.bonus, qty: cs.qty, floors: cs.floors, free: cs.free === 'auto' ? null : cs.free, first: lastFirst, equal: cs.fair !== 'off', clock: cs.timer[0] === 'g' ? +cs.timer.slice(1) : 0 });
+    const game = KX.newGame({ names, grid: gridOf(cs.size), size: cs.size, tiles, hand: cs.hand, mode: cs.mode, bonus: cs.bonus, qty: cs.qty, floors: cs.floors, free: cs.free === 'auto' ? null : cs.free, first: lastFirst, equal: cs.fair !== 'off', clock: cs.timer[0] === 'g' ? +cs.timer.slice(1) : 0 });
     game.players.forEach((p, i) => { p.av = avOf(i); p.gems = GM.start; p.won = 0; });
     M = { g: game, size: cs.size, len: lenName(cs), timer: cs.timer, seat: cs.np === 2 ? cs.seat : 'pass', vote: cs.vote, ties: cs.ties, fair: cs.fair, hints: cs.hints !== 'off', gem: null, allowed: [], refused: [], left: 0, ms: 0, coins: 0, done: false };
     pend = []; bad = []; cur = null; note = ''; hint = null;
@@ -152,11 +152,12 @@
   /* Everybody agrees: ✋ It counts. They don't: a vote; every Player has one, and the word's own Player always says yes. Most votes win.
      A TIE (always, with 2 Players who disagree) is settled by a coin (JM CD-220: 2.2.1). Each Player's words get 2 tosses a game; after that a tie means no.
      A word that is turned down stays out for this game. */
-  const TOSSES = 2;
+  const TOSSES = 2, XR = '<button class="kx-xr win" type="button" data-a="no" title="Recall: take your tiles back" aria-label="Recall: take your tiles back">✕</button>'; // JM CD-224, edit 1.2
   function askTable(ws) {
     const n = g().players.length, p = me(), left = TOSSES - p.toss, them = ws.length > 1, W = ws.map(w => `<b>${esc(w)}</b>`).join(' and ');
     SEC.classList.add('kx-hide'); snd('tick');
-    const html = `<h3>${ws.map(esc).join(', ')}</h3><p>Not on the word list. Does the whole table agree that ${them ? 'they count' : 'it counts'}?</p>
+    const all = KX.judge(g(), pend, isWord).words || [], fine = [...new Set(all.map(x => x.w).filter(w => !ws.includes(w)))];
+    const html = `${XR}<h3>${ws.map(esc).join(', ')}</h3><p>${fine.length ? `<b>${fine.map(esc).join(', ')}</b> ${fine.length > 1 ? 'are' : 'is'} fine, but your tiles also make <b>${ws.map(esc).join(', ')}</b>: not` : 'Not'} on the word list. Does the whole table agree that ${them ? 'they count' : 'it counts'}?</p>
       <div class="kx-two"><button class="btn" type="button" data-a="no">✎ Change it</button><button class="btn go yes" type="button" data-a="yes">✋ ${them ? 'They count' : 'It counts'}</button></div>
       <button class="btn kx-dis" type="button" data-a="dis">${n === 2 ? left > 0 ? `🪙 We disagree: toss a coin <small>(${plural(left, 'toss').replace('tosss', 'tosses')} left for ${esc(p.name)})</small>` : `✗ We disagree <small>(${esc(p.name)} has no coin tosses left)</small>` : '🗳️ We disagree: vote'}</button>`;
     win(html, a => {
@@ -170,7 +171,7 @@
     const ps = g().players, mine = g().turn, v = ps.map((p, i) => i === mine ? 1 : 0); // 1 = yes, -1 = no
     const paint = () => {
       const y = v.filter(x => x > 0).length, no = v.filter(x => x < 0).length, all = y + no === ps.length, tie = all && y === no, left = TOSSES - me().toss;
-      win(`<h3>🗳️ ${ws.map(esc).join(', ')}</h3><p>Does ${W} count? Everybody taps their own name: once for ✋ yes, again for ✗ no.</p>
+      win(`${XR}<h3>🗳️ ${ws.map(esc).join(', ')}</h3><p>Does ${W} count? Everybody taps their own name: once for ✋ yes, again for ✗ no.</p>
         <div class="kx-votes">${ps.map((p, i) => `<button type="button" data-a="v${i}" class="${v[i] > 0 ? 'y' : v[i] < 0 ? 'n' : ''}" style="--c:${COL[i]}"${i === mine ? ' disabled' : ''}><span>${pAv(i)} ${esc(p.name)}</span><b>${v[i] > 0 ? '✋' : v[i] < 0 ? '✗' : '?'}</b></button>`).join('')}</div>
         <button class="btn go ${all ? 'yes' : ''}" type="button" data-a="end" ${all ? '' : 'disabled'}>${!all ? `${y} yes, ${no} no: ${ps.length - y - no} still to vote` : tie ? left > 0 ? `${y}–${no}: a tie. 🪙 Toss a coin` : `${y}–${no}: a tie, and no tosses left` : y > no ? `${y}–${no}: ✋ it counts` : `${y}–${no}: ✗ it goes back`}</button>
         <button class="btn" type="button" data-a="no">✎ Change it</button>`, a => {
@@ -193,7 +194,7 @@
   // =====================================================================
   const HINTS = {
     one: ['🔑', 'One Word', 'Stripes on the tiles of your best play, and on the squares they go to. Not which goes where.'],
-    all: ['📜', 'All Words', 'Lists every word you can make, the best first. It doesn\'t show where.'],
+    all: ['📜', 'All Words', 'Lists every word you can make, with your hand tiles in gold.'],
     shape: ['🧩', 'Word Shape', 'Your best word: how long it is, its first letter, across or down.'],
     spot: ['🏗️', 'Stack Spots', 'Marks every letter you can build on with just one tile.'],
     bonus: ['🎯', 'Bonus Shot', 'Marks the bonus squares that a play of yours can reach.']
@@ -206,7 +207,7 @@
     if (known()) { if (then) then(); return; }
     const my = ++seeking, G = g(), n = G.turnNo; if (!INDEX) INDEX = KX.index([...WORDS]); const own = KX.index([...new Set([...MINE.map(x => x[0]), ...M.allowed])].filter(w => !WORDS.has(w))), plays = [], B = 9000, NW = INDEX.words.length; let l = 0, q = 0;
     const go = () => { if (my !== seeking || g() !== G || G.turnNo !== n) return; if (quiet && (drag || winOpen())) { setTimeout(go, 200); return; } const t = performance.now(), max = quiet ? 5 : 24; while (l < KX.lines(G) && performance.now() - t < max) { for (const p of KX.look(INDEX, G, l, isWord, q, q + B)) plays.push(p); q += B; if (q >= NW) { for (const p of KX.look(own, G, l, isWord)) plays.push(p); l++; q = 0; } } if (l < KX.lines(G)) { setTimeout(go, quiet ? 12 : 0); return; }
-      plays.sort((a, b) => b.pts - a.pts || b.w.length - a.w.length); const w = new Map(); for (const p of plays) if (!w.has(p.w)) w.set(p.w, p.pts); // a word that fits in more than one place shows once, at its best points
+      plays.sort((a, b) => b.pts - a.pts || b.w.length - a.w.length); const w = new Map(); for (const p of plays) if (!w.has(p.w)) w.set(p.w, p); // a word that fits in more than one place shows once, at its best points
       found = { n, g: G, plays, words: [...w], best: plays[0], spot: [...new Set(plays.filter(p => p.pl.length === 1 && G.b[p.pl[0].i].length).map(p => p.pl[0].i))], bonus: [...new Set(plays.flatMap(p => p.pl.map(x => x.i)).filter(i => KX.bonusAt(G, i)))], reach: new Set(plays.flatMap(p => p.pl.map(x => x.i))) }; if (then) then(); };
     setTimeout(go, 0);
   }
@@ -226,14 +227,22 @@
     }, 'run');
   }
   function showHint(k) {
-    const b = found.best; if (k === 'all') { wordList(); return; } shut(); hint = Object.assign({}, hint); let t = '';
+    const b = found.best; if (k === 'all') { wordList(); return; } shut(); hint = Object.assign({}, hint, hint && hint.wd ? { set: undefined, wd: 0 } : {}); let t = '';
     if (k === 'one') { hint.i = KX.hook(g(), b); hint.ids = b.pl.map(p => p.t.id); hint.sq = b.pl.map(p => p.i); t = `<b>${b.pts} points:</b> the striped tiles on the striped squares${hint.sq.includes(hint.i) ? '' : ', with the ringed letter'}`; }
     else if (k === 'shape') t = `Your best word: ${shapeTxt()}`; else { hint.set = found[k]; t = k === 'spot' ? `${plural(found.spot.length, 'letter')} you can build on with one tile` : `${plural(found.bonus.length, 'bonus square')} within your reach`; }
     note = t; cls = 'info'; bad = []; render();
   }
   function wordList(all) {
-    const L = found.words, n = all ? L.length : Math.min(L.length, 200);
-    win(`<h3>📜 ${plural(L.length, 'word')}</h3><div class="kx-wl">${L.slice(0, n).map(([w, p]) => `<span><b>${esc(w)}</b><i>${p}</i></span>`).join('')}</div>${n < L.length ? `<button class="btn" type="button" data-a="more">Show all ${UI.fmtN(L.length)}</button>` : ''}<button class="btn go" type="button" data-a="no">Close</button>`, a => { if (a === 'more') wordList(true); else { shut(); render(); } }, 'run');
+    /* JM CD-224, edit 1.3.1.1: the tiles from the hand look like tiles; the letters that are on the grid already are plain. A tap shows the letters the word joins: the same word
+       in another place can make crossing words that are not on the list (CD-224: 2.1.1) */
+    const L = found.words, n = all ? L.length : Math.min(L.length, 150);
+    win(`<h3>📜 ${plural(L.length, 'word')}</h3><p class="kx-look kx-lgd"><span><s class="ht1">A</s> your hand</span><span><s class="ht1 st">A</s> stacked on a letter</span><span><s>A</s> on the grid</span></p><div class="kx-wl">${L.slice(0, n).map(([w, p], k) => `<button type="button" data-a="w${k}" aria-label="${esc(w)}, ${p.pts} points, ${p.step === 1 ? 'across' : 'down'}">${wordTiles(p)}<em>${p.step === 1 ? '→' : '↓'}</em><i>${p.pts}</i></button>`).join('')}</div>${n < L.length ? `<button class="btn" type="button" data-a="more">Show all ${UI.fmtN(L.length)}</button>` : ''}<button class="btn go" type="button" data-a="no">Close</button>`, a => { if (a === 'more') wordList(true); else if (/^w\d/.test(a)) showWord(L[+a.slice(1)][1]); else { shut(); render(); } }, 'run');
+  }
+  const mainOf = p => p.r.words.find(x => x.w === p.w && x.cells[0] === p.at) || p.r.words[0];
+  function wordTiles(p) { const on = new Map(p.pl.map(x => [x.i, x.t])); return `<b>${mainOf(p).cells.map((i, k) => { const t = on.get(i); return `<s${t ? ` class="ht1${g().b[i].length ? ' st' : ''}${t.wild ? ' wild' : ''}"` : ''}>${p.w[k]}</s>`; }).join('')}</b>`; }
+  function showWord(p) { // rings around the letters on the grid that this word uses, builds on or touches; the squares stay secret
+    const mine = new Set(p.pl.map(x => x.i)), kept = mainOf(p).cells.filter(i => !mine.has(i)), on = p.pl.map(x => x.i).filter(i => g().b[i].length), set = [...kept, ...on]; if (!set.length) set.push(KX.hook(g(), p));
+    shut(); hint = Object.assign({}, hint, { i: undefined, ids: undefined, sq: undefined, set, wd: 1 }); note = `${wordTiles(p)} ${p.pts}: ${p.step === 1 ? 'across →' : 'down ↓'}, with the ringed ${set.length > 1 ? 'letters' : g().b[set[0]].length ? 'letter' : 'square'}`; cls = 'info wd'; bad = []; render();
   }
 
   // ---------- the game's own small windows (they turn around with the screen in Face to face) ----------
@@ -256,6 +265,8 @@
   const ptsHtml = (words, full, no = []) => `<span class="kx-ws">${words.map(x => wordHtml(x, no.includes(x.w))).join('')}${full ? `<span class="kx-w"><span class="kx-x full">🗝️ Full Hand <b>+${full}</b></span></span>` : ''}</span>`;
   // the largest size at which the points fit their box (halving the range each time, so the screen is measured 5 times at most)
   function fitPts(box, max, min = 9) { if (!box || !box.clientWidth) return; const ws = box.querySelector('.kx-ws'), over = e => e && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1), no = z => { box.style.setProperty('--pz', z + 'px'); return over(box) || over(ws); }; if (!no(max)) return; let lo = min, hi = max; while (hi - lo > 1) { const z = (lo + hi) >> 1; if (no(z)) hi = z; else lo = z; } no(lo); }
+  const XRF = '<button class="kx-xr" type="button" data-xr title="Recall: take your tiles back" aria-label="Recall: take your tiles back">✕</button>';
+  $('#kxPts').addEventListener('click', e => { if (e.target.closest('[data-xr]')) recall(); });
   const sizeCls = () => SEC.classList.contains('kx-big');
 
   /* ---------- drawing only what changed (JM CD-223: 1.1.1) ----------
@@ -288,7 +299,7 @@
     put(d, swapping ? `Swap ${swapping.size}` : ok ? `Done<small>+${r.pts}</small>` : unk && M.vote !== 'list' ? 'Done<small>Ask the table</small>' : 'Done');
     const auto = swapping ? 'Tap the tiles you want to swap. It uses your turn.' : pend.length ? r && ERR[r.err] && r.err !== 'word' ? ERR[r.err] : '' : sel != null ? 'Now tap a square. Or slide to it, then let go' : 'Tap a tile, then a square. Or drag it.';
     const show = r && r.words && !note, bc = 'kx-pts' + (show ? ok ? ' ok' : ' unk' : ''); if (box.className !== bc) box.className = bc;
-    const newPts = put(box, show ? `${ptsHtml(r.words, r.fullPts, unk ? r.bad.map(x => x.w) : [])}<span class="kx-tot">${unk ? '<small>Not on the list</small>' : ''}<b>+${r.pts}</b>${e && e.sum ? `<span class="gm">${GEM}+${e.sum}</span>` : ''}</span>` : `<span class="kx-note ${note ? cls : 'idle'}">${note || auto}</span>`);
+    const newPts = put(box, show ? `${ptsHtml(r.words, r.fullPts, unk ? r.bad.map(x => x.w) : [])}<span class="kx-tot">${unk ? `<small>${r.bad.map(x => x.w).filter((w, k, a) => a.indexOf(w) === k).join(', ')}:<br>not on the list</small>` : ''}<b>+${r.pts}</b>${e && e.sum ? `<span class="gm">${GEM}+${e.sum}</span>` : ''}</span>${unk ? XRF : ''}` : `<span class="kx-note ${note ? cls : 'idle'}">${note || auto}</span>${note && cls === 'bad' && pend.length ? XRF : ''}`);
     const dis = (id, v) => off($(id), !!v || covered);
     dis('#kxBack', !pend.length && !swapping); dis('#kxMix', swapping); dis('#kxSwap', pend.length || !G.bag.length || swapping); dis('#kxPass', pend.length || swapping); dis('#kxHint', pend.length || swapping || paused); $('#kxHint').hidden = M.hints === false; $('#kxActs').classList.toggle('h0', M.hints === false);
     put($('#kxBack .nm'), swapping ? 'Cancel' : 'Recall');
@@ -645,13 +656,15 @@
         <li><b>Grids on phones:</b> ${G4('ph')}. <b>On tablets and computers:</b> ${G4('sq')}.</li>
         <li>A small grid has room for only so many tiles; Setup tells you when a length is too much for it.</li>`)}
       ${sec('Bonus Squares', `
-        <li><b>The better a square, the farther away it is</b> from the tiles on the grid: <b>+5</b> is 1 or 2 squares away, <b>2×</b> is 2 to 4, and the two <b>3×</b> squares, always there, are 4 or 5. They move with the words, so these distances hold after every turn. When a small or full grid has no square that far away, they come closer.</li>
+        <li><b>The better a square, the farther away it is</b> from the tiles on the grid: <b>+5</b> is 1 or 2 squares away, <b>2×</b> is 2 to 4. A <b>3×</b> is 3 or 4 away in a <b>straight, open line</b> with a played letter, so a word through that letter can reach it. They move with the words, so this holds after every turn.</li>
+        <li><b>How many 3×</b> depends on the grid: none on Small, 1 on Medium, 2 on Large, 3 on X-Large, 4 on Max. They become fewer as the grid fills: one fewer when half to three quarters of the squares are empty, two fewer from a quarter to a half, and none below a quarter.</li>
         <li>At the start of your turn they <b>light up twice</b>.</li>
         <li><b>Turn Floating</b> (the default): every turn, all of them land in new places. <b>Round Floating</b>: they stay for a round; after a turn, only the ones that were covered or lost their distance move. <b>Fixed</b>: the same places in every game. <b>Fixed + Turn Floating</b>: both. Or <b>Off</b>.</li>
-        <li><b>How Many</b> counts the +5 and 2× squares; the two 3× come on top. Auto gives about 1 for every 12 squares of the grid. Or pick a number from 2 to 20, or let it be <b>random</b>: 0 to 6 or 0 to 12, drawn new <b>every turn</b> or <b>every round</b>.</li>`)}
+        <li><b>Bonus Qty</b> counts the +5 and 2× squares; the 3× come on top. Auto gives about 1 for every 12 squares of the grid. Or pick a number from 2 to 20, or let it be <b>random</b>: 0 to 6 or 0 to 12, drawn new <b>every turn</b> or <b>every round</b>.</li>`)}
       ${sec('💡 Hints', `
         <li><b>🔑 One Word</b> puts stripes on the tiles of your best play and on the squares they go to, and a ring around the letter it hangs on. Which tile goes where, and the word, stay secret. It costs as many ${GEM} as that play is worth, 100 at most.</li>
-        <li><b>📜 All Words</b> lists every word you can make, best first, without the places. The same price as One Word.</li>
+        <li><b>📜 All Words</b> lists every word you can make, best first. The tiles from your hand look like tiles; the letters already on the grid are plain. Tap a word to ring the letters it joins. The same price as One Word.</li>
+        <li><b>A listed word can still be refused</b> when you put it somewhere else: every crossing word must be on the list too. The points box names the word that isn't, and its <b>✕</b> takes your tiles back.</li>
         <li><b>🧩 Word Shape</b> tells how long your best word is, its first letter and its direction. A quarter of the play's points, 25 at most.</li>
         <li><b>🏗️ Stack Spots</b> marks every letter you can build on with just one tile: ${GEM}1 for each spot, 20 at most.</li>
         <li><b>🎯 Bonus Shot</b> marks the bonus squares that a play of yours can reach: ${GEM}1 for each square, 20 at most.</li>
