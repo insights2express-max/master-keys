@@ -320,7 +320,7 @@
       + (rev ? '' : `<div class="tk-r tk-on${me ? '' : ' wait'}${me && xBtn() ? ' has-x' : ''}"><div class="c"><span>${me ? 'Your turn' : `${esc(botFirst())}'s turn`}</span><span class="tk2">${plural(r.turns.length, 'answer')} so far</span></div><div class="a"><span class="w">${me ? `${t || `<span class="gh">${r.l}</span>`}<i class="cu"></i>` : `<span class="e">${botAv()}</span> <span class="gh">…</span>`}</span>${h && me ? hintTxt(h) : ''}</div>${me ? xBtn() : ''}</div>`);
   }
   // iPad on its side (JM CD-222, edit 2.1): the answer being typed also stands right above the buttons on top of the keys
-  function echo() { const e = $('#tkEcho'), on = M.phase === 'play' && myTurn(); e.classList.toggle('no', !on); if (!on) { e.innerHTML = ''; return; } const t = shown(), h = M.hint[M.a], me = !rally() && row().me; e.innerHTML = `<span class="c">${esc(catName(rally() ? R().id : row().id))}</span><span class="w">${t ? esc(t) : me ? say1(me.w) : `<span class="gh">${R().l}</span>`}${me && !t ? '' : '<i class="cu"></i>'}${h && !me ? hintTxt(h) : ''}</span>`; $$('#tkEcho > span').forEach(x => shrink(x, 10)); }
+  function echo() { const e = $('#tkEcho'), on = M.phase === 'play' && myTurn(); e.classList.toggle('no', !on); if (!on) { e.innerHTML = ''; return; } const t = shown(), h = M.hint[M.a], me = !rally() && row().me; e.innerHTML = `<span class="c">${esc(catName(rally() ? R().id : row().id))}</span><span class="w">${t ? esc(t) : me ? say1(me.w) : `<span class="gh">${R().l}</span>`}${me && !t ? '' : '<i class="cu"></i>'}${h && !me ? hintTxt(h) : ''}</span>${xBtn()}`; e.classList.toggle('x', !!e.querySelector('.tk-x')); $$('#tkEcho > span').forEach(x => shrink(x, 10)); }
   function paintRows() { echo(); const e = $('#tkRows'); e.classList.toggle('ry', rally()); e.innerHTML = rally() ? rallyHtml() : R().cats.map(rowHtml).join(''); fitRows(); const c = $('#tkChips'); if (c) c.scrollTop = M.phase === 'reveal' ? 0 : c.scrollHeight; }
   function paintCur() { if (!rally()) echo(); if (rally()) { paintRows(); return; } const e = $$('#tkRows .tk-r')[M.a], d = document.createElement('div'); d.innerHTML = rowHtml(R().cats[M.a], M.a); e.replaceWith(d.firstElementChild); fitRows(); }
   let barKey = '';
@@ -385,6 +385,7 @@
     render(); say(`${esc(catName(old))} is now ${esc(catName(id))}`, 'info', 2400); save();
   });
   function bought(p) { M.hints++; M.spent += p; M.coins -= p; }
+  $('#tkEcho').addEventListener('click', e => { if (e.target.closest('[data-x]')) wipe(); }); // the same ✕ as in the list (v26a, JM CD-223: 4.1.1)
   $('#tkRows').addEventListener('click', e => { if (e.target.closest('[data-x]')) { wipe(); return; } const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
   $('#tkKb').innerHTML = ['QWERTYUIOP', 'ASDFGHJKL', '⌫ZXCVBNM✓'].map(r => `<div class="kd-kr">${[...r].map(c => c === '✓' ? '<button class="kd-k en" type="button" tabindex="-1" data-k="✓">ENTER</button>' : `<button class="kd-k${c === '⌫' ? ' wide' : ''}" type="button" tabindex="-1" data-k="${c}"${c === '⌫' ? ' aria-label="Backspace; hold to clear" title="Hold to clear the whole word"' : ''}>${c}</button>`).join('')}</div>`).join('');
   $('#tkKb').addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; if (k.dataset.k === '⌫') back(); else if (k.dataset.k === '✓') submit(); else typeL(k.dataset.k); });

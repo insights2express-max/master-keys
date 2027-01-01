@@ -1,4 +1,4 @@
-/* Master Keys — TopiKeys for 2 to 6 Players on one device: the rules, no screen code (v26, JM CD-222: 2.1-2.6). Plan: planning/topikeys-mp-plan.md.
+/* Master Keys — TopiKeys for 2 to 6 Players on one device: the rules, no screen code (v26, JM CD-222: 2.1-2.6; v26a CD-223: Rally is called Last Player Standing on the screen; Buzz: one more chance after a miss). Plan: planning/topikeys-mp-plan.md.
    Three games: Lists, Rally, Buzz. X = the lists and the answer checker of topikeys.js ({ deal, dealRally, judge, same, pool }).
    Tests: node planning/proto/topikeys-mp/test.js */
 function makeTM(X) { // eslint-disable-line no-unused-vars
@@ -51,6 +51,8 @@ function makeTM(X) { // eslint-disable-line no-unused-vars
   }
   // ---------- Buzz: first to tap says a word aloud; the table judges ----------
   function buzz(g, i, right) { const r = g.rs[g.i]; r.locked = r.locked || []; if (right) { r.win = i; g.players[i].score++; g.players[i].right++; if (g.players[i].score >= g.n) g.over = true; } else r.locked.push(i); return r; }
+  // after one miss (no word in time, or a wrong one) everybody else gets ONE more chance; a second miss ends the question (JM CD-223: 5.3.1)
+  const buzzOn = g => { const l = g.rs[g.i].locked || []; return l.length < 2 && l.length < g.players.length; };
 
   function next(g) { if (g.mode === 'buzz' ? g.over || g.i >= g.rs.length - 1 : g.i >= g.rs.length - 1) { g.over = true; return false; } g.i++; g.turn = starter(g); return true; }
   // the order at the end. Ties: Lists: rare finds, then answers; Rally: topics won, then answers; then a draw of keys
@@ -68,6 +70,6 @@ function makeTM(X) { // eslint-disable-line no-unused-vars
   const coins = g => Math.min(25, g.mode === 'buzz' ? g.players.reduce((a, p) => a + p.right, 0) : Math.floor(g.players.reduce((a, p) => a + p.own, 0) / 2));
   // about how long it takes, in minutes: the clocks, plus passing the device and reading the answers
   function minutes(o) { const np = o.names.length, ex = (o.extra || []).slice(0, np).filter(Boolean).length * (EXTRA - 1), s = o.secs; const sec = o.mode === 'lists' ? o.n * ((np + ex) * (s * .9 + 10) + 25 + 8 * np) : o.mode === 'rally' ? o.n * ((np + ex) * s * .75 + 20) : (np * (o.n - 1) * .75 + 1) * 22; return Math.max(1, Math.round(sec / 60)); }
-  return { PTS, SHARED, RARE, FULL, NC, TOSSES, EXTRA, newGame, timeOf, starter, seat, answer, doubts, rule, score, closeRound, alive, nextUp, letters, hintWord, price, coins, sayWord, said, drop, buzz, next, rank, minutes, good, topics, questions };
+  return { PTS, SHARED, RARE, FULL, NC, TOSSES, EXTRA, newGame, timeOf, starter, seat, answer, doubts, rule, score, closeRound, alive, nextUp, letters, hintWord, price, coins, sayWord, said, drop, buzz, buzzOn, next, rank, minutes, good, topics, questions };
 }
 if (typeof module !== 'undefined') module.exports = makeTM;

@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Master Keys">
   <meta name="description" content="Master Keys: CrossKeys, a head-to-head crossword tile game, LockWord, a word-guessing game, and KeyRing, a word builder. Plays offline.">
-  <title>Master Keys · v26</title>
+  <title>Master Keys · v26a</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
@@ -51,7 +51,7 @@
       <header class="brand">
         <img class="logo" src="icons/icon.svg" alt="" width="64" height="64">
         <div class="brand-txt">
-          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v26</span></h1>
+          <h1><span data-mk="suite">Master Keys</span> <span class="vpill" id="verPill">v26a</span></h1>
           <p class="tag">Word games. Play anywhere, even offline.</p>
         </div>
       </header>
@@ -1374,7 +1374,7 @@
         <div class="kd-kb clu-kb" id="tkKb"></div>
       </div>
     </div>
-    <!-- v26: 2 to 6 Players: the cover, a list, a Rally, a vote, Buzz (topikeys-mp.js) -->
+    <!-- v26: 2 to 6 Players: the cover, a list, Last Player Standing, a vote, Buzz (topikeys-mp.js) -->
     <div class="kc-play" id="tmPlay" hidden>
       <div class="clu-main tm-main" id="tmMain">
         <div class="tm-pls" id="tmPls"></div>
@@ -1436,7 +1436,7 @@
         <label class="field"><span class="lbl">Tile Colors<span class="mk-tsmp" aria-hidden="true"><i>A</i><i>B</i><i>C</i></span></span><select id="kxTs"></select></label>
         <label class="field"><span class="lbl">Button Colors<span class="btn coinbtn mk-bsmp" aria-hidden="true">🔀</span></span><select id="kxBs"></select></label>
       </div>
-      <label class="field"><span class="lbl">Grid Colors</span><span class="kx-gcp"><select id="kxGc"></select><span class="kx-gsm" aria-hidden="true"><i></i><i class="x2">2×</i><i class="p5">+5</i><i class="mid"></i></span></span></label>
+      <label class="field"><span class="lbl">Grid Colors</span><span class="kx-gcp"><select id="kxGc"></select><span class="kx-gsm" aria-hidden="true"><i></i><i class="p5">+5</i><i class="x2">2×</i><i class="x3">3×</i></span></span></label>
       <button class="btn primary big" id="kxStart" type="button">▶ Start KeyStax</button>
       <details class="opts" id="kxOpts">
         <summary><span class="cec" aria-hidden="true">▸</span><span class="lbl">More options</span><span class="opts-sum" id="kxOptsSum"></span></summary>
@@ -1452,7 +1452,7 @@
           <span class="opt-desc" id="kxBonD"></span>
           <div class="pair">
             <label class="field"><span class="lbl">Free Keys in the bag</span><select id="kxFree"></select></label>
-            <label class="field"><span class="lbl">💡 Hints</span><select id="kxHints"><option value="on">On: they cost coins (default)</option><option value="off">Off</option></select></label>
+            <label class="field"><span class="lbl">💡 Hints</span><select id="kxHints"><option value="on">On: they cost KeyGems (default)</option><option value="off">Off</option></select></label>
           </div>
           <span class="opt-desc" id="kxFreeD"></span>
           <label class="field"><span class="lbl">Scoring</span><select id="kxMode"></select></label>
@@ -1468,12 +1468,12 @@
     </div>
     <div class="kx-play" id="kxPlay" hidden>
       <div class="kx-pls" id="kxPls"></div>
-      <div class="kx-bdw" id="kxBdw"><div class="kx-bd" id="kxBd"></div><div class="kx-btw" id="kxBtw" hidden></div><div class="kx-zoom" id="kxZoom" hidden></div>
+      <div class="kx-bdw" id="kxBdw"><div class="kx-bd" id="kxBd"></div><div class="kx-fx" id="kxFx" aria-hidden="true"><div class="kx-fr" id="kxFr"></div><i class="kx-gl r" id="kxGr" hidden></i><i class="kx-gl c" id="kxGc2" hidden></i><div class="kx-ph" id="kxPh" hidden></div></div><div class="kx-btw" id="kxBtw" hidden></div><div class="kx-zoom" id="kxZoom" hidden></div>
         <button class="kc-pz" id="kxPz" type="button" hidden><span class="mk-pzi">⏸️</span><b>Paused</b><span>Tap to resume play</span></button></div>
       <div class="kx-low" id="kxLow">
-        <div class="kx-info"><div class="kx-meta"><button class="kc-clock" id="kxClock" type="button" title="Pause"><span class="e" id="kxClkIco">⏸️</span><span id="kxClk">0:00</span></button><span class="kx-bag" id="kxBag"></span></div><div class="kx-pts" id="kxPts" aria-live="polite"></div></div>
+        <div class="kx-info"><div class="kx-meta"><button class="kc-clock" id="kxClock" type="button" title="Pause"><span class="e" id="kxClkIco">⏸️</span><span id="kxClk">0:00</span></button><span class="kx-vt" id="kxVault" title="Your KeyGems" hidden></span><span class="kx-bag" id="kxBag"></span></div><div class="kx-pts" id="kxPts" aria-live="polite"></div></div>
         <div class="kx-rack" id="kxRack"></div>
-        <div class="kx-acts"><button class="btn coinbtn" id="kxBack" type="button" title="Bring all your tiles back"><span class="ic">↩️</span><span class="nm">Recall</span></button><button class="btn coinbtn" id="kxMix" type="button"><span class="ic">🔀</span><span class="nm">Mix</span></button><button class="btn coinbtn" id="kxSwap" type="button"><span class="ic">🔄</span><span class="nm">Swap</span></button><button class="btn coinbtn" id="kxPass" type="button"><span class="ic">⏭️</span><span class="nm">Pass</span></button><button class="btn coinbtn" id="kxHint" type="button"><span class="ic">💡</span><span class="nm">Hint</span></button><button class="btn kx-done" id="kxDone" type="button">Done</button></div>
+        <div class="kx-acts" id="kxActs"><button class="btn coinbtn" id="kxBack" type="button" title="Bring all your tiles back"><span class="ic">↩️</span><span class="nm">Recall</span></button><button class="btn coinbtn" id="kxMix" type="button"><span class="ic">🔀</span><span class="nm">Mix</span></button><button class="btn coinbtn" id="kxSwap" type="button"><span class="ic">🔄</span><span class="nm">Swap</span></button><button class="btn coinbtn" id="kxPass" type="button"><span class="ic">⏭️</span><span class="nm">Pass</span></button><button class="btn coinbtn" id="kxHint" type="button"><span class="ic">💡</span><span class="nm">Hints...</span></button><button class="btn kx-done" id="kxDone" type="button">Done</button></div>
         <button class="kx-cover" id="kxCover" type="button" hidden></button>
       </div>
     </div>

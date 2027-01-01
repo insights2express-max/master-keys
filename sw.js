@@ -1,6 +1,6 @@
 /* Master Keys (fka Clue Duel) — service worker: caches the whole app so it plays offline.
    Bump CACHE whenever any file changes, so players get the update. */
-const CACHE = 'master-keys-v26-1'; // v26: TopiKeys for 2 to 6 Players; KeyStax: easier placing, five hints, floors, moving bonus squares
+const CACHE = 'master-keys-v26a-1'; // v26a: KeyStax: fast drawing, bonus squares that keep their distance, KeyGems; TopiKeys: Last Player Standing, one more chance in Buzz
 const ASSETS = [
   './',
   'index.html',

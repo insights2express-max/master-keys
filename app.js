@@ -16,7 +16,7 @@
 'use strict';
 (() => {
   window.addEventListener('resize', () => setIh()); // v24: first in line, before every game's own fitting
-  const APP_VER = 'v26'; // Project CP: shown as a pill beside the title and in the browser tab
+  const APP_VER = 'v26a'; // Project CP: shown as a pill beside the title and in the browser tab
   const NM = window.MK_NAMES || { suite: 'Master Keys', cross: 'CrossKeys', lock: 'LockWord' }; // v09: the game names (names.js)
   // v09a (JM CD-71: 1.2c, 1.3b): the two games' own icons, shown wherever the 🧩 / 🔐 emoji stood
   const GI = { cross: 'icons/crosskeys.svg', lock: 'icons/lockword.svg', ring: 'icons/keyring.svg', cubes: 'icons/keycubes.svg', hidden: 'icons/hiddenkeys.svg', code: 'icons/keycode.svg', mates: 'icons/keymates.svg', steps: 'icons/keysteps.svg', xl: 'icons/crosslock.svg', clues: 'icons/keyclues.svg', alpha: 'icons/alphakeys.svg', topi: 'icons/topikeys.svg', stax: 'icons/keystax.svg' }; // v11: KeyRing; v12: KeyCubes; v13: Hidden Keys; v14: KeyCode; v15: KeyMates
@@ -297,7 +297,7 @@
         <li><b>${NM.plus || 'KeyPlus'}</b> (in ${NM.clues || 'PassKeys'}): a Duel won 20, a draw 10; Solo pays 1 for every 4 points (25 a game at most); plus speed coins on a timer when you solve the puzzle (10 a game at most). Hints: 🔤 Letter and 🚩 Find 10 to 50 each (more early on and at higher levels).</li>
         <li><b>${NM.alpha || 'AlphaKeys'}:</b> a Duel won 30, a draw 10; Solo and One Guess pay 1 for every 4 points (25 a game at most); plus speed coins on a timer when you solve all ten words (10 a game at most). Hint: 🔤 Letter 10 to 50 (more on later clues, for shorter words, at higher levels, and for every Letter you buy for the same word).</li>
         <li><b>${NM.topi || 'TopiKeys'}:</b> a Duel or a Rally game won 20, a drawn Duel 10; Solo pays 1 for every 10 points (25 a game at most); plus speed coins for Full Lists before the clock runs out (10 a game at most). Hints: 🔤 Letter 10 to 50, 🔁 Swap 12 to 36. 2 to 6 Players: 1 for every 2 answers, 25 a game at most; hints from 1 a letter.</li>
-        <li><b>${NM.stax || 'KeyStax'}:</b> a finished game pays 10 for 72 tiles on a Medium grid, whoever wins; more for a longer game or a larger grid (60 at most). Every Player needs at least 3 plays. Hints: 🔑 One Word costs what your best play is worth, 📜 All Words twice that, 🧩 Word Shape half; 🏗️ Stack Spots 2 a spot, 🎯 Bonus Shot 3 a square.</li>
+        <li><b>${NM.stax || 'KeyStax'}:</b> a finished game pays 10 for 72 tiles on a Medium grid, whoever wins; more for a longer game or a larger grid (60 at most). Every Player needs at least 3 plays. Its hints don't cost coins: they cost KeyGems, which each Player earns in the game itself.</li>
         <li><b>Solve a ${NM.lock} word:</b> ${COIN.vaultLetter} per letter, ${COIN.vaultSpare} per guess to spare, plus speed coins in timed rounds (up to ${COIN.speedPerMin} per minute of the clock).</li>
       </ul>
       ${coinData.log.length ? `<h3>Latest</h3><table class="score-table coin-log">${coinData.log.map(([t, n, w]) => `<tr><td>${esc(newName(w))}<small> · ${when(t)}</small></td><td class="${n < 0 ? 'neg' : 'pos'}">${n < 0 ? '−' + -n : '+' + n}</td></tr>`).join('')}</table>` : ''}

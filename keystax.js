@@ -1,4 +1,4 @@
-/* Master Keys — KeyStax (v25a, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments; v25a CD-221: rounds as 3-1, the ★ starter, turn counters, avatars, Free Keys; v26 CD-222: placing by preview and magnifier, Turn / Round Floating, floors, hints). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
+/* Master Keys — KeyStax (v25a, Game Plan J1; JM CD-218: C2.1.1, CD-220: "2", Go with comments; v25a CD-221: rounds as 3-1, the ★ starter, turn counters, avatars, Free Keys; v26 CD-222: placing by preview and magnifier, Turn / Round Floating, floors, hints; v26a CD-223: fast drawing, bonus squares that keep their distance, KeyGems). Plan: planning/keystack-plan.md, build notes: planning/keystax-build.md.
    Built under the working name KeyStack; the name on screen lives in names.js (stax).
    Two to six Players share ONE device and one grid. Lay letters beside the words that are there, or stack them on top to turn one word into another. No Bot.
    Rules, scoring, grids and tie-breakers: keystax-rules.js (KX). Words: keystax-words.js (ENABLE, 2 to 13 letters).
@@ -17,7 +17,9 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), plural = (n, w) => `${UI.fmtN(n)} ${w}${n === 1 ? '' : 's'}`;
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } };
-  const KEY = '<span class="e">🗝️</span>';
+  const KEY = '<span class="e">🗝️</span>', SQ = KX.SQ, GM = KX.GEM;
+  // KeyGems (JM CD-223: 3.2.1): the tokens of this game. Drawn, so that they look the same on every device, and nothing like a coin
+  const GEM = '<svg class="kx-gm" viewBox="0 0 24 24" aria-hidden="true"><path fill="#8f4dff" d="M6.2 2.5h11.6L23 9 12 22.5 1 9z"/><path fill="#c9a5ff" d="M6.2 2.5 1 9h6.2zM17.8 2.5 23 9h-6.2z"/><path fill="#f0e5ff" d="M6.2 2.5h11.6L16.800 9H7.200z"/><path fill="#b07cff" d="M1 9h6.200L12 22.500z"/><path fill="#5f22c9" d="M23 9h-6.200L12 22.500z"/></svg>';
   const COL = ['#2f7bf0', '#e8661c', '#1c9a4b', '#8a55dd', '#c79a00', '#d8366f'], DOT = ['🔵', '🟠', '🟢', '🟣', '🟡', '🔴'];
 
   // ---------- settings and stats ----------
@@ -40,7 +42,7 @@
     ['g120', '2 min each (whole game)'], ['g180', '3 min each (whole game)'], ['g300', '5 min each (whole game)'], ['g600', '10 min each (whole game)'], ['g900', '15 min each (whole game)'], ['g1200', '20 min each (whole game)']];
   const timerName = t => (TIMERS.find(x => x[0] === t) || TIMERS[0])[1];
   const GRIDC = [['a', 'Midnight'], ['b', 'Forest'], ['c', 'Walnut'], ['d', 'Plum'], ['e', 'Stone']];
-  const BONUS = KX.BONUS, BONUSD = { turn: 'Every turn, all of them land in new places.', round: 'They move at the start of every round, so everybody plays with the same ones.', fixed: 'The same places in every game.', both: 'The fixed places, and 2 more that move every turn.', off: 'No bonus squares.' };
+  const BONUS = KX.BONUS, BONUSD = { turn: 'Every turn, all of them land in new places, always at the right distance from the words.', round: 'They stay for a whole round. After a turn, only the ones that were covered or lost their distance move.', fixed: 'The same places in every game.', both: 'The fixed places, and 4 more that move every turn: two of them 3×.', off: 'No bonus squares.' };
   const QTY = { auto: 'Auto', t6: '0–6 every turn', t12: '0–12 every turn', r6: '0–6 every round', r12: '0–12 every round' }, floorName = n => n ? `${n} floors` : 'Unlimited';
   for (const [k, ok] of [['np', v => v >= 2 && v <= 6], ['size', v => SIZES[v]], ['len', v => v === 'pc' || KX.LENS[v]], ['timer', v => TIMERS.some(t => t[0] === v)], ['hand', v => v >= 4 && v <= 8], ['bonus', v => BONUS[v]], ['qty', v => KX.QTY.includes(v)], ['floors', v => KX.FLOORS.includes(v)], ['mode', v => KX.MODES[v]], ['per', v => v >= 20 && v <= 100], ['free', v => v === 'auto' || KX.FREE.includes(v)]]) if (!ok(cs[k])) cs[k] = DEF[k];
   if (!Array.isArray(cs.names) || cs.names.length !== 6) cs.names = DEF.names.slice(); if (!Array.isArray(cs.avs) || cs.avs.length !== 6) cs.avs = DEF.avs.slice();
@@ -70,7 +72,7 @@
 
   // ---------- the game ----------
   // M = { g (the rules' game), size, timer, seat, vote, ties, fair, len, allowed, refused, left (ms of this turn), ms (time played), coins, done }
-  let hint = null, seeking = 0; // what a 💡 Hint shows this turn
+  let hint = null, seeking = 0, gemEl = null, flT = 0; // what a 💡 Hint shows this turn
   let M = null, pend = [], sel = null, covered = true, paused = false, note = '', cls = '', bad = [], cur = null, swapping = null, drag = null, lastFirst = -1;
   const g = () => M.g, me = () => M.g.players[M.g.turn], unfinished = () => !!M && !M.done;
   const free = () => me().rack.filter(t => !pend.some(p => p.t.id === t.id)), unwild = p => { if (p.t.wild) p.t.ch = ''; };
@@ -83,30 +85,30 @@
     const was = pend.filter(p => p.t.wild).map(p => [p, p.t.ch]); was.forEach(([p]) => { p.t.ch = ''; }); // a Free Key on trial goes back as a Free Key
     store.set(SAVE_KEY, { M }); was.forEach(([p, c]) => { p.t.ch = c; });
   }
-  { const s = store.get(SAVE_KEY, null); if (s && s.M && s.M.g && s.M.g.v === 1 && !s.M.g.over && s.M.g.b.length === s.M.g.R * s.M.g.C) M = s.M; if (M && !M.g.round) M.g.round = Math.floor(M.g.players.reduce((a, p) => a + p.turns, 0) / M.g.players.length) + 1; }
+  { const s = store.get(SAVE_KEY, null); if (s && s.M && s.M.g && s.M.g.v === 1 && !s.M.g.over && s.M.g.b.length === s.M.g.R * s.M.g.C) M = s.M; if (M) M.g.players.forEach(p => { if (p.gems === undefined) { p.gems = GM.start; p.won = 0; } }); if (M && !M.g.round) M.g.round = Math.floor(M.g.players.reduce((a, p) => a + p.turns, 0) / M.g.players.length) + 1; }
   const unfText = () => `Unfinished: ${g().players.map((p, i) => `${p.name} ${p.score}`).join(' · ')}`;
 
   function newMatch() {
     const names = Array.from({ length: cs.np }, (_, i) => nameOf(cs, i)), tiles = Math.min(wantTiles(cs), roomOf(cs));
     lastFirst = lastFirst < 0 || lastFirst >= cs.np ? rnd(cs.np) : (lastFirst + 1) % cs.np; // the start moves on to the next Player with every game
     const game = KX.newGame({ names, grid: gridOf(cs.size), tiles, hand: cs.hand, mode: cs.mode, bonus: cs.bonus, qty: cs.qty, floors: cs.floors, free: cs.free === 'auto' ? null : cs.free, first: lastFirst, equal: cs.fair !== 'off', clock: cs.timer[0] === 'g' ? +cs.timer.slice(1) : 0 });
-    game.players.forEach((p, i) => { p.av = avOf(i); });
-    M = { g: game, size: cs.size, len: lenName(cs), timer: cs.timer, seat: cs.np === 2 ? cs.seat : 'pass', vote: cs.vote, ties: cs.ties, fair: cs.fair, hints: cs.hints !== 'off', spent: 0, allowed: [], refused: [], left: 0, ms: 0, coins: 0, done: false };
+    game.players.forEach((p, i) => { p.av = avOf(i); p.gems = GM.start; p.won = 0; });
+    M = { g: game, size: cs.size, len: lenName(cs), timer: cs.timer, seat: cs.np === 2 ? cs.seat : 'pass', vote: cs.vote, ties: cs.ties, fair: cs.fair, hints: cs.hints !== 'off', gem: null, allowed: [], refused: [], left: 0, ms: 0, coins: 0, done: false };
     pend = []; bad = []; cur = null; note = ''; hint = null;
   }
 
   // ---------- turns ----------
   function cover() { // the next Player's turn: the hand is hidden until they tap
-    covered = true; paused = false; sel = null; cur = null; swapping = null; pend = []; note = ''; bad = []; hint = null; seeking++; if (winOpen()) shut(); zoomOff(); setFlash(0);
+    covered = true; paused = false; sel = null; cur = null; swapping = null; pend = []; note = ''; bad = []; hint = null; seeking++; if (winOpen()) shut(); zoomOff(); unaim(); setFlash(0); gemOff();
     if (g().over) { endGame(); return; }
-    M.left = perTurn() ? turnMs() : 0; save(); flip(); render();
+    M.left = perTurn() ? turnMs() : 0; M.gem = null; save(); flip(); render(); if (gemsOn()) setTimeout(() => { if (covered && unfinished() && playOn()) seek(null, true); }, 350); // the finder starts early, so the hints open at once
   }
   function flip() { SEC.classList.toggle('kx-flip', !!M && !$('#kxPlay').hidden && !M.done && M.seat === 'face' && g().players.length === 2 && g().turn === 1); }
   function uncover() {
-    if (!covered || !playOn()) return; covered = false; snd('row');
-    note = g().b.every(s => !s.length) ? `The first word must cross the ${KEY} in the middle` : ''; cls = ''; render();
+    if (!covered || !playOn()) return; covered = false; snd('row'); lightUp(); if (gemsOn() && !M.gem) gemNext();
+    note = g().b.every(s => !s.length) ? `The first word must cross the ${KEY} in the middle` : ''; cls = ''; render(); gemShow(true);
   }
-  function setPause(on) { if (!unfinished() || !playOn() || (on && covered)) return; if (on) { paused = true; drag = null; zoomOff(); setFlash(0); save(); } else paused = false; render(); }
+  function setPause(on) { if (!unfinished() || !playOn() || (on && covered)) return; if (on) { paused = true; drag = null; zoomOff(); unaim(); setFlash(0); save(); } else paused = false; render(); }
 
   const ERR = { line: 'Keep your new tiles in one row or one column', gap: 'There is a hole in the word', mid: `The first word must cross the ${KEY} in the middle`, short: 'Make a word of two letters or more', loose: 'Join your word to the ones on the grid', cover: 'Leave at least one letter of the old word showing', get tall() { const n = KX.capOf(g()); return `That stack is full: ${n} floors is the top`; }, same: 'Stack a different letter on that one', none: 'Place a tile first' };
   const say = (t, c = 'bad', cells = []) => { note = t; cls = c; bad = cells; if (c === 'bad') snd('bounce'); render(); };
@@ -141,7 +143,7 @@
     commit();
   }
   function commit() {
-    const r = KX.play(g(), pend, isWord); if (r.err) return; pend = []; clear(); st.plays++; saveSt(); snd(r.fullPts ? 'win' : 'word');
+    const who = me(), r = KX.play(g(), pend, isWord); if (r.err) return; if (gemsOn()) { const e = KX.earn(r, M.gem), L = g().log[g().log.length - 1]; who.gems += e.sum; who.won += e.sum; L.gems = e; } pend = []; clear(); st.plays++; saveSt(); snd(r.fullPts ? 'win' : 'word');
     cover();
   }
   function passTurn(kind) { pend.forEach(unwild); pend = []; KX.pass(g(), kind); snd('pass'); cover(); }
@@ -187,9 +189,10 @@
 
   // =====================================================================
   // 💡 HINTS (JM CD-222, edit 1.4): the finder looks at every line of the grid; the prices follow what a hint is worth
+  // CD-223: 3.2: they cost KeyGems from the Player's own vault; the clock and the gem square stand still while the window is open
   // =====================================================================
   const HINTS = {
-    one: ['🔑', 'One Word', 'Marks the letter on the grid that your best play hangs on.'],
+    one: ['🔑', 'One Word', 'Stripes on the tiles of your best play, and on the squares they go to. Not which goes where.'],
     all: ['📜', 'All Words', 'Lists every word you can make, the best first. It doesn\'t show where.'],
     shape: ['🧩', 'Word Shape', 'Your best word: how long it is, its first letter, across or down.'],
     spot: ['🏗️', 'Stack Spots', 'Marks every letter you can build on with just one tile.'],
@@ -197,33 +200,34 @@
   };
   let found = null; // { n (the turn), ms, plays, words, best, spot, bonus }
   const got = k => !!M.got && M.got.n === g().turnNo && M.got.k.includes(k);
-  const price = k => k === 'one' ? found.best.pts : k === 'all' ? 2 * found.best.pts : k === 'shape' ? Math.ceil(found.best.pts / 2) : (k === 'spot' ? 2 : 3) * found[k].length;
-  function seek(then) { // in small steps, so the screen never freezes
-    if (found && found.n === g().turnNo && found.g === g()) { then(); return; }
-    const my = ++seeking, G = g(), n = G.turnNo; if (!INDEX) INDEX = KX.index([...WORDS]); const own = KX.index([...new Set([...MINE.map(x => x[0]), ...M.allowed])].filter(w => !WORDS.has(w))), plays = []; let l = 0;
-    const go = () => { if (my !== seeking || g() !== G || G.turnNo !== n) return; const t = performance.now(); while (l < KX.lines(G) && performance.now() - t < 24) { plays.push(...KX.look(INDEX, G, l, isWord), ...KX.look(own, G, l, isWord)); l++; } if (l < KX.lines(G)) { setTimeout(go, 0); return; }
+  const price = k => KX.hintPrice(k, found), gemsOn = () => !!M && M.hints !== false;
+  const known = () => !!found && found.n === g().turnNo && found.g === g();
+  function seek(then, quiet) { // in small steps, so the screen never freezes; quiet = ahead of time, in even smaller steps, and never while a tile is moving
+    if (known()) { if (then) then(); return; }
+    const my = ++seeking, G = g(), n = G.turnNo; if (!INDEX) INDEX = KX.index([...WORDS]); const own = KX.index([...new Set([...MINE.map(x => x[0]), ...M.allowed])].filter(w => !WORDS.has(w))), plays = [], B = 9000, NW = INDEX.words.length; let l = 0, q = 0;
+    const go = () => { if (my !== seeking || g() !== G || G.turnNo !== n) return; if (quiet && (drag || winOpen())) { setTimeout(go, 200); return; } const t = performance.now(), max = quiet ? 5 : 24; while (l < KX.lines(G) && performance.now() - t < max) { for (const p of KX.look(INDEX, G, l, isWord, q, q + B)) plays.push(p); q += B; if (q >= NW) { for (const p of KX.look(own, G, l, isWord)) plays.push(p); l++; q = 0; } } if (l < KX.lines(G)) { setTimeout(go, quiet ? 12 : 0); return; }
       plays.sort((a, b) => b.pts - a.pts || b.w.length - a.w.length); const w = new Map(); for (const p of plays) if (!w.has(p.w)) w.set(p.w, p.pts); // a word that fits in more than one place shows once, at its best points
-      found = { n, g: G, plays, words: [...w], best: plays[0], spot: [...new Set(plays.filter(p => p.pl.length === 1 && G.b[p.pl[0].i].length).map(p => p.pl[0].i))], bonus: [...new Set(plays.flatMap(p => p.pl.map(x => x.i)).filter(i => KX.bonusAt(G, i)))] }; then(); };
+      found = { n, g: G, plays, words: [...w], best: plays[0], spot: [...new Set(plays.filter(p => p.pl.length === 1 && G.b[p.pl[0].i].length).map(p => p.pl[0].i))], bonus: [...new Set(plays.flatMap(p => p.pl.map(x => x.i)).filter(i => KX.bonusAt(G, i)))], reach: new Set(plays.flatMap(p => p.pl.map(x => x.i))) }; if (then) then(); };
     setTimeout(go, 0);
   }
   const shapeTxt = () => { const b = found.best; return `${b.w.length} letters, starts with ${b.w[0]}, runs ${b.step === 1 ? 'across →' : 'down ↓'}`; };
   function hints() {
     if (covered || paused || swapping || M.hints === false) return; if (pend.length) recall(true); const head = '<h3>💡 Hints</h3>';
-    win(`${head}<p class="kx-look">🔎 Looking at the whole grid…</p><button class="btn" type="button" data-a="no">Cancel</button>`, () => { seeking++; shut(); }, 'run'); const my = winNo;
+    seeking++; win(`${head}<p class="kx-look">🔎 Looking at the whole grid…</p><button class="btn" type="button" data-a="no">Cancel</button>`, () => { seeking++; shut(); }, 'run'); const my = winNo;
     seek(() => { if (winNo === my) hintMenu(); });
   }
   function hintMenu() {
-    const bal = UI.coins ? UI.coins.bal : 0; if (!found.best) { win(`<h3>💡 No play found</h3><p>These tiles make no word on this grid. 🔄 Swap some of them, or pass. This one is free.</p><button class="btn go" type="button" data-a="no">OK</button>`, () => shut(), 'run'); return; }
-    const row = k => { const [ic, nm, d] = HINTS[k], has = got(k), none = (k === 'spot' || k === 'bonus') && !found[k].length, p = none ? 0 : price(k); return `<button class="btn kx-hb${has ? ' has' : ''}${!has && p > bal ? ' poor' : ''}" type="button" data-a="${k}"${none ? ' disabled' : ''}><span class="ic">${ic}</span><span class="tx"><b>${nm}</b><small>${none ? 'None right now.' : has && k === 'shape' ? shapeTxt() : d}</small></span><span class="cp">${none ? '–' : has ? '✓' : `🪙${UI.fmtN(p)}`}</span></button>`; };
-    win(`<h3>💡 Hints</h3><p class="kx-look">You have 🪙${UI.fmtN(bal)}. A bought hint is yours for the whole turn.</p>${Object.keys(HINTS).map(row).join('')}<button class="btn" type="button" data-a="no">Close</button>`, k => {
+    const bal = me().gems; if (!found.best) { win(`<h3>💡 No play found</h3><p>These tiles make no word on this grid. 🔄 Swap some of them, or pass. This one is free.</p><button class="btn go" type="button" data-a="no">OK</button>`, () => shut(), 'run'); return; }
+    const row = k => { const [ic, nm, d] = HINTS[k], has = got(k), none = (k === 'spot' || k === 'bonus') && !found[k].length, p = none ? 0 : price(k); return `<button class="btn kx-hb${has ? ' has' : ''}${!has && p > bal ? ' poor' : ''}" type="button" data-a="${k}"${none ? ' disabled' : ''}><span class="ic">${ic}</span><span class="tx"><b>${nm}</b><small>${none ? 'None right now.' : has && k === 'shape' ? shapeTxt() : !has && p > bal ? `Too expensive: you need ${p - bal} more.` : d}</small></span><span class="cp">${none ? '–' : has ? '✓' : `${GEM}${p}`}</span></button>`; };
+    win(`<h3>💡 Hints</h3><div class="kx-vault">${GEM}<b>${UI.fmtN(bal)}</b><span>${esc(me().name)}'s vault</span></div><p class="kx-look">The clock has stopped.<span> A bought hint is yours for the whole turn.</span></p>${Object.keys(HINTS).map(row).join('')}<button class="btn" type="button" data-a="no">Close</button>`, k => {
       if (k === 'no') { shut(); render(); return; }
-      if (!got(k)) { const p = price(k); if (UI.coins && !UI.coins.spend(p, `${NM.stax}: ${HINTS[k][1]}`)) { snd('bounce'); return; } M.spent = (M.spent || 0) + p; me().hints = (me().hints || 0) + 1; M.got = { n: g().turnNo, k: (M.got && M.got.n === g().turnNo ? M.got.k : []).concat(k) }; save(); UI.lobby(); }
+      if (!got(k)) { const p = price(k); if (p > me().gems) { snd('bounce'); return; } me().gems -= p; snd('coin'); me().hints = (me().hints || 0) + 1; M.got = { n: g().turnNo, k: (M.got && M.got.n === g().turnNo ? M.got.k : []).concat(k) }; save(); }
       showHint(k);
     }, 'run');
   }
   function showHint(k) {
     const b = found.best; if (k === 'all') { wordList(); return; } shut(); hint = Object.assign({}, hint); let t = '';
-    if (k === 'one') { hint.i = KX.hook(g(), b); t = `Your best play is worth <b>${b.pts}</b>. It hangs on the marked ${g().b[hint.i].length ? 'letter' : 'square'}`; }
+    if (k === 'one') { hint.i = KX.hook(g(), b); hint.ids = b.pl.map(p => p.t.id); hint.sq = b.pl.map(p => p.i); t = `<b>${b.pts} points:</b> the striped tiles on the striped squares${hint.sq.includes(hint.i) ? '' : ', with the ringed letter'}`; }
     else if (k === 'shape') t = `Your best word: ${shapeTxt()}`; else { hint.set = found[k]; t = k === 'spot' ? `${plural(found.spot.length, 'letter')} you can build on with one tile` : `${plural(found.bonus.length, 'bonus square')} within your reach`; }
     note = t; cls = 'info'; bad = []; render();
   }
@@ -236,8 +240,8 @@
   /* JM CD-222: 1.3.1.1: on a phone, the tap that puts a Free Key down also "clicked" the letter window that had just opened under the finger, so a letter (or Cancel)
      was chosen at once. A click by touch or mouse now counts only if it began inside the window. */
   let winNo = 0, winTap = false; $('#kxM').addEventListener('pointerdown', () => { winTap = true; }, true);
-  function win(html, on, how) { winNo++; winTap = false; zoomOff(); const m = $('#kxM'), b = $('#kxBox'); m.className = 'kx-m' + (how ? ' ' + how : ''); b.innerHTML = html; m.hidden = false; b.onclick = e => { if (e.detail && !winTap) return; const x = e.target.closest('[data-a]'); if (x && !x.disabled) on(x.dataset.a); }; const f = b.querySelector('button:not([disabled])'); if (f && !/^kx-v/.test(f.parentNode.className)) f.focus({ preventScroll: true }); }
-  function shut() { winNo++; $('#kxM').hidden = true; $('#kxBox').innerHTML = ''; $('#kxBox').onclick = null; SEC.classList.remove('kx-hide'); }
+  function win(html, on, how) { winNo++; winTap = false; zoomOff(); const m = $('#kxM'), b = $('#kxBox'); m.className = 'kx-m' + (how ? ' ' + how : ''); b.innerHTML = html; m.hidden = false; SEC.classList.toggle('kx-hop', how === 'run'); b.onclick = e => { if (e.detail && !winTap) return; const x = e.target.closest('[data-a]'); if (x && !x.disabled) on(x.dataset.a); }; const f = b.querySelector('button:not([disabled])'); if (f && !/^kx-v/.test(f.parentNode.className)) f.focus({ preventScroll: true }); }
+  function shut() { winNo++; $('#kxM').hidden = true; $('#kxBox').innerHTML = ''; $('#kxBox').onclick = null; SEC.classList.remove('kx-hide', 'kx-hop'); }
   const ask = (h, p, yes, cb) => win(`<h3>${h}</h3><p>${p}</p><div class="kx-two"><button class="btn" type="button" data-a="no">Cancel</button><button class="btn primary" type="button" data-a="yes">${yes}</button></div>`, a => { shut(); if (a === 'yes') cb(); });
   function pick(cb) { win(`<h3>${KEY} Free Key</h3><p>It can be any letter. It scores 0.</p><div class="kx-az">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="btn" type="button" data-a="${c}">${c}</button>`).join('')}</div><button class="btn" type="button" data-a="no">Cancel</button>`, a => { shut(); if (a === 'no') { render(); return; } cb(a); }); }
 
@@ -246,108 +250,155 @@
   // the points of a word, tile by tile (JM CD-220: 1.3.1 and edit 1.6)
   function wordHtml(x, no, mode = g().mode) {
     const ps = x.parts.map(p => `<span class="kx-pt"><i class="h${Math.min(p.h, 10)}${p.nw ? ' nw' : ''}${p.wild ? ' wild' : ''}">${p.ch}</i><em>${mode === 'finisher' ? p.f ? `+${p.f}` : '·' : p.f ? `${p.v}+${p.f}` : p.v}</em></span>`).join('');
-    const ex = (x.sq ? `<span class="kx-x">${x.cells.length}×${x.cells.length} <b>${x.sq}</b></span>` : '') + (x.plus ? `<span class="kx-x p5">+${x.plus}</span>` : '') + '<span class="kx-x x2">2×</span>'.repeat(Math.round(Math.log2(x.mul)));
+    const ex = (x.sq ? `<span class="kx-x">${x.cells.length}×${x.cells.length} <b>${x.sq}</b></span>` : '') + (x.plus ? `<span class="kx-x p5">+${x.plus}</span>` : '') + (x.ms || Array(Math.round(Math.log2(x.mul))).fill(2)).map(n => `<span class="kx-x x${n}">${n}×</span>`).join('');
     return `<span class="kx-w${no ? ' no' : ''}">${ps}${ex}<span class="kx-eq">${no ? '?' : '='} ${x.pts}</span></span>`;
   }
   const ptsHtml = (words, full, no = []) => `<span class="kx-ws">${words.map(x => wordHtml(x, no.includes(x.w))).join('')}${full ? `<span class="kx-w"><span class="kx-x full">🗝️ Full Hand <b>+${full}</b></span></span>` : ''}</span>`;
-  // the largest size at which the points fit their box
-  function fitPts(box, max, min = 9) { if (!box || !box.clientWidth) return; const ws = box.querySelector('.kx-ws'), over = e => e && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); let z = max; box.style.setProperty('--pz', z + 'px'); while (z > min && (over(box) || over(ws))) { z -= z > 24 ? 2 : 1; box.style.setProperty('--pz', z + 'px'); } }
+  // the largest size at which the points fit their box (halving the range each time, so the screen is measured 5 times at most)
+  function fitPts(box, max, min = 9) { if (!box || !box.clientWidth) return; const ws = box.querySelector('.kx-ws'), over = e => e && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1), no = z => { box.style.setProperty('--pz', z + 'px'); return over(box) || over(ws); }; if (!no(max)) return; let lo = min, hi = max; while (hi - lo > 1) { const z = (lo + hi) >> 1; if (no(z)) hi = z; else lo = z; } no(lo); }
   const sizeCls = () => SEC.classList.contains('kx-big');
 
+  /* ---------- drawing only what changed (JM CD-223: 1.1.1) ----------
+     Up to v26 every tap drew the whole grid, the hand and the scores anew. Now each part is compared with what is on the screen and only the differences are drawn. */
+  const seen = new WeakMap(), put = (e, h) => { if (seen.get(e) === h) return false; seen.set(e, h); e.innerHTML = h; return true; };
+  const attr = (e, k, v) => { if (e.getAttribute(k) !== v) e.setAttribute(k, v); }, vari = (e, k, v) => { if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v); }, off = (e, v) => { if (e.disabled !== !!v) e.disabled = !!v; };
+  function cells(list) { // list = [[class, html, d]]
+    if (bd.children.length !== list.length) bd.innerHTML = list.map((x, i) => `<div data-i="${i}"></div>`).join('');
+    list.forEach(([c, h, d], i) => { const e = bd.children[i]; if (e.className !== c) e.className = c; put(e, h); if ((e.dataset.d || '') !== d) e.dataset.d = d; });
+  }
+  const caught = () => gemsOn() && M.gem && pend.some(p => p.i === M.gem.i);
+
   function render() {
-    if (!M || !playOn()) return; const G = g(), L = G.log.length ? G.log[G.log.length - 1] : null, lc = new Set(L && L.cells || []), b = G.b;
-    SEC.classList.toggle('kx-cvd', covered); SEC.classList.toggle('kx-psd', paused);
-    $('#kxPls').className = 'kx-pls n' + G.players.length;
-    // JM CD-222, edit 1.5.2: TURN above the number for the Player whose turn it is, TURNS below it for the others
-    $('#kxPls').innerHTML = G.players.map((p, i) => { const on = i === G.turn, n = p.turns + (on ? 1 : 0), tw = `<small>${on || n === 1 ? 'TURN' : 'TURNS'}</small>`; return `<div class="kx-pl${on ? ' on' : ''}" style="--c:${COL[i]}"${on ? ' aria-current="true"' : ''}><span class="nm">${i === G.first ? '<b class="st" title="Starts every round" aria-label="Starts every round">★</b>' : ''}<span class="av" aria-hidden="true">${pAv(i)}</span><span class="nt">${esc(p.name)}</span>${perGame() ? `<span class="ck">${p.out ? 'out' : fmt(Math.ceil(p.ms / 1000))}</span>` : ''}</span><span class="sc">${p.score}</span><span class="tn">${on ? tw : ''}<b>${n}</b>${on ? '' : tw}</span></div>`; }).join('');
-    { const b = $('#kxPls'); for (const z of [1, .92, .85, .78, .7, .62, .55]) { b.style.setProperty('--sk', z); if (![...b.children].some(e => e.scrollWidth > e.clientWidth + 1)) break; } } // big scores: every card shrinks its numbers alike
-    $('#kxBag').innerHTML = `<b>${G.bag.length}</b> in the bag`; $('#kxSub').textContent = `${G.last ? 'Last round' : 'Round'} ${roundTxt()}`;
-    bd.style.setProperty('--n', G.C);
-    bd.innerHTML = b.map((s, i) => {
-      const p = pend.find(x => x.i === i), t = p ? p.t : KX.top(b, i), h = s.length + (p ? 1 : 0), k = h ? '' : KX.bonusAt(G, i), fl = !h && !G.bmap[i] && G.fb[i];
-      const c = ['kx-c', k, fl && 'fl', hint && hint.i === i && 'hook', hint && hint.set && hint.set.includes(i) && 'spot', !h && i === G.mid && 'mid', bad.includes(i) && 'bad', cur && cur.i === i && 'cur'].filter(Boolean).join(' ');
-      return `<div class="${c}" data-i="${i}" data-d="${cur ? (cur.step === 1 ? '→' : '↓') : ''}" style="--c:${L ? COL[L.who] : ''}">${h ? tile(t, h, p ? 'new' : lc.has(i) ? 'last' : '') : k === 'x2' ? '2×' : k === 'p5' ? '+5' : i === G.mid ? KEY : ''}</div>`; }).join('');
-    $('#kxRack').style.setProperty('--hn', G.hand);
-    $('#kxRack').innerHTML = covered ? '' : me().rack.map(t => { const gone = pend.some(p => p.t.id === t.id); return `<span class="${gone ? 'gone' : ''}" data-t="${t.id}">${tile(gone ? { ...t, ch: t.ch || 'A' } : t, 1, (sel === t.id ? 'sel ' : '') + (swapping && swapping.has(t.id) ? 'sw' : ''))}</span>`; }).join('');
+    if (!M || !playOn()) return; const G = g(), L = G.log.length ? G.log[G.log.length - 1] : null, lc = new Set(L && L.cells || []), b = G.b, pls = $('#kxPls');
+    SEC.classList.toggle('kx-cvd', covered); SEC.classList.toggle('kx-psd', paused); if (pls.className !== 'kx-pls n' + G.players.length) pls.className = 'kx-pls n' + G.players.length;
+    // JM CD-222, edit 1.5.2: TURN above the number for the Player whose turn it is, TURNS below it for the others. CD-223: 3.3.1: the turns stand in a dark box of their own, in light blue
+    const newPls = put(pls, G.players.map((p, i) => { const on = i === G.turn, n = p.turns + (on ? 1 : 0), tw = `<small>${on || n === 1 ? 'TURN' : 'TURNS'}</small>`; return `<div class="kx-pl${on ? ' on' : ''}" style="--c:${COL[i]}"${on ? ' aria-current="true"' : ''}><span class="nm">${i === G.first ? '<b class="st" title="Starts every round" aria-label="Starts every round">★</b>' : ''}<span class="av" aria-hidden="true">${pAv(i)}</span><span class="nt">${esc(p.name)}</span>${perGame() ? `<span class="ck">${p.out ? 'out' : fmt(Math.ceil(p.ms / 1000))}</span>` : ''}</span><span class="sc">${p.score}</span><span class="tn">${on ? tw : ''}<b>${n}</b>${on ? '' : tw}</span></div>`; }).join(''));
+    { const bag = `<b>${G.bag.length}</b> in the bag`, sub = `${G.last ? 'Last round' : 'Round'} ${roundTxt()}`, v = $('#kxVault'), sh = gemsOn() && !covered; put($('#kxBag'), bag); if ($('#kxSub').textContent !== sub) $('#kxSub').textContent = sub; if (v.hidden === sh) v.hidden = !sh; if (sh) put(v, `${GEM}<b>${UI.fmtN(me().gems)}</b>`); }
+    vari(wrap, '--n', String(G.C)); vari(wrap, '--rn', String(G.R)); vari(bd, '--c', L ? COL[L.who] : '#888'); const got1 = caught(), at = new Map(pend.map(p => [p.i, p]));
+    cells(b.map((s, i) => {
+      const p = at.get(i), t = p ? p.t : KX.top(b, i), h = s.length + (p ? 1 : 0), k = h ? '' : KX.bonusAt(G, i), hs = !p && hint && hint.sq && hint.sq.includes(i);
+      const c = ['kx-c', h && 'tl', k, hint && hint.i === i && 'hook', hint && hint.set && hint.set.includes(i) && 'spot', hs && 'ht', !h && i === G.mid && !k && 'mid', bad.includes(i) && 'bad', cur && cur.i === i && 'cur'].filter(Boolean).join(' ');
+      return [c, h ? tile(t, h, p ? 'new' : lc.has(i) ? 'last' : '') + (p && got1 && M.gem.i === i ? `<span class="kx-gb">${GEM}</span>` : '') : k ? SQ[k].txt : i === G.mid ? KEY : '', cur && cur.i === i ? (cur.step === 1 ? '→' : '↓') : ''];
+    }));
+    const rk = $('#kxRack'), ts = covered ? [] : me().rack; vari(rk, '--hn', String(G.hand)); if (rk.children.length !== ts.length) rk.innerHTML = ts.map(() => '<span></span>').join('');
+    ts.forEach((t, k) => { const e = rk.children[k], gone = pend.some(p => p.t.id === t.id), c = (gone ? 'gone' : '') + (hint && hint.ids && hint.ids.includes(t.id) ? ' ht' : ''); if (e.className !== c) e.className = c; if (e.dataset.t !== String(t.id)) e.dataset.t = t.id; if (e.style.opacity) e.style.opacity = ''; put(e, tile(gone ? { ...t, ch: t.ch || 'A' } : t, 1, (sel === t.id ? 'sel ' : '') + (swapping && swapping.has(t.id) ? 'sw' : ''))); });
     // the points flyout and the Done button: gray, then bright green once every word is on the list (JM CD-220, edits 1.6 and 1.7)
-    const r = pend.length && !covered ? KX.judge(G, pend, isWord) : null, ok = r && !r.err, unk = r && r.err === 'word', d = $('#kxDone'), box = $('#kxPts');
-    d.classList.toggle('yes', !!ok || !!(swapping && swapping.size)); d.disabled = covered || (swapping ? !swapping.size : !pend.length);
-    d.innerHTML = swapping ? `Swap ${swapping.size}` : ok ? `Done<small>+${r.pts}</small>` : unk && M.vote !== 'list' ? 'Done<small>Ask the table</small>' : 'Done';
+    const r = pend.length && !covered ? KX.judge(G, pend, isWord) : null, ok = r && !r.err, unk = r && r.err === 'word', d = $('#kxDone'), box = $('#kxPts'), e = ok && gemsOn() ? KX.earn(r, M.gem) : null;
+    d.classList.toggle('yes', !!ok || !!(swapping && swapping.size)); off(d, covered || (swapping ? !swapping.size : !pend.length));
+    put(d, swapping ? `Swap ${swapping.size}` : ok ? `Done<small>+${r.pts}</small>` : unk && M.vote !== 'list' ? 'Done<small>Ask the table</small>' : 'Done');
     const auto = swapping ? 'Tap the tiles you want to swap. It uses your turn.' : pend.length ? r && ERR[r.err] && r.err !== 'word' ? ERR[r.err] : '' : sel != null ? 'Now tap a square. Or slide to it, then let go' : 'Tap a tile, then a square. Or drag it.';
-    const show = r && r.words && !note; box.className = 'kx-pts' + (show ? ok ? ' ok' : ' unk' : '');
-    box.innerHTML = show ? `${ptsHtml(r.words, r.fullPts, unk ? r.bad.map(x => x.w) : [])}<span class="kx-tot">${unk ? '<small>Not on the list</small>' : ''}<b>+${r.pts}</b></span>` : `<span class="kx-note ${note ? cls : 'idle'}">${note || auto}</span>`;
-    const dis = (id, v) => { $(id).disabled = !!v || covered; };
-    dis('#kxBack', !pend.length && !swapping); dis('#kxMix', swapping); dis('#kxSwap', pend.length || !G.bag.length || swapping); dis('#kxPass', pend.length || swapping); dis('#kxHint', pend.length || swapping || paused); $('#kxHint').hidden = M.hints === false;
-    $('#kxBack .nm').textContent = swapping ? 'Cancel' : 'Recall';
+    const show = r && r.words && !note, bc = 'kx-pts' + (show ? ok ? ' ok' : ' unk' : ''); if (box.className !== bc) box.className = bc;
+    const newPts = put(box, show ? `${ptsHtml(r.words, r.fullPts, unk ? r.bad.map(x => x.w) : [])}<span class="kx-tot">${unk ? '<small>Not on the list</small>' : ''}<b>+${r.pts}</b>${e && e.sum ? `<span class="gm">${GEM}+${e.sum}</span>` : ''}</span>` : `<span class="kx-note ${note ? cls : 'idle'}">${note || auto}</span>`);
+    const dis = (id, v) => off($(id), !!v || covered);
+    dis('#kxBack', !pend.length && !swapping); dis('#kxMix', swapping); dis('#kxSwap', pend.length || !G.bag.length || swapping); dis('#kxPass', pend.length || swapping); dis('#kxHint', pend.length || swapping || paused); $('#kxHint').hidden = M.hints === false; $('#kxActs').classList.toggle('h0', M.hints === false);
+    put($('#kxBack .nm'), swapping ? 'Cancel' : 'Recall');
     // the cover: whose turn, and the last play tile by tile
-    const cv = $('#kxCover'); cv.hidden = !covered; cv.style.setProperty('--c', COL[G.turn]);
-    if (covered) {
-      cv.innerHTML = `<span class="kx-ct"><span class="av" aria-hidden="true">${pAv(G.turn)}</span> ${esc(me().name)}, your turn</span>${G.last ? '<span class="kx-last">Last turn: the bag is empty and a hand is used up</span>' : ''}<span class="kx-go">👆 Tap to see your tiles</span>`;
-    }
+    const cv = $('#kxCover'); cv.hidden = !covered; vari(cv, '--c', COL[G.turn]);
+    if (covered) put(cv, `<span class="kx-ct"><span class="av" aria-hidden="true">${pAv(G.turn)}</span> ${esc(me().name)}, your turn</span>${G.last ? '<span class="kx-last">Last turn: the bag is empty and a hand is used up</span>' : ''}<span class="kx-go">👆 Tap to see your tiles</span>`);
     // between turns the grid is blurred, as in Pause, and the last play stands on it, enlarged (JM CD-222, edit 1.2.1)
     const btw = $('#kxBtw'); btw.hidden = !covered;
-    if (covered) btw.innerHTML = !L ? `<span class="kx-cl"><b>${esc(G.players[G.first].name)}</b> starts every round ★</span>` : L.kind === 'play' ? `<span class="kx-cl"><span class="av" aria-hidden="true">${pAv(L.who)}</span> <b>${esc(G.players[L.who].name)}</b> scored</span><b class="kx-cb">${L.pts}</b><span class="kx-cp" id="kxCp">${ptsHtml(L.words, L.full)}</span>`
-      : `<span class="kx-cl"><span class="av" aria-hidden="true">${pAv(L.who)}</span> <b>${esc(G.players[L.who].name)}</b> ${{ swap: 'swapped tiles', pass: 'passed', time: 'ran out of time', out: 'is out of time for this game' }[L.kind]}</span>`;
-    $('#kxPz').hidden = !paused; paintClock(false); fit(); if (show) fitPts(box, sizeCls() ? 40 : 30); if (covered) { btw.style.setProperty('--c', COL[L ? L.who : G.first]); fitPts($('#kxCp'), sizeCls() ? 64 : 44); }
+    if (covered) put(btw, !L ? `<span class="kx-cl"><b>${esc(G.players[G.first].name)}</b> starts every round ★</span>` : L.kind === 'play' ? `<span class="kx-cl"><span class="av" aria-hidden="true">${pAv(L.who)}</span> <b>${esc(G.players[L.who].name)}</b> scored</span><b class="kx-cb">${L.pts}</b><span class="kx-cp" id="kxCp">${ptsHtml(L.words, L.full)}</span>${L.gems && L.gems.sum ? earnHtml(L.gems) : ''}`
+      : `<span class="kx-cl"><span class="av" aria-hidden="true">${pAv(L.who)}</span> <b>${esc(G.players[L.who].name)}</b> ${{ swap: 'swapped tiles', pass: 'passed', time: 'ran out of time', out: 'is out of time for this game' }[L.kind]}</span>`);
+    $('#kxPz').hidden = !paused; paintClock(false); if (newPls) { fitCards(); fit(); } if (show && newPts) fitPts(box, sizeCls() ? 40 : 30); if (covered) { vari(btw, '--c', COL[L ? L.who : G.first]); fitPts($('#kxCp'), sizeCls() ? 64 : 44); }
+    gemPaint();
   }
+  function fitCards() { const b = $('#kxPls'); for (const z of [1, .92, .85, .78, .7, .62, .55]) { b.style.setProperty('--sk', z); if (![...b.children].some(e => e.scrollWidth > e.clientWidth + 1)) break; } } // big scores: every card shrinks its numbers alike
+
+  // =====================================================================
+  // KEYGEMS (JM CD-223: 3.2.4): one gem square at a time, beside the played tiles, for 10 to 20 seconds; the rules are in KX.earn, KX.gemNew
+  // =====================================================================
+  const EARN = { pts: () => 'Points', long: n => `${n}-letter word`, stack: () => 'Stacking', full: () => 'Full Hand', gem: x => `Gem square${x > 1 ? ' ×' + x : ''}` };
+  const earnHtml = e => `<span class="kx-er"><b>${GEM}+${e.sum}</b>${e.list.map(x => `<span>${EARN[x.k](x.x)} <i>${x.n}</i></span>`).join('')}</span>`;
+  function gemNext() { M.gem = KX.gemNew(g(), M.gem ? M.gem.i : -1, known() ? found.reach : null); }
+  function gemFade(e) { e.classList.remove('hot', 'now'); e.style.opacity = 0; setTimeout(() => e.remove(), GM.fade * 1000 + 60); }
+  function gemShow(first) { // a new gem fades in, while the one before it fades out: 2 seconds
+    if (gemEl) { gemFade(gemEl); gemEl = null; } if (!gemsOn() || !M.gem || covered) return;
+    const e = gemEl = document.createElement('div'); e.className = 'kx-ge' + (first ? ' now' : ''); e.innerHTML = `<span>${GEM}<b>${M.gem.v}</b></span>`; e.dataset.i = M.gem.i; e.style.transform = cellXY(M.gem.i); $('#kxFx').appendChild(e); e.getBoundingClientRect(); e.style.opacity = 1; gemPaint();
+  }
+  function gemOff() { gemEl = null; $('#kxFx').querySelectorAll('.kx-ge').forEach(e => e.remove()); }
+  function gemPaint() { if (!gemEl || !M.gem) return; const c = caught(), hot = !c && M.gem.ms <= GM.warn * 1000; gemEl.classList.toggle('got', !!c); gemEl.classList.toggle('hot', hot); }
+  function gemTick(dt) { if (!gemsOn() || !M.gem || caught()) return; const was = M.gem.ms; M.gem.ms -= dt; if (M.gem.ms <= 0) { gemNext(); gemShow(); } else if (was > GM.warn * 1000 && M.gem.ms <= GM.warn * 1000) gemPaint(); }
+  // the bonus squares light up twice, 2 seconds in all, at the start of a turn (JM CD-223: 2.1.1)
+  function lightUp() { clearTimeout(flT); bd.classList.remove('fl2'); requestAnimationFrame(() => { bd.classList.add('fl2'); flT = setTimeout(() => bd.classList.remove('fl2'), 2100); }); }
 
   // ---------- a stack, enlarged (JM CD-220: 1.1.1): point at it, tap it, or hold a tile over it ----------
   let zT = 0; const capt = (h, no, cap) => no ? h > cap ? `Full: ${cap} floors` : 'Same letter' : h > 1 ? `Floor ${h} · +${KX.FLOOR * (h - 1)}` : 'On the ground';
   /* ---------- placing with a finger (JM CD-222: 2.1.1.1) ----------
      The tile shows at once in the square it would land on, with its row and column lit, and follows the finger from square to square; lifting the finger places it. On small
      squares a magnifier above the finger shows the squares around it. Works while dragging a tile, and after tapping a tile: put a finger on the grid, slide, let go. */
-  function aim(i, t) {
-    unaim(); if (i < 0) { zoomOff(); return; } const c = bd.children[i], h = g().b[i].length + 1, s = document.createElement('span'), no = !canGo(i, t); s.className = 'kx-ph' + (no ? ' no' : ''); s.innerHTML = tile(t, h); c.appendChild(s); c.classList.add('tgt');
-    for (const x of ['r', 'c']) { const l = document.createElement('i'); l.className = 'kx-gl ' + x; l.style.cssText = x === 'r' ? `top:${c.offsetTop}px;height:${c.offsetHeight}px` : `left:${c.offsetLeft}px;width:${c.offsetWidth}px`; bd.appendChild(l); }
-    if (drag && drag.touch && c.offsetWidth < 42) loupe(i, t, no); else zoomAt(i, t);
+  /* JM CD-223: 1.1.1: nothing here touches the grid itself. The preview, the row and the column, the magnifier and the flying tile are layers of their own that only slide, and
+     the squares are found by arithmetic from one measurement at the start of the drag. So the phone never has to draw the grid again while a tile moves. */
+  let geo = { cs: 38, gp: 2, bp: 7 }, lp = null; // lp = the magnifier's enlarged grid, built once for each drag
+  const cellXY = i => { const C = g().C, s = geo.cs + geo.gp; return `translate(${geo.bp + (i % C) * s}px, ${geo.bp + Math.floor(i / C) * s}px)`; };
+  function measure() { const q = bd.getBoundingClientRect(), k = wrap.getBoundingClientRect(), s = SEC.getBoundingClientRect(), f = SEC.classList.contains('kx-flip'); geo.q = q; geo.f = f; geo.s = s; geo.x = bd.offsetLeft; geo.y = bd.offsetTop; geo.W = wrap.clientWidth; geo.H = wrap.clientHeight; geo.roof = f ? k.bottom - s.bottom : s.top - k.top; }
+  // the square under a point of the screen. Just outside the grid still counts, and the square shown now keeps a little more room, so it doesn't flicker on a border
+  function cellNear(x, y, was = -1) {
+    const { R, C } = g(), { q, f, bp, cs: w, gp } = geo, s = w + gp, px = (f ? q.right - x : x - q.left) - bp, py = (f ? q.bottom - y : y - q.top) - bp, m = w * .5; if (px < -m || py < -m || px > C * s + m || py > R * s + m) return -1;
+    if (was >= 0) { const a = (was % C) * s, b = Math.floor(was / C) * s, h = w * .2; if (px > a - h && px < a + w + h && py > b - h && py < b + w + h) return was; }
+    return clamp(Math.floor(py / s), 0, R - 1) * C + clamp(Math.floor(px / s), 0, C - 1);
   }
   const canGo = (i, t) => { const s = g().b[i], tp = KX.top(g().b, i); return s.length < KX.capOf(g()) && !(tp && t.ch && tp.ch === t.ch); };
-  function unaim() { bd.querySelectorAll('.kx-ph, .kx-gl').forEach(e => e.remove()); bd.querySelectorAll('.tgt').forEach(e => e.classList.remove('tgt')); }
-  function loupe(i, t, no) {
-    clearTimeout(zT); const z = $('#kxZoom'), G = g(), { R, C } = G, r = Math.floor(i / C), c = i % C, cell = bd.children[i], x = bd.offsetLeft + cell.offsetLeft, y = bd.offsetTop + cell.offsetTop, w = cell.offsetWidth, W = wrap.clientWidth;
-    const q = SEC.getBoundingClientRect(), k = wrap.getBoundingClientRect(), roof = SEC.classList.contains('kx-flip') ? k.bottom - q.bottom : q.top - k.top; // how far up the magnifier may go
-    const show = half => { z.innerHTML = `<div class="kx-lp" style="--n:${half * 2 + 1}">${[-1, 0, 1].flatMap(a => Array.from({ length: half * 2 + 1 }, (_, d) => { const rr = r + a, cc = c + d - half; if (rr < 0 || cc < 0 || rr >= R || cc >= C) return '<span></span>'; const j = rr * C + cc, p = pend.find(o => o.i === j && o.t.id !== t.id), on = j === i, tt = on ? t : p ? p.t : KX.top(G.b, j), h = G.b[j].length + (on || p ? 1 : 0), b = h ? '' : KX.bonusAt(G, j); return `<span class="kx-c ${b} ${on ? 'me' : ''}">${h ? tile(tt, h, on ? 'new' : '', { v: false }) : b === 'x2' ? '2×' : b === 'p5' ? '+5' : j === G.mid ? KEY : ''}</span>`; })).join('')}</div><span class="kx-zc">${capt(G.b[i].length + 1, no, KX.capOf(G))}</span>`; };
-    z.classList.add('lp'); z.classList.toggle('bad', no); z.hidden = false; show(2); let zw = z.offsetWidth, zh = z.offsetHeight, top = Math.max(y - zh - 14, roof + 4), left = clamp(x + w / 2 - zw / 2, 2, W - zw - 2);
-    if (top + zh > y - 4) { show(1); zw = z.offsetWidth; zh = z.offsetHeight; left = x + w / 2 > W / 2 ? 2 : W - zw - 2; top = clamp(y + w / 2 - zh / 2, roof + 4, wrap.clientHeight - zh); }
-    z.style.left = left + 'px'; z.style.top = top + 'px'; z.dataset.i = i;
+  function aim(i, t) {
+    const ph = $('#kxPh'); if (i < 0) { unaim(); zoomOff(); return; } const h = g().b[i].length + 1, no = !canGo(i, t), C = g().C, s = geo.cs + geo.gp;
+    put(ph, tile(t, h)); ph.className = 'kx-ph' + (no ? ' no' : ''); ph.dataset.i = i; ph.style.transform = cellXY(i); ph.hidden = false;
+    const r = $('#kxGr'), c = $('#kxGc2'); r.hidden = c.hidden = false; r.style.transform = `translateY(${geo.bp + Math.floor(i / C) * s}px)`; c.style.transform = `translateX(${geo.bp + (i % C) * s}px)`;
+    if (drag && drag.touch && geo.cs < 42) loupe(i, t, h, no); else zoomAt(i, t);
+  }
+  function unaim() { $('#kxPh').hidden = $('#kxGr').hidden = $('#kxGc2').hidden = true; lp = null; }
+  function loupe(i, t, h, no) {
+    clearTimeout(zT); const z = $('#kxZoom'), G = g(), { R, C } = G, r = Math.floor(i / C), c = i % C, U = 42, x = geo.x + geo.bp + c * (geo.cs + geo.gp), y = geo.y + geo.bp + r * (geo.cs + geo.gp), w = geo.cs, W = geo.W;
+    if (!lp) { // the whole grid once, at 40 pixels a square; afterwards it only slides behind its window
+      z.innerHTML = `<div class="kx-lp"><div class="kx-lg" style="--n:${C}">${G.b.map((s, j) => { const p = pend.find(o => o.i === j && o.t.id !== t.id), n = s.length + (p ? 1 : 0), b = n ? '' : KX.bonusAt(G, j); return `<span class="kx-c ${b}">${n ? tile(p ? p.t : KX.top(G.b, j), n, '', { v: false }) : b ? SQ[b].txt : j === G.mid ? KEY : ''}</span>`; }).join('')}</div><div class="kx-me"></div></div><span class="kx-zc">&nbsp;</span>`;
+      z.classList.add('lp'); z.style.left = z.style.top = '0'; z.hidden = false; lp = { g: z.querySelector('.kx-lg'), me: z.querySelector('.kx-me'), cap: z.querySelector('.kx-zc'), v: z.querySelector('.kx-lp'), half: 0 };
+      for (const n of [1, 2]) { lp.v.style.width = (n * 2 + 1) * U - 2 + 'px'; lp['w' + n] = z.offsetWidth; } lp.h = z.offsetHeight;
+    }
+    z.hidden = false; let half = 2, zw = lp.w2, top = Math.max(y - lp.h - 14, geo.roof + 4), left = clamp(x + w / 2 - zw / 2, 2, W - zw - 2);
+    if (top + lp.h > y - 4) { half = 1; zw = lp.w1; left = x + w / 2 > W / 2 ? 2 : W - zw - 2; top = clamp(y + w / 2 - lp.h / 2, geo.roof + 4, geo.H - lp.h); }
+    if (lp.half !== half) { lp.half = half; lp.v.style.width = (half * 2 + 1) * U - 2 + 'px'; lp.me.style.left = half * U + 'px'; }
+    lp.g.style.transform = `translate(${(half - c) * U}px, ${(1 - r) * U}px)`; put(lp.me, tile(t, h, 'new', { v: false })); const cap = capt(h, no, KX.capOf(G)); if (lp.cap.textContent !== cap) lp.cap.textContent = cap;
+    z.classList.toggle('bad', no); z.style.transform = `translate(${left}px, ${top}px)`; z.dataset.i = i;
   }
   function zoomAt(i, t, brief) {
     clearTimeout(zT); const z = $('#kxZoom'), s = g().b[i].slice(), p = pend.find(x => x.i === i), c = bd.children[i]; if (!c) return zoomOff();
     if (t) s.push(t); else if (p) s.push(p.t); const h = s.length; if (h < 2 && !(t && drag && drag.touch)) return zoomOff();
     const topT = s[h - 1], cap = KX.capOf(g()), bad1 = t && (h > cap || (h > 1 && t.ch && t.ch === s[h - 2].ch)), below = s.slice(0, -1).map((x, k) => tile(x, k + 1, '', { v: false })).reverse(), under = below.slice(0, 5).join('') + (below.length > 5 ? `<b>+${below.length - 5}</b>` : '');
     z.innerHTML = `${tile(topT, Math.min(h, cap), t || p ? 'new' : '')}${under ? `<span class="kx-un"><small>under it</small><span>${under}</span></span>` : ''}<span class="kx-zc">${capt(h, bad1, cap)}</span>`;
-    z.classList.remove('lp'); z.classList.toggle('bad', !!bad1); z.hidden = false; const W = wrap.clientWidth, zw = z.offsetWidth, zh = z.offsetHeight, x = bd.offsetLeft + c.offsetLeft, y = bd.offsetTop + c.offsetTop, w = c.offsetWidth, gap = drag && drag.touch ? 34 : 10;
+    lp = null; z.style.transform = ''; z.classList.remove('lp'); z.classList.toggle('bad', !!bad1); z.hidden = false; const W = wrap.clientWidth, zw = z.offsetWidth, zh = z.offsetHeight, s1 = geo.cs + geo.gp, x = bd.offsetLeft + geo.bp + (i % g().C) * s1, y = bd.offsetTop + geo.bp + Math.floor(i / g().C) * s1, w = geo.cs, gap = drag && drag.touch ? 34 : 10;
     let left = clamp(x + w / 2 - zw / 2, 4 - wrap.offsetLeft, W - zw - 4), top = y - zh - gap;
     if (top < -46) { top = drag && drag.touch ? Math.max(0, y - zh / 2) : y + w + gap; if (drag && drag.touch) left = x + w / 2 > W / 2 ? x - zw - 40 : x + w + 40; }
     z.style.left = left + 'px'; z.style.top = top + 'px'; z.dataset.i = i; if (brief) zT = setTimeout(zoomOff, 1300);
   }
-  function zoomOff() { clearTimeout(zT); $('#kxZoom').hidden = true; }
+  function zoomOff() { clearTimeout(zT); const z = $('#kxZoom'); if (!z.hidden) z.hidden = true; }
 
   // ---------- tap or drag ----------
-  const cellAt = (x, y) => { const e = document.elementFromPoint(x, y), c = e && e.closest('.kx-c'); return c && bd.contains(c) ? +c.dataset.i : -1; };
   const canAct = () => playOn() && !covered && !paused && !winOpen() && !modalOpen();
-  function down(e, id) { if (!canAct() || e.button) return; drag = { id, x: e.clientX, y: e.clientY, el: null, pid: e.pointerId, touch: e.pointerType !== 'mouse' }; }
+  function down(e, id) { if (!canAct() || e.button) return; measure(); lp = null; drag = { id, x: e.clientX, y: e.clientY, el: null, pid: e.pointerId, touch: e.pointerType !== 'mouse' }; }
   $('#kxRack').addEventListener('pointerdown', e => { const s = e.target.closest('[data-t]'); if (s && !s.classList.contains('gone')) down(e, +s.dataset.t); });
   bd.addEventListener('pointerdown', e => { const c = e.target.closest('.kx-c'); if (!c || !canAct()) return; const i = +c.dataset.i, p = pend.find(x => x.i === i); if (p) { down(e, p.t.id); return; } const t = e.pointerType !== 'mouse' && !swapping && sel != null && me().rack.find(x => x.id === sel); if (!t) { tapCell(i, e.pointerType !== 'mouse'); return; }
-    e.preventDefault(); drag = { id: t.id, x: e.clientX, y: e.clientY, el: null, pid: e.pointerId, touch: true, aim: true, i }; aim(i, t); });
+    e.preventDefault(); measure(); lp = null; drag = { id: t.id, x: e.clientX, y: e.clientY, el: null, pid: e.pointerId, touch: true, aim: true, i, t0: performance.now(), was: -1 }; aim(i, t); });
   bd.addEventListener('pointermove', e => { if (drag || e.pointerType !== 'mouse' || paused || winOpen()) return; const c = e.target.closest('.kx-c'), i = c ? +c.dataset.i : -1; if (i < 0) return zoomOff(); if ($('#kxZoom').hidden || +$('#kxZoom').dataset.i !== i) { zoomOff(); zT = setTimeout(() => zoomAt(i), 130); } });
   bd.addEventListener('pointerleave', () => { if (!drag) zoomOff(); });
-  addEventListener('pointermove', e => {
-    if (!drag || drag.pid !== e.pointerId || swapping) return; const t = me().rack.find(x => x.id === drag.id); if (!t) return;
-    if (drag.aim) { const i = cellAt(e.clientX, e.clientY); if (i !== drag.i) { aim(i, t); drag.i = i; } return; }
+  // moves are gathered and drawn once for every picture the screen shows
+  addEventListener('pointermove', e => { if (!drag || drag.pid !== e.pointerId || swapping) return; drag.px = e.clientX; drag.py = e.clientY; if (!drag.raf) drag.raf = requestAnimationFrame(move); });
+  const aimTo = (i, t) => { if (i === drag.i) return; const now = performance.now(); drag.was = now - (drag.t0 || 0) >= 150 ? drag.i : -1; drag.t0 = now; drag.i = i; aim(i, t); };
+  function move() {
+    if (!drag) return; drag.raf = 0; const t = me().rack.find(x => x.id === drag.id), ex = drag.px, ey = drag.py; if (!t) return;
+    if (drag.aim) { aimTo(cellNear(ex, ey, drag.i), t); return; }
     if (!drag.el) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
-      drag.el = document.createElement('div'); drag.el.className = 'kx-ghost' + (drag.touch ? ' touch' : ''); drag.el.innerHTML = tile(t, 1); SEC.appendChild(drag.el); drag.w = drag.el.offsetWidth; const o = SEC.querySelector(`[data-t="${drag.id}"]`); if (o) o.style.opacity = .25;
+      if (Math.hypot(ex - drag.x, ey - drag.y) < 7) return; drag.i = -1; drag.w = parseFloat(SEC.style.getPropertyValue('--rs')) || 46; drag.lift = drag.touch ? Math.max(26, geo.cs + 12) : 4;
+      drag.el = document.createElement('div'); drag.el.className = 'kx-ghost' + (drag.touch ? ' touch' : ''); drag.el.innerHTML = tile(t, 1); SEC.appendChild(drag.el); const o = SEC.querySelector(`[data-t="${drag.id}"]`); if (o) o.style.opacity = .25;
     }
     // the section may be turned around (Face to face): its own left and top are then measured from the other side
-    const f = SEC.classList.contains('kx-flip'), up = f ? -1 : 1, q = SEC.getBoundingClientRect(), x = f ? q.right - e.clientX : e.clientX - q.left, y = f ? q.bottom - e.clientY : e.clientY - q.top, lift = drag.touch ? Math.max(26, bd.children[0].offsetWidth + 12) : 4;
-    drag.el.style.left = x - drag.w / 2 + 'px'; drag.el.style.top = y - drag.w / 2 - lift + 'px';
-    const i = cellAt(e.clientX, e.clientY - lift * up); if (i !== drag.i) { aim(i, t); drag.i = i; drag.el.classList.toggle('over', i >= 0); }
-  });
+    const { f, s: q } = geo, x = f ? q.right - ex : ex - q.left, y = f ? q.bottom - ey : ey - q.top;
+    drag.el.style.transform = `translate(${x - drag.w / 2}px, ${y - drag.w / 2 - drag.lift}px)`;
+    const was = drag.i; aimTo(cellNear(ex, ey - drag.lift * (f ? -1 : 1), drag.i), t); if (drag.i !== was) drag.el.classList.toggle('over', drag.i >= 0);
+  }
   const drop = (e, ok) => {
-    if (!drag || drag.pid !== e.pointerId) return; const d = drag; drag = null; if (d.el) d.el.remove(); zoomOff(); unaim();
+    if (!drag || drag.pid !== e.pointerId) return; if (drag.raf) { cancelAnimationFrame(drag.raf); if (drag.i === undefined || performance.now() - (drag.t0 || 0) > 34) { drag.raf = 0; move(); } }
+    // what you see is what lands: a finger often rolls a little as it lifts, so a change of square in the last moment goes back to the one that was shown before it
+    const d = drag; drag = null; if (d.touch && d.was >= 0 && performance.now() - d.t0 < 70) d.i = d.was; if (d.el) d.el.remove(); zoomOff(); unaim();
     if (!canAct()) return; const t = me().rack.find(x => x.id === d.id); if (!t) return;
-    if (d.aim) { if (ok && d.i >= 0) place(t, d.i); return; }
+    if (d.aim) { if (ok && d.i >= 0) place(t, d.i); else render(); return; }
     if (!d.el) { if (ok) tapTile(t); return; }
     if (ok && d.i >= 0) return place(t, d.i);
     const over = ok && document.elementFromPoint(e.clientX, e.clientY), s = over && over.closest('#kxRack [data-t]');
@@ -369,22 +420,21 @@
 
   // ---------- ⏸ Pause (in the clock, as in every game), the clocks and the last-15-seconds flash ----------
   $('#kxClock').addEventListener('click', () => { if (!covered) setPause(!paused); }); $('#kxPz').addEventListener('click', () => setPause(false)); $('#kxCover').addEventListener('click', uncover);
-  let lastT = performance.now(), lastSec = -1, flashSec = 0, hush = false, saveT = 0;
+  let clkKey = '', lastT = performance.now(), lastSec = -1, flashSec = 0, hush = false, saveT = 0;
   function tick(dt) {
-    if (!unfinished() || !playOn() || covered || paused || modalOpen() || (winOpen() && !$('#kxM').classList.contains('run')) || document.hidden) return; M.ms += dt; // the clock runs on while a Player looks at the hints
+    if (!unfinished() || !playOn() || covered || paused || modalOpen() || winOpen() || document.hidden) return; M.ms += dt; gemTick(dt); // the clock stands still in every window, the hints too (JM CD-223: 3.1.1)
     if (perTurn() && (M.left -= dt) <= 0) { M.left = 0; paintClock(true); passTurn('time'); return; }
     if (perGame() && (me().ms -= dt) <= 0) { me().ms = 0; paintClock(true); passTurn('out'); return; }
     paintClock(true);
   }
   function paintClock(run) {
     if (!M) return; const T = perTurn() || perGame(), ms = perTurn() ? M.left : perGame() ? me().ms : M.ms, rem = T ? Math.ceil(Math.max(0, ms) / 1000) : Math.floor(ms / 1000), hot = run && T && rem <= 15 && rem > 0, c = $('#kxClock');
-    $('#kxClk').textContent = fmt(rem); $('#kxClkIco').textContent = paused ? '▶️' : '⏸️'; c.title = paused ? 'Resume' : 'Pause'; c.classList.toggle('y', hot && rem > 10); c.classList.toggle('r', hot && rem <= 10);
+    const ck = `${rem}|${paused}|${hot}`; if (ck !== clkKey) { clkKey = ck; $('#kxClk').textContent = fmt(rem); $('#kxClkIco').textContent = paused ? '▶️' : '⏸️'; attr(c, 'title', paused ? 'Resume' : 'Pause'); c.classList.toggle('y', hot && rem > 10); c.classList.toggle('r', hot && rem <= 10); }
     if (hot && rem !== lastSec) snd(rem <= 10 ? 'tock' : 'tick'); if (run) lastSec = rem; setFlash(hot ? rem : 0);
-    if (perGame() && run) { const e = $('#kxPls .on .ck'); if (e) e.textContent = fmt(rem); }
+    if (perGame() && run) { const e = $('#kxPls .on .ck'); if (e && e.textContent !== fmt(rem)) { e.textContent = fmt(rem); seen.delete($('#kxPls')); } }
   }
   function setFlash(s) {
-    if (s === flashSec) return; flashSec = s; bd.classList.remove('tf-y', 'tf-r', 'tf-a', 'tf-b');
-    if (s >= 1) { void bd.offsetWidth; bd.classList.add(s > 10 ? 'tf-y' : 'tf-r', s % 2 ? 'tf-a' : 'tf-b'); }
+    if (s === flashSec) return; flashSec = s; const c = s >= 1 ? `kx-fr ${s > 10 ? 'tf-y' : 'tf-r'} ${s % 2 ? 'tf-a' : 'tf-b'}` : 'kx-fr', e = $('#kxFr'); if (e.className !== c) e.className = c;
   }
   setInterval(() => { const now = performance.now(), d = Math.min(1000, now - lastT); lastT = now; if (!hush) tick(d); }, 100);
   setInterval(() => { if (unfinished() && playOn() && !covered && Date.now() - saveT > 4000) { saveT = Date.now(); save(); } }, 1000);
@@ -418,15 +468,15 @@
   function history() {
     if (!UI.history) return; const G = g(), k = M.rank, a = G.players[k.order[0]];
     const html = `<div class="overbar kc-hist-over">${winHtml(true)}</div>${k.how ? `<p class="help-note">${tieText()}</p>` : ''}<table class="score-table kc-hist-t"><tr><th>Player</th><th>Points</th><th>Best word</th><th>Left in hand</th></tr>${k.order.map(i => G.players[i]).map(p => `<tr><td>${esc(p.name)}</td><td>${p.score}</td><td>${p.best ? `${p.best.w} ${p.best.pts}` : '–'}</td><td>${p.left ? '−' + p.left : '0'}</td></tr>`).join('')}</table><p class="help-note">⏱ ${fmt(Math.round(M.ms / 1000))} · ${plural(G.tiles, 'tile')} · ${KX.MODES[G.mode].name} scoring</p>`;
-    UI.history.add({ g: 'stax', win: true, res: k.how === 'share' ? 'tie' : undefined, title: `${NM.stax} · ${k.how === 'share' ? 'shared win' : `${a.name} won`}`, sub: [`${G.players.length} Players`, `${SIZES[M.size]} grid (${G.C} × ${G.R})`, M.len, timerName(M.timer)].join(' · '), score: G.players.length === 2 ? k.order.map(i => G.players[i].score).join('–') : String(a.score), coins: M.coins - (M.spent || 0), pts: a.score, html });
+    UI.history.add({ g: 'stax', win: true, res: k.how === 'share' ? 'tie' : undefined, title: `${NM.stax} · ${k.how === 'share' ? 'shared win' : `${a.name} won`}`, sub: [`${G.players.length} Players`, `${SIZES[M.size]} grid (${G.C} × ${G.R})`, M.len, timerName(M.timer)].join(' · '), score: G.players.length === 2 ? k.order.map(i => G.players[i].score).join('–') : String(a.score), coins: M.coins, pts: a.score, html });
   }
   function showRes() {
     const G = g(), k = M.rank; UI.showScreen('keystax'); part('kxRes'); flip(); setHead('Results'); $('#kxWin').innerHTML = winHtml();
     const tall = Math.max(...G.b.map(s => s.length)), pill = (e, t) => `<span class="kc-pill"><span class="e">${e}</span> ${t}</span>`, pl = i => { const f = G.players.findIndex((p, q) => q === i); return f; };
     const place = i => { const n = k.order.indexOf(i); return k.how === 'share' && k.tied.includes(i) ? 0 : n; };
-    $('#kxSum').innerHTML = pill('⏱', fmt(Math.round(M.ms / 1000))) + pill('🏗️', `Tallest stack: ${tall}`) + pill('🪙', (M.coins ? `+${M.coins}` : 'No coins: every Player needs 3 plays') + (M.spent ? ` · 💡 Hints −${UI.fmtN(M.spent)}` : ''));
+    $('#kxSum').innerHTML = pill('⏱', fmt(Math.round(M.ms / 1000))) + pill('🏗️', `Tallest stack: ${tall}`) + pill('🪙', (M.coins ? `+${M.coins}` : 'No coins: every Player needs 3 plays'));
     $('#kxList').innerHTML = (k.how ? `<div class="kx-tie">${k.how === 'luck' ? `<div class="kx-coin hd" aria-hidden="true"><span class="h">${k.tied.length === 2 ? DOT[k.order[0]] : '🗝️'}</span><span class="t">?</span></div>` : '⚖️ '}<span>${tieText()}</span></div>` : '')
-      + k.order.map(i => { const p = G.players[pl(i)], n = place(i); return `<div class="kx-rr" style="--c:${COL[i]}"><i>${['🥇', '🥈', '🥉'][n] || `${n + 1}.`}</i><b><span class="av">${pAv(i)}</span> ${esc(p.name)}</b><strong>${p.score}</strong><small>Best word: ${p.best ? `${p.best.w} ${p.best.pts}` : 'none'} · ${plural(p.laid, 'tile')} played${p.left ? ` · left in hand −${p.left}` : ''}${p.hints ? ` · 💡 ${plural(p.hints, 'hint')}` : ''}${i === G.first ? ' · ★ started' : ''}</small></div>`; }).join('')
+      + k.order.map(i => { const p = G.players[pl(i)], n = place(i); return `<div class="kx-rr" style="--c:${COL[i]}"><i>${['🥇', '🥈', '🥉'][n] || `${n + 1}.`}</i><b><span class="av">${pAv(i)}</span> ${esc(p.name)}</b><strong>${p.score}</strong><small>Best word: ${p.best ? `${p.best.w} ${p.best.pts}` : 'none'} · ${plural(p.laid, 'tile')} played${p.left ? ` · left in hand −${p.left}` : ''}${p.won ? ` · ${GEM} ${p.won} earned` : ''}${p.hints ? ` · 💡 ${plural(p.hints, 'hint')}` : ''}${i === G.first ? ' · ★ started' : ''}</small></div>`; }).join('')
       + (M.allowed.length ? `<div class="kx-let">✋ <b>Words the table let in:</b> ${M.allowed.map(esc).join(', ')}. Later games accept ${M.allowed.length > 1 ? 'them' : 'it'} too.</div>` : '')
       + `<details class="kx-log"><summary><span class="cec" aria-hidden="true">▸</span> Every turn</summary><ul>${G.log.map(l => `<li style="--c:${COL[l.who]}"><b>${esc(G.players[l.who].name)}</b> ${turnText(l)}</li>`).join('')}</ul></details>`;
     $('#kxResMain').scrollTop = 0; fit();
@@ -442,7 +492,7 @@
   function showSetup() { UI.showScreen('keystax'); part('kxSetup'); flip(); setHead('Setup'); paintSetup(); $('#kxSetup').scrollTop = 0; fit(); }
   function showPlay() {
     if (!M) return; if (M.done) { showRes(); return; } try { builder(); } catch (e) { notReady(); return; }
-    putBack(); const l = M.left; UI.showScreen('keystax'); part('kxPlay'); setHead('…'); lastSec = -1; covered = true; paused = false; sel = null; cur = null; swapping = null; clear(); flip(); if (perTurn() && l <= 0) M.left = turnMs(); fit(); render(); requestAnimationFrame(() => { fit(); if (playOn()) render(); });
+    putBack(); const l = M.left; UI.showScreen('keystax'); part('kxPlay'); setHead('…'); lastSec = -1; covered = true; paused = false; sel = null; cur = null; swapping = null; clear(); flip(); gemOff(); seen.delete($('#kxPls')); if (perTurn() && l <= 0) M.left = turnMs(); fit(); render(); requestAnimationFrame(() => { fit(); if (playOn()) { fitCards(); render(); } });
   }
   function goLobby() { putBack(); setFlash(0); save(); SEC.classList.remove('kx-flip'); document.title = `${NM.suite} · ${UI.APP_VER}`; UI.goHome(); }
   function start() { try { builder(); } catch (e) { notReady(); return; } newMatch(); save(); UI.lobby(); showPlay(); }
@@ -528,12 +578,12 @@
     if (!screenOn()) return; const w = innerWidth, h = innerHeight, sd = UI.low(), wide = sd || (w >= 700 && w > h * 1.05), t = (c, v) => SEC.classList.toggle(c, !!v);
     t('kx-side', sd); t('kx-wide', wide); t('kx-big', Math.min(w, h) >= 600); t('kx-nar', w < 375); t('kx-short', !wide && h < 700); t('kx-vlow', sd && h < 345);
     if (!$('#kxRes').hidden && M && M.done) UI.fitOver($('#kxWin')); if (!playOn() || !M) return;
-    const { R, C } = g(), P = $('#kxPlay'), thin = !wide && w < 600 && C > 11, pad = thin ? 6 : sd ? 10 : 14, gp = sd || thin ? 1 : 2, set = (k, v) => SEC.style.setProperty(k, v + 'px'), cell = (W, H) => clamp(Math.floor(Math.min((W - pad - gp * (C - 1)) / C, (H - pad - gp * (R - 1)) / R)), 13, 92);
+    const { R, C } = g(), P = $('#kxPlay'), thin = !wide && w < 600 && C > 11, pad = thin ? 6 : sd ? 10 : 14, gp = sd || thin ? 1 : 2, set = (k, v) => vari(SEC, k, v + 'px'), cell = (W, H) => clamp(Math.floor(Math.min((W - pad - gp * (C - 1)) / C, (H - pad - gp * (R - 1)) / R)), 13, 92);
     t('kx-thin', thin); let c; set('--gp', gp); set('--bp', pad / 2);
     if (wide) { const H = (sd ? h - 8 : P.clientHeight - 14), W = w - (sd ? Math.max(300, w * .4) : Math.max(340, w * .34)) - (sd ? 26 : 58); c = cell(W, H); set('--bw', c * C + gp * (C - 1) + pad); } else c = cell(wrap.clientWidth, wrap.clientHeight - 4);
-    set('--cs', c); const low = $('#kxLow').clientWidth || w, hn = g().hand; set('--rs', clamp(Math.floor((low - 6 * (hn - 1) - 4) / hn), 26, sd ? 42 : wide ? 68 : Math.min(w, h) >= 600 ? 76 : 54));
+    set('--cs', c); geo.cs = c; geo.gp = gp; geo.bp = pad / 2; if (gemEl && M.gem) gemEl.style.transform = cellXY(M.gem.i); const low = $('#kxLow').clientWidth || w, hn = g().hand; set('--rs', clamp(Math.floor((low - 6 * (hn - 1) - 4) / hn), 26, sd ? 42 : wide ? 68 : Math.min(w, h) >= 600 ? 76 : 54));
   }
-  let rzT = 0; window.addEventListener('resize', () => { fit(); clearTimeout(rzT); rzT = setTimeout(() => { if (playOn()) render(); }, 60); });
+  let rzT = 0; window.addEventListener('resize', () => { fit(); clearTimeout(rzT); rzT = setTimeout(() => { if (playOn()) { fitCards(); render(); } }, 60); });
 
   // ---------- How To Play ----------
   // the stacking examples (JM CD-221, edit 1.4.1), scored by the game's own rules, so they can never be wrong
@@ -556,7 +606,7 @@
       ${sec('The Basics', `
         <li>Open ${NM.stax} from its card in the ${NM.suite} Lobby: <b>🆕 New Game</b> starts at once with your last settings, <b>⚙ Setup</b> (or a tap on the card) shows the settings first, and <b>▶ Resume</b> appears while a game is unfinished.</li>
         <li>The <b>cover</b> hides a Player's letters while the device changes hands. Between turns the <b>grid is blurred</b> too, and the play that was just made stands on it, enlarged and tile by tile. Tap anywhere when it is your turn.</li>
-        <li>The brightly framed score shows whose turn it is. The big number beside a score counts the turns: <b>TURN 3</b> is the turn being played, <b>3 TURNS</b> are the turns that Player has had.</li>
+        <li>The brightly framed score shows whose turn it is. The number in the dark box beside a score counts the turns: <b>TURN 3</b> is the turn being played, <b>3 TURNS</b> are the turns that Player has had.</li>
         <li>The <b>★</b> marks the Player who <b>starts every round</b>. The title bar counts the rounds: <b>Round 3-1</b> is round 3, first Player; <b>3-2</b> is the next Player's turn in the same round.</li>
         <li>Every Player can pick an <b>avatar</b> in Setup: tap the icon beside the name, or upload a picture.</li>
         <li>Place your tiles in <b>one row or one column</b>, joined to the grid. Every word you make must be a real word. The first word crosses the ${KEY} in the middle.</li>
@@ -571,16 +621,16 @@
         <li><b>Why stack?</b> A letter earns <b>${KX.FLOOR} extra points for every floor under it</b>, on top of its own value:</li>${floorsHtml()}
         <li><b>One word, floor by floor.</b> The tile with the blue frame is the one just played. Under each letter: its value + its floors.</li>${stackHtml()}
         <li><b>The premium stays.</b> A tall letter pays its floors again in <b>every</b> new or changed word that runs through it, across or down, for whichever Player makes that word.</li>
-        <li>Only the letter on top counts. The letters under it, and a +5 or 2× square under a stack, no longer pay. A new <b>2×</b> doubles the floors as well.</li>
+        <li>Only the letter on top counts. The letters under it, and a +5, 2× or 3× square under a stack, no longer pay. A new <b>2×</b> or <b>3×</b> multiplies the floors as well.</li>
         <li>The color and the small number show how high a stack is. <b>Point at a stack, tap it, or hold a tile over it</b> to see it enlarged, with the letters under it.</li>`)}
       ${sec('Scoring', `
         <li>Each letter counts its value, plus <b>${KX.FLOOR} for every floor under it</b> (see <b>Stacking</b> for examples). Every new or changed word counts.</li>
-        <li><b>+5</b> and <b>2×</b> (the whole word counts double) work once, for the tile that covers them on the ground. <b>Two 2× squares in one word multiply each other:</b> 2× and 2× make 4×.</li>
+        <li><b>+5</b>, <b>2×</b> (the whole word counts double) and <b>3×</b> (three times) work once, for the tile that covers them on the ground. <b>Two of them in one word multiply each other:</b> 2× and 2× make 4×, 2× and 3× make 6×.</li>
         <li><b>Full Hand:</b> your whole hand in one turn adds ${Object.entries(KX.FULL).map(([k, v]) => `${v} with ${k} letters`).join(', ')}.</li>
         <li>The ${KEY} <b>Free Keys</b> can be any letter and score 0 (their floors still count). There is 1 for every 36 tiles; Setup › More options › Free Keys sets your own number, from none to 20.</li>
         <li>While you place tiles, the <b>points flyout</b> above your hand shows what the play would score, tile by tile: <b>1+4</b> is a letter worth 1 on floor 3. After Done the play stands enlarged on the blurred grid.</li>
         <li><b>Done turns bright green</b> as soon as every word you made is on the list.</li>`)}
-      ${sec('Scoring styles', Object.values(KX.MODES).map(m => `<li><b>${m.name}</b>: ${m.desc}</li>`).join('') + '<li>Floors, +5, 2× and the Full Hand count in every style.</li>')}
+      ${sec('Scoring styles', Object.values(KX.MODES).map(m => `<li><b>${m.name}</b>: ${m.desc}</li>`).join('') + '<li>Floors, +5, 2×, 3× and the Full Hand count in every style.</li>')}
       ${sec('✋ Words that are not on the list', `
         <li>The game asks the table. <b>✋ It counts</b>: everybody agrees, and later games accept the word too. <b>✎ Change it</b>: your tiles go back to your hand.</li>
         <li><b>You disagree?</b> With 2 Players a 🪙 <b>coin toss</b> decides. With 3 or more everybody votes, the word's own Player included; most votes win, and a tie goes to the coin.</li>
@@ -595,19 +645,26 @@
         <li><b>Grids on phones:</b> ${G4('ph')}. <b>On tablets and computers:</b> ${G4('sq')}.</li>
         <li>A small grid has room for only so many tiles; Setup tells you when a length is too much for it.</li>`)}
       ${sec('Bonus Squares', `
-        <li><b>Turn Floating</b> (the default): every turn, all the bonus squares land in new places. <b>Round Floating</b>: they move at the start of every round, so everybody has the same ones. <b>Fixed</b>: the same places in every game. <b>Fixed + Turn Floating</b>: both. Or <b>Off</b>.</li>
-        <li>They land at random; about half of them come down near the words, so there is always something to aim for.</li>
-        <li><b>How Many:</b> Auto gives about 1 for every 12 squares of the grid. Or pick a number from 2 to 20, or let it be <b>random</b>: 0 to 6 or 0 to 12, drawn new <b>every turn</b> or <b>every round</b>.</li>`)}
+        <li><b>The better a square, the farther away it is</b> from the tiles on the grid: <b>+5</b> is 1 or 2 squares away, <b>2×</b> is 2 to 4, and the two <b>3×</b> squares, always there, are 4 or 5. They move with the words, so these distances hold after every turn. When a small or full grid has no square that far away, they come closer.</li>
+        <li>At the start of your turn they <b>light up twice</b>.</li>
+        <li><b>Turn Floating</b> (the default): every turn, all of them land in new places. <b>Round Floating</b>: they stay for a round; after a turn, only the ones that were covered or lost their distance move. <b>Fixed</b>: the same places in every game. <b>Fixed + Turn Floating</b>: both. Or <b>Off</b>.</li>
+        <li><b>How Many</b> counts the +5 and 2× squares; the two 3× come on top. Auto gives about 1 for every 12 squares of the grid. Or pick a number from 2 to 20, or let it be <b>random</b>: 0 to 6 or 0 to 12, drawn new <b>every turn</b> or <b>every round</b>.</li>`)}
       ${sec('💡 Hints', `
-        <li><b>🔑 One Word</b> marks the letter on the grid that your best play hangs on. It costs as many 🪙 coins as that play is worth.</li>
-        <li><b>📜 All Words</b> lists every word you can make, best first, without the places. Twice the price of One Word.</li>
-        <li><b>🧩 Word Shape</b> tells how long your best word is, its first letter and its direction. Half the price of One Word.</li>
-        <li><b>🏗️ Stack Spots</b> marks every letter you can build on with just one tile: 🪙2 for each spot.</li>
-        <li><b>🎯 Bonus Shot</b> marks the bonus squares that a play of yours can reach: 🪙3 for each square.</li>
-        <li>A bought hint is yours for the whole turn. The clock keeps running while you look. The coins come from this device's purse, whoever asks. Setup › More options can switch the hints off.</li>`)}
+        <li><b>🔑 One Word</b> puts stripes on the tiles of your best play and on the squares they go to, and a ring around the letter it hangs on. Which tile goes where, and the word, stay secret. It costs as many ${GEM} as that play is worth, 100 at most.</li>
+        <li><b>📜 All Words</b> lists every word you can make, best first, without the places. The same price as One Word.</li>
+        <li><b>🧩 Word Shape</b> tells how long your best word is, its first letter and its direction. A quarter of the play's points, 25 at most.</li>
+        <li><b>🏗️ Stack Spots</b> marks every letter you can build on with just one tile: ${GEM}1 for each spot, 20 at most.</li>
+        <li><b>🎯 Bonus Shot</b> marks the bonus squares that a play of yours can reach: ${GEM}1 for each square, 20 at most.</li>
+        <li>A bought hint is yours for the whole turn. <b>The clock stands still</b> while the Hints window is open, and the grid is blurred. A red hint costs more than your vault holds. Setup › More options can switch the hints off, and the KeyGems with them.</li>`)}
+      ${sec(`${GEM} KeyGems`, `
+        <li>KeyGems pay for the hints of this game. They are not coins: every Player starts each game with a vault of <b>${GEM}${GM.start}</b>, and nobody can spend another Player's gems. Your vault shows only during your own turn.</li>
+        <li><b>Good play earns most of them:</b> ${GEM}1 for every ${GM.per} points; a word of 5 letters +${GM.long[5]}, 6 letters +${GM.long[6]}, 7 letters +${GM.long[7]}, 8 or more +${GM.longMax}; +1 for every floor you build on; a Full Hand +${GM.full}.</li>
+        <li><b>The gem square</b> adds some luck. During a turn one gem always shines beside the played tiles, for ${GM.from} to ${GM.to} seconds. It pulses in its last ${GM.warn}, then the next one fades in somewhere else. Cover it with a tile and it waits for you; it is yours when you tap Done.</li>
+        <li>Its number (${GM.min} to ${GM.max}) counts once in a short word, <b>twice</b> in a word of 4 or 5 letters, <b>three times</b> in a word of 6 or more.</li>
+        <li>What is left at the end of a game is not carried over.</li>`)}
       ${sec('Timer and Pause', `
         <li><b>Per turn:</b> 30 sec to 5 min. When it runs out, your tiles go back and the turn passes. <b>Whole game:</b> 2 to 20 min for each Player; when your time is up, you have no more turns.</li>
-        <li>In the last 15 seconds the grid flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1). The clock stands still while the cover is on and while the table decides about a word.</li>
+        <li>In the last 15 seconds the grid flashes <b>yellow</b> (15 to 11), then <b>red</b> (10 to 1). The clock stands still while the cover is on, in the 💡 Hints window, and while the table decides about a word.</li>
         <li><b>⏸ Pause lives in the clock</b>: tap it to stop the time and hide the game.</li>`)}
       ${sec('Seats', `
         <li><b>Pass it around</b>, or, with 2 Players, <b>Face to face</b>: lay a tablet flat between you, and the screen turns around after each turn.</li>`)}
